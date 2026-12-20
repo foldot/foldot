@@ -1244,16 +1244,20 @@ test(
     await button(guest, 'Follow a view').tap();
     await guest.getByRole('button', { name: /Follow Guest/ }).tap();
     await button(guest, 'Stop following').waitFor();
-    const center = async (p) =>
-      p.locator('.pr-stage .pr-world').evaluate((el) => {
-        const c = new DOMPoint(innerWidth / 2, innerHeight / 2).matrixTransform(
-          new DOMMatrix(getComputedStyle(el).transform).inverse(),
-        );
-        return [c.x, c.y];
-      });
-    const a = await center(host),
-      b = await center(guest);
-    assert.ok(a.every((n, i) => Math.abs(n - b[i]) < 0.1));
+    const center = await host.locator('.pr-stage .pr-world').evaluate((el) => {
+      const c = new DOMPoint(innerWidth / 2, innerHeight / 2).matrixTransform(
+        new DOMMatrix(getComputedStyle(el).transform).inverse(),
+      );
+      return [c.x, c.y];
+    });
+    // The status button renders before the following effect applies the remote camera.
+    await guest.waitForFunction(([x, y]) => {
+      const el = document.querySelector('.pr-stage .pr-world');
+      const c = new DOMPoint(innerWidth / 2, innerHeight / 2).matrixTransform(
+        new DOMMatrix(getComputedStyle(el).transform).inverse(),
+      );
+      return Math.abs(c.x - x) < 0.1 && Math.abs(c.y - y) < 0.1;
+    }, center);
     await button(host, 'Stop sharing view').click();
     await button(guest, 'Stop following').waitFor({ state: 'hidden' });
     assert.equal(await button(guest, 'Undo').isDisabled(), true);
