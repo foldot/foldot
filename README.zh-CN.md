@@ -130,3 +130,5 @@ docker compose up -d --build --wait
 按 Shift+F10 打开选区或画布菜单，方向键、Home 和 End 移动焦点，Enter 执行，Esc 退出。快捷键提示随系统变化。
 
 在自由布局画框中选中子对象，在 Properties → Constraints 设置固定边距、居中、双边拉伸或按比例缩放。父画框调整和子对象的对应变化可以一次撤销。
+
+在 Properties → Color styles 为颜色命名，点 Save color。其他页面的对象可选择这个颜色样式，修改时联动更新。Detach color 解除单个对象关联，Remove style from board 移除整张画板上的样式定义，保留当前显示颜色。

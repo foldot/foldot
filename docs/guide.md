@@ -163,3 +163,7 @@ Press Shift+F10 to open actions for the selection or canvas. Use arrow keys, Hom
 ### Responsive constraints
 
 Inside a free-layout frame, select a child and open Properties → Constraints. Choose which edges stay fixed, center the object, stretch it across both edges or scale its position and size proportionally. A frame resize and the resulting child changes share one undo step. Auto layout and locked children take precedence.
+
+### Shared colors
+
+Select a shape and open Properties → Color styles. Name its fill and click Save color. Select another object and choose the named style to link them across pages. Changing the shared color updates linked objects. Detach color retains its current appearance. Remove style from board removes the definition and keeps the colors on each object.
