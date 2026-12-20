@@ -89,3 +89,7 @@ Press **Ctrl+K** or **Cmd+K** to search available tools and actions. In shared b
 ### Local version history
 
 Use Board menu → Version history to name and save a checkpoint. Open copy creates an independent local board. Duplicate board copies the current state directly. Checkpoints remain on the current device, including when created from a shared room. Clearing site data also removes them. Keep exported backups. Close older Pinraft tabs during the first upgrade to allow IndexedDB to add its version stores.
+
+### Comments
+
+Press C and click to place a discussion, or choose Comments → Add comment. Enter posts, Shift+Enter adds a line. Open resolved threads from the Comments menu to reopen them. Comments are anonymous and pinned to page coordinates. They are visible to everyone with the editable file or room link, including after resolution. Presentation and PNG/SVG output omit discussions. Update both editor and server to alpha.9 or newer before using comments.

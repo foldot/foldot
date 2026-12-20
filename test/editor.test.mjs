@@ -377,3 +377,53 @@ test('opening a v3 device database preserves existing board and metadata', async
   await button(p, 'Save version').click();
   await p.getByText('Migrated').waitFor();
 });
+test('pin a question, sync a reply, resolve, reopen and export', { skip: !process.env.SYNC }, async (t) => {
+  const page = await fixture(t),
+    local = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await button(local, 'Share').click();
+  const url = await local.getByLabel('Edit link').inputValue();
+  const a = await page(url),
+    b = await page(url);
+  for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+  await a.keyboard.press('c');
+  await a.mouse.click(440, 250);
+  await a.getByLabel('Comment', { exact: true }).fill('Move the lake?');
+  await button(a, 'Post').click();
+  await button(b, 'Open comment 1').click();
+  await b.getByLabel('Reply').fill('Keep it here.');
+  await b.getByLabel('Reply').press('Enter');
+  await a.getByText('Keep it here.').waitFor();
+  if (process.env.SHOTS) await a.screenshot({ path: join(process.env.SHOTS, 'thread.png') });
+  await button(a, 'Resolve').click();
+  await button(b, 'Open comment 1').waitFor({ state: 'hidden' });
+  await b.reload();
+  await b.getByText('Live', { exact: true }).waitFor();
+  await button(b, 'Comments').click();
+  await button(b, 'Show resolved').click();
+  await b.getByText('Move the lake?').click();
+  await button(b, 'Reopen').click();
+  await button(a, 'Open comment 1').waitFor();
+  await button(a, 'Close comments').click();
+  await download(a, 'Export SVG', join(dir, 'board.svg'));
+  assert.ok(!readFileSync(join(dir, 'board.svg'), 'utf8').includes('Move the lake?'));
+  await download(a, 'Editable HTML', join(dir, 'board.html'));
+  const q = await page(pathToFileURL(join(dir, 'board.html')).href, { offline: true });
+  await button(q, 'Open comment 1').click();
+  await q.getByText('Keep it here.').waitFor();
+});
+test('mobile comment placement preserves the viewport', async (t) => {
+  const page = await fixture(t),
+    p = await page(app, { viewport: { width: 390, height: 844 }, hasTouch: true });
+  const view = () => p.locator('.pr-world').evaluate((el) => el.style.transform);
+  const before = await view();
+  await button(p, 'Comments').tap();
+  await button(p, 'Add comment').tap();
+  await p.touchscreen.tap(140, 350);
+  await p.getByLabel('Comment', { exact: true }).fill('Mobile feedback');
+  await button(p, 'Post').tap();
+  await p.getByText('Mobile feedback').waitFor();
+  assert.equal(await view(), before);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'mobile-thread.png') });
+});
