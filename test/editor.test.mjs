@@ -578,7 +578,19 @@ test('editable template previews, independent boards and offline file mode', asy
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery.png') });
   await button(p, 'Decision flow').click();
   await p.waitForURL(/#local=/);
-  await p.locator('[data-wire]').first().waitFor();
+  await p.locator('[data-wire]').first().waitFor({ state: 'attached' });
+  const visibleEdges = p.locator('.pr-wires path[marker-end]');
+  assert.equal(await visibleEdges.count(), 4);
+  assert.ok(
+    await visibleEdges.evaluateAll((paths) =>
+      paths.every(
+        (el) =>
+          el.getTotalLength() > 0 &&
+          getComputedStyle(el).stroke !== 'none' &&
+          getComputedStyle(el).visibility === 'visible',
+      ),
+    ),
+  );
   assert.equal(await p.locator('[data-wire]').count(), 4);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'flow.png') });
   await gallery(p);

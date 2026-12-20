@@ -104,6 +104,9 @@ export function Templates({ create, close }: { create: (doc: DocumentData) => vo
   const [cards] = useState(() =>
     templates.map((t) => {
       const doc = t.build();
+      doc.shapes.forEach((item, z) => {
+        item.z = z;
+      });
       const { svg } = vector(projectScene(doc.shapes));
       return { ...t, doc, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
     }),
