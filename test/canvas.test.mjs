@@ -963,3 +963,43 @@ test('subtract front preserves a transparent hole, undo and reload', async (t) =
   await p.reload();
   assert.equal(await result.getAttribute('fill-rule'), 'evenodd');
 });
+test(
+  'pressure pen, a tap and translucent marker remain editable after reload',
+  { skip: engine !== chromium },
+  async (t) => {
+    const p = await fresh(t);
+    await btn(p, 'Pen (P)').click();
+    await btn(p, 'Pressure brush').click();
+    const session = await p.context().newCDPSession(p);
+    const draw = (type, x, y, force) =>
+      session.send('Input.dispatchMouseEvent', {
+        type,
+        pointerType: 'pen',
+        x,
+        y,
+        force,
+        button: 'left',
+        buttons: type === 'mouseReleased' ? 0 : 1,
+        clickCount: 1,
+      });
+    await draw('mousePressed', 250, 330, 0.1);
+    for (let i = 1; i <= 50; i++) await draw('mouseMoved', 250 + i * 15, 330 + Math.sin(i / 6) * 55, i / 50);
+    await draw('mouseReleased', 1000, 380, 0);
+    const ink = p.locator('.pr-path').first().locator('path').last();
+    assert.equal(await ink.getAttribute('fill'), '#1e1e1e');
+    const path = await ink.getAttribute('d');
+    assert.match(path, /Z$/);
+    await p.mouse.click(485, 490);
+    assert.equal(await p.locator('.pr-path').count(), 2);
+    await btn(p, 'Pen (P)').click();
+    await btn(p, 'Highlighter').click();
+    await drag(p, 290, 470, 1050, 466);
+    const marker = p.locator('.pr-path').last();
+    assert.equal(await marker.evaluate((el) => el.style.opacity), '0.38');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/pressure.png' });
+    await p.getByText('Saved', { exact: true }).waitFor();
+    await p.reload();
+    assert.equal(await ink.getAttribute('d'), path);
+    assert.equal(await p.locator('.pr-path').count(), 3);
+  },
+);

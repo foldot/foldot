@@ -195,3 +195,5 @@ Use More tools → Timer to start a countdown of up to two hours. In a shared ro
 ### Voting
 
 Share a board containing 2–200 notes, then open More tools → Voting. Set a choice limit, vote once per note and select a note again to remove that vote. Closing the round reveals totals. Choose Insert results table to keep an editable copy. This is informal, session-based voting. It does not verify identities. Every room editor can end the round. The final participant leaving clears unsaved results.
+
+The Pen palette includes freehand, pressure brush, highlighter and vector pen. A tap creates a dot. The pressure brush reads stylus pressure when available and uses full pressure for a mouse. The result is an editable filled outline. Chromium tests simulate pressure and pinch input. These checks do not replace physical stylus testing.
