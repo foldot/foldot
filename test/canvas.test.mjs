@@ -394,3 +394,71 @@ test('duplicate offsets the note by 10 px and undo selects its source', async (t
   await p.keyboard.press('Control+Shift+z');
   assert.deepEqual(await geom(p.locator('.pr-note.pr-picked')), [304, 264, 192, 192]);
 });
+test('drag an arrow across its origin and reshape a pen stroke', async (t) => {
+  const p = await fresh(t);
+  await p.keyboard.press('a');
+  await drag(p, 360, 270, 600, 400);
+  await p.keyboard.press('Escape');
+  await p.mouse.click(480, 335);
+  const endpoint = p.locator('.pr-arrow [data-vertex="1"]');
+  const box = await endpoint.boundingBox();
+  const arrow = p.locator('.pr-arrow path').first();
+  const path = await arrow.getAttribute('d');
+  await drag(p, box.x + box.width / 2, box.y + box.height / 2, 240, 460);
+  const changed = await arrow.getAttribute('d');
+  assert.notEqual(changed, path);
+  await btn(p, 'Undo').click();
+  assert.equal(await arrow.getAttribute('d'), path);
+  await btn(p, 'Redo').click();
+  assert.equal(await arrow.getAttribute('d'), changed);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('p');
+  await drag(p, 480, 310, 1020, 590);
+  await p.keyboard.press('Escape');
+  await p.mouse.dblclick(750, 450);
+  const handles = p.locator('.pr-path [data-vertex]:not([data-split])');
+  await handles.first().waitFor();
+  const count = await handles.count();
+  const split = p.locator('.pr-path [data-split]').nth(3);
+  const b = await split.boundingBox();
+  await drag(p, b.x + b.width / 2, b.y + b.height / 2, 690, 560);
+  assert.equal(await handles.count(), count + 1);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/vertices.png' });
+  await handles.nth(4).click({ modifiers: ['Alt'] });
+  assert.equal(await handles.count(), count);
+  await btn(p, 'Undo').click();
+  const points = await p.locator('.pr-path polyline').getAttribute('points');
+  assert.equal(points.split(' ').length, count + 1);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  assert.equal(await p.locator('.pr-path polyline').getAttribute('points'), points);
+});
+test('rebind both ends of a connector and undo in single steps', async (t) => {
+  const p = await fresh(t);
+  for (const [x, y, label] of [
+    [310, 300, 'From'],
+    [900, 300, 'To'],
+    [600, 600, 'Other'],
+  ])
+    await memo(p, x, y, label);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('l');
+  await p.mouse.click(310, 300);
+  await p.mouse.click(900, 300);
+  const wire = p.locator('.pr-wires path[marker-end]');
+  const path = () => wire.getAttribute('d');
+  const original = await path();
+  const rewire = async (side, x, y) => {
+    const b = await p.locator('[data-anchor="' + side + '"]').boundingBox();
+    await drag(p, b.x + b.width / 2, b.y + b.height / 2, x, y);
+  };
+  await rewire('end', 600, 600);
+  const second = await path();
+  assert.notEqual(second, original);
+  await rewire('start', 900, 300);
+  assert.notEqual(await path(), second);
+  await btn(p, 'Undo').click();
+  assert.equal(await path(), second);
+  await btn(p, 'Undo').click();
+  assert.equal(await path(), original);
+});
