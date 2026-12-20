@@ -191,3 +191,7 @@ Double-click a photo and choose a crop ratio. Original, square, landscape, portr
 Select two or more unlinked, unlabeled shapes in a free layout and choose Combine shapes. Union, Subtract front, Intersect and Exclude overlap create one compound object. Curves become polygon outlines. An empty result leaves the input intact. Undo restores original shapes.
 
 Use More tools → Timer to start a countdown of up to two hours. In a shared room any editor can pause, extend, resume or stop it. Timers are transient and clear when the last subscriber disconnects. They never enter exports. Use a matching server before enabling room timing.
+
+### Voting
+
+Share a board containing 2–200 notes, then open More tools → Voting. Set a choice limit, vote once per note and select a note again to remove that vote. Closing the round reveals totals. Choose Insert results table to keep an editable copy. This is informal, session-based voting. It does not verify identities. Every room editor can end the round. The final participant leaving clears unsaved results.

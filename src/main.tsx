@@ -9,6 +9,7 @@ import {
   type EditorHandle,
   Presence,
   WorkshopTimer,
+  Voting,
   Board,
   Pinraft,
   connect,
@@ -48,6 +49,17 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   const [browse, showBoards] = useState(false);
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
+  const [votes] = useState(() => {
+    if (!room) return;
+    try {
+      const key = 'pinraft-participant';
+      const id = sessionStorage.getItem(key) ?? crypto.randomUUID();
+      sessionStorage.setItem(key, id);
+      return new Voting(id);
+    } catch {
+      return new Voting();
+    }
+  });
   const [timer] = useState(() => new WorkshopTimer(!!room));
   const [presence] = useState(() => (room ? new Presence() : undefined));
   const [board, open] = useState(original),
@@ -82,7 +94,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     if (!room) return;
     const url = new URL('/sync', location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    return connect(board, url.href, room, state, presence, timer);
+    return connect(board, url.href, room, state, { presence, timer, votes });
   }, [board]);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
@@ -194,6 +206,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         }
         presence={presence}
         workshop={timer}
+        votes={votes}
         exporters={[pdfExport]}
         onExportHTML={saveHTML}
         start={

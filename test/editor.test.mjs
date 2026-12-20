@@ -1482,3 +1482,49 @@ test('local timer expires and is absent from the exported document', async (t) =
   await p.getByText('Saved', { exact: true }).waitFor();
   assert.equal(await button(p, 'Open timer').count(), 0);
 });
+test(
+  'vote on sticky notes privately, reconnect, reveal totals and insert a results table',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Board menu').click();
+    await button(p, 'Templates').click();
+    await button(p, 'Team retrospective').click();
+    await content(p, 'Small pull requests').waitFor();
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const q of [a, b]) await q.getByText('Live', { exact: true }).waitFor();
+    await button(a, 'More tools').click();
+    await button(a, 'Voting').click();
+    await a.getByLabel('Votes per participant').fill('1');
+    await button(a, 'Start voting').click();
+    await button(a, 'Small pull requests').click();
+    await a.getByText('0 votes remaining').waitFor();
+    assert.ok(await button(a, 'Weekly user calls').isDisabled());
+    await button(a, 'Small pull requests').click();
+    await button(a, 'Weekly user calls').click();
+    await button(b, 'Vote on notes').click();
+    assert.equal(await button(b, 'Weekly user calls').getAttribute('aria-pressed'), 'false');
+    assert.equal(await b.locator('.pr-vote-row').count(), 0);
+    await button(b, 'Weekly user calls').click();
+    await b.getByText('0 votes remaining').waitFor();
+    await b.reload();
+    await button(b, 'Vote on notes').click();
+    assert.equal(await button(b, 'Weekly user calls').getAttribute('aria-pressed'), 'true');
+    await button(a, 'End voting').click();
+    const first = b.locator('.pr-vote-row').first();
+    await first.getByText('Weekly user calls').waitFor();
+    assert.equal(await first.locator('b').innerText(), '2');
+    if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'votes.png') });
+    await button(b, 'Insert results table').click();
+    await a.locator('.pr-table').waitFor();
+    assert.equal(await a.locator('.pr-cells span').nth(3).innerText(), '2');
+    await button(a, 'Clear results for everyone').click();
+    await button(b, 'Voting results').waitFor({ state: 'hidden' });
+    await button(b, 'Undo').click();
+    await a.locator('.pr-table').waitFor({ state: 'hidden' });
+  },
+);
