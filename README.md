@@ -133,3 +133,7 @@ Local tabs on the same browser origin receive committed changes and merge stale 
 In a shared editing room, right-click an object and choose **Link to selection**. It opens at the selected object on the correct page. This grants **editing rights to the entire room**. For viewing only, use the separate View link.
 
 For browser compatibility checks, install Playwright's Firefox and WebKit builds and run `COMPAT=1 node --test test/compat.test.mjs` against the running app. This covers editing, local persistence, playback and opening an exported file without HTTP requests. Chromium runs the full suite.
+
+### Auto layout
+
+Select a frame and open Properties. Choose horizontal, vertical or grid layout. Set spacing and padding, distribute along the main axis and align or stretch on the cross axis. **Fit content** resizes the frame once. Drag a child into another layout slot to change its order. Hidden children do not take up space. Free layout restores original child coordinates.

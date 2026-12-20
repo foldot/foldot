@@ -775,3 +775,43 @@ test('object edit links open the selected object on its own page', { skip: !proc
   await button(a, 'Get view link').click();
   assert.ok(!(await a.getByLabel('View link', { exact: true }).inputValue()).includes('&object='));
 });
+test('layout inspector distributes and fits children with reversible bounds', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const frame = p.locator('.pr-frame').first();
+  await frame.click({ position: { x: 6, y: 12 } });
+  await button(p, 'Properties').click();
+  await p.getByLabel('Layout direction').selectOption('vertical');
+  await p.getByLabel('Distribution').selectOption('between');
+  await p.getByLabel('Cross axis').selectOption('stretch');
+  const el = p.locator('.pr-stage .pr-button').first();
+  assert.equal(await el.evaluate((el) => el.style.width), '288px');
+  const width = await frame.evaluate((el) => el.style.width);
+  await button(p, 'Fit content').click();
+  assert.notEqual(await frame.evaluate((el) => el.style.width), width);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'layout.png') });
+  await button(p, 'Undo').click();
+  assert.equal(await frame.evaluate((el) => el.style.width), width);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  assert.equal(await el.evaluate((el) => el.style.width), '288px');
+});
+test('drag between vertical layout slots changes order and supports undo', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const frame = p.locator('.pr-frame').first();
+  await frame.click({ position: { x: 6, y: 12 } });
+  await p.getByLabel('Frame layout').selectOption('vertical');
+  await p.keyboard.press('Escape');
+  const title = content(p, 'Lake Solana').locator('..');
+  const photo = p.locator('.pr-image').first();
+  const before = await title.boundingBox(),
+    first = await photo.boundingBox();
+  await p.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(first.x + first.width / 2, first.y + first.height / 2, { steps: 10 });
+  await p.mouse.up();
+  assert.ok((await title.boundingBox()).y < (await photo.boundingBox()).y);
+  await button(p, 'Undo').click();
+  assert.equal((await title.boundingBox()).y, before.y);
+});
