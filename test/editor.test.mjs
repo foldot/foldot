@@ -207,3 +207,84 @@ test('properties, instance overrides, hidden layer and normalized export', async
   const graph = JSON.parse(readFileSync(join(dir, 'board.pinraft')));
   assert.equal(graph.relations.filter((r) => r.kind === 'instanceOf').length, 1);
 });
+test('crop a photo, cancel, undo, render and reopen offline', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await button(p, 'Board menu').click();
+  await p.getByText('New board', { exact: true }).click();
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  const src = await p.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 400;
+    c.height = 240;
+    const g = c.getContext('2d');
+    g.fillStyle = 'red';
+    g.fillRect(0, 0, 200, 240);
+    g.fillStyle = 'blue';
+    g.fillRect(200, 0, 200, 240);
+    return c.toDataURL();
+  });
+  await p
+    .locator('input[accept^="image/"]')
+    .setInputFiles({
+      name: 'colors.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(src.split(',')[1], 'base64'),
+    });
+  const photo = p.locator('.pr-image');
+  await photo.click();
+  await button(p, 'Crop image').click();
+  await p.getByLabel('Crop zoom').fill('2');
+  const box = await p.locator('.pr-crop-window').boundingBox();
+  await p.mouse.move(box.x + box.width * 0.8, box.y + 80);
+  await p.mouse.down();
+  await p.mouse.move(box.x + 10, box.y + 80, { steps: 8 });
+  await p.mouse.up();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'crop.png') });
+  await button(p, 'Apply').click();
+  const zoom = (q) => q.locator('.pr-image img').evaluate((el) => el.style.width);
+  assert.equal(await zoom(p), '200%');
+  await button(p, 'Undo').click();
+  assert.equal(await zoom(p), '100%');
+  await button(p, 'Redo').click();
+  await photo.dblclick();
+  await button(p, 'Reset').click();
+  await p.keyboard.press('Escape');
+  assert.equal(await zoom(p), '200%');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  assert.equal(await zoom(p), '200%');
+  await download(p, 'Export PNG', join(dir, 'out.png'));
+  const pixel = await p.evaluate(
+    async (data) => {
+      const i = new Image();
+      i.src = data;
+      await i.decode();
+      const c = document.createElement('canvas');
+      c.width = i.width;
+      c.height = i.height;
+      const g = c.getContext('2d');
+      g.drawImage(i, 0, 0);
+      return [...g.getImageData(i.width * 0.35, i.height * 0.5, 1, 1).data];
+    },
+    'data:image/png;base64,' + readFileSync(join(dir, 'out.png')).toString('base64'),
+  );
+  assert.deepEqual(pixel, [0, 0, 255, 255]);
+  await download(p, 'Editable HTML', join(dir, 'offline.html'));
+  const q = await page(pathToFileURL(join(dir, 'offline.html')).href, { offline: true });
+  assert.equal(await zoom(q), '200%');
+  assert.equal(await q.locator('.pr-image img').getAttribute('src'), src);
+  if (process.env.SYNC) {
+    await button(p, 'Share').click();
+    const a = await page(await p.getByLabel('Edit link').inputValue());
+    const b = await page(a.url());
+    for (const peer of [a, b]) await peer.getByText('Live', { exact: true }).waitFor();
+    await a.locator('.pr-image').dblclick();
+    await button(a, 'Reset').click();
+    await button(a, 'Apply').click();
+    await b.waitForFunction(() => document.querySelector('.pr-image img')?.style.width === '100%');
+  }
+});
