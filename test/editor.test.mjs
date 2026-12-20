@@ -514,11 +514,14 @@ test(
     await field.press('Enter');
     const rich = (p) => p.locator('.pr-stage span').getByText('Lake', { exact: true });
     await rich(b).waitFor();
+    await b.locator('.pr-stage span[style*="text-decoration: underline"]').waitFor();
     const styles = (el) => [el.style.fontStyle, el.style.textDecoration];
     assert.deepEqual(await rich(b).evaluate(styles), ['italic', 'underline']);
     await button(a, 'Undo').click();
     await b.waitForFunction(() => !document.querySelector('.pr-stage [style*="text-decoration: underline"]'));
     await button(a, 'Redo').click();
+    await b.locator('.pr-stage span[style*="text-decoration: underline"]').waitFor();
+    assert.deepEqual(await rich(b).evaluate(styles), ['italic', 'underline']);
     await a.keyboard.press('Escape');
     if (process.env.SHOTS) await a.screenshot({ path: join(process.env.SHOTS, 'formatted.png') });
     await download(a, 'Export SVG', join(dir, 'rich.svg'));
