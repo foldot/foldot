@@ -17,6 +17,7 @@ const licenses =
     .map((p) => p + '\n' + readFileSync('node_modules/' + p + '/LICENSE', 'utf8'))
     .join('\n') +
   [
+    'svgpath/LICENSE',
     'pdf-lib/LICENSE.md',
     '@pdf-lib/standard-fonts/LICENSE.md',
     '@pdf-lib/upng/LICENSE',

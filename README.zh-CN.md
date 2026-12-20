@@ -88,3 +88,5 @@ docker compose up -d --build --wait
 多人编辑时，如果一人删除了页面，另一人离线新增的内容会显示在 Recovered page。被同时删除的目标所对应的连线和回复不会阻止保存。撤销删除可以恢复关联。导出的 HTML 和 JSON 只保留当前内容。
 
 只读链接也可以点 Present 演示原型。Show hotspots 标出可点击区域，Tab 和 Enter 打开链接，Backspace 返回上一访问位置，方向键按画框顺序切换，Home 和 End 跳到首尾，Esc 退出。
+
+可从 Image 选择简单 SVG，也可以拖入文件或粘贴 SVG 源码。基础形状和路径会转换为可编辑对象。建议使用纯色图形，文件小于 1 MB、对象少于 2,000 个。复杂效果、文字、CSS 样式和带填充的复合路径暂不支持。完整往返请使用 .pinraft 文件。

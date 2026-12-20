@@ -151,3 +151,7 @@ Press J to start. Click for corners or drag for smooth Bézier anchors. Click th
 Offline edits to a page deleted by another editor can appear under **Recovered page**. Wires and replies whose targets were concurrently removed stay out of the current board. Undo of the deletion can restore their targets and relationships. Editable JSON and HTML carry only current content.
 
 Click **Present** on a view link to explore frame prototypes without editing. Show hotspots reveals clickable destinations. Tab and Enter follow a link, Backspace retraces visited screens, arrows move in reading order, Home and End jump to the first and last frames, and Esc exits.
+
+### SVG input
+
+Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes become editable objects in a single undo step. Use solid-color paths, rectangles, circles, ellipses, polygons, polylines and lines. Keep files under 1 MB and under 2,000 objects. Composite effects, text, CSS-based styling and filled compound paths are unsupported. The importer approximates stroke and transform details. SVG export is for viewing. Use .pinraft for round trips.

@@ -805,3 +805,36 @@ test('vector pen draws closed curves, adjusts a handle and retains shape on undo
   await p.keyboard.press('Escape');
   assert.equal(await p.locator('.pr-path').count(), 1);
 });
+test('SVG import creates native editable objects and rejects unsupported artwork atomically', async (t) => {
+  const p = await fresh(t);
+  const upload = async (text) =>
+    p
+      .locator('input[accept^="image/"]')
+      .setInputFiles({ name: 'shapes.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(text) });
+  await upload(
+    '<svg xmlns="http://www.w3.org/2000/svg"><rect width="120" height="160" fill="#bde2ff" rx="24"/><circle cx="240" cy="80" r="75" fill="#fcba87"/><g transform="translate(340 0)"><path fill="#078675" d="M0 150 Q100 -90 200 150Z"/></g></svg>',
+  );
+  await p.locator('.pr-path').waitFor();
+  assert.equal(await p.locator('.pr-item').count(), 3);
+  assert.equal(await p.locator('.pr-path path').last().getAttribute('stroke'), 'none');
+  assert.match(await p.locator('.pr-path path').last().getAttribute('d'), / C /);
+  await btn(p, 'Undo').click();
+  assert.equal(await p.locator('.pr-item').count(), 0);
+  await btn(p, 'Redo').click();
+  await p.keyboard.press('Escape');
+  await p.locator('.pr-rect').dblclick();
+  await p.getByLabel('Edit content').fill('Editable');
+  await p.keyboard.press('Enter');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await p.locator('.pr-stage').getByText('Editable').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/svg.png' });
+  await upload('<svg><rect width="40" height="30"/><text>Unsupported</text></svg>');
+  await p.getByText(/Unable to import SVG/).waitFor();
+  assert.equal(await p.locator('.pr-item').count(), 3);
+  await upload(
+    '<svg xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="#222222" d="M0 0L30 30M30 0L0 30"/></svg>',
+  );
+  await p.locator('.pr-path').nth(2).waitFor();
+  assert.equal(await p.locator('.pr-item').count(), 5);
+});
