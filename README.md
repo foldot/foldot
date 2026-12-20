@@ -6,6 +6,14 @@ Sketch a flow, link the screens and send someone a single HTML file they can pla
 
 ![Three editable frames from the Alpine Club trip planner connected on the Pinraft canvas](docs/board.png)
 
+## Open a board without installing anything
+
+[Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
+
+Open the **Pinraft** menu for a blank board or choose **Templates**. The gallery includes a retrospective, project board, branching flow and clickable trip prototype. All shapes, cards and connectors are editable.
+
+![Four board templates with editable cards and connectors](docs/templates.png)
+
 ## Try it locally
 
 With Node.js 22.18+ or 24, run the following in this checkout.
@@ -98,10 +106,14 @@ Press C and click to place a discussion, or choose Comments → Add comment. Ent
 
 Select a frame or objects for Selection SVG or Selection PNG. Export PDF uses one flattened image per visible frame in reading order, excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.
 
+### Working with tables
+
 Select a table and use **Focus table** to work on a larger grid. Filter all columns or just one, sort, rename columns, wrap text, edit cells and manage rows and columns. Sorting and filtering affect your view only. CSV always includes the entire table in stored order. The undo and redo buttons apply to the board history.
 
 ### Inline formatting
 
 Select part of a label, note or text block while editing. Use the formatting buttons or Ctrl/Cmd+B, I or U. The input edits plain text and the canvas renders styles after editing. Formatting commits the current draft. For concurrent edits the editor combines separate replacements where possible. When drafts overlap, copy the local recovery text before dismissing it. Use editor and server alpha.12 or newer together.
+
+### Diagram connectors
 
 Press L, then click a source and a destination to draw a connector. Repeat from the same source to branch. Select a wire to change its route, label or direction, drag either endpoint, or delete it. Selecting a button as the source sets its prototype destination. Existing single links remain supported. Upgrade the editor and service together before drawing branches.

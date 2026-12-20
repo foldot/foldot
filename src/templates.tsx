@@ -1,0 +1,142 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { shape, wire, projectScene, vector, type Shape, type DocumentData } from '@pinraft/react';
+import { demo } from './demo';
+
+function columns(retro: boolean): DocumentData {
+  const shapes: Shape[] = [];
+  const data = retro
+    ? [
+        ['Keep', 'What worked?', 'Small pull requests', 'Weekly user calls', '#dff5e5', '#a6e5c0'],
+        ['Change', 'Where did we struggle?', 'Unclear handoffs', 'Long review queues', '#ffeddf', '#ffbf92'],
+        ['Try', 'What should we test?', 'Pair on first drafts', 'Plan a demo day', '#e9e6ff', '#c8bcff'],
+      ]
+    : [
+        ['Backlog', '02     /     NEXT', 'Map the first visit', 'Write test scenarios', '#eff1f5', '#ffffff'],
+        [
+          'In progress',
+          '02     /     NOW',
+          'Build the prototype',
+          'Test mobile layout',
+          '#e2efff',
+          '#ffffff',
+        ],
+        ['Done', '02     /     SHIPPED', 'Interview readers', 'Agree on scope', '#dbf4ea', '#ffffff'],
+      ];
+  data.forEach(([title, subtitle, a, b, fill, card], i) => {
+    const frame = shape('frame', i * 370, 0, {
+      width: 344,
+      height: 510,
+      text: '0' + (i + 1),
+      fill,
+      radius: 18,
+    });
+    shapes.push(frame);
+    const add = (item: Shape) => shapes.push({ ...item, parent: frame.id, z: shapes.length });
+    add(shape('text', 24, 28, { text: title, size: 32, width: 296, height: 44, bold: true, align: 'left' }));
+    add(
+      shape('text', 24, 78, {
+        text: subtitle,
+        size: 16,
+        width: 296,
+        height: 26,
+        align: 'left',
+        ink: '#475469',
+      }),
+    );
+    [a, b].forEach((text, n) => {
+      add(
+        shape(retro ? 'note' : 'rect', 24, 135 + n * 180, {
+          width: 296,
+          height: 154,
+          size: 20,
+          text,
+          fill: card,
+          radius: retro ? 2 : 12,
+          angle: retro ? (n ? -0.03 : 0.025) : 0,
+        }),
+      );
+    });
+  });
+  return { version: 1, title: retro ? 'Team retrospective' : 'Project board', shapes };
+}
+function flow(): DocumentData {
+  const shapes: Shape[] = [];
+  const step = (
+    x: number,
+    y: number,
+    text: string,
+    fill: string,
+    kind: 'rect' | 'diamond' | 'ellipse' = 'rect',
+  ) => {
+    const item = shape(kind, x, y, {
+      text,
+      fill,
+      width: 200,
+      height: kind === 'diamond' ? 160 : 94,
+      size: 18,
+      bold: true,
+      radius: 18,
+    });
+    shapes.push(item);
+    return item;
+  };
+  const start = step(0, 180, 'New request', '#d8f2eb', 'ellipse');
+  const review = step(306, 180, 'Review brief', '#e2edff');
+  const gate = step(610, 147, 'Ready?', '#ffebaa', 'diamond');
+  const ready = step(972, 34, 'Schedule work', '#c4efce');
+  const revise = step(972, 330, 'Ask for details', '#ffdbcd');
+  shapes.push(
+    wire(start, review),
+    wire(review, gate),
+    { ...wire(gate, ready, 'elbow'), text: 'Yes' },
+    { ...wire(gate, revise, 'elbow'), text: 'No' },
+  );
+  return { version: 1, title: 'Decision flow', shapes };
+}
+const templates = [
+  { label: 'Team retrospective', description: 'Keep, change and try', build: () => columns(true) },
+  { label: 'Project board', description: 'Plan the next release', build: () => columns(false) },
+  { label: 'Decision flow', description: 'Map a branching process', build: flow },
+  { label: 'Trip prototype', description: 'Connect and present three screens', build: demo },
+];
+export function Templates({ create, close }: { create: (doc: DocumentData) => void; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [cards] = useState(() =>
+    templates.map((t) => {
+      const doc = t.build();
+      const { svg } = vector(projectScene(doc.shapes));
+      return { ...t, doc, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
+    }),
+  );
+  useLayoutEffect(() => {
+    const d = dialog.current!;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog className="templates" aria-label="Templates" ref={dialog} onCancel={close}>
+      <header>
+        <h2>Start with a template</h2>
+        <button aria-label="Close templates" onClick={close}>
+          ×
+        </button>
+      </header>
+      <div>
+        {cards.map(({ label, description, doc, src }) => (
+          <button
+            key={label}
+            aria-label={label}
+            onClick={() => {
+              close();
+              create(doc);
+            }}
+          >
+            <img src={src} alt="" />
+            <strong>{label}</strong>
+            <span>{description}</span>
+          </button>
+        ))}
+      </div>
+    </dialog>
+  );
+}

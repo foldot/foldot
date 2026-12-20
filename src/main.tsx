@@ -1,3 +1,4 @@
+import { Templates } from './templates';
 import { pdfExport } from './pdf';
 import { Versions } from './versions';
 import { useEffect, useRef, useState } from 'react';
@@ -28,6 +29,7 @@ function saveHTML(data: DocumentData) {
   download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
 }
 function App({ original, db }: { original: Board; db?: IDBDatabase }) {
+  const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
   const [presence] = useState(() => (room ? new Presence() : undefined));
   const [board, open] = useState(original),
@@ -195,6 +197,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
       {versions && db && (
         <Versions boardId={id} db={db} board={board} close={() => showVersions(false)} restore={create} />
       )}
+      {templates && <Templates create={create} close={() => showTemplates(false)} />}
       {menu && (
         <>
           <div className="dismiss" onClick={() => toggle(false)} />
@@ -216,7 +219,14 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
                 </button>
               </>
             )}
-            <button onClick={() => create(demo())}>Try the trip template</button>
+            <button
+              onClick={() => {
+                toggle(false);
+                showTemplates(true);
+              }}
+            >
+              Templates
+            </button>
             {list.length > 0 && (
               <>
                 <small>On this device</small>

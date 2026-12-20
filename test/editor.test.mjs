@@ -566,3 +566,31 @@ test(
     await content(b, 'Remote rewrite').waitFor();
   },
 );
+test('editable template previews, independent boards and offline file mode', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const gallery = async (q) => {
+    await button(q, 'Board menu').click();
+    await button(q, 'Templates').click();
+    await q.locator('.templates img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+  };
+  await gallery(p);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery.png') });
+  await button(p, 'Decision flow').click();
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire]').first().waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'flow.png') });
+  await gallery(p);
+  await button(p, 'Team retrospective').click();
+  await content(p, 'Small pull requests').waitFor();
+  await edit(p, 'Small pull requests', 'Short feedback loops');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await content(p, 'Short feedback loops').waitFor();
+  const q = await page(pathToFileURL(join(process.cwd(), 'dist/index.html')).href, { offline: true });
+  await gallery(q);
+  q.once('dialog', (d) => d.accept());
+  await button(q, 'Project board').click();
+  await content(q, 'Map the first visit').waitFor();
+});
