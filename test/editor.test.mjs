@@ -946,3 +946,26 @@ test(
     await viewer.close();
   },
 );
+test('copy a nested linked object to another page as an independent object', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await p.locator('.pr-stage .pr-button').first().click();
+  const clip = await p.locator('.pr-root').evaluate((el) => {
+    const data = new DataTransfer();
+    el.dispatchEvent(new ClipboardEvent('copy', { bubbles: true, cancelable: true, clipboardData: data }));
+    return data.getData('application/x-pinraft');
+  });
+  assert.ok(clip);
+  await button(p, 'Pages').click();
+  await button(p, 'Add page').click();
+  await p.locator('.pr-root').evaluate((el, clip) => {
+    const data = new DataTransfer();
+    data.setData('application/x-pinraft', clip);
+    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+  }, clip);
+  await p.locator('.pr-stage .pr-button').waitFor();
+  assert.equal(await p.locator('.pr-item').count(), 1);
+  assert.equal(await p.locator('.pr-wires path[marker-end]').count(), 0);
+  await button(p, 'Undo').click();
+  assert.equal(await p.locator('.pr-item').count(), 0);
+});

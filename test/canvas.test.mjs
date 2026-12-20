@@ -838,3 +838,39 @@ test('SVG import creates native editable objects and rejects unsupported artwork
   await p.locator('.pr-path').nth(2).waitFor();
   assert.equal(await p.locator('.pr-item').count(), 5);
 });
+test('multi-image import is arranged and committed as one undo step', async (t) => {
+  const p = await fresh(t);
+  const data = await p.evaluate(() =>
+    ['#6e7cca', '#cf6346', '#4cb388', '#efa931'].map((color, i) => {
+      const c = document.createElement('canvas');
+      c.width = 240;
+      c.height = 160;
+      const g = c.getContext('2d');
+      g.fillStyle = color;
+      g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = 'white';
+      g.font = 'bold 44px sans-serif';
+      g.fillText(String(i + 1), 105, 96);
+      return c.toDataURL().split(',')[1];
+    }),
+  );
+  const files = data.map((base64, i) => ({
+    name: 'photo' + i + '.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(base64, 'base64'),
+  }));
+  const input = p.locator('input[accept^="image/"]');
+  await input.setInputFiles(files);
+  await p.locator('.pr-image').nth(3).waitFor();
+  const coords = await p
+    .locator('.pr-image')
+    .evaluateAll((items) => items.map((el) => [el.offsetLeft, el.offsetTop]));
+  assert.deepEqual(new Set(coords.map((c) => c[0])).size, 2);
+  assert.deepEqual(new Set(coords.map((c) => c[1])).size, 2);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/images.png' });
+  await btn(p, 'Undo').click();
+  assert.equal(await p.locator('.pr-image').count(), 0);
+  await input.setInputFiles([files[0], { ...files[1], buffer: Buffer.from('unreadable') }]);
+  await p.getByText('Unable to read image').waitFor();
+  assert.equal(await p.locator('.pr-image').count(), 0);
+});

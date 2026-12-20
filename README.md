@@ -159,3 +159,7 @@ Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes b
 ### Embed the editor
 
 For a React host, start with the [typed widget example](https://github.com/pinraft/pinraft-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
+
+### Moving artwork between boards
+
+Copy a selection to another page with internal links intact. An object copied without its frame is placed independently. Select or drop several images to place them in a grid with one undo step. Batches allow up to 50 files totaling 12 MB. The shared editor checks a trial snapshot before accepting an import. Leave room for future edits as the room limit includes history.

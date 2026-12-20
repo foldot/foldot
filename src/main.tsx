@@ -166,6 +166,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         key={id + generation}
         board={board}
         editorRef={editor}
+        maxImportSnapshotBytes={room ? 16 * 1024 * 1024 - 4096 : undefined}
         commands={
           room
             ? [
