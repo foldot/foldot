@@ -147,3 +147,5 @@ Use Layers to find objects by type, content, table cells or custom name. Collaps
 ### Vector pen
 
 Press J to start. Click for corners or drag for smooth Bézier anchors. Click the first point to close a path, Enter to finish an open path or Esc to cancel. Double-click an existing path to edit it. Drag a midpoint to add an anchor, Ctrl/⌘-click to toggle smoothing and Alt-click to remove. Shift-drag a control handle to mirror its opposite. Choose Properties to close or open a path or change its interior color. P remains the freehand pen.
+
+Offline edits to a page deleted by another editor can appear under **Recovered page**. Wires and replies whose targets were concurrently removed stay out of the current board. Undo of the deletion can restore their targets and relationships. Editable JSON and HTML carry only current content.

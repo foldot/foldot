@@ -853,3 +853,54 @@ test('layer ordering remains local to a frame and can be undone', async (t) => {
   await button(p, 'Undo').click();
   assert.deepEqual(await order(), before);
 });
+test(
+  'reconnect preserves offline page additions after another editor deletes that page',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url);
+    await a.getByText('Live', { exact: true }).waitFor();
+    await button(a, 'Pages').click();
+    await button(a, 'Add page').click();
+    await a.getByText('Live', { exact: true }).waitFor();
+    let socket,
+      hold = false;
+    const b = await page(url, {}, (p) =>
+      p.routeWebSocket('**/sync', (ws) => {
+        if (hold) {
+          ws.close({ code: 1012 });
+          return;
+        }
+        socket = ws;
+        ws.connectToServer();
+      }),
+    );
+    await b.getByText('Live', { exact: true }).waitFor();
+    await button(b, 'Pages').click();
+    await button(b, 'Page 2').click();
+    hold = true;
+    await socket.close({ code: 1012, reason: 'Temporary disconnect' });
+    await b.getByText('Offline', { exact: true }).waitFor();
+    await b.keyboard.press('t');
+    await b.mouse.click(390, 310);
+    await b.getByLabel('Edit content').fill('Keep offline notes');
+    await b.keyboard.press('Enter');
+    await button(a, 'Pages').click();
+    await button(a, 'Delete Page 2').click();
+    await button(a, 'Delete page').click();
+    await a.getByText('Live', { exact: true }).waitFor();
+    hold = false;
+    await b.getByText('Live', { exact: true }).waitFor({ timeout: 10000 });
+    await button(a, 'Pages').click();
+    await button(a, 'Recovered page').click();
+    await content(a, 'Keep offline notes').waitFor();
+    await a.reload();
+    await a.getByText('Live', { exact: true }).waitFor();
+    await button(a, 'Pages').click();
+    await button(a, 'Recovered page').click();
+    await content(a, 'Keep offline notes').waitFor();
+  },
+);
