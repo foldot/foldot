@@ -606,3 +606,41 @@ test('editable template previews, independent boards and offline file mode', asy
   await button(q, 'Project board').click();
   await content(q, 'Map the first visit').waitFor();
 });
+test('duplicate, reorder and delete pages without affecting original frame links', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Pages').click();
+  await button(p, 'Duplicate Page 1').click();
+  await edit(p, 'Lake Solana', 'New version');
+  await button(p, 'Pages').click();
+  await button(p, 'Move Page 1 copy up').click();
+  await button(p, 'Page 1').click();
+  await content(p, 'Lake Solana').waitFor();
+  await button(p, 'Pages').click();
+  await button(p, 'Delete Page 1 copy').click();
+  await button(p, 'Delete page').click();
+  assert.equal(await button(p, 'Page 1 copy').count(), 0);
+  await button(p, 'Undo').click();
+  if (!(await button(p, 'Page 1 copy').count())) await button(p, 'Pages').click();
+  await button(p, 'Page 1 copy').click();
+  await content(p, 'New version').waitFor();
+  await button(p, 'Present').click();
+  await p.locator('.pr-play .pr-button').click();
+  await p.locator('.pr-play').getByText('A day in the Alps').waitFor();
+});
+test('mobile page manager remains reachable and fits portrait widths', async (t) => {
+  const page = await fixture(t),
+    p = await page(app, { viewport: { width: 390, height: 844 }, hasTouch: true });
+  await button(p, 'More tools').tap();
+  await button(p, 'Manage pages').tap();
+  await button(p, 'Duplicate Page 1').tap();
+  await button(p, 'More tools').tap();
+  await button(p, 'Manage pages').tap();
+  await button(p, 'Move Page 1 copy up').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'pages.png') });
+  const box = await p.locator('.pr-pages').boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 390);
+  await button(p, 'Delete Page 1 copy').tap();
+  await button(p, 'Cancel').tap();
+  await button(p, 'Page 1 copy').waitFor();
+});

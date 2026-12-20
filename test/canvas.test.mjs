@@ -656,3 +656,36 @@ test('branch, reroute, reverse, duplicate and restore diagram connectors', async
   await btn(p, 'Delete connector').click();
   assert.equal(await wires.count(), 1);
 });
+test('scale and rotate a multi-selection with atomic undo', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 350, 360, 'Left note');
+  await memo(p, 680, 360, 'Right note');
+  await p.keyboard.press('Control+a');
+  const left = p.locator('.pr-note').getByText('Left note').locator('..');
+  const before = await geom(left);
+  const scale = await p.locator('[data-multi=se]').boundingBox();
+  const x = scale.x + scale.width / 2,
+    y = scale.y + scale.height / 2;
+  await drag(p, x, y, x + 135, y + 58);
+  const larger = await geom(left);
+  assert.ok(larger[2] > before[2] + 30);
+  assert.ok(Math.abs(larger[0] - before[0]) < 2);
+  const grip = await p.locator('[data-multi=turn]').boundingBox();
+  await drag(p, grip.x + grip.width / 2, grip.y + grip.height / 2, 850, 350);
+  assert.notDeepEqual(await geom(left), larger);
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await geom(left), larger);
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await geom(left), before);
+});
+test('resize a single edge without stretching both axes', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 410, 320, 'Resize');
+  const item = p.locator('.pr-note');
+  const before = await geom(item);
+  const r = await p.locator('[data-resize=e]').boundingBox();
+  await drag(p, r.x + 3, r.y + 3, r.x + 93, r.y + 53);
+  assert.deepEqual(await geom(item), [before[0], before[1], before[2] + 90, before[3]]);
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await geom(item), before);
+});

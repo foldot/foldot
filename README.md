@@ -117,3 +117,7 @@ Select part of a label, note or text block while editing. Use the formatting but
 ### Diagram connectors
 
 Press L, then click a source and a destination to draw a connector. Repeat from the same source to branch. Select a wire to change its route, label or direction, drag either endpoint, or delete it. Selecting a button as the source sets its prototype destination. Existing single links remain supported. Upgrade the editor and service together before drawing branches.
+
+### Pages and resizing
+
+Use Pages to rename, duplicate, reorder and remove pages. On narrow screens choose More tools → Manage pages. Duplicate pages get independent internal links and discussion threads. Select multiple unlocked siblings in a free layout, then drag a corner to scale or the round handle to rotate. Single objects also have edge handles for changing one dimension.
