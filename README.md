@@ -97,3 +97,5 @@ Press C and click to place a discussion, or choose Comments → Add comment. Ent
 ### Export for review
 
 Select a frame or objects for Selection SVG or Selection PNG. Export PDF uses one flattened image per visible frame in reading order, excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.
+
+Select a table and use **Focus table** to work on a larger grid. Filter all columns or just one, sort, rename columns, wrap text, edit cells and manage rows and columns. Sorting and filtering affect your view only. CSV always includes the entire table in stored order. The undo and redo buttons apply to the board history.
