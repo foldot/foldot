@@ -705,13 +705,11 @@ test('dense note overview supports hit testing and zoom restores actual text', a
     fill: ['#ffe394', '#97ddba', '#ffd2bc', '#a8cfff'][i % 4],
     ink: '#212134',
   }));
-  await p
-    .locator('input[accept*=".pinraft"]')
-    .setInputFiles({
-      name: 'dense.pinraft',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify({ title: 'Planning', version: 1, shapes })),
-    });
+  await p.locator('input[accept*=".pinraft"]').setInputFiles({
+    name: 'dense.pinraft',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ title: 'Planning', version: 1, shapes })),
+  });
   const layer = p.locator('[data-batch="900"]');
   await layer.waitFor();
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/dense.png' });
@@ -724,4 +722,37 @@ test('dense note overview supports hit testing and zoom restores actual text', a
   await layer.waitFor({ state: 'detached' });
   await p.locator('.pr-note').getByText('Idea 465', { exact: true }).waitFor();
   assert.ok((await p.locator('.pr-note').count()) < 100);
+});
+test('parametric geometry, constrained drawing and stroke patterns survive reload', async (t) => {
+  const p = await fresh(t);
+  for (const [i, label] of ['Triangle', 'Polygon', 'Chevron', 'Callout', 'Star'].entries()) {
+    await btn(p, 'Shapes and lines').click();
+    await btn(p, label).click();
+    await p.keyboard.down('Shift');
+    await drag(p, 160 + i * 190, 315, 310 + i * 190, 415);
+    await p.keyboard.up('Shift');
+  }
+  const star = p.locator('.pr-star');
+  assert.deepEqual((await geom(star)).slice(2), [150, 150]);
+  await btn(p, 'Properties').click();
+  const toolbar = await p.locator('.pr-options').boundingBox(),
+    panel = await p.locator('.pr-inspector').boundingBox();
+  assert.ok(
+    toolbar.x + toolbar.width <= panel.x ||
+      toolbar.y + toolbar.height <= panel.y ||
+      toolbar.y >= panel.y + panel.height,
+  );
+  const n = p.getByLabel('Vertex count');
+  await n.fill('7');
+  await n.press('Enter');
+  await p.getByLabel('Stroke pattern').selectOption('dashed');
+  await p.getByLabel('Stroke width').fill('4');
+  await p.getByLabel('Stroke width').press('Enter');
+  const outline = star.locator('polygon');
+  assert.equal((await outline.getAttribute('points')).split(' ').length, 14);
+  assert.equal(await outline.getAttribute('stroke-dasharray'), '16 12');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/shapes.png' });
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  assert.equal(await outline.getAttribute('stroke-dasharray'), '16 12');
 });
