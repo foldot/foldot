@@ -530,3 +530,26 @@ test('two editors change cells without clobbering neighbors', { skip: !process.e
   await q.locator('.pr-cells').getByText('First', { exact: true }).waitFor();
   await q.locator('.pr-cells').getByText('Right', { exact: true }).waitFor();
 });
+
+test('quick actions search, keyboard activation and dismissal', async (t) => {
+  const p = await fresh(t);
+  await p.mouse.click(480, 410);
+  await p.keyboard.press('Control+k');
+  const input = p.getByLabel('Find tools and actions');
+  await input.fill('no such action');
+  await p.getByText('No matching actions').waitFor();
+  await input.fill('rec');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/palette.png' });
+  await input.press('Enter');
+  await drag(p, 420, 320, 670, 470);
+  assert.equal(await p.locator('.pr-rect').count(), 1);
+  await p.keyboard.press('Control+k');
+  await input.fill('duplicate');
+  await input.press('Enter');
+  assert.equal(await p.locator('.pr-rect').count(), 2);
+  await p.keyboard.press('Control+k');
+  await input.press('Escape');
+  await input.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-rect').count(), 1);
+});

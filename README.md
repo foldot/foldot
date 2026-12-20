@@ -83,3 +83,5 @@ This version uses the SDK's pinraft.board/1 contract in editable JSON, offline H
 - Double-click a pen stroke to reshape it. Drag the small handles between points to insert a vertex and Alt-click a point to remove it. Drag the purple handles on linked objects to change either end.
 - Double-click a photo to crop it. Editable files and SVG retain the source image, including hidden pixels.
 - Double-click a cell to edit. Use Tab, Shift+Tab or Enter to move and Escape to cancel. Paste a spreadsheet block at the active cell. Select the table and press Enter for whole-grid editing. Tables created before alpha.6 retain whole-table collaboration semantics.
+
+Press **Ctrl+K** or **Cmd+K** to search available tools and actions. In shared boards, other editors on the current page appear as guest cursors. Anonymous pointer positions are relayed to the room while connected and excluded from board history and exports.

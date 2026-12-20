@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Board, Pinraft, connect, parseBoard, download, type DocumentData } from '@pinraft/react';
+import { Presence, Board, Pinraft, connect, parseBoard, download, type DocumentData } from '@pinraft/react';
 import '@pinraft/react/styles.css';
 import './web.css';
 import { demo } from './demo';
@@ -26,6 +26,7 @@ function saveHTML(data: DocumentData) {
   download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
 }
 function App({ original, db }: { original: Board; db?: IDBDatabase }) {
+  const [presence] = useState(() => (room ? new Presence() : undefined));
   const [board, open] = useState(original),
     [menu, toggle] = useState(false),
     [link, share] = useState(''),
@@ -71,7 +72,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
     if (!room) return;
     const url = new URL('/sync', location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    return connect(board, url.href, room, state);
+    return connect(board, url.href, room, state, presence);
   }, [board]);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
@@ -158,6 +159,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
       <Pinraft
         key={id + generation}
         board={board}
+        presence={presence}
         onExportHTML={saveHTML}
         start={
           <button className="brand" aria-label="Board menu" onClick={() => toggle(!menu)}>

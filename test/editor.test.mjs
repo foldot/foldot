@@ -227,13 +227,11 @@ test('crop a photo, cancel, undo, render and reopen offline', async (t) => {
     g.fillRect(200, 0, 200, 240);
     return c.toDataURL();
   });
-  await p
-    .locator('input[accept^="image/"]')
-    .setInputFiles({
-      name: 'colors.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from(src.split(',')[1], 'base64'),
-    });
+  await p.locator('input[accept^="image/"]').setInputFiles({
+    name: 'colors.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(src.split(',')[1], 'base64'),
+  });
   const photo = p.locator('.pr-image');
   await photo.click();
   await button(p, 'Crop image').click();
@@ -288,3 +286,32 @@ test('crop a photo, cancel, undo, render and reopen offline', async (t) => {
     await b.waitForFunction(() => document.querySelector('.pr-image img')?.style.width === '100%');
   }
 });
+test(
+  'live cursors respect page boundaries and clear on disconnect',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    await a.mouse.move(560, 380, { steps: 5 });
+    const cursor = b.locator('.pr-cursor');
+    await cursor.waitFor();
+    assert.match(await cursor.innerText(), /Guest [0-9a-f]{4}/);
+    assert.equal(await a.locator('.pr-cursor').count(), 0);
+    assert.equal(await button(b, 'Undo').isDisabled(), true);
+    if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'cursor.png') });
+    await button(b, 'Pages').click();
+    await button(b, 'Add page').click();
+    await cursor.waitFor({ state: 'hidden' });
+    await a.mouse.move(580, 400);
+    await button(b, 'Pages').click();
+    await button(b, 'Page 1').click();
+    await cursor.waitFor();
+    await a.close();
+    await cursor.waitFor({ state: 'hidden' });
+  },
+);
