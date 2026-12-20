@@ -492,3 +492,74 @@ test('frameless PDF, table grid and wrapping survive export', async (t) => {
   const pdf = await PDFDocument.load(readFileSync(join(dir, 'table.pdf')));
   assert.equal(pdf.getPageCount(), 1);
 });
+test(
+  'partial formatting syncs, exports and survives an offline reopen',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    t.after(() => rmSync(dir, { recursive: true }));
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    await content(a, 'Lake Solana').locator('..').dblclick();
+    const field = a.getByLabel('Edit content');
+    await field.press('ArrowLeft');
+    for (let i = 0; i < 4; i++) await field.press('Shift+ArrowRight');
+    await field.press('Control+i');
+    await button(a, 'Underline').click();
+    await field.press('Enter');
+    const rich = (p) => p.locator('.pr-stage span').getByText('Lake', { exact: true });
+    await rich(b).waitFor();
+    const styles = (el) => [el.style.fontStyle, el.style.textDecoration];
+    assert.deepEqual(await rich(b).evaluate(styles), ['italic', 'underline']);
+    await button(a, 'Undo').click();
+    await b.waitForFunction(() => !document.querySelector('.pr-stage [style*="text-decoration: underline"]'));
+    await button(a, 'Redo').click();
+    await a.keyboard.press('Escape');
+    if (process.env.SHOTS) await a.screenshot({ path: join(process.env.SHOTS, 'formatted.png') });
+    await download(a, 'Export SVG', join(dir, 'rich.svg'));
+    assert.match(
+      readFileSync(join(dir, 'rich.svg'), 'utf8'),
+      /<tspan font-style="italic" text-decoration="underline">Lake<\/tspan>/,
+    );
+    await download(a, 'Editable HTML', join(dir, 'rich.html'));
+    const q = await page(pathToFileURL(join(dir, 'rich.html')).href, { offline: true });
+    assert.deepEqual(await rich(q).evaluate(styles), ['italic', 'underline']);
+  },
+);
+test(
+  'stale text drafts merge disjoint edits and preserve overlapping drafts',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    const draft = b.getByLabel('Edit content');
+    await content(b, 'Lake Solana').locator('..').dblclick();
+    await draft.fill('Lake Solaris');
+    await edit(a, 'Lake Solana', 'Park Solana');
+    await b.waitForFunction(
+      () => document.querySelector('[aria-label="Edit content"]')?.defaultValue === 'Park Solana',
+    );
+    await draft.press('Enter');
+    await content(a, 'Park Solaris').waitFor();
+    await content(b, 'Park Solaris').locator('..').dblclick();
+    await draft.fill('My local draft');
+    await edit(a, 'Park Solaris', 'Remote rewrite');
+    await b.waitForFunction(
+      () => document.querySelector('[aria-label="Edit content"]')?.defaultValue === 'Remote rewrite',
+    );
+    await draft.press('Enter');
+    assert.equal(await b.getByLabel('Your draft').inputValue(), 'My local draft');
+    await button(b, 'Close draft').click();
+    await content(b, 'Remote rewrite').waitFor();
+  },
+);

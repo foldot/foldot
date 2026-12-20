@@ -99,3 +99,7 @@ Press C and click to place a discussion, or choose Comments → Add comment. Ent
 Select a frame or objects for Selection SVG or Selection PNG. Export PDF uses one flattened image per visible frame in reading order, excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.
 
 Select a table and use **Focus table** to work on a larger grid. Filter all columns or just one, sort, rename columns, wrap text, edit cells and manage rows and columns. Sorting and filtering affect your view only. CSV always includes the entire table in stored order. The undo and redo buttons apply to the board history.
+
+### Inline formatting
+
+Select part of a label, note or text block while editing. Use the formatting buttons or Ctrl/Cmd+B, I or U. The input edits plain text and the canvas renders styles after editing. Formatting commits the current draft. For concurrent edits the editor combines separate replacements where possible. When drafts overlap, copy the local recovery text before dismissing it. Use editor and server alpha.12 or newer together.
