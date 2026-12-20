@@ -1397,3 +1397,35 @@ test('local backup excludes shared room data and edit links', { skip: !process.e
   assert.ok(!text.includes('Shared room only'));
   assert.equal(JSON.parse(text).boards.length, 1);
 });
+test('aspect crop preserves center and original proportions across reset', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const photo = p.locator('.pr-stage .pr-image').first();
+  const original = await photo.boundingBox();
+  await photo.dblclick();
+  await button(p, '1:1').click();
+  const preview = p.locator('.pr-crop-window');
+  const bounds = await preview.boundingBox();
+  assert.ok(Math.abs(bounds.width - bounds.height) < 1);
+  await p.mouse.move(bounds.x + bounds.width * 0.7, bounds.y + 50);
+  await p.mouse.down();
+  await p.mouse.move(bounds.x + 4, bounds.y + 50, { steps: 5 });
+  await p.mouse.up();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'aspect.png') });
+  await button(p, 'Apply').click();
+  const square = await photo.boundingBox();
+  assert.ok(Math.abs(square.width - square.height) < 1);
+  assert.ok(Math.abs(original.x + original.width / 2 - square.x - square.width / 2) < 1);
+  await photo.dblclick();
+  await button(p, 'Custom').click();
+  await p.getByLabel('Custom aspect ratio').fill('2.4');
+  await button(p, 'Apply').click();
+  const custom = await photo.boundingBox();
+  assert.ok(Math.abs(custom.width / custom.height - 2.4) < 0.01);
+  await photo.dblclick();
+  await button(p, 'Reset').click();
+  await button(p, 'Apply').click();
+  const restored = await photo.boundingBox();
+  assert.ok(Math.abs(restored.width / restored.height - 1.6) < 0.01);
+  assert.ok(Math.abs(original.width * original.height - restored.width * restored.height) < 100);
+});
