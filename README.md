@@ -121,3 +121,7 @@ Press L, then click a source and a destination to draw a connector. Repeat from 
 ### Pages and resizing
 
 Use Pages to rename, duplicate, reorder and remove pages. On narrow screens choose More tools → Manage pages. Duplicate pages get independent internal links and discussion threads. Select multiple unlocked siblings in a free layout, then drag a corner to scale or the round handle to rotate. Single objects also have edge handles for changing one dimension.
+
+### Live review links
+
+Choose Share → Get view link and copy **View link** to share a live preview. Keep the edit link private. To stop updates choose Revoke view link. Anyone with the edit link can manage the room's single review link. Viewers receive all pages, visible objects and their original images, including pixels outside a crop. Hidden layers, comments, custom component props and edit history are excluded. Viewers can retain copies. Use a flattened PNG or PDF when hidden image pixels must stay private. The app and server must support review links.

@@ -644,3 +644,42 @@ test('mobile page manager remains reachable and fits portrait widths', async (t)
   await button(p, 'Cancel').tap();
   await button(p, 'Page 1 copy').waitFor();
 });
+test(
+  'view-only review links update, revoke and remain separate from editor state',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Share').click();
+    await button(p, 'Get view link').click();
+    const link = await p.getByLabel('View link', { exact: true }).inputValue();
+    const editLink = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    assert.notEqual(new URL(link).hash.slice(6), new URL(editLink).hash.slice(6));
+    const viewer = await p.context().browser().newPage();
+    t.after(() => viewer.close().catch(() => {}));
+    viewer.setDefaultTimeout(6000);
+    await viewer.goto(link);
+    const image = viewer.locator('.pr-viewer img');
+    await image.waitFor();
+    await image.evaluate((el) => el.decode());
+    assert.equal(await viewer.locator('.pr-stage').count(), 0);
+    assert.equal(await viewer.evaluate(async () => (await indexedDB.databases()).length), 0);
+    if (process.env.SHOTS) await viewer.screenshot({ path: join(process.env.SHOTS, 'view.png') });
+    const editor = await page(editLink);
+    await editor.getByText('Live', { exact: true }).waitFor();
+    await edit(editor, 'Lake Solana', 'New destination');
+    await viewer.waitForFunction(() =>
+      decodeURIComponent(document.querySelector('.pr-viewer img')?.src || '').includes('New destination'),
+    );
+    await button(viewer, 'Zoom in').click();
+    await button(viewer, 'Fit').click();
+    await button(editor, 'Pages').click();
+    await button(editor, 'Add page').click();
+    await viewer.getByLabel('View page').selectOption({ label: 'Page 2' });
+    await button(p, 'Revoke view link').click();
+    await viewer.getByText('View link unavailable').waitFor();
+    await viewer.reload();
+    await viewer.getByText('View link unavailable').waitFor();
+    await editor.getByText('Live', { exact: true }).waitFor();
+  },
+);

@@ -14,7 +14,10 @@ function forward(req) {
   });
 }
 const server = createServer((req, res) => {
-  if ((req.url === '/rooms' && req.method === 'POST') || (req.url === '/health' && req.method === 'GET')) {
+  if (
+    (['/rooms', '/views'].includes(req.url) && req.method === 'POST') ||
+    (req.url === '/health' && req.method === 'GET')
+  ) {
     const upstream = forward(req);
     upstream.on('response', (r) => {
       res.writeHead(r.statusCode, r.headers);

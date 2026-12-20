@@ -285,3 +285,21 @@ body {
     padding: 14px;
   }
 }
+.review-options {
+  margin-top: 20px;
+  border-top: 1px solid #dde3eb;
+  padding-top: 18px;
+}
+.review-options input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.dialog .review-options button {
+  background: #eef3f5;
+  color: #15384b;
+  margin: 2px;
+}
+.veil .dialog {
+  max-height: 80dvh;
+  overflow: auto;
+}

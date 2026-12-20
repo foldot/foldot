@@ -1,3 +1,4 @@
+import { Review, ReviewLinks } from './review';
 import { Templates } from './templates';
 import { pdfExport } from './pdf';
 import { Versions } from './versions';
@@ -313,6 +314,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
                   </button>
                   {!room && <a href={link}>Open shared copy</a>}
                 </div>
+                <ReviewLinks key={link} link={link} />
               </>
             ) : (
               <p>{msg}</p>
@@ -334,6 +336,11 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
   );
 }
 async function boot() {
+  const token = !standalone && location.hash.match(/^#view=([a-f0-9]{48})$/)?.[1];
+  if (token) {
+    root.render(<Review token={token} />);
+    return;
+  }
   const db = standalone ? undefined : await openDB().catch(() => undefined);
   let board: Board;
   const bytes = db && (await load(db, id));
