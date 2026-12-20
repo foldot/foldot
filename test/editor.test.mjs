@@ -427,3 +427,68 @@ test('mobile comment placement preserves the viewport', async (t) => {
   assert.equal(await view(), before);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'mobile-thread.png') });
 });
+test('selection export includes only the chosen frame and its visible children', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const frame = p.locator('.pr-frame').first();
+  await frame.click({ position: { x: 6, y: 12 } });
+  await download(p, 'Selection SVG', join(dir, 'frame.svg'));
+  const svg = readFileSync(join(dir, 'frame.svg'), 'utf8');
+  assert.ok(svg.includes('Lake Solana'));
+  assert.ok(!svg.includes('A day in the Alps'));
+  assert.match(svg, /clipPath/);
+  await download(p, 'Selection PNG', join(dir, 'frame.png'));
+  assert.equal(readFileSync(join(dir, 'frame.png')).toString('ascii', 1, 4), 'PNG');
+  if (process.env.SHOTS) {
+    const view = p;
+    await view.goto(pathToFileURL(join(dir, 'frame.svg')).href);
+    await view
+      .locator('svg')
+      .first()
+      .screenshot({ path: join(process.env.SHOTS, 'frame.png') });
+    await view.close();
+  }
+});
+test('PDF exports a page per frame, including from offline HTML', async (t) => {
+  const { PDFDocument } = await import('pdf-lib');
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await download(p, 'Editable HTML', join(dir, 'trip.html'));
+  const q = await page(pathToFileURL(join(dir, 'trip.html')).href, { offline: true });
+  const path = join(process.env.SHOTS || dir, 'trip.pdf');
+  await download(q, 'Export PDF', path);
+  const pdf = await PDFDocument.load(readFileSync(path));
+  assert.equal(pdf.getPageCount(), 3);
+  for (const sheet of pdf.getPages()) {
+    assert.ok(sheet.getHeight() > sheet.getWidth());
+    assert.ok(sheet.getWidth() > 150);
+  }
+});
+test('frameless PDF, table grid and wrapping survive export', async (t) => {
+  const { PDFDocument } = await import('pdf-lib');
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await button(p, 'Board menu').click();
+  await p.getByText('New board', { exact: true }).click();
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  await p.locator('.pr-root').evaluate((el) => {
+    const d = new DataTransfer();
+    d.setData('text/plain', 'A very long column value that should wrap\tB\n三\t四');
+    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: d }));
+  });
+  await p.locator('.pr-table').waitFor();
+  await download(p, 'Export SVG', join(dir, 'table.svg'));
+  const svg = readFileSync(join(dir, 'table.svg'), 'utf8');
+  assert.match(svg, /stroke="#d6d6e0"/);
+  assert.ok(svg.split('<text ').length >= 6);
+  await download(p, 'Export PDF', join(dir, 'table.pdf'));
+  const pdf = await PDFDocument.load(readFileSync(join(dir, 'table.pdf')));
+  assert.equal(pdf.getPageCount(), 1);
+});

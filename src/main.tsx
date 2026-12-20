@@ -1,3 +1,4 @@
+import { pdfExport } from './pdf';
 import { Versions } from './versions';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -162,6 +163,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
         key={id + generation}
         board={board}
         presence={presence}
+        exporters={[pdfExport]}
         onExportHTML={saveHTML}
         start={
           <button className="brand" aria-label="Board menu" onClick={() => toggle(!menu)}>

@@ -93,3 +93,7 @@ Use Board menu → Version history to name and save a checkpoint. Open copy crea
 ### Comments
 
 Press C and click to place a discussion, or choose Comments → Add comment. Enter posts, Shift+Enter adds a line. Open resolved threads from the Comments menu to reopen them. Comments are anonymous and pinned to page coordinates. They are visible to everyone with the editable file or room link, including after resolution. Presentation and PNG/SVG output omit discussions. Update both editor and server to alpha.9 or newer before using comments.
+
+### Export for review
+
+Select a frame or objects for Selection SVG or Selection PNG. Export PDF uses one flattened image per visible frame in reading order, excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.

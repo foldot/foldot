@@ -15,7 +15,17 @@ const output = (type) => result.outputFiles.find((f) => f.path.endsWith(type)).t
 const licenses =
   ['react', 'react-dom', 'scheduler', '@pinraft/react', 'loro-crdt', 'lucide-react']
     .map((p) => p + '\n' + readFileSync('node_modules/' + p + '/LICENSE', 'utf8'))
-    .join('\n') + readFileSync('node_modules/@pinraft/react/NOTICE', 'utf8');
+    .join('\n') +
+  [
+    'pdf-lib/LICENSE.md',
+    '@pdf-lib/standard-fonts/LICENSE.md',
+    '@pdf-lib/upng/LICENSE',
+    'pako/LICENSE',
+    'tslib/LICENSE.txt',
+  ]
+    .map((file) => '\n' + file + '\n' + readFileSync('node_modules/' + file, 'utf8'))
+    .join('') +
+  readFileSync('node_modules/@pinraft/react/NOTICE', 'utf8');
 const page =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>Pinraft</title><style>' +
   output('.css') +
