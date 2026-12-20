@@ -169,3 +169,7 @@ In Properties choose Solid, Linear gradient or Radial gradient. Adjust direction
 Press Ctrl/⌘ F to search visible text and table cells. Choose All pages or Match case. Click a result to navigate to it. Replace all skips locked items and linked components. One undo reverses the batch.
 
 For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas.test.mjs` or replace firefox with webkit. The CDP pinch gesture fixture only runs on Chromium.
+
+### Reusable components
+
+Select an object, open Properties and choose Add to library. Use Formats → Components on another page to insert an instance. Choose Go to main component to locate the original. An instance can override text and appearance, reset to the original or detach. This is a single-object library within a board. Frames and multi-object component sets are outside this release.

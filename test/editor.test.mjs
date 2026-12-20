@@ -1012,3 +1012,69 @@ test('find, replace and undo across pages and focus a specific result', async (t
   await p.locator('.pr-picked').getByText('A day in the Alps', { exact: true }).waitFor();
   assert.equal(await button(p, 'Pages').innerText(), 'Page 1');
 });
+test('library inserts instances on other pages, follows the source and retains overrides', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await p.locator('.pr-stage .pr-button').first().click();
+  await button(p, 'Properties').click();
+  await button(p, 'Add to library').click();
+  await button(p, 'Close properties').click();
+  await button(p, 'Pages').click();
+  await button(p, 'Add page').click();
+  await button(p, 'Formats').click();
+  await button(p, 'Components').click();
+  const card = p.locator('.pr-library-card');
+  await card.locator('img').evaluate((el) => el.decode());
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'library.png') });
+  await card.click();
+  const label = await p.locator('.pr-stage .pr-button').innerText();
+  await button(p, 'Properties').click();
+  await button(p, 'Go to main component').click();
+  await p.locator('.pr-stage .pr-button.pr-picked').dblclick();
+  await p.getByLabel('Edit content').fill('Start now');
+  await p.keyboard.press('Enter');
+  await button(p, 'Pages').click();
+  await button(p, 'Page 2').click();
+  await edit(p, 'Start now', 'Variant');
+  await button(p, 'Properties').click();
+  await button(p, 'Reset overrides').click();
+  await content(p, 'Start now').waitFor();
+  assert.notEqual(label, 'Start now');
+  await button(p, 'Detach instance').click();
+  await button(p, 'Add to library').waitFor();
+});
+test(
+  'a library override stays independent while a peer edits the master',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const peer of [a, b]) await peer.getByText('Live', { exact: true }).waitFor();
+    await content(a, 'Lake Solana').locator('..').click();
+    await button(a, 'Properties').click();
+    await button(a, 'Add to library').click();
+    await button(a, 'Close properties').click();
+    await button(b, 'Pages').click();
+    await button(b, 'Add page').click();
+    await button(b, 'Formats').click();
+    await button(b, 'Components').click();
+    await button(b, 'Insert Lake Solana').click();
+    await edit(b, 'Lake Solana', 'Local variant');
+    await edit(a, 'Lake Solana', 'New master');
+    await b.getByText('Live', { exact: true }).waitFor();
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await content(b, 'New master').waitFor();
+    await button(b, 'Pages').click();
+    await button(b, 'Page 2').click();
+    await content(b, 'Local variant').waitFor();
+    await content(b, 'Local variant').locator('..').click();
+    await button(b, 'Properties').click();
+    await button(b, 'Reset overrides').click();
+    await content(b, 'New master').waitFor();
+  },
+);
