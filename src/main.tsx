@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Board, Pinraft, connect, validate, download, type DocumentData } from '@pinraft/react';
+import { Board, Pinraft, connect, parseBoard, download, type DocumentData } from '@pinraft/react';
 import '@pinraft/react/styles.css';
 import './web.css';
 import { demo } from './demo';
@@ -53,7 +53,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
       dirty = true;
       const rev = ++sequence;
       save('Saving');
-      persist(db, id, board.snapshot(), board.get().title)
+      persist(db, id, board)
         .then(() => {
           if (sequence === rev) {
             dirty = false;
@@ -109,7 +109,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
       }
       const key = crypto.randomUUID();
       try {
-        await persist(db, key, next.snapshot(), next.get().title);
+        await persist(db, key, next);
       } finally {
         next.destroy();
       }
@@ -124,7 +124,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
         share(location.href);
         return;
       }
-      const copy = new Board(board.get());
+      const copy = new Board(board.graph());
       const body = new Blob([copy.snapshot() as Uint8Array<ArrayBuffer>]);
       copy.destroy();
       const response = await fetch('/rooms', {
@@ -233,7 +233,7 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
           if (!f) return;
           try {
             if (f.size > 32 * 1024 * 1024) throw Error();
-            await create(validate(JSON.parse(await f.text())));
+            await create(parseBoard(JSON.parse(await f.text())));
           } catch {
             notify('Choose a valid .pinraft file under 32 MiB.');
           } finally {
@@ -308,7 +308,7 @@ async function boot() {
     // An uninitialized replica must not write its own title over an existing room.
     board = Board.replica();
   } else board = new Board(embedded ? decode(embedded) : demo());
-  if (db && !bytes && !room) await persist(db, id, board.snapshot(), board.get().title);
+  if (db && !bytes && !room) await persist(db, id, board);
   root.render(<App original={board} db={db} />);
 }
 boot().catch(() => root.render(<p>Could not load this board. Your stored copy was left untouched.</p>));

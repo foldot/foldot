@@ -71,3 +71,9 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md). The application and generated sam
 - Use Ctrl/⌘ G to group, Ctrl/⌘ Shift G to ungroup and Ctrl/⌘ Shift L to lock. Hold Alt while dragging to duplicate. Drag a corner to resize and the round handle to rotate.
 - Use the view menu for a line grid, dot grid or plain paper, snapping, object dimensions and the minimap. M toggles the minimap. Ctrl/⌘ 0 resets zoom.
 - Rename and add pages from the page menu. JSON and editable HTML contain every page. Static image export uses the active page. Update all collaborators to the same alpha before editing new shape types together.
+
+## Design and persistence
+
+Select an object and open Properties to edit coordinates, dimensions, fill, type size and opacity. Use frame properties to tune auto layout padding and spacing. Create an instance to share presentation properties, edit a field on the instance to override it, then reset overrides or detach it. Layer visibility is controlled by the eye icon. Hidden layers are included in editable files.
+
+This version uses the SDK's pinraft.board/1 contract in editable JSON, offline HTML, the local graph cache and server records. Existing v1 documents remain importable. IndexedDB stores the graph alongside its collaboration checkpoint in one transaction. SQLite stores typed entities and relations with the same checkpoint. Close older tabs before upgrading. Keep collaborators on the same version.

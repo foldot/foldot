@@ -1,9 +1,9 @@
-import type { DocumentData } from '@pinraft/react';
+import { type DocumentData, type Board, toGraph, parseBoard } from '@pinraft/react';
 export function openDB() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('pinraft', 2);
+    const request = indexedDB.open('pinraft', 3);
     request.onupgradeneeded = () => {
-      for (const name of ['boards', 'titles'])
+      for (const name of ['boards', 'titles', 'graphs'])
         if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name);
     };
     request.onerror = () => reject(request.error);
@@ -17,24 +17,28 @@ export function load(db: IDBDatabase, key: string) {
     request.onerror = () => reject(request.error);
   });
 }
-export function persist(db: IDBDatabase, key: string, value: Uint8Array, title: string) {
+export function persist(db: IDBDatabase, key: string, board: Board) {
   return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(['boards', 'titles'], 'readwrite', { durability: 'strict' });
+    const value = board.snapshot(),
+      graph = board.graph(),
+      title = board.get().title;
+    const tx = db.transaction(['boards', 'titles', 'graphs'], 'readwrite', { durability: 'strict' });
     if (!key.startsWith('room:')) tx.objectStore('titles').put({ key, title, updated: Date.now() }, key);
     tx.objectStore('boards').put(value, key);
+    tx.objectStore('graphs').put(graph, key);
     tx.commit();
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error);
   });
 }
 export function encode(doc: DocumentData) {
-  const bytes = new TextEncoder().encode(JSON.stringify(doc));
+  const bytes = new TextEncoder().encode(JSON.stringify(toGraph(doc)));
   let raw = '';
   for (let i = 0; i < bytes.length; i += 16384) raw += String.fromCharCode(...bytes.slice(i, i + 16384));
   return btoa(raw);
 }
 export function decode(s: string): DocumentData {
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))));
+  return parseBoard(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)))));
 }
 
 export type Entry = { key: string; title: string; updated: number };
