@@ -1121,3 +1121,60 @@ test(
     await q.close();
   },
 );
+test('toolbars fit narrow hosts and resizing preserves manually positioned viewports', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const stable = () =>
+    p.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    );
+  for (const width of [
+    320, 360, 375, 390, 430, 520, 620, 680, 681, 720, 780, 781, 840, 950, 951, 1024, 1280,
+  ]) {
+    const height = width === 680 ? 320 : 760;
+    await p.setViewportSize({ width, height });
+    await stable();
+    const issues = await p.evaluate(() => {
+      const bars = Array.from(document.querySelectorAll('.pr-bar'));
+      return bars
+        .filter((bar, i) => {
+          const r = bar.getBoundingClientRect();
+          return (
+            r.x < 0 ||
+            r.y < 0 ||
+            r.right > innerWidth ||
+            r.bottom > innerHeight ||
+            (bar.scrollWidth > bar.clientWidth + 1 && getComputedStyle(bar).overflowX === 'visible') ||
+            bars.slice(i + 1).some((other) => {
+              const b = other.getBoundingClientRect();
+              return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+            })
+          );
+        })
+        .map((el) => el.className);
+    });
+    assert.deepEqual(issues, [], String(width));
+    if (width < 680) {
+      const b = await p.locator('.pr-frame').first().boundingBox();
+      assert.ok(b.x > 0 && b.x + b.width < width);
+    }
+  }
+  await p.mouse.move(700, 360);
+  await p.mouse.down();
+  await p.mouse.move(810, 440, { steps: 8 });
+  await p.mouse.up();
+  const center = () =>
+    p
+      .locator('.pr-world')
+      .first()
+      .evaluate((el) => {
+        const m = new DOMMatrix(getComputedStyle(el).transform);
+        const c = new DOMPoint(innerWidth / 2, innerHeight / 2).matrixTransform(m.inverse());
+        return [c.x, c.y];
+      });
+  const before = await center();
+  await p.setViewportSize({ width: 900, height: 680 });
+  await stable();
+  const after = await center();
+  assert.ok(Math.max(...after.map((n, i) => Math.abs(n - before[i]))) < 0.02);
+});

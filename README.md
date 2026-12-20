@@ -175,3 +175,5 @@ For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas
 Select an object, open Properties and choose Add to library. Use Formats → Components on another page to insert an instance. Choose Go to main component to locate the original. An instance can override text and appearance, reset to the original or detach. This is a single-object library within a board. Frames and multi-object component sets are outside this release.
 
 Select sibling objects or frames and choose Create frame from the context menu. Remove frame only keeps the contents and can be undone. The outermost frames define slides and PDF pages. Hide or lock a frame to apply it to its descendants. Frame layout uses axis-aligned containers.
+
+Resizing the browser refits the initial canvas. After manual navigation the same world point stays under the viewport center. Narrow-screen creation controls use touch-sized targets.
