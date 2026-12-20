@@ -1,0 +1,396 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+const app = process.env.APP || 'http://127.0.0.1:4100/';
+const btn = (p, name) => p.getByRole('button', { name, exact: true });
+async function fresh(t, options = {}) {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1360, height: 840 }, ...options });
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  t.after(async () => {
+    await b.close();
+    assert.deepEqual(errors, []);
+  });
+  p.setDefaultTimeout(5000);
+  await p.goto(app);
+  await btn(p, 'Board menu').click();
+  await p.getByText('New board', { exact: true }).click();
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  return p;
+}
+async function drag(p, x, y, u, v, button = 'left') {
+  await p.mouse.move(x, y);
+  await p.mouse.down({ button });
+  await p.mouse.move(u, v, { steps: 10 });
+  await p.mouse.up({ button });
+}
+const memo = async (p, x, y, text) => {
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('n');
+  await btn(p, 'Color #fff1a8').click();
+  await p.mouse.click(x, y);
+  const field = p.getByLabel('Edit content');
+  await field.fill(text);
+  await field.press('Enter');
+};
+async function geom(loc) {
+  const r = await loc.boundingBox();
+  return [r.x, r.y, r.width, r.height].map(Math.round);
+}
+test('hand clicks, 4px pan threshold, right drag, selection and pointer zoom', async (t) => {
+  const p = await fresh(t);
+  const selected = () => p.locator('.pr-picked').count();
+  const mode = async (tool) => assert.equal(await p.locator('.pr-tool-' + tool).count(), 1);
+  await mode('pan');
+  await p.keyboard.press('r');
+  await drag(p, 490, 320, 830, 520);
+  const rect = p.locator('.pr-rect');
+  await mode('select');
+  assert.equal(await selected(), 1);
+  assert.deepEqual(await geom(rect), [490, 320, 340, 200]);
+  await p.keyboard.press('h');
+  await p.mouse.click(550, 360);
+  await mode('pan');
+  assert.equal(await selected(), 1);
+  await drag(p, 590, 390, 592, 390);
+  assert.deepEqual(await geom(rect), [490, 320, 340, 200]);
+  await drag(p, 582, 390, 632, 420);
+  assert.deepEqual(await geom(rect), [540, 350, 340, 200]);
+  assert.equal(await selected(), 1);
+  await p.mouse.click(950, 620);
+  assert.equal(await selected(), 0);
+  await p.mouse.dblclick(620, 395);
+  await p.getByLabel('Edit content').waitFor();
+  await mode('select');
+  await p.keyboard.press('Escape');
+  assert.equal(await selected(), 0);
+  await drag(p, 930, 595, 970, 645, 'right');
+  assert.equal(await p.getByRole('menu').count(), 0);
+  assert.deepEqual(await geom(rect), [580, 400, 340, 200]);
+  await p.mouse.click(677, 455, { button: 'right' });
+  await btn(p, 'Add sticky note').waitFor();
+  await p.keyboard.press('Escape');
+  await p.mouse.move(930, 580);
+  await p.mouse.wheel(0, -120);
+  await p.getByText('115%', { exact: true }).waitFor();
+  assert.deepEqual(await geom(rect), [528, 373, 391, 230]);
+  await p.keyboard.press('Control+0');
+  assert.deepEqual(await geom(rect), [547, 379, 340, 200]);
+});
+test('unfilled shape hit targets differ between hand and selection tools', async (t) => {
+  const p = await fresh(t);
+  await p.keyboard.press('r');
+  await drag(p, 490, 320, 830, 520);
+  await p.mouse.click(900, 600);
+  await drag(p, 615, 400, 694, 427);
+  assert.equal(await p.locator('.pr-picked').count(), 0);
+  assert.deepEqual(await geom(p.locator('.pr-rect')), [490, 320, 340, 200]);
+  await p.keyboard.press('h');
+  await p.mouse.click(620, 415);
+  assert.equal(await p.locator('.pr-picked').count(), 1);
+});
+test('stickies respect cursor center, palette, font and resize controls', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 390, 350, 'Hello');
+  const item = p.locator('.pr-note');
+  assert.deepEqual(await geom(item), [294, 254, 192, 192]);
+  await btn(p, 'Increase font size').click();
+  assert.equal(await item.evaluate((el) => el.style.fontSize), '26px');
+  await p.getByLabel('Sticky size').selectOption('S');
+  assert.deepEqual((await geom(item)).slice(2), [128, 128]);
+  await btn(p, 'Color').click();
+  await btn(p, 'Color #abefe5').click();
+  assert.equal(await item.evaluate((e) => e.style.backgroundColor), 'rgb(171, 239, 229)');
+  await item.dblclick();
+  await p.getByLabel('Edit content').fill('中文输入法');
+  await p.keyboard.press('Enter');
+  await item.getByText('中文输入法').waitFor();
+  await p.keyboard.press('q');
+  await p.keyboard.type('uick');
+  await p.keyboard.press('Enter');
+  assert.equal(await item.innerText(), 'quick');
+});
+test('move and undo groups with arrow keys, lock, duplicate and delete', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 300, 340, 'A');
+  await memo(p, 640, 340, 'B');
+  await p.keyboard.press('Control+a');
+  await p.keyboard.press('Control+g');
+  await p.mouse.click(1010, 690);
+  await p.mouse.click(300, 340);
+  assert.equal(await p.locator('.pr-picked').count(), 2);
+  const a = p.locator('.pr-note').first();
+  const origin = await geom(a);
+  await p.keyboard.press('Shift+ArrowRight');
+  assert.equal((await geom(a))[0], origin[0] + 10);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await geom(a), origin);
+  await p.keyboard.press('Control+Shift+l');
+  await p.keyboard.press('Delete');
+  assert.equal(await p.locator('.pr-note').count(), 2);
+  await drag(p, 300, 340, 340, 320);
+  assert.deepEqual(await geom(a), origin);
+  await btn(p, 'Unlock').click();
+  await p.keyboard.press('Control+d');
+  assert.equal(await p.locator('.pr-note').count(), 4);
+  await p.keyboard.press('Backspace');
+  assert.equal(await p.locator('.pr-note').count(), 2);
+});
+test('context menu stays inside the viewport and snap is reversible', async (t) => {
+  const p = await fresh(t);
+  await p.mouse.click(1358, 838, { button: 'right' });
+  const [x, y, w, h] = await geom(p.getByRole('menu'));
+  assert.ok(x >= 0 && y >= 0 && x + w <= 1360 && y + h <= 840);
+  await btn(p, 'Add sticky note').click();
+  await p.getByLabel('Edit content').fill('Here');
+  await p.keyboard.press('Enter');
+  await btn(p, 'Zoom and navigation').click();
+  await p.locator('summary').click();
+  await btn(p, 'Dot grid').click();
+  await btn(p, 'Snap to grid').click();
+  assert.match(await p.locator('.pr-stage').evaluate((el) => el.style.backgroundImage), /radial-gradient/);
+  await p.keyboard.press('Escape');
+  await p.mouse.click(860, 410);
+  await p.keyboard.press('m');
+  await p.getByRole('img', { name: 'Board minimap' }).waitFor();
+  await btn(p, 'Close minimap').click();
+  await btn(p, 'Zoom in').click();
+  assert.equal(await btn(p, 'Actual size').innerText(), '110%');
+  await btn(p, 'Zoom out').click();
+  assert.equal(await btn(p, 'Actual size').innerText(), '100%');
+});
+test('new page, rename, edits, reload and cross-page isolation', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 400, 300, 'First');
+  await btn(p, 'Pages').click();
+  await btn(p, 'Add page').click();
+  assert.equal(await p.locator('.pr-item').count(), 0);
+  await btn(p, 'Pages').click();
+  await btn(p, 'Rename Page 2').click();
+  await p.getByLabel('Page name').fill('Drafts');
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('Escape');
+  await memo(p, 600, 300, 'Second');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await p.getByText('First', { exact: true }).waitFor();
+  assert.equal(await p.getByText('Second', { exact: true }).count(), 0);
+  await btn(p, 'Pages').click();
+  await btn(p, 'Drafts').click();
+  await p.getByText('Second', { exact: true }).waitFor();
+  assert.equal(await p.getByText('First', { exact: true }).count(), 0);
+});
+test('frame presets, sticky stack peel and direct placement', async (t) => {
+  const p = await fresh(t);
+  await p.keyboard.press('f');
+  await btn(p, '1:1').click();
+  await p.mouse.click(760, 430);
+  assert.deepEqual(await geom(p.locator('.pr-frame')), [460, 130, 600, 600]);
+  await p.keyboard.press('n');
+  await btn(p, 'Stack').click();
+  await p.mouse.click(246, 350);
+  const stack = p.locator('.pr-stack');
+  await stack.waitFor();
+  await drag(p, 246, 350, 635, 370);
+  await p.getByLabel('Edit content').fill('Idea');
+  await p.keyboard.press('Enter');
+  assert.equal(await stack.count(), 1);
+  assert.equal(await p.locator('.pr-note').count(), 1);
+  await p.mouse.click(1150, 600);
+  await drag(p, 526, 160, 601, 180);
+  assert.equal((await geom(p.locator('.pr-note')))[0], 614);
+});
+test('pen, eraser and undo, laser leaves no document objects', async (t) => {
+  const p = await fresh(t);
+  await p.keyboard.press('p');
+  await drag(p, 420, 310, 610, 500);
+  assert.equal(await p.locator('.pr-path').count(), 1);
+  await p.keyboard.press('e');
+  await drag(p, 493, 383, 523, 413);
+  assert.equal(await p.locator('.pr-path').count(), 0);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-path').count(), 1);
+  await btn(p, 'Laser pointer').click();
+  await drag(p, 722, 224, 783, 520);
+  await p.locator('.pr-wires polyline').waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('.pr-item').count(), 1);
+});
+test('shape chooser, resize, rotation, text editing and image upload', async (t) => {
+  const p = await fresh(t);
+  await btn(p, 'Shapes and lines').click();
+  await p.getByRole('button', { name: /Diamond/ }).click();
+  await drag(p, 430, 330, 680, 510);
+  const el = p.locator('.pr-diamond');
+  const [x, y] = await geom(el.locator('[data-resize=se]'));
+  await drag(p, x + 4, y + 4, x + 54, y + 64);
+  assert.deepEqual((await geom(el)).slice(2), [300, 240]);
+  const [tx, ty] = await geom(el.locator('[data-turn]'));
+  await drag(p, tx + 4, ty + 4, 780, 450);
+  assert.match(await el.evaluate((e) => e.style.transform), /rotate\(1\.5/);
+  await p.keyboard.press('Control+z');
+  assert.match(await el.evaluate((e) => e.style.transform), /rotate\(0/);
+  await p.locator('input[accept^="image/"]').setInputFiles('docs/board.png');
+  await p.locator('.pr-image img').waitFor();
+  assert.equal(await p.locator('.pr-image img').evaluate((el) => el.naturalWidth > 0), true);
+});
+test('batch notes, clipboard duplication and table paste', async (t) => {
+  const p = await fresh(t);
+  await p.mouse.click(100, 110);
+  const paste = async (text) =>
+    p.locator('.pr-root').evaluate((el, text) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', text);
+      el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: data }));
+    }, text);
+  await paste('One\nTwo\nThree');
+  assert.equal(await p.locator('.pr-note').count(), 3);
+  await btn(p, 'Duplicate').click();
+  assert.equal(await p.locator('.pr-note').count(), 6);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-note').count(), 3);
+  await paste('Col A\tCol B\nOne\tTwo');
+  assert.equal(await p.locator('.pr-table .pr-cells span').first().innerText(), 'Col A');
+  await p.locator('.pr-table').dblclick();
+  await p.getByLabel('Edit content').fill('甲\t乙\n三\t四');
+  await p.mouse.click(1170, 640);
+  await p.locator('.pr-cells').getByText('乙').waitFor();
+});
+test('multitouch pinch changes camera without drawing or committing a mark', async (t) => {
+  const p = await fresh(t, { hasTouch: true, viewport: { width: 390, height: 844 } });
+  const client = await p.context().newCDPSession(p);
+  const points = (a, b) => [
+    { x: a, y: 350, id: 1 },
+    { x: b, y: 350, id: 2 },
+  ];
+  const send = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await send('touchStart', points(136, 236));
+  for (let i = 1; i <= 5; i++) await send('touchMove', points(136 - i * 10, 236 + i * 10));
+  await send('touchEnd', []);
+  await p.getByText('200%', { exact: true }).waitFor();
+  assert.equal(await p.locator('.pr-item').count(), 0);
+  assert.equal(await btn(p, 'Undo').isDisabled(), true);
+});
+test('keyboard shortcut focus is local and brush controls stay in view at narrow widths', async (t) => {
+  const p = await fresh(t);
+  for (const width of [320, 390, 600, 680, 760, 960, 1360]) {
+    await p.setViewportSize({ width, height: 780 });
+    const left = await geom(p.locator('.pr-top')),
+      right = await geom(p.locator('.pr-actions'));
+    assert.ok(left[0] + left[2] <= right[0]);
+    await btn(p, 'Sticky note (N)').click();
+    const [x, y, w, h] = await geom(p.locator('.pr-fly-note'));
+    assert.ok(x >= 0 && y >= 0 && x + w <= width && y + h <= 780);
+    await p.keyboard.press('Escape');
+  }
+  await p.getByLabel('Board name').fill('Board');
+  await p.keyboard.type('nfr');
+  assert.equal(await p.locator('.pr-fly').count(), 0);
+});
+test('bound connectors follow drag, free arrows and lines keep their geometry', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 310, 320, 'Source');
+  await memo(p, 890, 320, 'Target');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('l');
+  await p.mouse.click(310, 320);
+  await p.mouse.click(890, 320);
+  const wire = p.locator('.pr-wires path[marker-end]');
+  const original = await wire.getAttribute('d');
+  await drag(p, 310, 320, 350, 380);
+  assert.notEqual(await wire.getAttribute('d'), original);
+  await p.keyboard.press('Control+z');
+  assert.equal(await wire.getAttribute('d'), original);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('a');
+  await drag(p, 660, 648, 442, 630);
+  assert.deepEqual((await geom(p.locator('.pr-arrow'))).slice(2), [218, 18]);
+  await btn(p, 'Shapes and lines').click();
+  await btn(p, 'Line').click();
+  await drag(p, 680, 635, 900, 740);
+  assert.deepEqual((await geom(p.locator('.pr-line'))).slice(2), [220, 105]);
+});
+test(
+  'two browsers share page names, notes and locks without moving the other viewport',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const p = await fresh(t);
+    await btn(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const b = await chromium.launch();
+    t.after(() => b.close());
+    const other = await b.newPage({ viewport: { width: 1360, height: 840 } });
+    other.setDefaultTimeout(7500);
+    await other.goto(url);
+    await other.getByText('Live', { exact: true }).waitFor();
+    await p.getByText('Open shared copy').click();
+    await p.getByText('Live', { exact: true }).waitFor();
+    await btn(p, 'Pages').click();
+    await btn(p, 'Add page').click();
+    await memo(p, 570, 340, 'A shared note');
+    await btn(p, 'Lock').click();
+    await btn(other, 'Pages').click();
+    await btn(other, 'Page 2').waitFor();
+    assert.equal(await other.locator('.pr-item').count(), 0);
+    await btn(other, 'Page 2').click();
+    await other.locator('.pr-note[data-locked=true]').waitFor();
+    await other.getByText('A shared note', { exact: true }).waitFor();
+    await p.reload();
+    await p.getByText('Live', { exact: true }).waitFor();
+    await btn(p, 'Pages').click();
+    await btn(p, 'Page 2').click();
+    await p.locator('.pr-note[data-locked=true]').waitFor();
+  },
+);
+test('frame from selection, keyboard duplication and containment', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 430, 330, 'Left');
+  await memo(p, 690, 330, 'Right');
+  await p.keyboard.press('Control+a');
+  await p.mouse.click(430, 330, { button: 'right' });
+  await btn(p, 'Create frame').click();
+  assert.equal(await p.locator('.pr-frame').count(), 1);
+  await p.keyboard.press('Control+d');
+  assert.equal(await p.locator('.pr-frame').count(), 2);
+  assert.equal(await p.locator('.pr-note').count(), 4);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-frame').count(), 1);
+  assert.equal(await p.locator('.pr-note').count(), 2);
+});
+test('rapidly switching from a selected note to a shape shortcut cannot overwrite text', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 410, 320, 'Keep me');
+  for (let i = 0; i < 6; i++) {
+    await p.mouse.click(408, 322);
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('a');
+    await p.locator('.pr-tool-arrow').waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.pr-note').innerText(), 'Keep me');
+  }
+});
+test('clipboard cuts and pastes keep structured objects and keyboard undo', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 450, 300, 'Cut and paste');
+  await p.mouse.click(458, 307);
+  const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+  await p.keyboard.press(mod + '+x');
+  await p.locator('.pr-note').waitFor({ state: 'detached' });
+  await p.keyboard.press(mod + '+v');
+  await p.locator('.pr-note').getByText('Cut and paste').waitFor();
+  await p.keyboard.press(mod + '+z');
+  assert.equal(await p.locator('.pr-note').count(), 0);
+  await p.keyboard.press(mod + '+z');
+  assert.equal(await p.locator('.pr-note').count(), 1);
+});
+test('duplicate offsets the note by 10 px and undo selects its source', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 390, 350, 'Test');
+  await p.keyboard.press('Control+d');
+  assert.deepEqual(await geom(p.locator('.pr-note.pr-picked')), [304, 264, 192, 192]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await geom(p.locator('.pr-note.pr-picked')), [294, 254, 192, 192]);
+  await p.keyboard.press('Control+Shift+z');
+  assert.deepEqual(await geom(p.locator('.pr-note.pr-picked')), [304, 264, 192, 192]);
+});

@@ -141,6 +141,7 @@ test('mobile viewport, shared styles, flow links and round-trip JSON', async (t)
   const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await p.locator('.pr-stage .pr-button').first().click();
+  await button(p, 'Color').click();
   await button(p, 'Color #5346df').click();
   const buttons = p.locator('.pr-stage .pr-button');
   assert.equal(await buttons.count(), 3);

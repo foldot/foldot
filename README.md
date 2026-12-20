@@ -63,3 +63,11 @@ This alpha supports basic frame layout, button links and one level of frame nest
 The editor is provided by [@pinraft/react](https://github.com/pinraft/pinraft-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set SYNC=1 to include the two-browser reconnect test against the Compose stack.
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md). The application and generated sample illustrations are MIT licensed. Third-party notices are included in the standalone HTML.
+
+## More canvas controls
+
+- Start in hand mode. Click an object to inspect it, drag to move the viewport, or press V to switch to selection. Right-drag pans without opening a menu. Right-click for actions.
+- Choose a color with N. Stickies come in S, M and L sizes. The Stack tool dispenses more notes. F opens the frame picker with document, screen and slide presets.
+- Use Ctrl/⌘ G to group, Ctrl/⌘ Shift G to ungroup and Ctrl/⌘ Shift L to lock. Hold Alt while dragging to duplicate. Drag a corner to resize and the round handle to rotate.
+- Use the view menu for a line grid, dot grid or plain paper, snapping, object dimensions and the minimap. M toggles the minimap. Ctrl/⌘ 0 resets zoom.
+- Rename and add pages from the page menu. JSON and editable HTML contain every page. Static image export uses the active page. Update all collaborators to the same alpha before editing new shape types together.
