@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:4100:4100"
+    environment:
+      SYNC_HOST: sync
+    depends_on:
+      - sync
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4100/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  sync:
+    build:
+      context: https://github.com/pinraft/pinraft-server.git#bd5905822d9208142e45fe5f4582784e1ab3a5c1
+    volumes:
+      - boards:/app/data
+volumes:
+  boards:

@@ -1,0 +1,137 @@
+html,
+body,
+main {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+body {
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #212134;
+}
+.pr-root .brand {
+  gap: 5px;
+  font-size: 17px;
+  letter-spacing: -0.7px;
+  padding-left: 4px;
+}
+.brand small {
+  font-size: 14px;
+  color: #68697f;
+}
+.pr-root .brand svg {
+  width: 26px;
+  height: 26px;
+}
+.pr-root .status {
+  color: #62637c;
+  font-size: 12px;
+  padding: 0 10px 0 6px;
+  border-right: 1px solid #e6e5ec;
+}
+.status:before {
+  content: '';
+  display: inline-block;
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 6px 2px 0;
+}
+.app-menu,
+.dialog {
+  position: absolute;
+  background: white;
+  box-shadow:
+    0 12px 40px #1817251a,
+    0 0 0 1px #2625430a;
+  border-radius: 16px;
+  padding: 8px;
+  display: grid;
+  min-width: 210px;
+}
+.app-menu {
+  top: 72px;
+  left: 16px;
+}
+.app-menu button,
+.dialog button,
+.dialog a {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  padding: 9px 14px;
+  border-radius: 9px;
+  color: inherit;
+}
+.app-menu button:hover {
+  background: #f1f0f8;
+}
+.dismiss,
+.veil {
+  position: absolute;
+  inset: 0;
+}
+.veil {
+  background: #21213944;
+  display: grid;
+  place-items: center;
+}
+.dialog {
+  width: min(360px, 75vw);
+  padding: 24px;
+}
+.dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.dialog p {
+  color: #62637c;
+}
+.dialog input {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dadbe9;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.dialog a {
+  text-decoration: none;
+}
+.dialog div button {
+  background: #5847dc;
+  color: white;
+}
+.dialog .close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  font-size: 21px;
+}
+@media (max-width: 860px) {
+  .pr-root .status,
+  .brand strong,
+  .brand small {
+    display: none;
+  }
+}
+.app-menu {
+  max-height: 70vh;
+  overflow: auto;
+  max-width: min(320px, 90vw);
+}
+.app-menu small {
+  padding: 10px 14px 6px;
+  color: #68697f;
+}
+.app-menu button {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,65 @@
+# Pinraft
+
+Sketch a flow, link the screens and send someone a single HTML file they can play **and edit offline**.
+
+[React SDK](https://github.com/pinraft/pinraft-sdk) · [Collaboration server](https://github.com/pinraft/pinraft-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
+
+![Three editable frames from the Alpine Club trip planner connected on the Pinraft canvas](docs/board.png)
+
+## Try it locally
+
+With Node.js 22.18+ or 24, run the following in this checkout.
+
+~~~sh
+npm ci
+npm run dev
+~~~
+
+Open [localhost:4100](http://127.0.0.1:4100). The app works without an account or a backend. The build also produces **dist/index.html**, which you can open directly in a modern browser.
+
+1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
+2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
+3. Choose **Link to object** and select a different frame. Play the flow again.
+4. Choose **Export → Editable HTML**. Open the downloaded file with the network disconnected and keep editing. Save another copy with Ctrl/⌘ S.
+
+Only open executable HTML from trusted authors. Exchange plain **.pinraft** data with others when you want to open a document inside your own installation. An export includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
+
+## Self-host with collaboration
+
+~~~sh
+git clone https://github.com/pinraft/pinraft.git
+cd pinraft
+docker compose up -d --build --wait
+~~~
+
+Open [localhost:4100](http://127.0.0.1:4100) and choose **Share → Open shared copy**. Open the same link in another browser. The original local board stays separate. Anyone with the link can edit the copy. Save the link to revisit that room.
+
+The SDK and sync service are pinned to public Git commits. The initial build needs network access. Compose exposes only the web service on loopback. SQLite lives in the boards volume. Run `docker compose down` to stop without deleting it. For shared deployments read the [server security notes](https://github.com/pinraft/pinraft-server#deployment-boundary) first. Use TLS and access control. This alpha is intended for trusted collaborators.
+
+## Draw and organize
+
+| Action | How |
+| --- | --- |
+| New board, reopen a local board or import a file | Pinraft menu |
+| Move around | Space + drag, hand tool or trackpad |
+| Zoom to fit | 1 |
+| Add a sticky, text, frame or button | N, T, F or B, then click or drag |
+| Rectangle, ellipse or pen | R, O or P |
+| Connect objects | L, click a source and a destination |
+| Multi-select | Shift + click or drag a selection box |
+| Make a grid or a flow diagram | Select top-level objects and use the arrangement tools |
+| Add a table | Paste tab-separated cells. Double-click to edit |
+| Batch-create notes | Paste several short lines |
+| Undo, redo, duplicate | Ctrl/⌘ Z, Ctrl/⌘ Shift Z, Ctrl/⌘ D |
+
+## Storage and limits
+
+Browser boards use IndexedDB on this device and origin. Wait for **Saved** before closing. Clearing site data removes local boards. File mode relies on explicit downloads. Shared rooms use Loro over WebSocket and report **Live** after synchronization. Keep backups of important work.
+
+This alpha supports basic frame layout, button links and one level of frame nesting. Images are inline, up to 3.5 MB each. Room snapshots including their history must fit in 16 MiB. SVG and PNG approximate the editor's appearance. Text wrapping and custom components can differ. The app does not import other editors' project files.
+
+## Develop
+
+The editor is provided by [@pinraft/react](https://github.com/pinraft/pinraft-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set SYNC=1 to include the two-browser reconnect test against the Compose stack.
+
+Please see [CONTRIBUTING.md](CONTRIBUTING.md). The application and generated sample illustrations are MIT licensed. Third-party notices are included in the standalone HTML.

@@ -1,0 +1,314 @@
+import { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Board, Pinraft, connect, validate, download, type DocumentData } from '@pinraft/react';
+import '@pinraft/react/styles.css';
+import './web.css';
+import { demo } from './demo';
+import { openDB, persist, load, encode, decode, recent, type Entry } from './storage';
+
+const root = createRoot(document.querySelector('main')!);
+const embedded = document.getElementById('board')!.textContent || '';
+const template = '<!doctype html>' + document.documentElement.outerHTML;
+const standalone = !!embedded || location.protocol === 'file:';
+const room = standalone ? null : location.hash.match(/^#room=([a-f0-9]{48})$/)?.[1];
+const id = standalone
+  ? 'file'
+  : room
+    ? 'room:' + room
+    : location.hash.match(/^#local=([a-f0-9-]{36})$/)?.[1] || 'welcome';
+if (!standalone) window.addEventListener('hashchange', () => location.reload());
+
+function saveHTML(data: DocumentData) {
+  const html = template.replace(
+    /(<script type="application\/octet-stream" id="board">)[^<]*/,
+    (_, start) => start + encode(data),
+  );
+  download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
+}
+function App({ original, db }: { original: Board; db?: IDBDatabase }) {
+  const [board, open] = useState(original),
+    [menu, toggle] = useState(false),
+    [link, share] = useState(''),
+    [msg, notify] = useState(''),
+    [status, state] = useState(room ? 'Connecting' : 'Local');
+  const [generation, bump] = useState(0);
+  const [list, update] = useState<Entry[]>([]);
+  useEffect(() => {
+    if (menu && db) recent(db).then(update);
+  }, [menu, db]);
+  const [saved, save] = useState(standalone ? 'File' : db ? 'Saved' : 'In memory');
+  const file = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!db) return;
+    let sequence = 0,
+      dirty = false;
+    const protect = (e: BeforeUnloadEvent) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+    window.addEventListener('beforeunload', protect);
+    const off = board.subscribe(() => {
+      dirty = true;
+      const rev = ++sequence;
+      save('Saving');
+      persist(db, id, board.snapshot(), board.get().title)
+        .then(() => {
+          if (sequence === rev) {
+            dirty = false;
+            save('Saved');
+          }
+        })
+        .catch(() => save('Save failed'));
+    });
+    return () => {
+      off();
+      window.removeEventListener('beforeunload', protect);
+    };
+  }, [board, db]);
+  useEffect(() => {
+    if (!room) return;
+    const url = new URL('/sync', location.href);
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+    return connect(board, url.href, room, state);
+  }, [board]);
+  useEffect(() => {
+    const keys = (e: KeyboardEvent) => {
+      if (!board.isReady()) return;
+      if (e.key === 'Escape') {
+        toggle(false);
+        share('');
+        notify('');
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        (document.activeElement as HTMLElement)?.blur();
+        saveHTML(board.get());
+      }
+    };
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
+  }, [board]);
+  async function create(data?: DocumentData) {
+    toggle(false);
+    try {
+      const next = new Board(data);
+      if (!db) {
+        if (room) {
+          notify('Local storage is unavailable. Open the document in a local tab.');
+          return;
+        }
+        if (!window.confirm('Replace this board? Save a copy first to keep your current work.')) {
+          next.destroy();
+          return;
+        }
+        open(next);
+        bump((n) => n + 1);
+        return;
+      }
+      const key = crypto.randomUUID();
+      try {
+        await persist(db, key, next.snapshot(), next.get().title);
+      } finally {
+        next.destroy();
+      }
+      location.hash = 'local=' + key;
+    } catch {
+      notify('Unable to open the board. Check its format and available storage.');
+    }
+  }
+  async function shareCopy() {
+    try {
+      if (room) {
+        share(location.href);
+        return;
+      }
+      const copy = new Board(board.get());
+      const body = new Blob([copy.snapshot() as Uint8Array<ArrayBuffer>]);
+      copy.destroy();
+      const response = await fetch('/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body,
+      });
+      if (!response.ok) throw Error();
+      const { room: key } = await response.json();
+      share(location.origin + location.pathname + '#room=' + key);
+    } catch {
+      notify('Sharing needs the sync server and a board under 16 MiB. Local editing is still available.');
+    }
+  }
+  if (!board.isReady() && ['Offline', 'Unavailable'].includes(status))
+    return (
+      <div className="veil">
+        <div className="dialog">
+          <h2>Cannot open this room</h2>
+          <p>
+            {status === 'Offline'
+              ? 'Reconnecting to the sync server…'
+              : 'Check the link and the server address.'}
+          </p>
+          <a href="/">Open the local canvas</a>
+        </div>
+      </div>
+    );
+  return (
+    <>
+      <Pinraft
+        key={id + generation}
+        board={board}
+        onExportHTML={saveHTML}
+        start={
+          <button className="brand" aria-label="Board menu" onClick={() => toggle(!menu)}>
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M3 5h18l8 8-8 8H12v8L3 20Z" fill="#5847dc" />
+              <path d="M12 5h9l8 8H12Z" fill="#a89bff" />
+              <path d="M12 13h8l-8 8Z" fill="#fff" />
+            </svg>
+            <strong>Pinraft</strong>
+            <small>⌄</small>
+          </button>
+        }
+        end={
+          <>
+            <span className="status" role="status">
+              {saved === 'Save failed' ? saved : room ? status : saved}
+            </span>
+            {!standalone && board.isReady() && (
+              <button aria-label="Share" className="share" onClick={shareCopy}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2" />
+                </svg>
+                <b>Share</b>
+              </button>
+            )}
+          </>
+        }
+      />
+      {menu && (
+        <>
+          <div className="dismiss" onClick={() => toggle(false)} />
+          <div className="app-menu">
+            <button onClick={() => create()}>New board</button>
+            <button onClick={() => file.current?.click()}>Open .pinraft</button>
+            <button onClick={() => create(demo())}>Try the trip template</button>
+            {list.length > 0 && (
+              <>
+                <small>On this device</small>
+                {list.map((entry) => (
+                  <button
+                    key={entry.key}
+                    onClick={() => {
+                      toggle(false);
+                      location.hash = entry.key === 'welcome' ? '' : 'local=' + entry.key;
+                    }}
+                  >
+                    {entry.title}
+                  </button>
+                ))}
+              </>
+            )}
+            <button
+              onClick={() => {
+                toggle(false);
+                notify(
+                  'Drag objects to move them. Double-click to edit. Hold Shift to select more. Press 1 to fit, or hold Space and drag to pan. Link a button to a frame, then press Present.',
+                );
+              }}
+            >
+              Quick guide
+            </button>
+          </div>
+        </>
+      )}
+      <input
+        ref={file}
+        type="file"
+        accept=".pinraft,application/json"
+        hidden
+        onChange={async (e) => {
+          const input = e.target,
+            f = input.files?.[0];
+          if (!f) return;
+          try {
+            if (f.size > 32 * 1024 * 1024) throw Error();
+            await create(validate(JSON.parse(await f.text())));
+          } catch {
+            notify('Choose a valid .pinraft file under 32 MiB.');
+          } finally {
+            input.value = '';
+          }
+        }}
+      />
+      {(link || msg) && (
+        <div
+          className="veil"
+          onClick={() => {
+            share('');
+            notify('');
+          }}
+        >
+          <div className="dialog" role="dialog" onClick={(e) => e.stopPropagation()}>
+            <h2>{link ? 'Share a board' : 'Pinraft'}</h2>
+            {link ? (
+              <>
+                <p>
+                  Anyone with this link can edit {room ? 'this board' : 'the shared copy'}.{' '}
+                  {room ? '' : 'Your local board stays separate.'}
+                </p>
+                <input
+                  readOnly
+                  value={link}
+                  aria-label="Edit link"
+                  onClick={(e) => e.currentTarget.select()}
+                />
+                <div>
+                  <button
+                    onClick={async (e) => {
+                      const el = e.currentTarget;
+                      try {
+                        await navigator.clipboard.writeText(link);
+                        el.textContent = 'Copied';
+                      } catch {
+                        el.textContent = 'Select the link to copy';
+                      }
+                    }}
+                  >
+                    Copy link
+                  </button>
+                  {!room && <a href={link}>Open shared copy</a>}
+                </div>
+              </>
+            ) : (
+              <p>{msg}</p>
+            )}
+            <button
+              className="close"
+              aria-label="Close"
+              onClick={() => {
+                share('');
+                notify('');
+              }}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+async function boot() {
+  const db = standalone ? undefined : await openDB().catch(() => undefined);
+  let board: Board;
+  const bytes = db && (await load(db, id));
+  if (bytes) board = new Board(bytes);
+  else if (room) {
+    // An uninitialized replica must not write its own title over an existing room.
+    board = Board.replica();
+  } else board = new Board(embedded ? decode(embedded) : demo());
+  if (db && !bytes && !room) await persist(db, id, board.snapshot(), board.get().title);
+  root.render(<App original={board} db={db} />);
+}
+boot().catch(() => root.render(<p>Could not load this board. Your stored copy was left untouched.</p>));

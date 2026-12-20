@@ -1,0 +1,169 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const app = process.env.APP || 'http://127.0.0.1:4100/';
+const button = (p, name) => p.getByRole('button', { name, exact: true });
+const content = (p, str) => p.locator('.pr-stage').getByText(str, { exact: true });
+const edit = async (p, from, to) => {
+  await content(p, from).locator('..').dblclick();
+  const field = p.getByLabel('Edit content');
+  await field.fill(to);
+  await field.press('Enter');
+  await content(p, to).waitFor();
+};
+async function fixture(t) {
+  const b = await chromium.launch();
+  const errors = [];
+  const page = async (url = app, options = {}, setup) => {
+    const p = await b.newPage({ viewport: { width: 1360, height: 840 }, ...options });
+    p.setDefaultTimeout(4500);
+    p.on('pageerror', (e) => errors.push(e.message));
+    if (setup) await setup(p);
+    await p.goto(url);
+    await p.locator('.pr-root').waitFor();
+    return p;
+  };
+  t.after(async () => {
+    await b.close();
+    assert.deepEqual(errors, []);
+  });
+  return page;
+}
+async function download(p, name, target) {
+  const pending = p.waitForEvent('download');
+  await button(p, 'Export').click();
+  await button(p, name).click();
+  await (await pending).saveAs(target);
+  await p.keyboard.press('Escape');
+}
+test('edit, replay, persist, export, re-open offline twice', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'desktop.png') });
+  await button(p, 'Present').click();
+  const view = p.locator('.pr-play');
+  await view.getByText('Plan a visit', { exact: false }).click();
+  await view.getByText('Reserve a place', { exact: false }).click();
+  await view.getByText('You’re all set!').waitFor();
+  await button(p, 'Exit presentation').click();
+  await edit(p, 'Lake Solana', '周末 </script> & Alps');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await content(p, '周末 </script> & Alps').waitFor();
+  await download(p, 'Save .pinraft', join(dir, 'trip.pinraft'));
+  const data = JSON.parse(readFileSync(join(dir, 'trip.pinraft')));
+  assert.equal(data.shapes.length, 21);
+  await download(p, 'Export SVG', join(dir, 'trip.svg'));
+  assert.ok(readFileSync(join(dir, 'trip.svg'), 'utf8').includes('&lt;/script&gt;'));
+  await download(p, 'Export PNG', join(dir, 'trip.png'));
+  assert.equal(readFileSync(join(dir, 'trip.png')).toString('ascii', 1, 4), 'PNG');
+  await download(p, 'Editable HTML', join(dir, 'trip.html'));
+  const q = await page(pathToFileURL(join(dir, 'trip.html')).href, { offline: true });
+  await edit(q, '周末 </script> & Alps', 'Offline');
+  await download(q, 'Editable HTML', join(dir, 'again.html'));
+  const r = await page(pathToFileURL(join(dir, 'again.html')).href, { offline: true });
+  await content(r, 'Offline').waitFor();
+  assert.equal(await button(r, 'Share').count(), 0);
+});
+test('new board, sticky note, drag, undo, redo, duplicate, delete', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Board menu').click();
+  await p.getByText('New board').click();
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () => document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled',
+  );
+  await button(p, 'Sticky note (N)').click();
+  await p.mouse.click(410, 320);
+  await p.getByLabel('Edit content').fill('Review');
+  await p.getByLabel('Edit content').press('Enter');
+  const note = p.locator('.pr-note');
+  const box = await note.boundingBox();
+  await p.mouse.move(box.x + 22, box.y + 22);
+  await p.mouse.down();
+  await p.mouse.move(box.x + 122, box.y + 42, { steps: 5 });
+  await p.mouse.up();
+  assert.ok((await note.boundingBox()).x > box.x + 90);
+  await button(p, 'Undo').click();
+  assert.equal((await note.boundingBox()).x, box.x);
+  await button(p, 'Redo').click();
+  await button(p, 'Duplicate').click();
+  assert.equal(await note.count(), 2);
+  await button(p, 'Delete').click();
+  assert.equal(await note.count(), 1);
+});
+test(
+  'share a copy, sync, reconnect and keep private edits separate',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    let socket;
+    const a = await page(url),
+      b = await page(url, {}, (p) =>
+        p.routeWebSocket('**/sync', (ws) => {
+          socket = ws;
+          ws.connectToServer();
+        }),
+      );
+    for (const q of [a, b]) await q.getByText('Live', { exact: true }).waitFor();
+    await edit(a, 'Lake Solana', 'Shared trip');
+    await content(b, 'Shared trip').waitFor();
+    await edit(b, 'A day in the Alps', 'Another day');
+    await content(a, 'Another day').waitFor();
+    await button(a, 'Undo').click();
+    await content(b, 'Lake Solana').waitFor();
+    await content(b, 'Another day').waitFor();
+    await content(p, 'A day in the Alps').waitFor();
+    await socket.close({ code: 1012, reason: 'restart' });
+    await b.getByText('Offline', { exact: true }).waitFor();
+    await edit(b, 'Another day', 'New day');
+    await content(a, 'Another day').waitFor();
+    await edit(a, 'Lake Solana', 'Edited while away');
+    await content(b, 'Edited while away').waitFor({ timeout: 9500 });
+    await content(a, 'New day').waitFor({ timeout: 9500 });
+    await a.reload();
+    await content(a, 'New day').waitFor();
+  },
+);
+test('mobile viewport, shared styles, flow links and round-trip JSON', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await p.locator('.pr-stage .pr-button').first().click();
+  await button(p, 'Color #5346df').click();
+  const buttons = p.locator('.pr-stage .pr-button');
+  assert.equal(await buttons.count(), 3);
+  assert.deepEqual(
+    await buttons.evaluateAll((items) => items.map((el) => el.style.backgroundColor)),
+    Array(3).fill('rgb(83, 70, 223)'),
+  );
+  await button(p, 'Link to object').click();
+  await content(p, 'You’re all set!').locator('..').click();
+  await button(p, 'Present').click();
+  await p.locator('.pr-play .pr-button').click();
+  await p.locator('.pr-play').getByText('You’re all set!').waitFor();
+  await button(p, 'Exit presentation').click();
+  await download(p, 'Save .pinraft', join(dir, 'trip.pinraft'));
+  await p.locator('input[accept*=".pinraft"]').setInputFiles(join(dir, 'trip.pinraft'));
+  await p.waitForURL(/#local=/);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await content(p, 'Lake Solana').waitFor();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.reload();
+  const frame = await p.locator('.pr-frame').first().boundingBox();
+  assert.ok(frame.x > 0 && frame.width > 300 && frame.x + frame.width < 390);
+  await button(p, 'Present').click();
+  await p.locator('.pr-play .pr-button').click();
+  await p.locator('.pr-play').getByText('You’re all set!').waitFor();
+});
