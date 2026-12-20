@@ -31,8 +31,15 @@ function Thumbnail({ db, item }: { db: IDBDatabase; item: Entry }) {
     };
   }, [db, item.key, item.updated]);
   return (
-    <div className="thumbnail" ref={el}>
-      {url ? <img src={url} alt="" /> : <span>{item.title.slice(0, 1).toUpperCase()}</span>}
+    <div className="thumbnail" aria-hidden="true" ref={el}>
+      {url ? (
+        <img src={url} alt="" />
+      ) : (
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="#b5d8d5">
+          <rect x="4" y="6" width="24" height="24" rx="4" />
+          <rect x="15" y="15" width="24" height="24" rx="4" stroke="#f1f4f8" strokeWidth="3" />
+        </svg>
+      )}
     </div>
   );
 }

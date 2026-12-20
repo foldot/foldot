@@ -50,4 +50,15 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Board menu');
   await click('My boards');
   await audit('Boards');
+  await p.locator('.thumbnail img').first().waitFor();
+  await audit('Boards loaded');
+  await click('Close boards');
+  await click('Board menu');
+  await click('New board');
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Board menu');
+  await click('My boards');
+  await p.locator('.thumbnail svg').first().waitFor();
+  await audit('Empty board thumbnail');
 });
