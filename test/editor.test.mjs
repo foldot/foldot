@@ -1429,3 +1429,56 @@ test('aspect crop preserves center and original proportions across reset', async
   assert.ok(Math.abs(restored.width / restored.height - 1.6) < 0.01);
   assert.ok(Math.abs(original.width * original.height - restored.width * restored.height) < 100);
 });
+test(
+  'room timer pauses, extends, resumes and stops without adding history',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    await button(a, 'More tools').click();
+    await button(a, 'Timer').click();
+    await a.getByLabel('Timer seconds').fill('120');
+    await button(a, 'Start timer').click();
+    await button(b, 'Open timer').click();
+    await button(b, 'Pause').click();
+    await button(a, 'Resume').waitFor();
+    const left = await a.getByLabel('Remaining time').innerText();
+    await button(a, '+1 min').click();
+    const [min, sec] = left.split(':');
+    const expected = String(Number(min) + 1) + ':' + sec;
+    for (const peer of [a, b])
+      await peer.getByLabel('Remaining time').filter({ hasText: expected }).waitFor();
+    if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'timer.png') });
+    await button(b, 'Resume').click();
+    await button(a, 'Pause').waitFor();
+    await button(a, 'Stop').click();
+    await button(b, 'Start timer').waitFor();
+    assert.equal(await button(a, 'Undo').isDisabled(), true);
+    assert.equal(await button(b, 'Undo').isDisabled(), true);
+  },
+);
+test('local timer expires and is absent from the exported document', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await download(p, 'Save .pinraft', join(dir, 'before.pinraft'));
+  await p.keyboard.press('Escape');
+  await button(p, 'More tools').click();
+  await button(p, 'Timer').click();
+  await p.getByLabel('Timer seconds').fill('1');
+  await button(p, 'Start timer').click();
+  await p.getByLabel('Remaining time').filter({ hasText: '0:01' }).waitFor();
+  await p.getByLabel('Remaining time').filter({ hasText: 'Time’s up' }).waitFor();
+  await button(p, 'Close timer').click();
+  await download(p, 'Save .pinraft', join(dir, 'after.pinraft'));
+  assert.deepEqual(readFileSync(join(dir, 'before.pinraft')), readFileSync(join(dir, 'after.pinraft')));
+  await p.reload();
+  await p.getByText('Saved', { exact: true }).waitFor();
+  assert.equal(await button(p, 'Open timer').count(), 0);
+});

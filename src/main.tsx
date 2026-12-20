@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import {
   type EditorHandle,
   Presence,
+  WorkshopTimer,
   Board,
   Pinraft,
   connect,
@@ -47,6 +48,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   const [browse, showBoards] = useState(false);
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
+  const [timer] = useState(() => new WorkshopTimer(!!room));
   const [presence] = useState(() => (room ? new Presence() : undefined));
   const [board, open] = useState(original),
     [menu, toggle] = useState(false),
@@ -80,7 +82,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     if (!room) return;
     const url = new URL('/sync', location.href);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    return connect(board, url.href, room, state, presence);
+    return connect(board, url.href, room, state, presence, timer);
   }, [board]);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
@@ -191,6 +193,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             : undefined
         }
         presence={presence}
+        workshop={timer}
         exporters={[pdfExport]}
         onExportHTML={saveHTML}
         start={

@@ -189,3 +189,5 @@ Open Pinraft → My boards to find, star or archive boards stored in this browse
 Double-click a photo and choose a crop ratio. Original, square, landscape, portrait and custom proportions are supported. Pan or zoom to compose the image. Changing ratios preserves the center and area of the frame in free layouts. Reset restores the original aspect and field of view.
 
 Select two or more unlinked, unlabeled shapes in a free layout and choose Combine shapes. Union, Subtract front, Intersect and Exclude overlap create one compound object. Curves become polygon outlines. An empty result leaves the input intact. Undo restores original shapes.
+
+Use More tools → Timer to start a countdown of up to two hours. In a shared room any editor can pause, extend, resume or stop it. Timers are transient and clear when the last subscriber disconnects. They never enter exports. Use a matching server before enabling room timing.
