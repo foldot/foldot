@@ -923,3 +923,21 @@ test('gradient direction and style clipboard preserve destination text and geome
   await p.reload();
   assert.match(await item.evaluate((el) => el.style.backgroundImage), /radial-gradient/);
 });
+test('dissolve only the outer frame while preserving a nested card', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 500, 380, 'Nested');
+  const note = p.locator('.pr-note'),
+    before = await geom(note);
+  await note.click({ button: 'right' });
+  await btn(p, 'Create frame').click();
+  await p.locator('.pr-frame').click({ button: 'right', position: { x: 6, y: 6 } });
+  await btn(p, 'Create frame').click();
+  assert.equal(await p.locator('.pr-frame').count(), 2);
+  await p.locator('.pr-frame.pr-picked').click({ button: 'right', position: { x: 8, y: 8 } });
+  await btn(p, 'Remove frame only').click();
+  assert.equal(await p.locator('.pr-frame').count(), 1);
+  assert.deepEqual(await geom(note), before);
+  await btn(p, 'Undo').click();
+  assert.equal(await p.locator('.pr-frame').count(), 2);
+  assert.deepEqual(await geom(note), before);
+});

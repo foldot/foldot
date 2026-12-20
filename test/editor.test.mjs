@@ -1078,3 +1078,46 @@ test(
     await content(b, 'New master').waitFor();
   },
 );
+test(
+  'nested frames travel together, present as one slide and stay hidden in review',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    t.after(() => rmSync(dir, { recursive: true }));
+    const first = p.locator('.pr-frame').first();
+    await first.click({ position: { x: 5, y: 6 }, button: 'right' });
+    await button(p, 'Create frame').click();
+    assert.equal(await p.locator('.pr-frame').count(), 4);
+    const outer = p.locator('.pr-frame.pr-picked');
+    await outer.waitFor();
+    await button(p, 'Present').click();
+    await p.locator('.pr-play').getByText('Lake Solana').waitFor();
+    await p.locator('.pr-play .pr-button').click();
+    await p.locator('.pr-play').getByText('A day in the Alps').waitFor();
+    await button(p, 'Exit presentation').click();
+    await download(p, 'Export PDF', join(dir, 'nested.pdf'));
+    const { PDFDocument } = await import('pdf-lib');
+    assert.equal((await PDFDocument.load(readFileSync(join(dir, 'nested.pdf')))).getPageCount(), 3);
+    await p.keyboard.press('Escape');
+    await button(p, 'Layers').click();
+    await button(p, 'Lock Frame').click();
+    await content(p, 'Lake Solana').locator('..').dblclick();
+    assert.equal(await p.getByLabel('Edit content').count(), 0);
+    await button(p, 'Layers').click();
+    await button(p, 'Unlock Frame').click();
+    if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'nested.png') });
+    await button(p, 'Hide Frame').click();
+    await content(p, 'Lake Solana').waitFor({ state: 'hidden' });
+    await button(p, 'Share').click();
+    await button(p, 'Get view link').click();
+    const q = await p.context().browser().newPage();
+    q.setDefaultTimeout(6500);
+    await q.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    const svg = await q.locator('.pr-viewer img').getAttribute('src');
+    assert.ok(!decodeURIComponent(svg).includes('A guided walk'));
+    assert.ok(decodeURIComponent(svg).includes('A day in the Alps'));
+    await q.close();
+  },
+);

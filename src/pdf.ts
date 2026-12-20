@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
-import { vector, raster, download, type PictureExport } from '@pinraft/react';
+import { descendants, vector, raster, download, type PictureExport } from '@pinraft/react';
 
 export const pdfExport: PictureExport = {
   label: 'Export PDF',
@@ -8,8 +8,12 @@ export const pdfExport: PictureExport = {
     pdf.setTitle(title);
     pdf.setCreator('Pinraft');
     for (const frame of frames.length ? frames : [undefined]) {
+      const members = frame && descendants(scene, [frame.id]);
       const items = frame
-        ? [frame, ...scene.filter((s) => s.parent === frame.id)].map((s) => ({ ...s, to: undefined }))
+        ? [frame, ...scene.filter((s) => s.id !== frame.id && members!.has(s.id))].map((s) => ({
+            ...s,
+            to: undefined,
+          }))
         : scene;
       const { svg, w, h } = vector(items, frame);
       const png = await raster(svg, w, h);

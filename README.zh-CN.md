@@ -42,7 +42,7 @@ docker compose up -d --build --wait
 
 首次构建需要联网，前端会使用已锁定的公开 SDK 和服务端提交。打开 [localhost:4100](http://127.0.0.1:4100)，点击 **Share → Open shared copy**。分享创建独立副本，原本地画板不变。**持有链接的人均可编辑**，请保存链接并只分享给可信协作者。默认只监听本机，数据库保存在 Docker 卷中。停止服务可运行 docker compose down。
 
-当前为 Alpha 版本。画框支持一层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出会包含当前整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/pinraft/pinraft-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
+当前为 Alpha 版本。画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出会包含当前整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/pinraft/pinraft-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
 
 ## 新版画板操作
 
@@ -98,3 +98,5 @@ docker compose up -d --build --wait
 按 Ctrl/⌘ F 搜索可见文字和表格单元格。可选择全部页面或区分大小写，点击结果直接定位。批量替换跳过锁定对象和联动组件，整个操作只需一次撤销。
 
 选择普通对象后，打开 Properties → Add to library。在另一页通过 Formats → Components 插入实例。在属性面板中可定位主组件、重置覆盖或分离实例。当前组件库范围为单个画板内的单对象，不包含多对象组件集。
+
+选中同级对象或画框后，右键选择 Create frame 创建外框。Remove frame only 保留里面的内容，支持撤销。最外层画框决定演示和 PDF 分页，隐藏或锁定外框会影响全部子对象。

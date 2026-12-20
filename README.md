@@ -64,7 +64,7 @@ The SDK and sync service are pinned to public Git commits. The initial build nee
 
 Browser boards use IndexedDB on this device and origin. Wait for **Saved** before closing. Clearing site data removes local boards. File mode relies on explicit downloads. Shared rooms use Loro over WebSocket and report **Live** after synchronization. Keep backups of important work.
 
-This alpha supports basic frame layout, button links and one level of frame nesting. Images are inline, up to 3.5 MB each. Room snapshots including their history must fit in 16 MiB. SVG and PNG approximate the editor's appearance. Text wrapping and custom components can differ. The app does not import other editors' project files.
+This alpha supports basic frame layout, button links and nested frames. Images are inline, up to 3.5 MB each. Room snapshots including their history must fit in 16 MiB. SVG and PNG approximate the editor's appearance. Text wrapping and custom components can differ. The app does not import other editors' project files.
 
 ## Develop
 
@@ -173,3 +173,5 @@ For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas
 ### Reusable components
 
 Select an object, open Properties and choose Add to library. Use Formats → Components on another page to insert an instance. Choose Go to main component to locate the original. An instance can override text and appearance, reset to the original or detach. This is a single-object library within a board. Frames and multi-object component sets are outside this release.
+
+Select sibling objects or frames and choose Create frame from the context menu. Remove frame only keeps the contents and can be undone. The outermost frames define slides and PDF pages. Hide or lock a frame to apply it to its descendants. Frame layout uses axis-aligned containers.
