@@ -372,3 +372,17 @@ body {
     min-width: 26px;
   }
 }
+.version-scope {
+  display: flex;
+  gap: 6px;
+  padding-top: 14px;
+}
+.version-scope button {
+  flex: 1;
+  color: #394659;
+  background: #f5f7fa;
+}
+.version-scope button[aria-pressed='true'] {
+  background: #d9f1ec;
+  color: #07685f;
+}

@@ -15,7 +15,7 @@ function forward(req) {
 }
 const server = createServer((req, res) => {
   if (
-    (['/rooms', '/views'].includes(req.url) && req.method === 'POST') ||
+    (['/rooms', '/views', '/versions'].includes(req.url) && req.method === 'POST') ||
     (req.url === '/health' && req.method === 'GET')
   ) {
     const upstream = forward(req);

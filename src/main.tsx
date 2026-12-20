@@ -224,7 +224,15 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         }
       />
       {versions && db && (
-        <Versions boardId={id} db={db} board={board} close={() => showVersions(false)} restore={create} />
+        <Versions
+          room={room}
+          live={status === 'Live'}
+          boardId={id}
+          db={db}
+          board={board}
+          close={() => showVersions(false)}
+          restore={create}
+        />
       )}
       {saved === 'Save failed' && (
         <div className="save-warning" role="alert">

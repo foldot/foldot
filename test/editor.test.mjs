@@ -1259,3 +1259,39 @@ test(
     assert.equal(await button(guest, 'Undo').isDisabled(), true);
   },
 );
+test(
+  'save a room version and restore an independent local copy on another device',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    const versions = async (q) => {
+      await q.getByText('Live', { exact: true }).waitFor();
+      await button(q, 'Board menu').click();
+      await button(q, 'Version history').click();
+      await button(q, 'Shared room').click();
+    };
+    await versions(a);
+    await a.getByLabel('Version name').fill('设计稿');
+    await button(a, 'Save version').click();
+    await a.getByText('设计稿', { exact: true }).waitFor();
+    await button(a, 'Close history').click();
+    await edit(a, 'Lake Solana', 'Current revision');
+    await content(b, 'Current revision').waitFor();
+    await versions(b);
+    await button(b, 'Open copy').waitFor();
+    if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'shared-version.png') });
+    await button(b, 'Open copy').click();
+    await b.waitForURL(/#local=/);
+    await content(b, 'Lake Solana').waitFor();
+    await edit(b, 'Lake Solana', 'Private fork');
+    await content(a, 'Current revision').waitFor();
+    await a.reload();
+    await a.getByText('Live', { exact: true }).waitFor();
+    await content(a, 'Current revision').waitFor();
+  },
+);
