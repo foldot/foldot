@@ -315,3 +315,65 @@ test(
     await cursor.waitFor({ state: 'hidden' });
   },
 );
+test('named versions reopen as new local boards and leave the original intact', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const history = async () => {
+    await button(p, 'Board menu').click();
+    await button(p, 'Version history').click();
+  };
+  await history();
+  await p.getByLabel('Version name').fill('Initial draft');
+  await button(p, 'Save version').click();
+  await p.getByText('Initial draft').waitFor();
+  await button(p, 'Close history').click();
+  await edit(p, 'Lake Solana', 'Edited lake');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await history();
+  await button(p, 'Open copy').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'versions.png') });
+  await button(p, 'Open copy').click();
+  await p.waitForURL(/#local=/);
+  await content(p, 'Lake Solana').waitFor();
+  await history();
+  assert.equal(await button(p, 'Open copy').count(), 0);
+  await p.goto(app);
+  await content(p, 'Edited lake').waitFor();
+});
+test('opening a v3 device database preserves existing board and metadata', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await edit(p, 'Lake Solana', 'Stored before upgrade');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.goto('about:blank');
+  await p.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: '<main></main>' }));
+  await p.goto(app);
+  await p.evaluate(async () => {
+    const result = (req) =>
+      new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    const db = await result(indexedDB.open('pinraft'));
+    const stores = ['boards', 'titles', 'graphs'];
+    const entries = await Promise.all(
+      stores.map((s) => result(db.transaction(s).objectStore(s).get('welcome'))),
+    );
+    db.close();
+    await result(indexedDB.deleteDatabase('pinraft'));
+    const req = indexedDB.open('pinraft', 3);
+    req.onupgradeneeded = () =>
+      stores.forEach((s, i) => req.result.createObjectStore(s).put(entries[i], 'welcome'));
+    const old = await result(req);
+    old.close();
+  });
+  await p.unroute('**/*');
+  await p.reload();
+  await content(p, 'Stored before upgrade').waitFor();
+  await button(p, 'Board menu').click();
+  await button(p, 'Version history').click();
+  await p.getByLabel('Version name').fill('Migrated');
+  await button(p, 'Save version').click();
+  await p.getByText('Migrated').waitFor();
+});

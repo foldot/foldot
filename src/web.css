@@ -135,3 +135,73 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.versions {
+  width: min(440px, 92vw);
+  max-height: 78dvh;
+  overflow: auto;
+  border: 0;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 14px 60px #1b25352e;
+  color: #172433;
+  font: 14px/1.5 system-ui;
+}
+.versions::backdrop {
+  background: #13233855;
+}
+.versions header,
+.versions section,
+.versions form {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.versions header {
+  font-size: 19px;
+}
+.versions p,
+.versions small {
+  color: #536373;
+}
+.versions input {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  padding: 9px;
+  border: 1px solid #d0d6de;
+  border-radius: 8px;
+}
+.versions button {
+  font: inherit;
+  background: #edf5f4;
+  color: #075951;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.versions button:disabled {
+  opacity: 0.55;
+}
+.versions form {
+  margin-bottom: 20px;
+}
+.versions form button {
+  background: #087c73;
+  color: white;
+}
+.versions header button {
+  padding: 0 8px;
+  background: transparent;
+  font-size: 24px;
+}
+.versions section {
+  padding: 12px 0;
+  border-top: 1px solid #e8edf0;
+  overflow-wrap: anywhere;
+}
+.versions small {
+  display: block;
+}

@@ -1,3 +1,4 @@
+import { Versions } from './versions';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Presence, Board, Pinraft, connect, parseBoard, download, type DocumentData } from '@pinraft/react';
@@ -26,6 +27,7 @@ function saveHTML(data: DocumentData) {
   download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
 }
 function App({ original, db }: { original: Board; db?: IDBDatabase }) {
+  const [versions, showVersions] = useState(false);
   const [presence] = useState(() => (room ? new Presence() : undefined));
   const [board, open] = useState(original),
     [menu, toggle] = useState(false),
@@ -188,12 +190,30 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
           </>
         }
       />
+      {versions && db && (
+        <Versions boardId={id} db={db} board={board} close={() => showVersions(false)} restore={create} />
+      )}
       {menu && (
         <>
           <div className="dismiss" onClick={() => toggle(false)} />
           <div className="app-menu">
             <button onClick={() => create()}>New board</button>
             <button onClick={() => file.current?.click()}>Open .pinraft</button>
+            {db && board.isReady() && (
+              <>
+                <button onClick={() => create({ ...board.get(), title: board.get().title + ' · Copy' })}>
+                  Duplicate board
+                </button>
+                <button
+                  onClick={() => {
+                    toggle(false);
+                    showVersions(true);
+                  }}
+                >
+                  Version history
+                </button>
+              </>
+            )}
             <button onClick={() => create(demo())}>Try the trip template</button>
             {list.length > 0 && (
               <>

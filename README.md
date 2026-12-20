@@ -85,3 +85,7 @@ This version uses the SDK's pinraft.board/1 contract in editable JSON, offline H
 - Double-click a cell to edit. Use Tab, Shift+Tab or Enter to move and Escape to cancel. Paste a spreadsheet block at the active cell. Select the table and press Enter for whole-grid editing. Tables created before alpha.6 retain whole-table collaboration semantics.
 
 Press **Ctrl+K** or **Cmd+K** to search available tools and actions. In shared boards, other editors on the current page appear as guest cursors. Anonymous pointer positions are relayed to the room while connected and excluded from board history and exports.
+
+### Local version history
+
+Use Board menu → Version history to name and save a checkpoint. Open copy creates an independent local board. Duplicate board copies the current state directly. Checkpoints remain on the current device, including when created from a shared room. Clearing site data also removes them. Keep exported backups. Close older Pinraft tabs during the first upgrade to allow IndexedDB to add its version stores.
