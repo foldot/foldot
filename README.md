@@ -125,3 +125,7 @@ Use Pages to rename, duplicate, reorder and remove pages. On narrow screens choo
 ### Live review links
 
 Choose Share → Get view link and copy **View link** to share a live preview. Keep the edit link private. To stop updates choose Revoke view link. Anyone with the edit link can manage the room's single review link. Viewers receive all pages, visible objects and their original images, including pixels outside a crop. Hidden layers, comments, custom component props and edit history are excluded. Viewers can retain copies. Use a flattened PNG or PDF when hidden image pixels must stay private. The app and server must support review links.
+
+### Local save recovery
+
+Local tabs on the same browser origin receive committed changes and merge stale saves against the latest IndexedDB checkpoint. A failed write offers Retry save and Download a copy. A disconnected room shows local save status separately from server sync. Wait for Live before assuming others have received your edits. Keep independent backups of important work.

@@ -8,7 +8,7 @@ import { Presence, Board, Pinraft, connect, parseBoard, download, type DocumentD
 import '@pinraft/react/styles.css';
 import './web.css';
 import { demo } from './demo';
-import { openDB, persist, load, encode, decode, recent, type Entry } from './storage';
+import { saveUpdates, openDB, persist, load, encode, decode, recent, type Entry } from './storage';
 
 const root = createRoot(document.querySelector('main')!);
 const embedded = document.getElementById('board')!.textContent || '';
@@ -29,7 +29,7 @@ function saveHTML(data: DocumentData) {
   );
   download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
 }
-function App({ original, db }: { original: Board; db?: IDBDatabase }) {
+function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
   const [presence] = useState(() => (room ? new Presence() : undefined));
@@ -45,35 +45,13 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
   }, [menu, db]);
   const [saved, save] = useState(standalone ? 'File' : db ? 'Saved' : 'In memory');
   const file = useRef<HTMLInputElement>(null);
+  const retry = useRef<() => void>(() => {});
   useEffect(() => {
     if (!db) return;
-    let sequence = 0,
-      dirty = false;
-    const protect = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = true;
-      }
-    };
-    window.addEventListener('beforeunload', protect);
-    const off = board.subscribe(() => {
-      dirty = true;
-      const rev = ++sequence;
-      save('Saving');
-      persist(db, id, board)
-        .then(() => {
-          if (sequence === rev) {
-            dirty = false;
-            save('Saved');
-          }
-        })
-        .catch(() => save('Save failed'));
-    });
-    return () => {
-      off();
-      window.removeEventListener('beforeunload', protect);
-    };
-  }, [board, db]);
+    const session = saveUpdates(db, id, board, revision, save);
+    retry.current = session.retry;
+    return session.stop;
+  }, [board, db, revision]);
   useEffect(() => {
     if (!room) return;
     const url = new URL('/sync', location.href);
@@ -197,6 +175,21 @@ function App({ original, db }: { original: Board; db?: IDBDatabase }) {
       />
       {versions && db && (
         <Versions boardId={id} db={db} board={board} close={() => showVersions(false)} restore={create} />
+      )}
+      {saved === 'Save failed' && (
+        <div className="save-warning" role="alert">
+          This device could not save the latest changes.{' '}
+          <button onClick={() => retry.current()}>Retry save</button>
+          <button onClick={() => saveHTML(board.get())}>Download a copy</button>
+        </div>
+      )}
+      {room && ['Offline', 'Unavailable'].includes(status) && (
+        <div className="sync-warning" role="alert">
+          {status === 'Offline'
+            ? 'Disconnected. Reconnecting…'
+            : 'Sync unavailable. Export a copy before leaving.'}
+          <span>{db ? (saved === 'Saved' ? 'Saved on this device' : saved) : 'In memory only'}</span>
+        </div>
       )}
       {templates && <Templates create={create} close={() => showTemplates(false)} />}
       {menu && (
@@ -343,13 +336,25 @@ async function boot() {
   }
   const db = standalone ? undefined : await openDB().catch(() => undefined);
   let board: Board;
-  const bytes = db && (await load(db, id));
+  const loaded = db ? await load(db, id) : undefined;
+  const bytes = loaded?.bytes;
+  let revision = loaded?.revision ?? 0;
   if (bytes) board = new Board(bytes);
   else if (room) {
     // An uninitialized replica must not write its own title over an existing room.
     board = Board.replica();
   } else board = new Board(embedded ? decode(embedded) : demo());
-  if (db && !bytes && !room) await persist(db, id, board);
-  root.render(<App original={board} db={db} />);
+  if (db && !bytes && !room) {
+    try {
+      revision = await persist(db, id, board);
+    } catch (error) {
+      const existing = await load(db, id);
+      if (!existing.bytes) throw error;
+      board.destroy();
+      board = new Board(existing.bytes);
+      revision = existing.revision;
+    }
+  }
+  root.render(<App original={board} db={db} revision={revision} />);
 }
 boot().catch(() => root.render(<p>Could not load this board. Your stored copy was left untouched.</p>));

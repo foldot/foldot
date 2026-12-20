@@ -14,26 +14,152 @@ export function openDB() {
     };
   });
 }
+type Head = { revision: number; bytes?: Uint8Array };
 export function load(db: IDBDatabase, key: string) {
-  return new Promise<Uint8Array | undefined>((resolve, reject) => {
-    const request = db.transaction('boards').objectStore('boards').get(key);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-export function persist(db: IDBDatabase, key: string, board: Board) {
-  return new Promise<void>((resolve, reject) => {
-    const value = board.snapshot(),
-      graph = board.graph(),
-      title = board.get().title;
-    const tx = db.transaction(['boards', 'titles', 'graphs'], 'readwrite', { durability: 'strict' });
-    if (!key.startsWith('room:')) tx.objectStore('titles').put({ key, title, updated: Date.now() }, key);
-    tx.objectStore('boards').put(value, key);
-    tx.objectStore('graphs').put(graph, key);
-    tx.commit();
-    tx.oncomplete = () => resolve();
+  return new Promise<Head>((resolve, reject) => {
+    const tx = db.transaction(['boards', 'titles']);
+    const bytes = tx.objectStore('boards').get(key);
+    const entry = tx.objectStore('titles').get(key);
+    tx.oncomplete = () => resolve({ bytes: bytes.result, revision: entry.result?.revision ?? 0 });
     tx.onabort = () => reject(tx.error);
   });
+}
+// Read the local board head and write the new graph in a single transaction.
+// A stale tab must merge the committed checkpoint before replacing it.
+export function persist(
+  db: IDBDatabase,
+  key: string,
+  board: Board,
+  expected = 0,
+  merge?: (b: Uint8Array) => void,
+) {
+  return new Promise<number>((resolve, reject) => {
+    const local = !key.startsWith('room:');
+    const tx = db.transaction(['boards', 'titles', 'graphs'], 'readwrite', { durability: 'strict' });
+    let revision = expected;
+    const write = (bytes?: Uint8Array) => {
+      try {
+        if (bytes) {
+          if (!merge) throw Error('Board already exists');
+          merge(bytes);
+        }
+        const graph = board.graph();
+        if (local)
+          tx.objectStore('titles').put(
+            { key, title: board.get().title, updated: Date.now(), revision: ++revision },
+            key,
+          );
+        tx.objectStore('boards').put(board.snapshot(), key);
+        tx.objectStore('graphs').put(graph, key);
+        tx.commit();
+      } catch (e) {
+        tx.abort();
+        reject(e);
+      }
+    };
+    tx.oncomplete = () => resolve(revision);
+    tx.onabort = () => reject(tx.error);
+    if (!local) {
+      write();
+      return;
+    }
+    const q = tx.objectStore('titles').get(key);
+    q.onsuccess = () => {
+      revision = q.result?.revision ?? 0;
+      if (revision === expected) {
+        write();
+        return;
+      }
+      const read = tx.objectStore('boards').get(key);
+      read.onsuccess = () => write(read.result);
+    };
+  });
+}
+
+export function saveUpdates(
+  db: IDBDatabase,
+  key: string,
+  board: Board,
+  head: number,
+  status: (value: string) => void,
+) {
+  const channel =
+    !key.startsWith('room:') && typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('pinraft-local-' + key)
+      : null;
+  let dirty = false,
+    merging = false,
+    running = false,
+    queued = false,
+    disposed = false;
+  const merge = (bytes: Uint8Array) => {
+    merging = true;
+    try {
+      board.merge(bytes);
+    } finally {
+      merging = false;
+    }
+  };
+  async function refresh() {
+    if (dirty || disposed) return;
+    try {
+      const state = await load(db, key);
+      if (!dirty && !disposed && state.bytes && state.revision > head) {
+        merge(state.bytes);
+        head = state.revision;
+      }
+    } catch {
+      if (!disposed) status('Reload needed');
+    }
+  }
+  if (channel) channel.onmessage = refresh;
+  async function flush() {
+    if (running) return;
+    running = true;
+    while (queued) {
+      queued = false;
+      try {
+        head = await persist(db, key, board, head, merge);
+        if (!disposed) channel?.postMessage(head);
+        if (!queued) {
+          dirty = false;
+          status('Saved');
+        }
+      } catch {
+        if (!queued) status('Save failed');
+      }
+    }
+    running = false;
+  }
+  const changed = () => {
+    if (merging) return;
+    dirty = true;
+    queued = true;
+    status('Saving');
+    void flush();
+  };
+  const protect = (e: BeforeUnloadEvent) => {
+    if (dirty) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+  };
+  const off = board.subscribe(changed);
+  window.addEventListener('beforeunload', protect);
+  if (channel) {
+    window.addEventListener('focus', refresh);
+    void refresh();
+  }
+  return {
+    retry: changed,
+    stop() {
+      disposed = true;
+      off();
+      channel?.close();
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('beforeunload', protect);
+    },
+  };
 }
 export function encode(doc: DocumentData) {
   const bytes = new TextEncoder().encode(JSON.stringify(toGraph(doc)));

@@ -303,3 +303,36 @@ body {
   max-height: 80dvh;
   overflow: auto;
 }
+.sync-warning,
+.save-warning {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 76px;
+  width: max-content;
+  max-width: 80vw;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #fff4d8;
+  color: #6f4204;
+  box-shadow: 0 4px 16px #19182718;
+}
+.sync-warning span {
+  margin-left: 12px;
+  font-weight: 600;
+}
+.save-warning {
+  top: 136px;
+  background: #fff0eb;
+  color: #882710;
+}
+.save-warning button {
+  margin-left: 8px;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  background: white;
+  color: inherit;
+}

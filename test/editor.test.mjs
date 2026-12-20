@@ -128,6 +128,7 @@ test(
     await content(p, 'A day in the Alps').waitFor();
     await socket.close({ code: 1012, reason: 'restart' });
     await b.getByText('Offline', { exact: true }).waitFor();
+    await b.getByText('Saved on this device', { exact: true }).waitFor();
     await edit(b, 'Another day', 'New day');
     await content(a, 'Another day').waitFor();
     await edit(a, 'Lake Solana', 'Edited while away');
@@ -683,3 +684,70 @@ test(
     await editor.getByText('Live', { exact: true }).waitFor();
   },
 );
+test('same-device tabs merge concurrent local saves and preserve independent undo', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext();
+  const a = await context.newPage(),
+    b = await context.newPage();
+  for (const page of [a, b]) page.setDefaultTimeout(5000);
+  await Promise.all([a.goto(app), b.goto(app)]);
+  await Promise.all([content(a, 'Lake Solana').waitFor(), content(b, 'Lake Solana').waitFor()]);
+  await Promise.all([edit(a, 'Lake Solana', 'Blue lake'), edit(b, 'A day in the Alps', 'Hiking')]);
+  await content(a, 'Hiking').waitFor();
+  await content(b, 'Blue lake').waitFor();
+  await button(a, 'Undo').click();
+  await content(b, 'Lake Solana').waitFor();
+  await b.reload();
+  await content(b, 'Hiking').waitFor();
+  await content(b, 'Lake Solana').waitFor();
+  assert.equal(await b.locator('.pr-frame').count(), 3);
+});
+test('an older local tab merges the latest checkpoint even without broadcast support', async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext();
+  await context.addInitScript(() => Object.defineProperty(window, 'BroadcastChannel', { value: undefined }));
+  const a = await context.newPage(),
+    b = await context.newPage();
+  for (const page of [a, b]) {
+    page.setDefaultTimeout(5000);
+    await page.goto(app);
+    await content(page, 'Lake Solana').waitFor();
+  }
+  await edit(a, 'Lake Solana', 'Saved in A');
+  await a.getByText('Saved', { exact: true }).waitFor();
+  await edit(b, 'A day in the Alps', 'Saved in B');
+  await b.getByText('Saved', { exact: true }).waitFor();
+  await a.reload();
+  await content(a, 'Saved in A').waitFor();
+  await content(a, 'Saved in B').waitFor();
+});
+test('failed local transaction offers a recoverable download and retry', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await p.evaluate(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'graphs') {
+        IDBObjectStore.prototype.put = original;
+        throw new DOMException('Simulated full disk', 'QuotaExceededError');
+      }
+      return original.apply(this, args);
+    };
+  });
+  await edit(p, 'Lake Solana', 'Recovery test');
+  await button(p, 'Retry save').waitFor();
+  const pending = p.waitForEvent('download');
+  await button(p, 'Download a copy').click();
+  const path = join(dir, 'backup.html');
+  await (await pending).saveAs(path);
+  const q = await page(pathToFileURL(path).href, { offline: true });
+  await content(q, 'Recovery test').waitFor();
+  await button(p, 'Retry save').click();
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await content(p, 'Recovery test').waitFor();
+});
