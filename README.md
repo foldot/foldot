@@ -155,3 +155,7 @@ Click **Present** on a view link to explore frame prototypes without editing. Sh
 ### SVG input
 
 Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes become editable objects in a single undo step. Use solid-color paths, rectangles, circles, ellipses, polygons, polylines and lines. Keep files under 1 MB and under 2,000 objects. Composite effects, text, CSS-based styling and filled compound paths are unsupported. The importer approximates stroke and transform details. SVG export is for viewing. Use .pinraft for round trips.
+
+### Embed the editor
+
+For a React host, start with the [typed widget example](https://github.com/pinraft/pinraft-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
