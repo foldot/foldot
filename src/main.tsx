@@ -4,7 +4,16 @@ import { pdfExport } from './pdf';
 import { Versions } from './versions';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Presence, Board, Pinraft, connect, parseBoard, download, type DocumentData } from '@pinraft/react';
+import {
+  type EditorHandle,
+  Presence,
+  Board,
+  Pinraft,
+  connect,
+  parseBoard,
+  download,
+  type DocumentData,
+} from '@pinraft/react';
 import '@pinraft/react/styles.css';
 import './web.css';
 import { demo } from './demo';
@@ -14,7 +23,9 @@ const root = createRoot(document.querySelector('main')!);
 const embedded = document.getElementById('board')!.textContent || '';
 const template = '<!doctype html>' + document.documentElement.outerHTML;
 const standalone = !!embedded || location.protocol === 'file:';
-const room = standalone ? null : location.hash.match(/^#room=([a-f0-9]{48})$/)?.[1];
+const route = standalone ? null : location.hash.match(/^#room=([a-f0-9]{48})(?:&object=([\w.-]{1,128}))?$/);
+const room = route?.[1];
+const target = route?.[2];
 const id = standalone
   ? 'file'
   : room
@@ -30,6 +41,8 @@ function saveHTML(data: DocumentData) {
   download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
 }
 function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
+  const editor = useRef<EditorHandle | null>(null);
+  const revealed = useRef(false);
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
   const [presence] = useState(() => (room ? new Presence() : undefined));
@@ -38,6 +51,15 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     [link, share] = useState(''),
     [msg, notify] = useState(''),
     [status, state] = useState(room ? 'Connecting' : 'Local');
+  useEffect(() => {
+    if (!target || revealed.current || status !== 'Live') return;
+    const frame = requestAnimationFrame(() => {
+      if (!editor.current) return;
+      revealed.current = true;
+      if (!editor.current.reveal(target)) notify('This object is hidden or no longer exists.');
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [status]);
   const [generation, bump] = useState(0);
   const [list, update] = useState<Entry[]>([]);
   useEffect(() => {
@@ -106,7 +128,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   async function shareCopy() {
     try {
       if (room) {
-        share(location.href);
+        share(location.origin + location.pathname + '#room=' + room);
         return;
       }
       const copy = new Board(board.graph());
@@ -143,6 +165,28 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       <Pinraft
         key={id + generation}
         board={board}
+        editorRef={editor}
+        commands={
+          room
+            ? [
+                {
+                  id: 'share.selection',
+                  label: 'Link to selection',
+                  contextMenu: true,
+                  enabled: (ctx) => ctx.selection.length === 1,
+                  run: (ctx) =>
+                    share(
+                      location.origin +
+                        location.pathname +
+                        '#room=' +
+                        room +
+                        '&object=' +
+                        ctx.selection[0].id,
+                    ),
+                },
+              ]
+            : undefined
+        }
         presence={presence}
         exporters={[pdfExport]}
         onExportHTML={saveHTML}
@@ -284,6 +328,9 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 <p>
                   Anyone with this link can edit {room ? 'this board' : 'the shared copy'}.{' '}
                   {room ? '' : 'Your local board stays separate.'}
+                  {link.includes('&object=')
+                    ? ' This link opens at the selected object and grants editing access to the entire board.'
+                    : ''}
                 </p>
                 <input
                   readOnly

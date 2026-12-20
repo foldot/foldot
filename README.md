@@ -129,3 +129,7 @@ Choose Share → Get view link and copy **View link** to share a live preview. K
 ### Local save recovery
 
 Local tabs on the same browser origin receive committed changes and merge stale saves against the latest IndexedDB checkpoint. A failed write offers Retry save and Download a copy. A disconnected room shows local save status separately from server sync. Wait for Live before assuming others have received your edits. Keep independent backups of important work.
+
+In a shared editing room, right-click an object and choose **Link to selection**. It opens at the selected object on the correct page. This grants **editing rights to the entire room**. For viewing only, use the separate View link.
+
+For browser compatibility checks, install Playwright's Firefox and WebKit builds and run `COMPAT=1 node --test test/compat.test.mjs` against the running app. This covers editing, local persistence, playback and opening an exported file without HTTP requests. Chromium runs the full suite.

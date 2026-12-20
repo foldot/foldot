@@ -751,3 +751,27 @@ test('failed local transaction offers a recoverable download and retry', async (
   await p.reload();
   await content(p, 'Recovery test').waitFor();
 });
+test('object edit links open the selected object on its own page', { skip: !process.env.SYNC }, async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Share').click();
+  const url = await p.getByLabel('Edit link').inputValue();
+  const a = await page(url);
+  await a.getByText('Live', { exact: true }).waitFor();
+  await button(a, 'Pages').click();
+  await button(a, 'Duplicate Page 1').click();
+  await edit(a, 'Lake Solana', 'Target title');
+  await a.getByText('Live', { exact: true }).waitFor();
+  await content(a, 'Target title').locator('..').click({ button: 'right' });
+  await button(a, 'Link to selection').click();
+  const link = await a.getByLabel('Edit link').inputValue();
+  assert.ok(link.startsWith(url + '&object='));
+  const b = await page(link);
+  await b.locator('.pr-picked').getByText('Target title', { exact: true }).waitFor();
+  const bounds = await b.locator('.pr-item.pr-picked').boundingBox();
+  assert.ok(Math.abs(bounds.x + bounds.width / 2 - 680) < 5);
+  await button(b, 'Share').click();
+  assert.equal(await b.getByLabel('Edit link').inputValue(), url);
+  await button(a, 'Get view link').click();
+  assert.ok(!(await a.getByLabel('View link', { exact: true }).inputValue()).includes('&object='));
+});

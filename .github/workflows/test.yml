@@ -15,9 +15,10 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: |
           docker compose up -d --build --wait
           SYNC=1 npm test
+          COMPAT=1 node --test test/compat.test.mjs
       - if: always()
         run: docker compose down

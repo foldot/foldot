@@ -34,7 +34,7 @@ export function ReviewLinks({ link }: { link: string }) {
     wait(true);
     notify('');
     try {
-      const room = new URL(link).hash.slice(6);
+      const room = new URLSearchParams(new URL(link).hash.slice(1)).get('room');
       const response = await fetch('/views', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
