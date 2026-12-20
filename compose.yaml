@@ -14,7 +14,7 @@ services:
       retries: 10
   sync:
     build:
-      context: https://github.com/pinraft/pinraft-server.git#9117516afd7e411003b3e227f4dbba028ce7997e
+      context: https://github.com/pinraft/pinraft-server.git#2a3723e06e8a92a3e3c20db8c10aaeee6fa3ff42
     volumes:
       - boards:/app/data
 volumes:

@@ -941,3 +941,25 @@ test('dissolve only the outer frame while preserving a nested card', async (t) =
   assert.equal(await p.locator('.pr-frame').count(), 2);
   assert.deepEqual(await geom(note), before);
 });
+test('subtract front preserves a transparent hole, undo and reload', async (t) => {
+  const p = await fresh(t);
+  const svg =
+    '<svg><rect x="0" y="0" width="380" height="300" fill="#148376" rx="28"/><circle cx="190" cy="150" r="95" fill="#fff"/></svg>';
+  await p
+    .locator('input[accept^="image/"]')
+    .setInputFiles({ name: 'art.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
+  await btn(p, 'Combine shapes').click();
+  await btn(p, 'Subtract front').click();
+  const result = p.locator('.pr-compound path');
+  await result.waitFor();
+  assert.equal((await result.getAttribute('d')).split('M ').length, 3);
+  assert.equal(await result.evaluate((el) => el.isPointInFill(new DOMPoint(190, 150))), false);
+  assert.equal(await result.evaluate((el) => el.isPointInFill(new DOMPoint(60, 60))), true);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/subtract.png' });
+  await btn(p, 'Undo').click();
+  assert.equal(await p.locator('.pr-item').count(), 2);
+  await btn(p, 'Redo').click();
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  assert.equal(await result.getAttribute('fill-rule'), 'evenodd');
+});
