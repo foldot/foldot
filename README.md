@@ -181,3 +181,7 @@ Resizing the browser refits the initial canvas. After manual navigation the same
 ### Follow a view
 
 In a shared editing room choose Follow a view → Share my view. Another editor can choose Follow Guest to follow page and viewport changes. Each device fits the shared rectangle to its own display. Drag or zoom to resume independent navigation. Choose Stop sharing view to end the broadcast.
+
+### Board library and backups
+
+Open Pinraft → My boards to find, star or archive boards stored in this browser. Archived boards remain available under Archived. Back up all downloads a .pinraft-backup file with local boards and their named local versions, including archived boards. It excludes room caches, room links and undo history. Treat backups as private. Restore backup creates new local copies in one transaction and leaves existing boards unchanged. Keep backups under 128 MiB. For larger collections export individual .pinraft files.

@@ -1295,3 +1295,105 @@ test(
     await content(a, 'Current revision').waitFor();
   },
 );
+test('local gallery previews, stars, searches and restores archived boards', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const menu = async (name) => {
+    await button(p, 'Board menu').click();
+    await button(p, name).click();
+  };
+  for (const name of ['Project board', 'Decision flow']) {
+    await menu('Templates');
+    await button(p, name).click();
+    await p.waitForFunction(
+      (name) => document.querySelector('[aria-label="Board name"]')?.value === name,
+      name,
+    );
+  }
+  await menu('My boards');
+  const gallery = p.getByRole('dialog', { name: 'My boards' });
+  await gallery.locator('img').nth(2).waitFor();
+  await gallery.locator('img').evaluateAll((items) => Promise.all(items.map((img) => img.decode())));
+  await button(p, 'Star Decision flow').click();
+  await button(p, 'Unstar Decision flow').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'boards.png') });
+  await button(p, 'Starred').click();
+  assert.equal(await gallery.locator('article').count(), 1);
+  await button(p, 'Archive').click();
+  await gallery.getByText('No boards here').waitFor();
+  await button(p, 'Close boards').click();
+  await edit(p, 'New request', 'Incoming request');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await menu('My boards');
+  await button(p, 'Archived').click();
+  await button(p, 'Restore').click();
+  await button(p, 'Starred').click();
+  await button(p, 'Open Decision flow').waitFor();
+  await button(p, 'Recent').click();
+  await p.getByLabel('Search boards').fill('project');
+  assert.equal(await gallery.locator('article').count(), 1);
+  await button(p, 'Open Project board').click();
+  await content(p, 'Map the first visit').waitFor();
+});
+test('device backup restores named versions to new boards and rolls back invalid batches', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const menu = async (q, name) => {
+    await button(q, 'Board menu').click();
+    await button(q, name).click();
+  };
+  await menu(p, 'Version history');
+  await p.getByLabel('Version name').fill('Before edit');
+  await button(p, 'Save version').click();
+  await p.getByText('Before edit').waitFor();
+  await button(p, 'Close history').click();
+  await edit(p, 'Lake Solana', 'Lake Two');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await menu(p, 'My boards');
+  const download = p.waitForEvent('download');
+  await button(p, 'Back up all').click();
+  const file = join(dir, 'local.pinraft-backup');
+  await (await download).saveAs(file);
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  assert.equal(data.boards.length, 1);
+  assert.equal(data.boards[0].versions.length, 1);
+  const q = await page();
+  await menu(q, 'My boards');
+  const input = q.locator('input[accept=".pinraft-backup"]');
+  await input.setInputFiles({
+    name: 'bad.pinraft-backup',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...data, boards: [...data.boards, {}] })),
+  });
+  await q.getByText(/Restore failed/).waitFor();
+  await input.setInputFiles(file);
+  await q.getByText('Restored copies: 1').waitFor();
+  assert.equal(await q.locator('.boards article').count(), 2);
+  await q.locator('.open-board').filter({ hasText: 'Restored' }).click();
+  await content(q, 'Lake Two').waitFor();
+  await menu(q, 'Version history');
+  await q.getByText('Before edit').waitFor();
+  await button(q, 'Open copy').click();
+  await content(q, 'Lake Solana').waitFor();
+});
+test('local backup excludes shared room data and edit links', { skip: !process.env.SYNC }, async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Share').click();
+  const link = await p.getByLabel('Edit link').inputValue();
+  await p.goto(link);
+  await p.getByText('Live', { exact: true }).waitFor();
+  await edit(p, 'Lake Solana', 'Shared room only');
+  await p.getByText('Live', { exact: true }).waitFor();
+  await button(p, 'Board menu').click();
+  await button(p, 'My boards').click();
+  const download = p.waitForEvent('download');
+  await button(p, 'Back up all').click();
+  const text = readFileSync(await (await download).path(), 'utf8');
+  assert.ok(!text.includes(new URL(link).hash.slice(6)));
+  assert.ok(!text.includes('Shared room only'));
+  assert.equal(JSON.parse(text).boards.length, 1);
+});

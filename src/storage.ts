@@ -1,4 +1,4 @@
-import { type DocumentData, type Board, toGraph, parseBoard } from '@pinraft/react';
+import { type DocumentData, Board, toGraph, parseBoard } from '@pinraft/react';
 export function openDB() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('pinraft', 4);
@@ -37,6 +37,7 @@ export function persist(
     const local = !key.startsWith('room:');
     const tx = db.transaction(['boards', 'titles', 'graphs'], 'readwrite', { durability: 'strict' });
     let revision = expected;
+    let previous: Entry | undefined;
     const write = (bytes?: Uint8Array) => {
       try {
         if (bytes) {
@@ -46,7 +47,7 @@ export function persist(
         const graph = board.graph();
         if (local)
           tx.objectStore('titles').put(
-            { key, title: board.get().title, updated: Date.now(), revision: ++revision },
+            { ...previous, key, title: board.get().title, updated: Date.now(), revision: ++revision },
             key,
           );
         tx.objectStore('boards').put(board.snapshot(), key);
@@ -65,6 +66,7 @@ export function persist(
     }
     const q = tx.objectStore('titles').get(key);
     q.onsuccess = () => {
+      previous = q.result;
       revision = q.result?.revision ?? 0;
       if (revision === expected) {
         write();
@@ -171,7 +173,7 @@ export function decode(s: string): DocumentData {
   return parseBoard(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)))));
 }
 
-export type Entry = { key: string; title: string; updated: number };
+export type Entry = { key: string; title: string; updated: number; starred?: boolean; archived?: boolean };
 export function recent(db: IDBDatabase) {
   return new Promise<Entry[]>((resolve, reject) => {
     const q = db.transaction('titles').objectStore('titles').getAll();
@@ -214,5 +216,135 @@ export function readCheckpoint(db: IDBDatabase, key: string, id: string) {
       }
     };
     q.onerror = () => reject(q.error);
+  });
+}
+
+export function organize(db: IDBDatabase, key: string, change: Pick<Entry, 'starred' | 'archived'>) {
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction('titles', 'readwrite');
+    const store = tx.objectStore('titles');
+    const q = store.get(key);
+    q.onsuccess = () => {
+      if (!q.result) {
+        tx.abort();
+        return;
+      }
+      store.put({ ...q.result, ...change }, key);
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+  });
+}
+export function boardPreview(db: IDBDatabase, key: string) {
+  return new Promise<DocumentData>((resolve, reject) => {
+    const q = db.transaction('graphs').objectStore('graphs').get(key);
+    q.onerror = () => reject(q.error);
+    q.onsuccess = () => {
+      try {
+        resolve(parseBoard(q.result));
+      } catch (e) {
+        reject(e);
+      }
+    };
+  });
+}
+
+export async function backupDevice(db: IDBDatabase) {
+  const tx = db.transaction(['titles', 'graphs', 'versionInfo', 'versions']);
+  const boards: {
+    starred: boolean;
+    archived: boolean;
+    graph: unknown;
+    versions: { time: number; name: string; graph: unknown }[];
+  }[] = [];
+  return new Promise<string>((resolve, reject) => {
+    const q = tx.objectStore('titles').getAll();
+    q.onsuccess = () => {
+      for (const { key, starred, archived } of q.result) {
+        if (key !== 'welcome' && !/^[a-f0-9-]{36}$/.test(key)) continue;
+        const item: (typeof boards)[number] = {
+          starred: !!starred,
+          archived: !!archived,
+          graph: undefined,
+          versions: [],
+        };
+        boards.push(item);
+        const graph = tx.objectStore('graphs').get(key);
+        graph.onsuccess = () => {
+          item.graph = graph.result;
+        };
+        const info = tx.objectStore('versionInfo').getAll(IDBKeyRange.bound([key], [key, []]));
+        info.onsuccess = () => {
+          for (const v of info.result) {
+            const version = tx.objectStore('versions').get([key, v.id]);
+            version.onsuccess = () =>
+              item.versions.push({ time: v.time, name: v.name, graph: version.result?.data });
+          }
+        };
+      }
+    };
+    tx.onabort = () => reject(tx.error);
+    tx.oncomplete = () => {
+      try {
+        for (const b of boards) {
+          parseBoard(b.graph);
+          for (const v of b.versions) parseBoard(v.graph);
+        }
+        const json = JSON.stringify({ format: 'pinraft.backup/1', boards });
+        if (new Blob([json]).size > 128 * 1024 * 1024) throw Error('Backup exceeds 128 MiB');
+        resolve(json);
+      } catch (e) {
+        reject(e);
+      }
+    };
+  });
+}
+export function restoreDevice(db: IDBDatabase, text: string) {
+  const input = JSON.parse(text);
+  if (input?.format !== 'pinraft.backup/1' || !Array.isArray(input.boards) || !input.boards.length)
+    throw Error('Invalid backup');
+  const tx = db.transaction(['titles', 'graphs', 'boards', 'versions', 'versionInfo'], 'readwrite', {
+    durability: 'strict',
+  });
+  return new Promise<number>((resolve, reject) => {
+    tx.onabort = () => reject(tx.error);
+    tx.oncomplete = () => resolve(input.boards.length);
+    try {
+      for (const item of input.boards) {
+        const key = crypto.randomUUID();
+        const data = parseBoard(item.graph);
+        const board = new Board({ ...data, title: data.title + ' · Restored' });
+        try {
+          tx.objectStore('boards').add(board.snapshot(), key);
+          tx.objectStore('graphs').add(board.graph(), key);
+          tx.objectStore('titles').add(
+            {
+              key,
+              title: board.get().title,
+              updated: Date.now(),
+              revision: 1,
+              starred: !!item.starred,
+              archived: !!item.archived,
+            },
+            key,
+          );
+        } finally {
+          board.destroy();
+        }
+        if (!Array.isArray(item.versions)) throw Error('Invalid versions');
+        for (const version of item.versions) {
+          const { name, time } = version,
+            id = crypto.randomUUID();
+          if (typeof name !== 'string' || name.length > 100 || !Number.isFinite(time))
+            throw Error('Invalid version');
+          const graph = toGraph(parseBoard(version.graph));
+          tx.objectStore('versions').add({ data: graph }, [key, id]);
+          tx.objectStore('versionInfo').add({ id, name, time }, [key, id]);
+        }
+      }
+    } catch (e) {
+      tx.abort();
+      reject(e);
+    }
   });
 }

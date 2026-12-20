@@ -102,3 +102,5 @@ docker compose up -d --build --wait
 选中同级对象或画框后，右键选择 Create frame 创建外框。Remove frame only 保留里面的内容，支持撤销。最外层画框决定演示和 PDF 分页，隐藏或锁定外框会影响全部子对象。
 
 在共享编辑房间里，选择 Follow a view → Share my view 主动共享视野。其他编辑者可以选择 Follow Guest 跟随页面和视野变化。手动平移或缩放会退出跟随。Stop sharing view 停止共享。该功能不向只读链接广播。
+
+从 Pinraft → My boards 浏览本地画板，可搜索、收藏、归档和恢复。Back up all 打包本机画板、已归档画板和本地命名版本，不包含协作房间缓存、房间链接和撤销历史。Restore backup 以独立副本恢复，不覆盖已有文件。备份上限 128 MiB，更大的集合请按画板分别导出。备份中可能含隐藏内容和评论，请妥善保管。

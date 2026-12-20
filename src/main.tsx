@@ -1,3 +1,4 @@
+import { Boards } from './boards';
 import { Review, ReviewLinks } from './review';
 import { Templates } from './templates';
 import { pdfExport } from './pdf';
@@ -43,6 +44,7 @@ function saveHTML(data: DocumentData) {
 function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
   const editor = useRef<EditorHandle | null>(null);
   const revealed = useRef(false);
+  const [browse, showBoards] = useState(false);
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
   const [presence] = useState(() => (room ? new Presence() : undefined));
@@ -249,12 +251,32 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           <span>{db ? (saved === 'Saved' ? 'Saved on this device' : saved) : 'In memory only'}</span>
         </div>
       )}
+      {browse && db && (
+        <Boards
+          db={db}
+          close={() => showBoards(false)}
+          create={() => {
+            showBoards(false);
+            create();
+          }}
+        />
+      )}
       {templates && <Templates create={create} close={() => showTemplates(false)} />}
       {menu && (
         <>
           <div className="dismiss" onClick={() => toggle(false)} />
           <div className="app-menu">
             <button onClick={() => create()}>New board</button>
+            {db && (
+              <button
+                onClick={() => {
+                  toggle(false);
+                  showBoards(true);
+                }}
+              >
+                My boards
+              </button>
+            )}
             <button onClick={() => file.current?.click()}>Open .pinraft</button>
             {db && board.isReady() && (
               <>
@@ -282,17 +304,20 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             {list.length > 0 && (
               <>
                 <small>On this device</small>
-                {list.map((entry) => (
-                  <button
-                    key={entry.key}
-                    onClick={() => {
-                      toggle(false);
-                      location.hash = entry.key === 'welcome' ? '' : 'local=' + entry.key;
-                    }}
-                  >
-                    {entry.title}
-                  </button>
-                ))}
+                {list
+                  .filter((e) => !e.archived)
+                  .slice(0, 6)
+                  .map((entry) => (
+                    <button
+                      key={entry.key}
+                      onClick={() => {
+                        toggle(false);
+                        location.hash = entry.key === 'welcome' ? '' : 'local=' + entry.key;
+                      }}
+                    >
+                      {entry.title}
+                    </button>
+                  ))}
               </>
             )}
             <button
