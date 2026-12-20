@@ -197,3 +197,7 @@ Use More tools → Timer to start a countdown of up to two hours. In a shared ro
 Share a board containing 2–200 notes, then open More tools → Voting. Set a choice limit, vote once per note and select a note again to remove that vote. Closing the round reveals totals. Choose Insert results table to keep an editable copy. This is informal, session-based voting. It does not verify identities. Every room editor can end the round. The final participant leaving clears unsaved results.
 
 The Pen palette includes freehand, pressure brush, highlighter and vector pen. A tap creates a dot. The pressure brush reads stylus pressure when available and uses full pressure for a mouse. The result is an editable filled outline. Chromium tests simulate pressure and pinch input. These checks do not replace physical stylus testing.
+
+### Mind maps
+
+Choose Formats → Mind map and click to place a topic. Press Enter to finish its label, then Tab for a child or Enter on a branch for a sibling. Drag a parent to move its branch. Use the selection controls to tidy the layout, fold or expand. Deleting or duplicating a topic includes its descendants. Maps are page-level trees.

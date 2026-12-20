@@ -1003,3 +1003,43 @@ test(
     assert.equal(await p.locator('.pr-path').count(), 3);
   },
 );
+test('build a mind map by keyboard, collapse and duplicate a whole branch', async (t) => {
+  const p = await fresh(t);
+  const text = async (value) => {
+    const field = p.getByLabel('Edit content');
+    await field.fill(value);
+    await field.press('Enter');
+  };
+  await btn(p, 'Formats').click();
+  await btn(p, 'Mind map').click();
+  await p.mouse.click(250, 380);
+  await text('Launch');
+  await p.keyboard.press('Tab');
+  await text('Product');
+  await p.keyboard.press('Enter');
+  await text('Marketing');
+  await p.keyboard.press('Tab');
+  await text('Docs');
+  await p.keyboard.press('Enter');
+  await text('Website');
+  assert.equal(await p.locator('.pr-topic').count(), 5);
+  assert.equal(await p.locator('[data-branch]').count(), 4);
+  await p.keyboard.press('Escape');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/map.png' });
+  const hit = (name) => p.locator('.pr-topic').filter({ hasText: name }).first().click();
+  await hit('Marketing');
+  const docs = p.locator('.pr-topic').filter({ hasText: 'Docs' });
+  const x = (await geom(docs))[0];
+  await p.keyboard.press('Shift+ArrowRight');
+  assert.equal((await geom(docs))[0], x + 10);
+  await btn(p, 'Collapse branch').click();
+  assert.equal(await p.locator('.pr-topic').count(), 3);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await hit('Marketing');
+  await btn(p, 'Expand branch').click();
+  await p.keyboard.press('Control+d');
+  assert.equal(await p.locator('.pr-topic').count(), 8);
+  await btn(p, 'Undo').click();
+  assert.equal(await p.locator('.pr-topic').count(), 5);
+});
