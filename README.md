@@ -143,3 +143,7 @@ To reproduce the dense-board check, start the app and run `node bench/canvas.mjs
 The Shapes and lines menu also includes triangles, polygons, stars, chevrons and callouts. Hold Shift when starting a drag to constrain proportions or snap a line to 45° increments. Open Properties to change stroke color, width, pattern, polygon sides or star geometry.
 
 Use Layers to find objects by type, content, table cells or custom name. Collapse a frame, rename a layer without changing canvas text, lock it, toggle visibility or change its position among siblings. Multi-select siblings in a free layout and choose Properties for visual alignment and equal spacing.
+
+### Vector pen
+
+Press J to start. Click for corners or drag for smooth Bézier anchors. Click the first point to close a path, Enter to finish an open path or Esc to cancel. Double-click an existing path to edit it. Drag a midpoint to add an anchor, Ctrl/⌘-click to toggle smoothing and Alt-click to remove. Shift-drag a control handle to mirror its opposite. Choose Properties to close or open a path or change its interior color. P remains the freehand pen.
