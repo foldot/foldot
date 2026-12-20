@@ -103,3 +103,5 @@ Select a table and use **Focus table** to work on a larger grid. Filter all colu
 ### Inline formatting
 
 Select part of a label, note or text block while editing. Use the formatting buttons or Ctrl/Cmd+B, I or U. The input edits plain text and the canvas renders styles after editing. Formatting commits the current draft. For concurrent edits the editor combines separate replacements where possible. When drafts overlap, copy the local recovery text before dismissing it. Use editor and server alpha.12 or newer together.
+
+Press L, then click a source and a destination to draw a connector. Repeat from the same source to branch. Select a wire to change its route, label or direction, drag either endpoint, or delete it. Selecting a button as the source sets its prototype destination. Existing single links remain supported. Upgrade the editor and service together before drawing branches.

@@ -593,3 +593,66 @@ test('focus table, search a column and edit the original row after sorting', asy
   assert.match(csv, /Roadmap 2","Jordan/);
   assert.match(csv, /Workshop/);
 });
+test('committing note text returns focus to the canvas before the next shortcut', async (t) => {
+  const p = await fresh(t);
+  for (let i = 0; i < 5; i++) {
+    await memo(p, 230 + i * 220, 420, 'Note ' + i);
+    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('pr-root')), true);
+  }
+  assert.equal(await p.locator('.pr-note').count(), 5);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Control+k');
+  await p.getByLabel('Find tools and actions').press('Escape');
+  await p.mouse.click(230, 420);
+  await btn(p, 'Color').click();
+  const r = await p.locator('.pr-pop.pr-palette').boundingBox();
+  assert.ok(r.width < 400 && r.y >= 0 && r.y + r.height < 840);
+});
+test('branch, reroute, reverse, duplicate and restore diagram connectors', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 280, 400, 'Start');
+  await memo(p, 880, 220, 'Yes');
+  await memo(p, 880, 590, 'No');
+  const wires = p.locator('[data-wire]');
+  for (const y of [220, 590]) {
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('l');
+    await p.mouse.click(280, 400);
+    await p.mouse.click(880, y);
+  }
+  assert.equal(await wires.count(), 2);
+  await btn(p, 'elbow').click();
+  const elbow = await wires.last().getAttribute('d');
+  assert.match(elbow, /H.*V.*H/);
+  await btn(p, 'Reverse connector').click();
+  assert.notEqual(await wires.last().getAttribute('d'), elbow);
+  await btn(p, 'Undo').click();
+  assert.equal(await wires.last().getAttribute('d'), elbow);
+  await p.getByLabel('Connector label').fill('Needs review');
+  await p.getByLabel('Connector label').press('Enter');
+  await p.locator('.pr-wires').getByText('Needs review').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/branch.png' });
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Control+a');
+  await p.keyboard.press('Control+d');
+  assert.equal(await wires.count(), 4);
+  await p.keyboard.press('Control+z');
+  assert.equal(await wires.count(), 2);
+  await p.keyboard.press('Escape');
+  await p.mouse.click(280, 400);
+  await p.keyboard.press('Backspace');
+  assert.equal(await wires.count(), 0);
+  await p.keyboard.press('Control+z');
+  assert.equal(await wires.count(), 2);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await wires.first().waitFor();
+  assert.equal(await wires.count(), 2);
+  const mid = await wires.last().evaluate((el) => {
+    const v = el.getPointAtLength(el.getTotalLength() / 2).matrixTransform(el.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.mouse.click(...mid);
+  await btn(p, 'Delete connector').click();
+  assert.equal(await wires.count(), 1);
+});
