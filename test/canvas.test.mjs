@@ -756,3 +756,23 @@ test('parametric geometry, constrained drawing and stroke patterns survive reloa
   await p.reload();
   assert.equal(await outline.getAttribute('stroke-dasharray'), '16 12');
 });
+test('align and distribute multiple notes from the inspector', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 250, 300, 'A');
+  await memo(p, 520, 380, 'B');
+  await memo(p, 930, 490, 'C');
+  await p.keyboard.press('Control+a');
+  await btn(p, 'Properties').click();
+  await btn(p, 'Top').click();
+  await btn(p, 'Horizontal').click();
+  const boxes = await p
+    .locator('.pr-note')
+    .evaluateAll((els) => els.map((el) => [el.offsetLeft, el.offsetTop]));
+  assert.deepEqual(boxes, [
+    [154, 204],
+    [494, 204],
+    [834, 204],
+  ]);
+  await btn(p, 'Undo').click();
+  assert.equal((await geom(p.locator('.pr-note').nth(1)))[0], 424);
+});

@@ -815,3 +815,41 @@ test('drag between vertical layout slots changes order and supports undo', async
   await button(p, 'Undo').click();
   assert.equal((await title.boundingBox()).y, before.y);
 });
+test('layers rename independently, collapse, search, lock and restore', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Layers').click();
+  await button(p, 'Rename layer Lake Solana').click();
+  await p.getByLabel('Layer name').fill('Hero heading');
+  await p.getByLabel('Layer name').press('Enter');
+  await content(p, 'Lake Solana').waitFor();
+  await button(p, 'Collapse 01   Discover').click();
+  assert.equal(await button(p, 'Hero heading').count(), 0);
+  await p.getByLabel('Find on board').fill('hero');
+  await button(p, 'Lock Hero heading').click();
+  await button(p, 'Unlock Hero heading').waitFor();
+  await button(p, 'Hide Hero heading').click();
+  await content(p, 'Lake Solana').waitFor({ state: 'hidden' });
+  await button(p, 'Show Hero heading').click();
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await button(p, 'Layers').click();
+  await p.getByLabel('Find on board').fill('hero');
+  await button(p, 'Hero heading').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'layers.png') });
+  await button(p, 'Hero heading').click();
+  await content(p, 'Lake Solana').waitFor();
+});
+test('layer ordering remains local to a frame and can be undone', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const order = () => p.locator('.pr-stage .pr-text').allTextContents();
+  const before = await order();
+  await button(p, 'Layers').click();
+  await button(p, 'Raise Lake Solana').click();
+  const after = await order();
+  assert.notDeepEqual(after, before);
+  assert.deepEqual(after.slice(5), before.slice(5));
+  await button(p, 'Undo').click();
+  assert.deepEqual(await order(), before);
+});
