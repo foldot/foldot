@@ -689,3 +689,39 @@ test('resize a single edge without stretching both axes', async (t) => {
   await btn(p, 'Undo').click();
   assert.deepEqual(await geom(item), before);
 });
+test('dense note overview supports hit testing and zoom restores actual text', async (t) => {
+  const p = await fresh(t);
+  const shapes = Array.from({ length: 900 }, (_, i) => ({
+    id: 'n' + i,
+    kind: 'note',
+    x: (i % 30) * 390,
+    y: Math.floor(i / 30) * 390,
+    width: 340,
+    height: 340,
+    size: 22,
+    z: i,
+    angle: 0,
+    text: 'Idea ' + i,
+    fill: ['#ffe394', '#97ddba', '#ffd2bc', '#a8cfff'][i % 4],
+    ink: '#212134',
+  }));
+  await p
+    .locator('input[accept*=".pinraft"]')
+    .setInputFiles({
+      name: 'dense.pinraft',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ title: 'Planning', version: 1, shapes })),
+    });
+  const layer = p.locator('[data-batch="900"]');
+  await layer.waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/dense.png' });
+  const box = await layer.boundingBox();
+  const x = box.x + (box.width * (15 * 390 + 170)) / (29 * 390 + 340);
+  const y = box.y + (box.height * (15 * 390 + 170)) / (29 * 390 + 340);
+  await p.mouse.click(x, y);
+  await p.locator('.pr-picked').getByText('Idea 465').waitFor();
+  await p.keyboard.press('Control+0');
+  await layer.waitFor({ state: 'detached' });
+  await p.locator('.pr-note').getByText('Idea 465', { exact: true }).waitFor();
+  assert.ok((await p.locator('.pr-note').count()) < 100);
+});

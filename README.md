@@ -137,3 +137,5 @@ For browser compatibility checks, install Playwright's Firefox and WebKit builds
 ### Auto layout
 
 Select a frame and open Properties. Choose horizontal, vertical or grid layout. Set spacing and padding, distribute along the main axis and align or stretch on the cross axis. **Fit content** resizes the frame once. Drag a child into another layout slot to change its order. Hidden children do not take up space. Free layout restores original child coordinates.
+
+To reproduce the dense-board check, start the app and run `node bench/canvas.mjs 10000`. It imports a generated grid of plain notes, pans the overview, returns to 100% and verifies viewport culling. The timing includes browser input scheduling. Zoom out as far as 1% for large boards. Very small notes show a simplified first line in dense overview mode.
