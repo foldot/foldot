@@ -52,7 +52,7 @@ try {
   await page.keyboard.press('1');
   await page.keyboard.press('Control+0');
   await page
-    .getByRole('button', { name: 'Actual size' })
+    .getByRole('button', { name: /^Actual size/ })
     .getByText('100%')
     .or(page.getByText('100%', { exact: true }))
     .first()

@@ -155,3 +155,7 @@ Offline edits to a page deleted by another editor can appear under **Recovered p
 ### Embed the editor
 
 For a React host, start with the [typed widget example](https://github.com/pinraft/pinraft-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
+
+### Keyboard menus
+
+Press Shift+F10 to open actions for the selection or canvas. Use arrow keys, Home or End to choose an action, Enter to activate it and Escape to dismiss. Shortcut hints use platform-specific modifiers. The test suite runs automated accessibility checks against the initial canvas, menu, layers, presentation, properties, quick actions, template gallery and local boards. These checks cover selected rules and sample states.

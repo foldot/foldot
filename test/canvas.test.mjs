@@ -4,7 +4,7 @@ import { chromium, firefox, webkit } from 'playwright';
 const engine = { chromium, firefox, webkit }[process.env.ENGINE || 'chromium'];
 if (!engine) throw Error('Unknown browser engine');
 const app = process.env.APP || 'http://127.0.0.1:4100/';
-const btn = (p, name) => p.getByRole('button', { name, exact: true });
+import { action as btn } from './actions.mjs';
 async function fresh(t, options = {}) {
   const b = await engine.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 840 }, ...options });
@@ -1042,4 +1042,28 @@ test('build a mind map by keyboard, collapse and duplicate a whole branch', asyn
   assert.equal(await p.locator('.pr-topic').count(), 8);
   await btn(p, 'Undo').click();
   assert.equal(await p.locator('.pr-topic').count(), 5);
+});
+test('keyboard context menu navigates actions without nudging a selection', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 400, 300, 'Menu item');
+  const item = p.locator('.pr-note');
+  const pos = await geom(item);
+  await p.keyboard.press('Shift+F10');
+  const menu = p.getByRole('menu');
+  await menu.waitFor();
+  await p.keyboard.press('Home');
+  assert.equal(await p.evaluate(() => document.activeElement.closest('[role=menu]') !== null), true);
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('End');
+  await p.keyboard.press('Escape');
+  await menu.waitFor({ state: 'hidden' });
+  assert.deepEqual(await geom(item), pos);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+F10');
+  await p.keyboard.press('Home');
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Add text');
+  await p.keyboard.press('Enter');
+  await p.getByLabel('Edit content').waitFor();
 });

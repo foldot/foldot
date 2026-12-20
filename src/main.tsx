@@ -210,14 +210,19 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         exporters={[pdfExport]}
         onExportHTML={saveHTML}
         start={
-          <button className="brand" aria-label="Board menu" onClick={() => toggle(!menu)}>
+          <button
+            className="brand"
+            aria-label="Pinraft board menu"
+            aria-expanded={menu}
+            onClick={() => toggle(!menu)}
+          >
             <svg viewBox="0 0 32 32" fill="none">
               <path d="M3 5h18l8 8-8 8H12v8L3 20Z" fill="#087c73" />
               <path d="M12 5h9l8 8H12Z" fill="#6ecfc1" />
               <path d="M12 13h8l-8 8Z" fill="#fff" />
             </svg>
             <strong>Pinraft</strong>
-            <small>⌄</small>
+            <small aria-hidden="true">⌄</small>
           </button>
         }
         end={

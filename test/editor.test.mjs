@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const app = process.env.APP || 'http://127.0.0.1:4100/';
-const button = (p, name) => p.getByRole('button', { name, exact: true });
+import { action as button } from './actions.mjs';
 const content = (p, str) => p.locator('.pr-stage').getByText(str, { exact: true });
 const edit = async (p, from, to) => {
   await content(p, from).locator('..').dblclick();

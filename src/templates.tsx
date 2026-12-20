@@ -128,7 +128,6 @@ export function Templates({ create, close }: { create: (doc: DocumentData) => vo
         {cards.map(({ label, description, doc, src }) => (
           <button
             key={label}
-            aria-label={label}
             onClick={() => {
               close();
               create(doc);
