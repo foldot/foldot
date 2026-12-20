@@ -128,3 +128,5 @@ docker compose up -d --build --wait
 [下载离线 React 示例](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.36)，或直接查看[任务卡片与外部侧栏实现](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx)。
 
 按 Shift+F10 打开选区或画布菜单，方向键、Home 和 End 移动焦点，Enter 执行，Esc 退出。快捷键提示随系统变化。
+
+在自由布局画框中选中子对象，在 Properties → Constraints 设置固定边距、居中、双边拉伸或按比例缩放。父画框调整和子对象的对应变化可以一次撤销。

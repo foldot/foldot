@@ -1528,3 +1528,42 @@ test(
     await a.locator('.pr-table').waitFor({ state: 'hidden' });
   },
 );
+test('free-frame constraints preserve the bottom and right inset after resizing and undo', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const target = p.locator('.pr-stage .pr-button').first(),
+    frame = p.locator('.pr-stage .pr-frame').first();
+  const insets = async () => {
+    const a = await frame.boundingBox(),
+      b = await target.boundingBox();
+    return [a.x + a.width - b.x - b.width, a.y + a.height - b.y - b.height];
+  };
+  const before = await insets();
+  await target.click();
+  await button(p, 'Properties').click();
+  await p.getByLabel('Horizontal constraint').selectOption('end');
+  await p.getByLabel('Vertical constraint').selectOption('end');
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'constraints.png') });
+  await button(p, 'Close properties').click();
+  await frame.click({ position: { x: 7, y: 8 } });
+  await button(p, 'Properties').click();
+  for (const [name, n] of [
+    ['Width', 370],
+    ['Height', 565],
+  ]) {
+    const field = p.getByLabel(name, { exact: true });
+    await field.fill(String(n));
+    await field.press('Enter');
+  }
+  const after = await insets();
+  assert.ok(after.every((n, i) => Math.abs(n - before[i]) < 0.1));
+  await button(p, 'Undo').click();
+  await button(p, 'Undo').click();
+  const restored = await insets();
+  assert.ok(restored.every((n, i) => Math.abs(n - before[i]) < 0.1));
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await target.click();
+  await button(p, 'Properties').click();
+  assert.equal(await p.getByLabel('Vertical constraint').inputValue(), 'end');
+});

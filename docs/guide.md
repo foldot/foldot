@@ -159,3 +159,7 @@ For a React host, start with the [typed widget example](https://github.com/pinra
 ### Keyboard menus
 
 Press Shift+F10 to open actions for the selection or canvas. Use arrow keys, Home or End to choose an action, Enter to activate it and Escape to dismiss. Shortcut hints use platform-specific modifiers. The test suite runs automated accessibility checks against the initial canvas, menu, layers, presentation, properties, quick actions, template gallery and local boards. These checks cover selected rules and sample states.
+
+### Responsive constraints
+
+Inside a free-layout frame, select a child and open Properties → Constraints. Choose which edges stay fixed, center the object, stretch it across both edges or scale its position and size proportionally. A frame resize and the resulting child changes share one undo step. Auto layout and locked children take precedence.
