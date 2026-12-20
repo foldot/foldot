@@ -1178,3 +1178,84 @@ test('toolbars fit narrow hosts and resizing preserves manually positioned viewp
   const after = await center();
   assert.ok(Math.max(...after.map((n, i) => Math.abs(n - before[i]))) < 0.02);
 });
+test(
+  'view following requires opt-in and stops on local navigation',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const host = await page(url);
+    await host.getByText('Live', { exact: true }).waitFor();
+    await button(host, 'Follow a view').click();
+    await button(host, 'Share my view').click();
+    const guest = await page(url);
+    await guest.getByText('Live', { exact: true }).waitFor();
+    const world = (q) => q.locator('.pr-stage .pr-world').evaluate((el) => el.style.transform);
+    const initial = await world(guest);
+    await host.mouse.move(670, 330);
+    await host.mouse.down();
+    await host.mouse.move(765, 430, { steps: 6 });
+    await host.mouse.up();
+    await button(guest, 'Follow a view').click();
+    const followButton = guest.getByRole('button', { name: /Follow Guest/ });
+    await followButton.waitFor();
+    assert.equal(await world(guest), initial);
+    await followButton.click();
+    await button(guest, 'Stop following').waitFor();
+    const sameView = async () =>
+      guest.waitForFunction(
+        (expected) => document.querySelector('.pr-stage .pr-world').style.transform === expected,
+        await world(host),
+      );
+    await sameView();
+    if (process.env.SHOTS) await guest.screenshot({ path: join(process.env.SHOTS, 'follow.png') });
+    await button(host, 'Pages').click();
+    await button(host, 'Add page').click();
+    await guest
+      .locator('.pr-page-name')
+      .getByText('Page 2')
+      .or(guest.locator('.pr-page-name').filter({ hasText: 'Page 2' }))
+      .first()
+      .waitFor();
+    await guest.mouse.move(550, 330);
+    await guest.mouse.down();
+    await guest.mouse.move(590, 410, { steps: 6 });
+    await guest.mouse.up();
+    await button(guest, 'Stop following').waitFor({ state: 'hidden' });
+    assert.notEqual(await world(guest), await world(host));
+    await button(host, 'Stop sharing view').click();
+  },
+);
+test(
+  'following fits a smaller viewport and releases when the presenter stops',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const host = await page(url),
+      guest = await page(url, { viewport: { width: 390, height: 844 }, hasTouch: true });
+    for (const q of [host, guest]) await q.getByText('Live', { exact: true }).waitFor();
+    await button(host, 'Follow a view').click();
+    await button(host, 'Share my view').click();
+    await button(guest, 'Follow a view').tap();
+    await guest.getByRole('button', { name: /Follow Guest/ }).tap();
+    await button(guest, 'Stop following').waitFor();
+    const center = async (p) =>
+      p.locator('.pr-stage .pr-world').evaluate((el) => {
+        const c = new DOMPoint(innerWidth / 2, innerHeight / 2).matrixTransform(
+          new DOMMatrix(getComputedStyle(el).transform).inverse(),
+        );
+        return [c.x, c.y];
+      });
+    const a = await center(host),
+      b = await center(guest);
+    assert.ok(a.every((n, i) => Math.abs(n - b[i]) < 0.1));
+    await button(host, 'Stop sharing view').click();
+    await button(guest, 'Stop following').waitFor({ state: 'hidden' });
+    assert.equal(await button(guest, 'Undo').isDisabled(), true);
+  },
+);

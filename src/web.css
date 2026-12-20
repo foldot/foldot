@@ -336,3 +336,39 @@ body {
   background: white;
   color: inherit;
 }
+@media (max-width: 950px) {
+  .pr-root .status[data-sync] {
+    display: inline-block;
+    width: 12px;
+    padding: 0;
+    margin: 0 2px;
+    font-size: 0;
+    border: none;
+    color: #c9720d;
+  }
+  .pr-root .status[data-sync='Live'] {
+    color: #078874;
+  }
+  .pr-root .status[data-sync='Unavailable'] {
+    color: #b42318;
+  }
+  .pr-root .status[data-sync]:before {
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 2px;
+  }
+}
+@media (max-width: 375px) {
+  .pr-root:has(.status[data-sync]) .pr-top input {
+    width: 38px;
+  }
+  .pr-root:has(.status[data-sync]) .pr-actions .share {
+    padding: 0 3px;
+    min-width: 27px;
+  }
+  .pr-root:has(.status[data-sync]) .pr-top button {
+    padding: 0 4px;
+    min-width: 26px;
+  }
+}

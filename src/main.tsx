@@ -204,7 +204,12 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         }
         end={
           <>
-            <span className="status" role="status">
+            <span
+              className="status"
+              role="status"
+              data-sync={room ? status : undefined}
+              title={room ? status : saved}
+            >
               {saved === 'Save failed' ? saved : room ? status : saved}
             </span>
             {!standalone && board.isReady() && (

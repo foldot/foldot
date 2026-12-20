@@ -177,3 +177,7 @@ Select an object, open Properties and choose Add to library. Use Formats → Com
 Select sibling objects or frames and choose Create frame from the context menu. Remove frame only keeps the contents and can be undone. The outermost frames define slides and PDF pages. Hide or lock a frame to apply it to its descendants. Frame layout uses axis-aligned containers.
 
 Resizing the browser refits the initial canvas. After manual navigation the same world point stays under the viewport center. Narrow-screen creation controls use touch-sized targets.
+
+### Follow a view
+
+In a shared editing room choose Follow a view → Share my view. Another editor can choose Follow Guest to follow page and viewport changes. Each device fits the shared rectangle to its own display. Drag or zoom to resume independent navigation. Choose Stop sharing view to end the broadcast.

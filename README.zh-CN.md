@@ -100,3 +100,5 @@ docker compose up -d --build --wait
 选择普通对象后，打开 Properties → Add to library。在另一页通过 Formats → Components 插入实例。在属性面板中可定位主组件、重置覆盖或分离实例。当前组件库范围为单个画板内的单对象，不包含多对象组件集。
 
 选中同级对象或画框后，右键选择 Create frame 创建外框。Remove frame only 保留里面的内容，支持撤销。最外层画框决定演示和 PDF 分页，隐藏或锁定外框会影响全部子对象。
+
+在共享编辑房间里，选择 Follow a view → Share my view 主动共享视野。其他编辑者可以选择 Follow Guest 跟随页面和视野变化。手动平移或缩放会退出跟随。Stop sharing view 停止共享。该功能不向只读链接广播。
