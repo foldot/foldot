@@ -252,7 +252,8 @@ test('batch notes, clipboard duplication and table paste', async (t) => {
   assert.equal(await p.locator('.pr-note').count(), 3);
   await paste('Col A\tCol B\nOne\tTwo');
   assert.equal(await p.locator('.pr-table .pr-cells span').first().innerText(), 'Col A');
-  await p.locator('.pr-table').dblclick();
+  await p.locator('.pr-table').click();
+  await p.keyboard.press('Enter');
   await p.getByLabel('Edit content').fill('甲\t乙\n三\t四');
   await p.mouse.click(1170, 640);
   await p.locator('.pr-cells').getByText('乙').waitFor();
@@ -461,4 +462,71 @@ test('rebind both ends of a connector and undo in single steps', async (t) => {
   assert.equal(await path(), second);
   await btn(p, 'Undo').click();
   assert.equal(await path(), original);
+});
+test('edit cells, navigate, cancel and grow a table from clipboard', async (t) => {
+  const p = await fresh(t);
+  const paste = async (selector, text) =>
+    p.locator(selector).evaluate((el, text) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', text);
+      el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+    }, text);
+  await paste('.pr-root', 'Alpha\tBeta\nRed\tBlue');
+  const cells = p.locator('.pr-cells span');
+  const input = p.locator('.pr-cell-input');
+  await cells.first().dblclick({ force: true });
+  assert.equal(await input.inputValue(), 'Alpha');
+  await input.fill('First');
+  await input.press('Tab');
+  assert.equal(await input.inputValue(), 'Beta');
+  await input.press('Enter');
+  assert.equal(await input.inputValue(), 'Blue');
+  await input.fill('Discard');
+  await input.press('Escape');
+  assert.equal(await cells.nth(3).innerText(), 'Blue');
+  await cells.nth(3).dblclick({ force: true });
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/cell.png' });
+  await paste('.pr-cell-input', 'A\tB\nC\tD');
+  assert.equal(await cells.nth(8).innerText(), 'D');
+  assert.equal(await cells.first().innerText(), 'First');
+  await btn(p, 'Undo').click();
+  assert.equal(await cells.nth(3).innerText(), 'Blue');
+  await btn(p, 'Redo').click();
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  assert.equal(await cells.nth(8).innerText(), 'D');
+});
+test('two editors change cells without clobbering neighbors', { skip: !process.env.SYNC }, async (t) => {
+  const p = await fresh(t);
+  await p.locator('.pr-root').evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', 'First\tSecond');
+    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: data }));
+  });
+  await p.locator('.pr-table').click();
+  await btn(p, 'Add row').click();
+  await btn(p, 'Add column').click();
+  assert.equal(await p.locator('.pr-cells span').count(), 15);
+  await btn(p, 'Share').click();
+  const url = await p.getByLabel('Edit link').inputValue();
+  const b = await chromium.launch();
+  t.after(() => b.close());
+  const q = await b.newPage();
+  q.setDefaultTimeout(6000);
+  await q.goto(url);
+  await p.getByText('Open shared copy').click();
+  for (const page of [p, q]) await page.getByText('Live', { exact: true }).waitFor();
+  await p.locator('.pr-cells span').first().dblclick({ force: true });
+  await q.locator('.pr-cells span').nth(1).dblclick({ force: true });
+  await p.locator('.pr-cell-input').fill('Left');
+  await q.locator('.pr-cell-input').fill('Right');
+  await Promise.all([p, q].map((page) => page.locator('.pr-cell-input').press('Enter')));
+  for (const page of [p, q]) {
+    await page.locator('.pr-cells').getByText('Left', { exact: true }).waitFor();
+    await page.locator('.pr-cells').getByText('Right', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+  }
+  await btn(p, 'Undo').click();
+  await q.locator('.pr-cells').getByText('First', { exact: true }).waitFor();
+  await q.locator('.pr-cells').getByText('Right', { exact: true }).waitFor();
 });

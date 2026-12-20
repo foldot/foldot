@@ -77,3 +77,9 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md). The application and generated sam
 Select an object and open Properties to edit coordinates, dimensions, fill, type size and opacity. Use frame properties to tune auto layout padding and spacing. Create an instance to share presentation properties, edit a field on the instance to override it, then reset overrides or detach it. Layer visibility is controlled by the eye icon. Hidden layers are included in editable files.
 
 This version uses the SDK's pinraft.board/1 contract in editable JSON, offline HTML, the local graph cache and server records. Existing v1 documents remain importable. IndexedDB stores the graph alongside its collaboration checkpoint in one transaction. SQLite stores typed entities and relations with the same checkpoint. Close older tabs before upgrading. Keep collaborators on the same version.
+
+### Editing tips
+
+- Double-click a pen stroke to reshape it. Drag the small handles between points to insert a vertex and Alt-click a point to remove it. Drag the purple handles on linked objects to change either end.
+- Double-click a photo to crop it. Editable files and SVG retain the source image, including hidden pixels.
+- Double-click a cell to edit. Use Tab, Shift+Tab or Enter to move and Escape to cancel. Paste a spreadsheet block at the active cell. Select the table and press Enter for whole-grid editing. Tables created before alpha.6 retain whole-table collaboration semantics.
