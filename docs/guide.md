@@ -132,7 +132,7 @@ Click **Present** on a view link to explore frame prototypes without editing. Sh
 
 ### Export for review
 
-Select a frame or objects for Selection SVG or Selection PNG. Export PDF uses one flattened image per visible frame in reading order, excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.
+Select a frame or objects for Selection SVG or Selection PNG. PNG scale ranges from 1× to 4× (default 2×), capped at 4096 pixels on the longer side. Choose Include canvas color for an opaque PNG or SVG. Both default to transparency. Export PDF uses one flattened image per visible frame in reading order, keeping labeled diagram arrows between visible members and excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.
 
 ## Storage
 

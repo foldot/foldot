@@ -73,7 +73,7 @@ docker compose up -d --build --wait
 - **表格**　双击单元格，Tab 横移，Enter 下移，Shift+Enter 换行。选中表格后打开 Focus table，可按列查找、筛选、排序、折行和编辑。排序不影响原表，CSV 导出全部行。旧版表格可能仍按整表同步。
 - **协作**　同页显示临时访客光标。按 C 落点评论，Enter 发布，Comments 可查看和重开已解决的讨论。评论匿名，持有可编辑文件或链接的人都能看到。多人编辑同一处文字遇到冲突时，请先复制恢复框中的本地草稿。
 - **版本**　Pinraft → Version history 保存命名版本，Open copy 打开独立副本。默认保存在本机，清除站点数据会删除本机版本。在共享房间选择 Shared room 可把服务端已提交的状态保存给全部编辑者，包含评论和隐藏图层。打开副本不覆盖共享房间。首次升级时先关闭旧标签页。
-- **导出**　SVG 和 PNG 可导出选区。PDF 每个可见画框一页，无画框时输出当前页全图，文字已栅格化。图片裁剪保留原图，SVG 和可编辑文件仍包含裁掉的像素。发送前注意检查隐藏内容。
+- **导出**　SVG 和 PNG 可导出选区，默认透明，勾选 Include canvas color 可保留画布底色。PNG 支持 1～4 倍，默认 2 倍，长边最多 4096 像素。PDF 每个可见画框一页，无画框时输出当前页全图，文字已栅格化。图片裁剪保留原图，SVG 和可编辑文件仍包含裁掉的像素。发送前注意检查隐藏内容。
 
 ## 设计与布局
 
@@ -125,7 +125,7 @@ docker compose up -d --build --wait
 
 ## 开发者示例
 
-[下载离线 React 示例](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.36)，或直接查看[任务卡片与外部侧栏实现](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx)。
+[下载离线 React 示例](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.49)，或直接查看[任务卡片与外部侧栏实现](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx)。
 
 按 Shift+F10 打开选区或画布菜单，方向键、Home 和 End 移动焦点，Enter 执行，Esc 退出。快捷键提示随系统变化。
 

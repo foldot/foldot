@@ -1567,3 +1567,34 @@ test('free-frame constraints preserve the bottom and right inset after resizing 
   await button(p, 'Properties').click();
   assert.equal(await p.getByLabel('Vertical constraint').inputValue(), 'end');
 });
+test('PNG scale and canvas color export control actual dimensions and alpha', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const capture = async () => {
+    const pending = p.waitForEvent('download');
+    await button(p, 'Export PNG').click();
+    const png = readFileSync(await (await pending).path());
+    return p.evaluate(
+      async (src) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        const canvas = document.createElement('canvas'),
+          ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        return [img.width, img.height, ...ctx.getImageData(0, 0, 1, 1).data];
+      },
+      'data:image/png;base64,' + png.toString('base64'),
+    );
+  };
+  await button(p, 'Export').click();
+  await p.getByLabel('PNG scale').selectOption('1');
+  const [w, h, ...clear] = await capture();
+  assert.equal(clear[3], 0);
+  await p.getByLabel('Include canvas color').check();
+  await p.getByLabel('PNG scale').selectOption('2');
+  const [w2, h2, ...opaque] = await capture();
+  assert.equal(w2, 2 * w);
+  assert.equal(h2, 2 * h);
+  assert.equal(opaque[3], 255);
+});

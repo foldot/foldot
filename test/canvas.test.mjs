@@ -1097,3 +1097,27 @@ test('named color styles link across pages and detach without visual changes', a
   await btn(p, 'Page 2').click();
   assert.equal(await p.locator('.pr-note').evaluate((el) => el.style.backgroundColor), 'rgb(72, 148, 222)');
 });
+test('present diagrams with routed arrows and labels inside frames', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 340, 340, 'Start');
+  await memo(p, 850, 460, 'Finish');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('l');
+  await p.mouse.click(340, 340);
+  await p.mouse.click(850, 460);
+  await btn(p, 'elbow').click();
+  await p.getByLabel('Connector label').fill('Reviewed');
+  await p.getByLabel('Connector label').press('Enter');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Control+a');
+  await p.mouse.click(340, 340, { button: 'right' });
+  await btn(p, 'Create frame').click();
+  await btn(p, 'Present').click();
+  const slide = p.locator('.pr-screen');
+  await slide.getByText('Reviewed').waitFor();
+  await p.waitForFunction(() => document.querySelector('.pr-screen')?.clientWidth > 300);
+  assert.ok((await slide.locator('path[marker-end]').boundingBox()).width > 100);
+  assert.ok((await slide.getByText('Reviewed').boundingBox()).height > 10);
+  assert.match(await slide.locator('path[marker-end]').getAttribute('d'), /H.*V.*H/);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/diagram-slide.png' });
+});
