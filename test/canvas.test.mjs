@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
+const engine = { chromium, firefox, webkit }[process.env.ENGINE || 'chromium'];
+if (!engine) throw Error('Unknown browser engine');
 const app = process.env.APP || 'http://127.0.0.1:4100/';
 const btn = (p, name) => p.getByRole('button', { name, exact: true });
 async function fresh(t, options = {}) {
-  const b = await chromium.launch();
+  const b = await engine.launch();
   const p = await b.newPage({ viewport: { width: 1360, height: 840 }, ...options });
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -240,9 +242,13 @@ test('batch notes, clipboard duplication and table paste', async (t) => {
   await p.mouse.click(100, 110);
   const paste = async (text) =>
     p.locator('.pr-root').evaluate((el, text) => {
-      const data = new DataTransfer();
-      data.setData('text/plain', text);
-      el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: data }));
+      const event = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: new DataTransfer(),
+      });
+      event.clipboardData.setData('text/plain', text);
+      el.dispatchEvent(event);
     }, text);
   await paste('One\nTwo\nThree');
   assert.equal(await p.locator('.pr-note').count(), 3);
@@ -258,21 +264,25 @@ test('batch notes, clipboard duplication and table paste', async (t) => {
   await p.mouse.click(1170, 640);
   await p.locator('.pr-cells').getByText('乙').waitFor();
 });
-test('multitouch pinch changes camera without drawing or committing a mark', async (t) => {
-  const p = await fresh(t, { hasTouch: true, viewport: { width: 390, height: 844 } });
-  const client = await p.context().newCDPSession(p);
-  const points = (a, b) => [
-    { x: a, y: 350, id: 1 },
-    { x: b, y: 350, id: 2 },
-  ];
-  const send = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
-  await send('touchStart', points(136, 236));
-  for (let i = 1; i <= 5; i++) await send('touchMove', points(136 - i * 10, 236 + i * 10));
-  await send('touchEnd', []);
-  await p.getByText('200%', { exact: true }).waitFor();
-  assert.equal(await p.locator('.pr-item').count(), 0);
-  assert.equal(await btn(p, 'Undo').isDisabled(), true);
-});
+test(
+  'multitouch pinch changes camera without drawing or committing a mark',
+  { skip: engine !== chromium },
+  async (t) => {
+    const p = await fresh(t, { hasTouch: true, viewport: { width: 390, height: 844 } });
+    const client = await p.context().newCDPSession(p);
+    const points = (a, b) => [
+      { x: a, y: 350, id: 1 },
+      { x: b, y: 350, id: 2 },
+    ];
+    const send = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await send('touchStart', points(136, 236));
+    for (let i = 1; i <= 5; i++) await send('touchMove', points(136 - i * 10, 236 + i * 10));
+    await send('touchEnd', []);
+    await p.getByText('200%', { exact: true }).waitFor();
+    assert.equal(await p.locator('.pr-item').count(), 0);
+    assert.equal(await btn(p, 'Undo').isDisabled(), true);
+  },
+);
 test('keyboard shortcut focus is local and brush controls stay in view at narrow widths', async (t) => {
   const p = await fresh(t);
   for (const width of [320, 390, 600, 680, 760, 960, 1360]) {
@@ -319,7 +329,7 @@ test(
     const p = await fresh(t);
     await btn(p, 'Share').click();
     const url = await p.getByLabel('Edit link').inputValue();
-    const b = await chromium.launch();
+    const b = await engine.launch();
     t.after(() => b.close());
     const other = await b.newPage({ viewport: { width: 1360, height: 840 } });
     other.setDefaultTimeout(7500);
@@ -467,9 +477,13 @@ test('edit cells, navigate, cancel and grow a table from clipboard', async (t) =
   const p = await fresh(t);
   const paste = async (selector, text) =>
     p.locator(selector).evaluate((el, text) => {
-      const data = new DataTransfer();
-      data.setData('text/plain', text);
-      el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+      const event = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: new DataTransfer(),
+      });
+      event.clipboardData.setData('text/plain', text);
+      el.dispatchEvent(event);
     }, text);
   await paste('.pr-root', 'Alpha\tBeta\nRed\tBlue');
   const cells = p.locator('.pr-cells span');
@@ -499,9 +513,13 @@ test('edit cells, navigate, cancel and grow a table from clipboard', async (t) =
 test('two editors change cells without clobbering neighbors', { skip: !process.env.SYNC }, async (t) => {
   const p = await fresh(t);
   await p.locator('.pr-root').evaluate((el) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', 'First\tSecond');
-    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: data }));
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    event.clipboardData.setData('text/plain', 'First\tSecond');
+    el.dispatchEvent(event);
   });
   await p.locator('.pr-table').click();
   await btn(p, 'Add row').click();
@@ -509,7 +527,7 @@ test('two editors change cells without clobbering neighbors', { skip: !process.e
   assert.equal(await p.locator('.pr-cells span').count(), 15);
   await btn(p, 'Share').click();
   const url = await p.getByLabel('Edit link').inputValue();
-  const b = await chromium.launch();
+  const b = await engine.launch();
   t.after(() => b.close());
   const q = await b.newPage();
   q.setDefaultTimeout(6000);
@@ -556,9 +574,13 @@ test('quick actions search, keyboard activation and dismissal', async (t) => {
 test('focus table, search a column and edit the original row after sorting', async (t) => {
   const p = await fresh(t);
   await p.locator('.pr-root').evaluate((el) => {
-    const d = new DataTransfer();
-    d.setData('text/plain', 'Roadmap 12\tSam\nRoadmap 2\tJo\nWorkshop\tRoadmap');
-    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: d }));
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    event.clipboardData.setData('text/plain', 'Roadmap 12\tSam\nRoadmap 2\tJo\nWorkshop\tRoadmap');
+    el.dispatchEvent(event);
   });
   await p.locator('.pr-table').click();
   await btn(p, 'Focus table').click();

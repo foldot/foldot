@@ -165,3 +165,7 @@ For a React host, start with the [typed widget example](https://github.com/pinra
 Copy a selection to another page with internal links intact. An object copied without its frame is placed independently. Select or drop several images to place them in a grid with one undo step. Batches allow up to 50 files totaling 12 MB. The shared editor checks a trial snapshot before accepting an import. Leave room for future edits as the room limit includes history.
 
 In Properties choose Solid, Linear gradient or Radial gradient. Adjust direction or swap the two colors. Copy style and Paste style are available from the object menu and quick actions. Ctrl/⌘ Alt+C and Ctrl/⌘ Alt+V transfer compatible appearance settings without changing text or geometry.
+
+Press Ctrl/⌘ F to search visible text and table cells. Choose All pages or Match case. Click a result to navigate to it. Replace all skips locked items and linked components. One undo reverses the batch.
+
+For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas.test.mjs` or replace firefox with webkit. The CDP pinch gesture fixture only runs on Chromium.

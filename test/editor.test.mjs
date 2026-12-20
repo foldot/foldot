@@ -480,9 +480,13 @@ test('frameless PDF, table grid and wrapping survive export', async (t) => {
   await p.waitForURL(/#local=/);
   await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
   await p.locator('.pr-root').evaluate((el) => {
-    const d = new DataTransfer();
-    d.setData('text/plain', 'A very long column value that should wrap\tB\n三\t四');
-    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: d }));
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    event.clipboardData.setData('text/plain', 'A very long column value that should wrap\tB\n三\t四');
+    el.dispatchEvent(event);
   });
   await p.locator('.pr-table').waitFor();
   await download(p, 'Export SVG', join(dir, 'table.svg'));
@@ -825,7 +829,7 @@ test('layers rename independently, collapse, search, lock and restore', async (t
   await content(p, 'Lake Solana').waitFor();
   await button(p, 'Collapse 01   Discover').click();
   assert.equal(await button(p, 'Hero heading').count(), 0);
-  await p.getByLabel('Find on board').fill('hero');
+  await p.getByLabel('Search layers').fill('hero');
   await button(p, 'Lock Hero heading').click();
   await button(p, 'Unlock Hero heading').waitFor();
   await button(p, 'Hide Hero heading').click();
@@ -834,7 +838,7 @@ test('layers rename independently, collapse, search, lock and restore', async (t
   await p.getByText('Saved', { exact: true }).waitFor();
   await p.reload();
   await button(p, 'Layers').click();
-  await p.getByLabel('Find on board').fill('hero');
+  await p.getByLabel('Search layers').fill('hero');
   await button(p, 'Hero heading').waitFor();
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'layers.png') });
   await button(p, 'Hero heading').click();
@@ -951,21 +955,60 @@ test('copy a nested linked object to another page as an independent object', asy
     p = await page();
   await p.locator('.pr-stage .pr-button').first().click();
   const clip = await p.locator('.pr-root').evaluate((el) => {
-    const data = new DataTransfer();
-    el.dispatchEvent(new ClipboardEvent('copy', { bubbles: true, cancelable: true, clipboardData: data }));
-    return data.getData('application/x-pinraft');
+    const event = new ClipboardEvent('copy', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    el.dispatchEvent(event);
+    return event.clipboardData.getData('application/x-pinraft');
   });
   assert.ok(clip);
   await button(p, 'Pages').click();
   await button(p, 'Add page').click();
   await p.locator('.pr-root').evaluate((el, clip) => {
-    const data = new DataTransfer();
-    data.setData('application/x-pinraft', clip);
-    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    event.clipboardData.setData('application/x-pinraft', clip);
+    el.dispatchEvent(event);
   }, clip);
   await p.locator('.pr-stage .pr-button').waitFor();
   assert.equal(await p.locator('.pr-item').count(), 1);
   assert.equal(await p.locator('.pr-wires path[marker-end]').count(), 0);
   await button(p, 'Undo').click();
   assert.equal(await p.locator('.pr-item').count(), 0);
+});
+test('find, replace and undo across pages and focus a specific result', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Pages').click();
+  await button(p, 'Duplicate Page 1').click();
+  await p.keyboard.press('Control+f');
+  const query = p.getByLabel('Find text');
+  await query.fill('a day in the alps');
+  await p.getByText('1 match', { exact: true }).waitFor();
+  await button(p, 'All pages').click();
+  await p.getByText('2 matches', { exact: true }).waitFor();
+  await button(p, 'Match case').click();
+  await p.getByText('0 matches', { exact: true }).waitFor();
+  await query.fill('A day in the Alps');
+  assert.ok(
+    await p
+      .locator('.pr-find-flags button')
+      .evaluateAll(
+        (buttons) => buttons.length === 2 && buttons.every((el) => el.scrollWidth <= el.clientWidth),
+      ),
+  );
+  await p.getByLabel('Replacement').fill('A day together');
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'find.png') });
+  await button(p, 'Replace all').click();
+  await content(p, 'A day together').waitFor();
+  await button(p, 'Undo').click();
+  await content(p, 'A day in the Alps').waitFor();
+  await p.locator('.pr-result').filter({ hasText: 'Page 1 ·' }).first().click();
+  await p.locator('.pr-picked').getByText('A day in the Alps', { exact: true }).waitFor();
+  assert.equal(await button(p, 'Pages').innerText(), 'Page 1');
 });
