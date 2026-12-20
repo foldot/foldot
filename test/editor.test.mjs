@@ -904,3 +904,45 @@ test(
     await content(a, 'Keep offline notes').waitFor();
   },
 );
+test(
+  'prototype navigation works by keyboard and on a live view link without edits',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Share').click();
+    await button(p, 'Get view link').click();
+    const url = await p.getByLabel('View link', { exact: true }).inputValue();
+    await button(p, 'Close').click();
+    const viewer = await p
+      .context()
+      .browser()
+      .newPage({ viewport: { width: 390, height: 844 } });
+    viewer.setDefaultTimeout(5500);
+    await viewer.goto(url);
+    for (const q of [p, viewer]) {
+      await button(q, 'Present').click();
+      const player = q.getByRole('dialog', { name: 'Prototype' });
+      await player.getByText('Lake Solana', { exact: true }).waitFor();
+      await q.keyboard.press('Tab');
+      await q.keyboard.press('Enter');
+      await player.getByText('A day in the Alps').waitFor();
+      await button(q, 'Back').click();
+      await player.getByText('Lake Solana', { exact: true }).waitFor();
+      await q.keyboard.press('End');
+      await player.getByText('You’re all set!').waitFor();
+      await button(q, 'Restart prototype').click();
+      await button(q, 'Show hotspots').click();
+      if (process.env.SHOTS)
+        await q.screenshot({
+          animations: 'disabled',
+          path: join(process.env.SHOTS, q === p ? 'player.png' : 'review-player.png'),
+        });
+      await q.keyboard.press('Escape');
+      await player.waitFor({ state: 'hidden' });
+    }
+    assert.equal(await button(p, 'Undo').isDisabled(), true);
+    assert.equal(await viewer.locator('.pr-stage').count(), 0);
+    await viewer.close();
+  },
+);
