@@ -1979,3 +1979,84 @@ test(
     await content(b, 'Lake Solana').waitFor();
   },
 );
+test('preview another local board, insert its diagram, and duplicate it without changing the source', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const menu = async (name) => {
+    await button(p, 'Board menu').click();
+    await button(p, name).click();
+  };
+  await menu('Templates');
+  await button(p, 'Decision flow').click();
+  await content(p, 'Ready?').waitFor();
+  const source = p.url();
+  await menu('New board');
+  await p.waitForURL((url) => url.href !== source);
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  const target = p.url();
+  await menu('My boards');
+  await p.getByLabel('Search boards').fill('Decision');
+  await button(p, 'Preview Decision flow').click();
+  const view = p.locator('.version-canvas img');
+  await view.evaluate((img) => img.decode());
+  assert.match(await view.getAttribute('src').then(decodeURIComponent), /Ready/);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'board-preview.png') });
+  await button(p, 'Back to boards').click();
+  assert.equal(await p.getByLabel('Search boards').inputValue(), 'Decision');
+  await button(p, 'Preview Decision flow').click();
+  await button(p, 'Insert into current board').click();
+  await content(p, 'Ready?').waitFor();
+  assert.equal(p.url(), target);
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  await button(p, 'Undo').click();
+  await content(p, 'Ready?').waitFor({ state: 'detached' });
+  await menu('My boards');
+  await button(p, 'Preview Decision flow').click();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await view.evaluate((img) => img.decode());
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'board-preview-phone.png') });
+  await button(p, 'Duplicate').click();
+  await content(p, 'Ready?').waitFor();
+  assert.notEqual(p.url(), source);
+  assert.notEqual(p.url(), target);
+  assert.equal(await p.getByLabel('Board name').inputValue(), 'Decision flow · Copy');
+  await p.goto('about:blank');
+  await p.goto(source);
+  await content(p, 'Ready?').waitFor();
+  assert.equal(await p.getByLabel('Board name').inputValue(), 'Decision flow');
+});
+test(
+  'gallery waits for an explicit choice before inserting local artwork into a room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    const menu = async (name) => {
+      await button(p, 'Board menu').click();
+      await button(p, name).click();
+    };
+    await menu('Templates');
+    await button(p, 'Decision flow').click();
+    await content(p, 'Ready?').waitFor();
+    await menu('New board');
+    await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    await p.goto(url);
+    const peer = await page(url);
+    for (const q of [p, peer]) await q.getByText('Live', { exact: true }).waitFor();
+    await menu('My boards');
+    await button(p, 'Preview Decision flow').click();
+    await button(p, 'Insert into current board').click();
+    await p.getByText(/Room editors will receive/).waitFor();
+    await button(p, 'Cancel').click();
+    assert.equal(await peer.locator('[data-wire]').count(), 0);
+    assert.equal(await p.locator('[data-wire]').count(), 0);
+    await button(p, 'Insert into current board').click();
+    await button(p, 'Confirm insertion').click();
+    await content(peer, 'Ready?').waitFor();
+    assert.equal(await peer.locator('[data-wire]').count(), 4);
+    await button(p, 'Undo').click();
+    await content(peer, 'Ready?').waitFor({ state: 'detached' });
+  },
+);

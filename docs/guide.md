@@ -150,6 +150,8 @@ Select a frame or objects for Selection SVG or Selection PNG. PNG scale ranges f
 
 ### Board library and backups
 
+Choose Preview on a card in My boards to inspect the latest saved snapshot. You can play the prototype, duplicate the board as a new local document, or insert its objects into the active page. Choose a source page for multi-page documents. When inserting into a room, review the sharing notice before confirming. The resulting objects are independent copies. Undo removes the insertion without affecting the source.
+
 ![A device library with boards, stars and recoverable archives](boards.png)
 
 Open Pinraft → My boards to find, star or archive boards stored in this browser. Archived boards remain available under Archived. Back up all downloads a .pinraft-backup file with local boards and their named local versions, including archived boards. It excludes room caches, room links and undo history. Treat backups as private. Restore backup creates new local copies in one transaction and leaves existing boards unchanged. Keep backups under 128 MiB. For larger collections export individual .pinraft files.

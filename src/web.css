@@ -627,3 +627,22 @@ body {
     flex-basis: 100%;
   }
 }
+
+@media (max-width: 540px) {
+  .version-preview > header {
+    gap: 6px;
+    padding: 10px;
+  }
+  .version-preview > header button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .version-preview > header button:last-child:nth-child(4) {
+    flex-basis: 100%;
+  }
+}
+.version-comparison[role='alert'] {
+  padding: 12px 18px;
+  background: #fff4d8;
+  color: #534217;
+}

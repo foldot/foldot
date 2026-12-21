@@ -276,6 +276,9 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       {browse && db && (
         <Boards
           db={db}
+          shared={!!room}
+          insert={(data) => editor.current?.insertDocument(data)}
+          duplicate={(data) => create({ ...data, title: data.title + ' · Copy' })}
           close={() => showBoards(false)}
           create={() => {
             showBoards(false);

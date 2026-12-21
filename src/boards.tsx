@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { download, vector, projectScene, firstSheet } from '@pinraft/react';
+import { BoardViewer, type DocumentData, download, vector, projectScene, firstSheet } from '@pinraft/react';
 import { backupDevice, restoreDevice, boardPreview, organize, recent, type Entry } from './storage';
 
 function Thumbnail({ db, item }: { db: IDBDatabase; item: Entry }) {
@@ -43,7 +43,39 @@ function Thumbnail({ db, item }: { db: IDBDatabase; item: Entry }) {
     </div>
   );
 }
-export function Boards({ db, close, create }: { db: IDBDatabase; close: () => void; create: () => void }) {
+export function Boards({
+  db,
+  close,
+  create,
+  insert,
+  duplicate,
+  shared,
+}: {
+  db: IDBDatabase;
+  close: () => void;
+  create: () => void;
+  insert: (doc: DocumentData) => void;
+  duplicate: (doc: DocumentData) => void;
+  shared: boolean;
+}) {
+  const [preview, inspect] = useState<DocumentData>();
+  const [confirm, ask] = useState(false);
+  function back() {
+    ask(false);
+    inspect(undefined);
+  }
+  async function previewBoard(item: Entry) {
+    report('');
+    working(true);
+    try {
+      const data = await boardPreview(db, item.key);
+      if (ref.current?.open) inspect(data);
+    } catch {
+      report('Unable to preview this board. Open it once to refresh the local copy.');
+    } finally {
+      working(false);
+    }
+  }
   const ref = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const [busy, working] = useState(false);
@@ -75,110 +107,170 @@ export function Boards({ db, close, create }: { db: IDBDatabase; close: () => vo
     }
   }
   return (
-    <dialog className="boards" ref={ref} aria-label="My boards" onCancel={close}>
-      <header>
-        <h2>My boards</h2>
-        <button onClick={create}>New board</button>
-        <button aria-label="Close boards" onClick={close}>
-          ×
-        </button>
-      </header>
-      <p>Stored in this browser. Export important boards before clearing site data.</p>
-      <div className="backup-actions">
-        <button
-          disabled={busy}
-          onClick={async () => {
-            working(true);
-            report('');
-            try {
-              download(
-                new Blob([await backupDevice(db)], { type: 'application/json' }),
-                'Boards.pinraft-backup',
-              );
-            } catch {
-              report('Unable to create backup. Export large boards individually.');
-            } finally {
-              working(false);
-            }
-          }}
-        >
-          Back up all
-        </button>
-        <button disabled={busy} onClick={() => file.current?.click()}>
-          Restore backup
-        </button>
-        <input
-          hidden
-          accept=".pinraft-backup"
-          type="file"
-          ref={file}
-          onChange={async (e) => {
-            const backup = e.target.files?.[0];
-            e.target.value = '';
-            if (!backup) return;
-            working(true);
-            try {
-              if (backup.size > 128 * 1024 * 1024) throw Error();
-              const count = await restoreDevice(db, await backup.text());
-              report('Restored copies: ' + count);
-              search('');
-              tab('Recent');
-              await reload();
-            } catch {
-              report('Restore failed. Use a valid backup under 128 MiB. Existing boards are unchanged.');
-            } finally {
-              working(false);
-            }
-          }}
-        />
-        <small>Includes local versions and archived boards. Shared rooms are excluded.</small>
-      </div>
-      <nav>
-        {['Recent', 'Starred', 'Archived'].map((name) => (
-          <button key={name} aria-pressed={filter === name} onClick={() => tab(name)}>
-            {name}
-          </button>
-        ))}
-        <input
-          type="search"
-          aria-label="Search boards"
-          placeholder="Search boards"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      </nav>
-      {error && <p role="alert">{error}</p>}
-      {!visible.length && <p>No boards here</p>}
-      <section>
-        {visible.map((item) => (
-          <article key={item.key}>
+    <dialog
+      className={preview ? 'version-preview' : 'boards'}
+      ref={ref}
+      aria-label="My boards"
+      onKeyDown={(e) => e.stopPropagation()}
+      onCancel={(e) => {
+        if (preview) {
+          e.preventDefault();
+          back();
+        } else close();
+      }}
+    >
+      {preview ? (
+        <>
+          <header>
+            <button autoFocus onClick={back}>
+              Back to boards
+            </button>
+            <strong>{preview.title}</strong>
             <button
-              className="open-board"
-              aria-label={'Open ' + item.title}
               onClick={() => {
                 close();
-                location.hash = item.key === 'welcome' ? '' : 'local=' + item.key;
+                duplicate(preview);
               }}
             >
-              <Thumbnail db={db} item={item} />
-              <strong>{item.title}</strong>
+              Duplicate
             </button>
-            <footer>
-              <small>{new Date(item.updated).toLocaleDateString()}</small>
-              <button
-                aria-label={(item.starred ? 'Unstar ' : 'Star ') + item.title}
-                aria-pressed={!!item.starred}
-                onClick={() => update(item, 'starred')}
-              >
-                {item.starred ? '★' : '☆'}
+            <button
+              onClick={() => {
+                if (shared && !confirm) {
+                  ask(true);
+                  return;
+                }
+                close();
+                insert(preview);
+              }}
+            >
+              {confirm ? 'Confirm insertion' : 'Insert into current board'}
+            </button>
+          </header>
+          {confirm && (
+            <div className="version-comparison" role="alert">
+              Room editors will receive these objects, including original image pixels and widget data. Hidden
+              layers and comments are excluded.<button onClick={() => ask(false)}>Cancel</button>
+            </div>
+          )}
+          <div className="version-canvas">
+            <BoardViewer data={preview} />
+          </div>
+        </>
+      ) : (
+        <>
+          <header>
+            <h2>My boards</h2>
+            <button onClick={create}>New board</button>
+            <button aria-label="Close boards" onClick={close}>
+              ×
+            </button>
+          </header>
+          <p>Stored in this browser. Export important boards before clearing site data.</p>
+          <div className="backup-actions">
+            <button
+              disabled={busy}
+              onClick={async () => {
+                working(true);
+                report('');
+                try {
+                  download(
+                    new Blob([await backupDevice(db)], { type: 'application/json' }),
+                    'Boards.pinraft-backup',
+                  );
+                } catch {
+                  report('Unable to create backup. Export large boards individually.');
+                } finally {
+                  working(false);
+                }
+              }}
+            >
+              Back up all
+            </button>
+            <button disabled={busy} onClick={() => file.current?.click()}>
+              Restore backup
+            </button>
+            <input
+              hidden
+              accept=".pinraft-backup"
+              type="file"
+              ref={file}
+              onChange={async (e) => {
+                const backup = e.target.files?.[0];
+                e.target.value = '';
+                if (!backup) return;
+                working(true);
+                try {
+                  if (backup.size > 128 * 1024 * 1024) throw Error();
+                  const count = await restoreDevice(db, await backup.text());
+                  report('Restored copies: ' + count);
+                  search('');
+                  tab('Recent');
+                  await reload();
+                } catch {
+                  report('Restore failed. Use a valid backup under 128 MiB. Existing boards are unchanged.');
+                } finally {
+                  working(false);
+                }
+              }}
+            />
+            <small>Includes local versions and archived boards. Shared rooms are excluded.</small>
+          </div>
+          <nav>
+            {['Recent', 'Starred', 'Archived'].map((name) => (
+              <button key={name} aria-pressed={filter === name} onClick={() => tab(name)}>
+                {name}
               </button>
-              <button onClick={() => update(item, 'archived')}>
-                {item.archived ? 'Restore' : 'Archive'}
-              </button>
-            </footer>
-          </article>
-        ))}
-      </section>
+            ))}
+            <input
+              type="search"
+              aria-label="Search boards"
+              placeholder="Search boards"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          </nav>
+          {error && <p role="alert">{error}</p>}
+          {!visible.length && <p>No boards here</p>}
+          <section>
+            {visible.map((item) => (
+              <article key={item.key}>
+                <button
+                  className="open-board"
+                  aria-label={'Open ' + item.title}
+                  onClick={() => {
+                    close();
+                    location.hash = item.key === 'welcome' ? '' : 'local=' + item.key;
+                  }}
+                >
+                  <Thumbnail db={db} item={item} />
+                  <strong>{item.title}</strong>
+                </button>
+                <footer>
+                  <small>{new Date(item.updated).toLocaleDateString()}</small>
+                  <button
+                    disabled={busy}
+                    aria-label={'Preview ' + item.title}
+                    onClick={() => previewBoard(item)}
+                  >
+                    Preview
+                  </button>
+                  <button
+                    aria-label={(item.starred ? 'Unstar ' : 'Star ') + item.title}
+                    aria-pressed={!!item.starred}
+                    onClick={() => update(item, 'starred')}
+                  >
+                    {item.starred ? '★' : '☆'}
+                  </button>
+                  <button onClick={() => update(item, 'archived')}>
+                    {item.archived ? 'Restore' : 'Archive'}
+                  </button>
+                </footer>
+              </article>
+            ))}
+          </section>
+        </>
+      )}
     </dialog>
   );
 }
