@@ -29,7 +29,7 @@ Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open 
 | Plan a process | [Mind maps and diagram connectors](docs/guide.md#mind-maps) |
 | Design a flow | [Frames, components and auto layout](docs/guide.md#design-and-layout) |
 | Review work | [Read-only links and prototype playback](docs/guide.md#live-review-links) |
-| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.49) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
+| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.56) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
 ![Four board templates with editable cards and connectors](docs/templates.png)
