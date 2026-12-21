@@ -451,6 +451,14 @@ test('mobile comment placement preserves the viewport', async (t) => {
   await p.getByText('Mobile feedback').waitFor();
   assert.equal(await view(), before);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'mobile-thread.png') });
+  await button(p, 'Edit comment').tap();
+  await p.getByRole('textbox', { name: 'Edit comment' }).fill('Updated on mobile');
+  await button(p, 'Save changes').tap();
+  await p.getByText('Updated on mobile').waitFor();
+  await button(p, 'Delete thread').tap();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'mobile-confirm.png') });
+  await button(p, 'Cancel').tap();
+  await p.getByText('Updated on mobile').waitFor();
 });
 test('selection export includes only the chosen frame and its visible children', async (t) => {
   const page = await fixture(t),
@@ -1696,3 +1704,59 @@ test('Tide Cinema keeps ellipse geometry and interactive links in offline playba
   await button(q, 'Exit presentation').click();
   await edit(q, '海边见！', '明天见！');
 });
+test(
+  'edit comments, preserve conflicting drafts and undo thread deletion across two editors',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    await a.keyboard.press('c');
+    await a.mouse.click(420, 310);
+    await a.getByLabel('Comment', { exact: true }).fill('Lake?');
+    await button(a, 'Post').click();
+    await button(b, 'Open comment 1').click();
+    await b.getByLabel('Reply', { exact: true }).fill('Correct');
+    await button(b, 'Post').click();
+    await a.getByText('Correct', { exact: true }).waitFor();
+    for (const p of [a, b]) await button(p, 'Edit comment').click();
+    const field = (p) => p.getByRole('textbox', { name: 'Edit comment', exact: true });
+    await field(a).fill('My draft');
+    await field(b).fill('Lake Solana?');
+    await field(b).press('Enter');
+    await a.getByText(/Changed by another editor/).waitFor();
+    assert.equal(await field(a).inputValue(), 'My draft');
+    assert.ok(await button(a, 'Save changes').isDisabled());
+    await button(a, 'Cancel').click();
+    await button(a, 'Edit reply').click();
+    await a.getByRole('textbox', { name: 'Edit reply' }).fill('Yes, on Saturday');
+    await button(a, 'Save changes').click();
+    await b.getByText('Yes, on Saturday').waitFor();
+    await button(b, 'Delete reply').click();
+    await button(b, 'Cancel').click();
+    await button(b, 'Delete reply').click();
+    await button(b, 'Confirm deletion').click();
+    await a.getByText('Yes, on Saturday').waitFor({ state: 'hidden' });
+    await button(b, 'Undo').click();
+    await a.getByText('Yes, on Saturday').waitFor();
+    await button(a, 'Delete thread').click();
+    await b.getByLabel('Reply', { exact: true }).fill('Late reply');
+    await button(b, 'Post').click();
+    await a.getByText('Late reply').waitFor();
+    assert.equal(await button(a, 'Confirm deletion').count(), 0);
+    await button(a, 'Delete thread').click();
+    if (process.env.SHOTS) await a.screenshot({ path: join(process.env.SHOTS, 'thread-delete.png') });
+    await button(a, 'Confirm deletion').click();
+    await b.getByText('This thread no longer exists.').waitFor();
+    await button(a, 'Undo').click();
+    await b.getByText('Yes, on Saturday').waitFor();
+    await b.reload();
+    await button(b, 'Open comment 1').click();
+    await b.getByText('Lake Solana?', { exact: true }).waitFor();
+    await b.getByText('Yes, on Saturday').waitFor();
+  },
+);
