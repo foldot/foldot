@@ -74,7 +74,7 @@ Use Layers to find objects by type, content, table cells or custom name. Collaps
 
 ### Reusable components
 
-Select an object, open Properties and choose Add to library. Use Formats → Components on another page to insert an instance. Choose Go to main component to locate the original. An instance can override text and appearance, reset to the original or detach. This is a single-object library within a board. Frames and multi-object component sets are outside this release.
+Select an object, open Properties and choose Add to library. Use Formats → Components on another page to insert an instance. Choose Go to main component to locate the original. An instance can override text and appearance, reset to the original or detach. When another compatible main component exists, use Swap component to switch sources while keeping position, links and overrides. Editing an instance color leaves the original shared palette untouched. Reset overrides to follow the new source. This is a single-object library within a board. Frames and multi-object component sets are outside this release.
 
 In Properties choose Solid, Linear gradient or Radial gradient. Adjust direction or swap the two colors. Copy style and Paste style are available from the object menu and quick actions. Ctrl/⌘ Alt+C and Ctrl/⌘ Alt+V transfer compatible appearance settings without changing text or geometry.
 

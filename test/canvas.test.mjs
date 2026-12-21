@@ -1375,3 +1375,47 @@ test('custom grid packs selected notes and keeps selection through undo', async 
   assert.deepEqual(await positions(), before);
   assert.equal(await p.locator('.pr-note.pr-picked').count(), 3);
 });
+test('swapping a library instance preserves local color without recoloring the source', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 280, 330, 'Ocean');
+  await btn(p, 'Properties').click();
+  await p.getByLabel('Color style name').fill('Sunshine');
+  await btn(p, 'Save color').click();
+  await btn(p, 'Add to library').click();
+  await btn(p, 'Close properties').click();
+  await memo(p, 880, 330, 'Sky');
+  await btn(p, 'Properties').click();
+  await p.getByLabel('Fill', { exact: true }).fill('#774499');
+  await btn(p, 'Add to library').click();
+  await btn(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await p.mouse.click(280, 330);
+  await btn(p, 'Properties').click();
+  await btn(p, 'Create instance').click();
+  const card = p.locator('.pr-note.pr-picked');
+  await card.waitFor();
+  if (!(await p.getByLabel('Swap component').isVisible())) await btn(p, 'Properties').click();
+  await p.getByLabel('Fill', { exact: true }).fill('#0088aa');
+  assert.equal(
+    await p
+      .locator('.pr-note')
+      .first()
+      .evaluate((el) => el.style.backgroundColor),
+    'rgb(255, 241, 168)',
+  );
+  await p.getByLabel('Swap component').selectOption({ label: 'Sky' });
+  await card.getByText('Sky', { exact: true }).waitFor();
+  assert.equal(await card.evaluate((el) => el.style.backgroundColor), 'rgb(0, 136, 170)');
+  const current = () => p.getByLabel('Swap component').evaluate((s) => s.selectedOptions[0].textContent);
+  assert.equal(await current(), 'Sky');
+  await btn(p, 'Undo').click();
+  assert.equal(await current(), 'Ocean');
+  assert.equal(await card.evaluate((el) => el.style.backgroundColor), 'rgb(0, 136, 170)');
+  await btn(p, 'Redo').click();
+  assert.equal(await current(), 'Sky');
+  await p.getByLabel('Swap component').scrollIntoViewIfNeeded();
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/swap.png' });
+  await btn(p, 'Reset overrides').click();
+  assert.equal(await card.evaluate((el) => el.style.backgroundColor), 'rgb(119, 68, 153)');
+});
