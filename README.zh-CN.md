@@ -107,7 +107,7 @@ docker compose up -d --build --wait
 
 从 Formats → Mind map 创建思维导图。Enter 完成文字输入后，Tab 新增子主题，在分支上按 Enter 添加同级主题。拖动、复制和删除会作用于整支。工具栏可自动整理、折叠和展开。
 
-在共享编辑房间里，选择 Follow a view → Share my view 主动共享视野。其他编辑者可以选择 Follow Guest 跟随页面和视野变化。手动平移或缩放会退出跟随。Stop sharing view 停止共享。该功能不向只读链接广播。
+在共享编辑房间里，打开 Follow a view，可填写 Display name 并点 Apply，给光标和共享视野设置临时昵称。留空恢复访客名。昵称未经身份验证，不写入画板。点 Share my view 主动共享视野。取消 Share my cursor 可停止发送光标位置，取消 Show others’ cursors 只隐藏本机看到的其他光标。两个开关都不改变视野共享状态。其他编辑者可以选择 Follow Guest 跟随页面和视野变化。手动平移或缩放会退出跟随。Stop sharing view 停止共享。该功能不向只读链接广播。
 
 从 More tools → Timer 开始最长两小时的倒计时。共享房间内的编辑者都可以暂停、延长、恢复和结束计时。所有参与者断开后计时器清除。计时状态不写入文档或导出文件。
 

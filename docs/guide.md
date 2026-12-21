@@ -106,7 +106,7 @@ Copy a selection to another page with internal links intact. An object copied wi
 
 ### Follow a view
 
-In a shared editing room choose Follow a view → Share my view. Another editor can choose Follow Guest to follow page and viewport changes. Each device fits the shared rectangle to its own display. Drag or zoom to resume independent navigation. Choose Stop sharing view to end the broadcast.
+In a shared editing room choose Follow a view. Optionally set Display name and click Apply to label your pointer and shared view for this session. Clear it to return to Guest. Names are unverified and never saved in the board. Choose Share my view to broadcast your viewport. Turn off Share my cursor to stop broadcasting pointer movements. Show others’ cursors affects only your own display. Neither setting stops a shared view. Another editor can choose Follow Guest to follow page and viewport changes. Each device fits the shared rectangle to its own display. Drag or zoom to resume independent navigation. Choose Stop sharing view to end the broadcast.
 
 ### Timer
 

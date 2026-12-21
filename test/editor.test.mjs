@@ -302,9 +302,33 @@ test(
     const cursor = b.locator('.pr-cursor');
     await cursor.waitFor();
     assert.match(await cursor.innerText(), /Guest [0-9a-f]{4}/);
+    const guest = await cursor.innerText();
+    for (const name of ['Kai', '']) {
+      await button(a, 'Follow a view').click();
+      await a.getByLabel('Display name').fill(name);
+      await button(a, 'Apply').click();
+      await a.mouse.move(580, 390, { steps: 5 });
+      await b.waitForFunction(
+        (expected) => document.querySelector('.pr-cursor span')?.textContent === expected,
+        guest.replace('Guest', name || 'Guest'),
+      );
+    }
     assert.equal(await a.locator('.pr-cursor').count(), 0);
     assert.equal(await button(b, 'Undo').isDisabled(), true);
     if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'cursor.png') });
+    for (const [peer, label] of [
+      [b, 'Show others’ cursors'],
+      [a, 'Share my cursor'],
+    ]) {
+      await button(peer, 'Follow a view').click();
+      await peer.getByLabel(label).uncheck();
+      await a.mouse.move(580, 410, { steps: 5 });
+      await cursor.waitFor({ state: 'hidden' });
+      await peer.getByLabel(label).check();
+      await button(peer, 'Close follow menu').click();
+      await a.mouse.move(510, 340, { steps: 5 });
+      await cursor.waitFor();
+    }
     await button(b, 'Pages').click();
     await button(b, 'Add page').click();
     await cursor.waitFor({ state: 'hidden' });
@@ -1189,6 +1213,11 @@ test(
     const host = await page(url);
     await host.getByText('Live', { exact: true }).waitFor();
     await button(host, 'Follow a view').click();
+    await host.getByLabel('Display name').fill('小舟');
+    await button(host, 'Apply').click();
+    await button(host, 'Follow a view').click();
+    assert.equal(await host.getByLabel('Display name').inputValue(), '小舟');
+    if (process.env.SHOTS) await host.screenshot({ path: join(process.env.SHOTS, 'identity.png') });
     await button(host, 'Share my view').click();
     const guest = await page(url);
     await guest.getByText('Live', { exact: true }).waitFor();
@@ -1199,7 +1228,7 @@ test(
     await host.mouse.move(765, 430, { steps: 6 });
     await host.mouse.up();
     await button(guest, 'Follow a view').click();
-    const followButton = guest.getByRole('button', { name: /Follow Guest/ });
+    const followButton = guest.getByRole('button', { name: /Follow 小舟 [0-9a-f]{4}/ });
     await followButton.waitFor();
     assert.equal(await world(guest), initial);
     await followButton.click();
