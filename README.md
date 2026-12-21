@@ -76,3 +76,7 @@ For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas
 To reproduce the dense-board check, start the app and run `node bench/canvas.mjs 10000`. It imports a generated grid of plain notes, pans the overview, returns to 100% and verifies viewport culling. The timing includes browser input scheduling. Zoom out as far as 1% for large boards. Very small notes show a simplified first line in dense overview mode.
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md). The application and generated sample illustrations are MIT licensed. Third-party notices are included in the standalone HTML.
+
+### Recover an object
+
+Open **Board menu → Version history → Preview**. In Saved version, choose a changed or removed object and insert a copy on the active page. Visible children and internal connections travel together. Hidden layers, comments and connections to outside objects stay behind. In a shared room the copy is visible to collaborators. Undo removes the insertion. Use Open copy for a private copy of the entire snapshot.

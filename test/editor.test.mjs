@@ -2060,3 +2060,31 @@ test(
     await content(peer, 'Ready?').waitFor({ state: 'detached' });
   },
 );
+test('named versions can recover one edited object without replacing the current board', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const open = async () => {
+    await button(p, 'Board menu').click();
+    await button(p, 'Version history').click();
+  };
+  await open();
+  await p.getByLabel('Version name').fill('Draft');
+  await button(p, 'Save version').click();
+  await button(p, 'Preview').waitFor();
+  await button(p, 'Close history').click();
+  await edit(p, 'Lake Solana', 'Revised lake');
+  const url = p.url();
+  await open();
+  await button(p, 'Preview').click();
+  const picker = p.getByLabel('Saved object');
+  assert.match(await picker.innerText(), /Changed.*Lake Solana/);
+  assert.ok(await button(p, 'Insert copy').isDisabled());
+  await picker.selectOption({ index: 1 });
+  await button(p, 'Insert copy').click();
+  await content(p, 'Lake Solana').waitFor();
+  assert.equal(p.url(), url);
+  await button(p, 'Undo').click();
+  await content(p, 'Lake Solana').waitFor({ state: 'hidden' });
+  await p.keyboard.press('Shift+1');
+  await content(p, 'Revised lake').waitFor();
+});

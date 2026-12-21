@@ -646,3 +646,39 @@ body {
   background: #fff4d8;
   color: #534217;
 }
+.version-recovery {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  padding: 0 18px 12px;
+  color: #4a5a6c;
+  font-size: 13px;
+}
+.version-recovery select {
+  flex: 1 1 210px;
+  min-width: 0;
+  max-width: 100%;
+  background: white;
+  border: 1px solid #cad9dc;
+  color: #183044;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.version-recovery button {
+  background: #08796f;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  cursor: pointer;
+  font: inherit;
+}
+.version-recovery button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.version-recovery small {
+  flex-basis: 100%;
+}

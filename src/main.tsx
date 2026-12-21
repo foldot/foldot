@@ -249,6 +249,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       />
       {versions && db && (
         <Versions
+          insert={(data) => editor.current?.insertDocument(data)}
           room={room}
           live={status === 'Live'}
           boardId={id}

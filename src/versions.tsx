@@ -2,6 +2,9 @@ import { useMemo, useEffect, useRef, useState } from 'react';
 import {
   BoardViewer,
   compareGraphs,
+  descendants,
+  firstSheet,
+  pageFragment,
   toGraph,
   sharedVersions,
   type Board,
@@ -16,6 +19,7 @@ export function Versions({
   live,
   close,
   restore,
+  insert,
 }: {
   db: IDBDatabase;
   board: Board;
@@ -23,6 +27,7 @@ export function Versions({
   room?: string | null;
   live: boolean;
   close: () => void;
+  insert: (doc: DocumentData) => void;
   restore: (doc: DocumentData) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -38,6 +43,37 @@ export function Versions({
     () => (preview ? compareGraphs(toGraph(preview.saved), toGraph(preview.current)) : undefined),
     [preview],
   );
+  const [choice, choose] = useState('');
+  const options = useMemo(() => {
+    if (!preview || !changes) return [];
+    const { shapes, pages } = preview.saved;
+    const hidden = descendants(
+      shapes,
+      shapes.filter((s) => s.hidden).map((s) => s.id),
+    );
+    const removed = new Set(changes.removed);
+    const changed = new Set(changes.changed);
+    const labels = new Map((pages ?? [firstSheet]).map((p) => [p.id, p.name]));
+    return shapes.flatMap((s) => {
+      const key = 'shape:' + s.id;
+      if (
+        hidden.has(s.id) ||
+        s.kind === 'wire' ||
+        s.kind === 'comment' ||
+        !(removed.has(key) || changed.has(key))
+      )
+        return [];
+      const page = s.page ?? firstSheet.id;
+      const label = [
+        removed.has(key) ? 'Removed' : 'Changed',
+        labels.get(page),
+        s.kind,
+        (s.name || s.text || s.id).slice(0, 60),
+      ].join(' · ');
+      return [{ id: s.id, page, label }];
+    });
+  }, [preview, changes]);
+  const selected = options.find((o) => o.id === choice);
   const [name, change] = useState('');
   const [pending, wait] = useState(true);
   const [busy, saving] = useState(false);
@@ -75,6 +111,7 @@ export function Versions({
       const doc = service ? await service.read(item.id) : await readCheckpoint(db, boardId, item.id);
       if (!dialog.current?.open) return;
       if (view) {
+        choose('');
         showCurrent(false);
         inspect({ version: item, saved: doc, current: board.get() });
       } else {
@@ -130,6 +167,33 @@ export function Versions({
               {changes.removed.length} removed
             </span>
           </div>
+          {!now && options.length > 0 && (
+            <div className="version-recovery">
+              <select aria-label="Saved object" value={choice} onChange={(e) => choose(e.target.value)}>
+                <option value="">Choose a changed or removed object…</option>
+                {options.map((o, i) => (
+                  <option key={o.id} value={o.id}>
+                    {i + 1}. {o.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                disabled={!selected}
+                onClick={() => {
+                  if (!selected) return;
+                  const part = pageFragment(preview.saved, selected.page, [selected.id]);
+                  insert(part);
+                  close();
+                }}
+              >
+                {room ? 'Insert copy into room' : 'Insert copy'}
+              </button>
+              <small>
+                Copies visible contents to the active page.{' '}
+                {room && 'Everyone in the room will see the copy.'}
+              </small>
+            </div>
+          )}
           <div className="version-canvas">
             <BoardViewer key={now ? 'now' : 'saved'} data={now ? preview.current : preview.saved} />
           </div>
