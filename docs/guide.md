@@ -183,3 +183,9 @@ Inside a free-layout frame, select a child and open Properties → Constraints. 
 ### Shared colors
 
 Select a shape and open Properties → Color styles. Name its fill and click Save color. Select another object and choose the named style to link them across pages. Changing the shared color updates linked objects. Detach color retains its current appearance. Remove style from board removes the definition and keeps the colors on each object.
+
+### Select matching objects
+
+Select one unlocked object. Right-click it or press Ctrl/⌘ K and type **Select same**. Choose a type, fill, text style or component when available. The selection includes visible, editable matches across frames on this page. Press Shift+2 to see the selection. Locked layers, hidden layers and collapsed branches stay out.
+
+Fill compares colors and gradients. Text style compares base size, font, weight, alignment, ink, line height and tracking on text layers. Inline emphasis and actual words do not affect matching. Component selection includes the source and its instances. Copy style transfers line height and tracking along with the rest of the appearance.

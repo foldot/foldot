@@ -2157,3 +2157,29 @@ test(
     assert.equal(await item.evaluate((el) => el.style.lineHeight), '1.6');
   },
 );
+test('select same type across frames and transfer line height without replacing content', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const lake = content(p, 'Lake Solana').locator('..'),
+    day = content(p, 'A day in the Alps').locator('..');
+  await lake.click();
+  await p.keyboard.press('Control+k');
+  await p.keyboard.type('Select same type');
+  await p.keyboard.press('Enter');
+  await p.locator('.pr-picked').getByText('A day in the Alps', { exact: true }).waitFor();
+  assert.equal(await p.locator('.pr-picked:not(.pr-text)').count(), 0);
+  await p.keyboard.press('Escape');
+  await lake.click();
+  await button(p, 'Properties').click();
+  const field = p.getByLabel('Line height (%)', { exact: true });
+  await field.fill('180');
+  await field.press('Enter');
+  await p.keyboard.press('Escape');
+  await lake.click();
+  await p.keyboard.press('Control+Alt+c');
+  await day.click();
+  await p.keyboard.press('Control+Alt+v');
+  assert.equal(await day.evaluate((el) => el.style.lineHeight), '1.8');
+  await button(p, 'Undo').click();
+  assert.equal(await day.evaluate((el) => el.style.lineHeight), '');
+});
