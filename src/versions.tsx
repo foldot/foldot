@@ -1,5 +1,12 @@
 import { useMemo, useEffect, useRef, useState } from 'react';
-import { sharedVersions, type Board, type DocumentData } from '@pinraft/react';
+import {
+  BoardViewer,
+  compareGraphs,
+  toGraph,
+  sharedVersions,
+  type Board,
+  type DocumentData,
+} from '@pinraft/react';
 import { checkpoints, readCheckpoint, writeCheckpoint, type Version } from './storage';
 export function Versions({
   db,
@@ -25,6 +32,12 @@ export function Versions({
     [room, shared],
   );
   const [items, list] = useState<Version[]>([]);
+  const [preview, inspect] = useState<{ version: Version; saved: DocumentData; current: DocumentData }>();
+  const [now, showCurrent] = useState(false);
+  const changes = useMemo(
+    () => (preview ? compareGraphs(toGraph(preview.saved), toGraph(preview.current)) : undefined),
+    [preview],
+  );
   const [name, change] = useState('');
   const [pending, wait] = useState(true);
   const [busy, saving] = useState(false);
@@ -54,103 +67,154 @@ export function Versions({
       active = false;
     };
   }, [service, boardId, db]);
+  async function open(item: Version, view: boolean) {
+    if (busy) return;
+    saving(true);
+    report('');
+    try {
+      const doc = service ? await service.read(item.id) : await readCheckpoint(db, boardId, item.id);
+      if (!dialog.current?.open) return;
+      if (view) {
+        showCurrent(false);
+        inspect({ version: item, saved: doc, current: board.get() });
+      } else {
+        close();
+        restore({ ...doc, title: doc.title + ' · ' + item.name });
+      }
+    } catch {
+      report('Could not read this version.');
+    } finally {
+      saving(false);
+    }
+  }
   return (
     <dialog
       ref={dialog}
-      className="versions"
+      className={preview ? 'version-preview' : 'versions'}
       aria-label="Version history"
-      onCancel={close}
+      onCancel={(e) => {
+        if (preview) {
+          e.preventDefault();
+          inspect(undefined);
+        } else close();
+      }}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      <header>
-        <strong>Version history</strong>
-        <button onClick={close} aria-label="Close history">
-          ×
-        </button>
-      </header>
-      {room && (
-        <div className="version-scope">
-          <button disabled={busy} aria-pressed={!shared} onClick={() => chooseShared(false)}>
-            This device
-          </button>
-          <button disabled={busy} aria-pressed={shared} onClick={() => chooseShared(true)}>
-            Shared room
-          </button>
-        </div>
-      )}
-      <p>
-        {service
-          ? 'All room editors can open this saved version, including comments and hidden layers.'
-          : 'Saved on this device.'}{' '}
-        Open copy creates a new local board and keeps the original.
-      </p>
-      {service && !live && <p>Wait for Live before saving a room version.</p>}
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (busy || pending || !name.trim() || (service && !live)) return;
-          saving(true);
-          report('');
-          try {
-            if (service) {
-              const version = await service.save(name.trim());
-              list((previous) => [version, ...previous.filter((p) => p.id !== version.id)]);
-            } else {
-              await writeCheckpoint(db, boardId, board, name.trim());
-              list(await checkpoints(db, boardId));
-            }
-            change('');
-          } catch {
-            report(
-              service
-                ? 'Unable to save the shared version. Check connectivity.'
-                : 'Could not save. Check device storage.',
-            );
-          } finally {
-            saving(false);
-          }
-        }}
-      >
-        <input
-          autoFocus
-          aria-label="Version name"
-          placeholder="Name this version"
-          maxLength={100}
-          value={name}
-          onChange={(e) => change(e.target.value)}
-        />
-        <button type="submit" disabled={!name.trim() || pending || busy || (!!service && !live)}>
-          Save version
-        </button>
-      </form>
-      {pending && <small>Loading versions…</small>}
-      {error && <p role="alert">{error}</p>}
-      {items.map((item) => (
-        <section key={item.id}>
-          <div>
-            <strong>{item.name}</strong>
-            <small>{new Date(item.time).toLocaleString()}</small>
-          </div>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              try {
-                saving(true);
-                const doc = service
-                  ? await service.read(item.id)
-                  : await readCheckpoint(db, boardId, item.id);
+      {preview && changes ? (
+        <>
+          <header>
+            <button autoFocus onClick={() => inspect(undefined)}>
+              Back to versions
+            </button>
+            <strong>{preview.version.name}</strong>
+            <button
+              onClick={() => {
                 close();
-                restore({ ...doc, title: doc.title + ' · ' + item.name });
+                restore({ ...preview.saved, title: preview.saved.title + ' · ' + preview.version.name });
+              }}
+            >
+              {now ? 'Open saved copy' : 'Open copy'}
+            </button>
+          </header>
+          <div className="version-comparison">
+            <div className="version-scope">
+              <button aria-pressed={!now} onClick={() => showCurrent(false)}>
+                Saved version
+              </button>
+              <button aria-pressed={now} onClick={() => showCurrent(true)}>
+                Current snapshot
+              </button>
+            </div>
+            <span>
+              Since this version · {changes.added.length} added · {changes.changed.length} changed ·{' '}
+              {changes.removed.length} removed
+            </span>
+          </div>
+          <div className="version-canvas">
+            <BoardViewer key={now ? 'now' : 'saved'} data={now ? preview.current : preview.saved} />
+          </div>
+        </>
+      ) : (
+        <>
+          <header>
+            <strong>Version history</strong>
+            <button onClick={close} aria-label="Close history">
+              ×
+            </button>
+          </header>
+          {room && (
+            <div className="version-scope">
+              <button disabled={busy} aria-pressed={!shared} onClick={() => chooseShared(false)}>
+                This device
+              </button>
+              <button disabled={busy} aria-pressed={shared} onClick={() => chooseShared(true)}>
+                Shared room
+              </button>
+            </div>
+          )}
+          <p>
+            {service
+              ? 'All room editors can open this saved version, including comments and hidden layers.'
+              : 'Saved on this device.'}{' '}
+            Open copy creates a new local board and keeps the original.
+          </p>
+          {service && !live && <p>Wait for Live before saving a room version.</p>}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy || pending || !name.trim() || (service && !live)) return;
+              saving(true);
+              report('');
+              try {
+                if (service) {
+                  const version = await service.save(name.trim());
+                  list((previous) => [version, ...previous.filter((p) => p.id !== version.id)]);
+                } else {
+                  await writeCheckpoint(db, boardId, board, name.trim());
+                  list(await checkpoints(db, boardId));
+                }
+                change('');
               } catch {
+                report(
+                  service
+                    ? 'Unable to save the shared version. Check connectivity.'
+                    : 'Could not save. Check device storage.',
+                );
+              } finally {
                 saving(false);
-                report('Could not read this version.');
               }
             }}
           >
-            Open copy
-          </button>
-        </section>
-      ))}
+            <input
+              autoFocus
+              aria-label="Version name"
+              placeholder="Name this version"
+              maxLength={100}
+              value={name}
+              onChange={(e) => change(e.target.value)}
+            />
+            <button type="submit" disabled={!name.trim() || pending || busy || (!!service && !live)}>
+              Save version
+            </button>
+          </form>
+          {pending && <small>Loading versions…</small>}
+          {error && <p role="alert">{error}</p>}
+          {items.map((item) => (
+            <section key={item.id}>
+              <div>
+                <strong>{item.name}</strong>
+                <small>{new Date(item.time).toLocaleString()}</small>
+              </div>
+              <button disabled={busy} onClick={() => open(item, true)}>
+                Preview
+              </button>
+              <button disabled={busy} onClick={() => open(item, false)}>
+                Open copy
+              </button>
+            </section>
+          ))}
+        </>
+      )}
     </dialog>
   );
 }

@@ -358,6 +358,33 @@ test('named versions reopen as new local boards and leave the original intact', 
   await history();
   await button(p, 'Open copy').waitFor();
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'versions.png') });
+  await button(p, 'Preview').click();
+  const viewer = p.locator('.version-canvas');
+  await viewer.getByText('View only').waitFor();
+  await p.getByText('Since this version · 0 added · 1 changed · 0 removed').waitFor();
+  const picture = () => viewer.locator('img').evaluate((el) => decodeURIComponent(el.src));
+  assert.match(await picture(), /Lake Solana/);
+  await button(p, 'Current snapshot').click();
+  assert.match(await picture(), /Edited lake/);
+  await button(p, 'Saved version').click();
+  await viewer.locator('img').evaluate((img) => img.decode());
+  await p.waitForFunction(
+    () => document.querySelector('.version-canvas img')?.getBoundingClientRect().width > 800,
+  );
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'version-preview.png') });
+  await viewer.getByRole('button', { name: 'Present', exact: true }).click();
+  await viewer.locator('.pr-play').getByText('Lake Solana').waitFor();
+  await viewer.getByRole('button', { name: 'Exit presentation' }).click();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForFunction(() => {
+    const image = document.querySelector('.version-canvas img');
+    return image.clientWidth > 300 && image.clientWidth <= 390;
+  });
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'version-phone.png') });
+  await p.setViewportSize({ width: 1360, height: 840 });
+  await button(p, 'Back to versions').click();
+  await p.getByText('Initial draft').waitFor();
+  await content(p, 'Edited lake').waitFor();
   await button(p, 'Open copy').click();
   await p.waitForURL(/#local=/);
   await content(p, 'Lake Solana').waitFor();
@@ -1326,6 +1353,12 @@ test(
     await versions(b);
     await button(b, 'Open copy').waitFor();
     if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'shared-version.png') });
+    await button(b, 'Preview').click();
+    await b.getByText('Since this version · 0 added · 1 changed · 0 removed').waitFor();
+    assert.match(
+      await b.locator('.version-canvas img').evaluate((el) => decodeURIComponent(el.src)),
+      /Lake Solana/,
+    );
     await button(b, 'Open copy').click();
     await b.waitForURL(/#local=/);
     await content(b, 'Lake Solana').waitFor();
@@ -1932,7 +1965,10 @@ test(
     await (await chooser).setFiles(join(process.cwd(), 'examples/tide.pinraft'));
     await content(a, '海边见！').waitFor();
     await button(b, 'Frames').click();
-    await b.locator('.pr-layers').getByText(/发现活动/).waitFor();
+    await b
+      .locator('.pr-layers')
+      .getByText(/发现活动/)
+      .waitFor();
     await button(b, 'Close panel').click();
     await b.keyboard.press('1');
     await b.waitForFunction(() => document.querySelectorAll('.pr-frame').length === 6);

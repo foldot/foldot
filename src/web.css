@@ -542,3 +542,88 @@ body {
   background: white;
   box-shadow: 0 1px 3px #17263826;
 }
+.versions section > div {
+  flex: 1;
+  min-width: 0;
+}
+.versions section {
+  flex-wrap: wrap;
+}
+.version-preview {
+  width: min(1090px, 95vw);
+  height: min(820px, 91dvh);
+  max-height: 94dvh;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  background: white;
+  color: #183044;
+  padding: 0;
+}
+.version-preview[open] {
+  display: flex;
+  flex-direction: column;
+}
+.version-preview::backdrop {
+  background: #13233866;
+}
+.version-preview > header,
+.version-comparison {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+.version-preview > header strong {
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-align: center;
+}
+.version-preview > header button,
+.version-preview .version-scope button {
+  border: none;
+  border-radius: 9px;
+  padding: 9px;
+  background: #edf5f4;
+  color: #075951;
+  cursor: pointer;
+  font: inherit;
+}
+.version-preview > header button:last-child,
+.version-preview .version-scope button[aria-pressed='true'] {
+  background: #08796f;
+  color: white;
+}
+.version-comparison {
+  padding-top: 0;
+  color: #4a5a6c;
+  font-size: 13px;
+}
+.version-comparison .version-scope {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+}
+.version-comparison .version-scope button {
+  flex: auto;
+  white-space: nowrap;
+}
+.version-canvas {
+  flex: 1;
+  min-height: 240px;
+  position: relative;
+  overflow: hidden;
+}
+@media (max-width: 480px) {
+  .versions section > div {
+    flex-basis: 100%;
+  }
+  .version-preview > header strong {
+    order: -1;
+    flex-basis: 100%;
+  }
+}

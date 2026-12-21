@@ -156,6 +156,8 @@ Open Pinraft → My boards to find, star or archive boards stored in this browse
 
 ### Local version history
 
+Choose Preview in Version history to inspect a saved board without opening a new copy. Switch between Saved version and Current snapshot to compare. The snapshot is captured when the version opens. Counts include all entities, including pages, styles, hidden objects and comments. Each changed relation counts against its source. View-only playback omits hidden layers and comments. Open copy always restores the saved version into a separate local board.
+
 Use Board menu → Version history to name and save a checkpoint. Open copy creates an independent local board. Duplicate board copies the current state directly. This device is the default. Local copies are removed with site data. Choose Shared room to save the committed server graph for all editors, including hidden content and comments. Opening a copy never replaces the live room. Keep exported backups. Close older Pinraft tabs during the first upgrade to allow IndexedDB to add its version stores.
 
 ### Local save recovery
