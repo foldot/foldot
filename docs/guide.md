@@ -60,6 +60,10 @@ Press L, then click a source and a destination to draw a connector. Repeat from 
 
 Select an object and open Properties to edit coordinates, dimensions, fill, type size and opacity. Use frame properties to tune auto layout padding and spacing. Create an instance to share presentation properties, edit a field on the instance to override it, then reset overrides or detach it. Layer visibility is controlled by the eye icon. Hidden layers are included in editable files.
 
+### Exact spacing and grids
+
+Select two or more objects in a free layout and open Properties. Set Horizontal gap or Vertical gap to keep the first edge fixed and move the other objects in order. For a grid, enter the column count and gap, then choose Apply grid. Rotation and layer order are preserved. Undo restores the previous arrangement.
+
 ### Auto layout
 
 Select a frame and open Properties. Choose horizontal, vertical or grid layout. Set spacing and padding, distribute along the main axis and align or stretch on the cross axis. **Fit content** resizes the frame once. Drag a child into another layout slot to change its order. Hidden children do not take up space. Free layout restores original child coordinates.

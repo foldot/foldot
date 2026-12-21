@@ -1329,3 +1329,49 @@ test('zoom controls retain touch layout and fit precise zoom bounds on narrow an
       await p.screenshot({ path: process.env.SHOTS + '/zoom-phone.png' });
   }
 });
+test('precise sibling spacing accepts decimals and undoes as one edit', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 260, 300, 'A');
+  await memo(p, 590, 330, 'B');
+  await memo(p, 965, 375, 'C');
+  await p.keyboard.press('Control+a');
+  await btn(p, 'Properties').click();
+  const field = p.getByLabel('Horizontal gap', { exact: true });
+  const xs = () => p.locator('.pr-note').evaluateAll((nodes) => nodes.map((n) => parseFloat(n.style.left)));
+  const before = await xs();
+  assert.equal(await field.inputValue(), '');
+  await field.fill('24.5');
+  await field.press('Enter');
+  assert.deepEqual(await xs(), [164, 380.5, 597]);
+  assert.equal(await field.inputValue(), '24.5');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/exact-gap.png' });
+  await field.fill('10');
+  await field.press('Escape');
+  assert.deepEqual(await xs(), [164, 380.5, 597]);
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await xs(), before);
+});
+test('custom grid packs selected notes and keeps selection through undo', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 260, 300, 'A');
+  await memo(p, 590, 330, 'B');
+  await memo(p, 920, 360, 'C');
+  await p.keyboard.press('Control+a');
+  await btn(p, 'Properties').click();
+  const positions = () =>
+    p.locator('.pr-note').evaluateAll((items) => items.map((s) => [s.offsetLeft, s.offsetTop]));
+  const before = await positions();
+  await p.getByLabel('Grid columns').fill('2');
+  await p.getByLabel('Grid spacing').fill('32');
+  await btn(p, 'Apply grid').click();
+  assert.deepEqual(await positions(), [
+    [164, 204],
+    [388, 204],
+    [164, 428],
+  ]);
+  assert.equal(await p.locator('.pr-note.pr-picked').count(), 3);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/selection-grid.png' });
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await positions(), before);
+  assert.equal(await p.locator('.pr-note.pr-picked').count(), 3);
+});
