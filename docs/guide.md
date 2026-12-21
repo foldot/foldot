@@ -25,7 +25,7 @@
 - Start in hand mode. Click an object to inspect it, drag to move the viewport, or press V to switch to selection. Right-drag pans without opening a menu. Right-click for actions.
 - Choose a color with N. Stickies come in S, M and L sizes. The Stack tool dispenses more notes. F opens the frame picker with document, screen and slide presets.
 - Use Ctrl/⌘ G to group, Ctrl/⌘ Shift G to ungroup and Ctrl/⌘ Shift L to lock. Hold Alt while dragging to duplicate. Drag a corner to resize and the round handle to rotate.
-- Use the view menu for a line grid, dot grid or plain paper, snapping, object dimensions and the minimap. M toggles the minimap. Ctrl/⌘ 0 resets zoom.
+- Use the view menu for a line grid, dot grid or plain paper, snapping, object dimensions and the minimap. M toggles the minimap. Ctrl/⌘ 0 resets zoom. Open Zoom and navigation to type a percentage from 1 to 3000, including decimals, or choose Zoom to selection. Enter applies the percentage while keeping the viewport center fixed.
 - Rename and add pages from the page menu. JSON and editable HTML contain every page. Static image export uses the active page. Update all collaborators to the same alpha before editing new shape types together.
 
 Resizing the browser refits the initial canvas. After manual navigation the same world point stays under the viewport center. Narrow-screen creation controls use touch-sized targets.

@@ -1264,3 +1264,68 @@ test('table navigation crosses page boundaries in both directions', async (t) =>
   await p.keyboard.press('Enter');
   await focused('Row 51 column 2');
 });
+test('custom zoom validates bounds and preserves the viewport center', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 340, 320, 'Anchor');
+  await p.keyboard.press('Escape');
+  const menu = () => btn(p, 'Zoom and navigation').click();
+  const input = p.getByLabel('Zoom percentage');
+  const center = () =>
+    p.locator('.pr-stage .pr-world').evaluate((el) => {
+      const c = new DOMPoint(innerWidth / 2, innerHeight / 2).matrixTransform(
+        new DOMMatrix(getComputedStyle(el).transform).inverse(),
+      );
+      return [c.x, c.y];
+    });
+  const before = await center();
+  await menu();
+  assert.equal(await btn(p, 'Zoom to selection').isDisabled(), true);
+  await input.fill('3001');
+  await input.press('Enter');
+  assert.equal(await input.evaluate((el) => el.validity.rangeOverflow), true);
+  await input.fill('137.5');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/exact-zoom.png' });
+  await input.press('Enter');
+  await input.waitFor({ state: 'hidden' });
+  assert.equal(await btn(p, 'Actual size').innerText(), '138%');
+  const after = await center();
+  assert.ok(before.every((v, i) => Math.abs(v - after[i]) < 0.01));
+  await menu();
+  assert.equal(await input.inputValue(), '137.5');
+  await input.fill('100');
+  await btn(p, 'Apply').click();
+  await p.mouse.click(340, 320);
+  await menu();
+  await btn(p, 'Zoom to selection').click();
+  const b = await p.locator('.pr-note').boundingBox();
+  assert.ok(Math.abs(b.x + b.width / 2 - 680) < 1);
+});
+test('zoom controls retain touch layout and fit precise zoom bounds on narrow and wide screens', async (t) => {
+  const p = await fresh(t);
+  const zoom = btn(p, 'Actual size');
+  assert.equal((await zoom.boundingBox()).width, 56);
+  assert.equal((await btn(p, 'Zoom out').boundingBox()).height, 40);
+  for (const [width, height, value] of [
+    [1360, 820, 3000],
+    [390, 844, 1],
+    [320, 660, 3000],
+    [680, 320, 75],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await btn(p, 'Zoom and navigation').click();
+    const input = p.getByLabel('Zoom percentage');
+    await input.fill(String(value));
+    await input.press('Enter');
+    await input.waitFor({ state: 'hidden' });
+    assert.equal(await zoom.innerText(), value + '%');
+    const bounds = await p.locator('.pr-zoom').boundingBox();
+    assert.ok(
+      bounds.x >= 0 &&
+        bounds.x + bounds.width <= width &&
+        bounds.y >= 0 &&
+        bounds.y + bounds.height <= height,
+    );
+    if (process.env.SHOTS && width === 390)
+      await p.screenshot({ path: process.env.SHOTS + '/zoom-phone.png' });
+  }
+});
