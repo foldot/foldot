@@ -2,7 +2,7 @@
 
 An open-source infinite canvas for workshops, diagrams and clickable prototypes. Export one HTML file that people can open, play and **edit offline**.
 
-[Download HTML](https://github.com/pinraft/pinraft/releases) · [Canvas guide](docs/guide.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [Server](https://github.com/pinraft/pinraft-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
+[Download HTML](https://github.com/pinraft/pinraft/releases) · [Canvas guide](docs/guide.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [Server](https://github.com/pinraft/pinraft-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
 
 ![Three editable frames from the Alpine Club trip planner connected on the Pinraft canvas](docs/board.png)
 

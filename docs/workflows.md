@@ -1,0 +1,18 @@
+# How to evaluate Pinraft
+
+Run the [local board](../README.md) with collaboration enabled. Use two separate browser profiles and a disposable room. Keep edit links private. These exercises check the current alpha and describe work still needed. Passing an exercise covers the listed behavior only.
+
+| Workflow | Try it | Expected result | Remaining work |
+| --- | --- | --- | --- |
+| Facilitate a retro | Paste four ideas with two different hashtags, select the notes, cluster by tag, undo, then vote. | The original text survives. Undo restores the positions. Peers see the shared layout. | Large sessions with independent facilitator roles and moderation |
+| Revise a design | Select a heading, change its tracking and line height, copy its style to another heading, then select the same text style. | Words stay intact and matching visible, unlocked headings are selected across frames on the current page. | Reusable typography tokens, local font management and variable modes |
+| Maintain components | Create a component group from two sibling shapes, insert a linked group, edit a source label and override one instance. | Linked fields update while an override remains local. | Propagating changes to the set of children, variants and shared libraries across files |
+| Review a prototype | Play the Tide Cinema example. Follow the interactive buttons, exit and export editable HTML. Open offline. | Navigation and editing work without the server. | Conditional actions, transition timelines and nested overlays |
+| Recover a design | Save a named version, change one object, preview the earlier object and insert it. Undo in the original editor. | The new edit survives. In a room a second editor sees the insertion and its removal. | Branch comparison and merging concurrent design alternatives |
+| Embed the editor | Build the [React example](https://github.com/pinraft/pinraft-sdk/tree/main/examples). Edit a widget, undo and export. | The host can use the SDK without the web app. | Sandboxed extensions and granular permissions for untrusted code |
+
+## Reproduce an issue
+
+Start with a synthetic board. Include the release tag, browser, operating system, input method, zoom and steps. Describe what should happen, what actually happened and whether undo or reload changed it. Never attach room links, personal content or a live database. See [Contributing](../CONTRIBUTING.md).
+
+Regression tests live in [canvas](../test/canvas.test.mjs), [editor](../test/editor.test.mjs), [SDK](https://github.com/pinraft/pinraft-sdk/tree/main/test) and [storage](https://github.com/pinraft/pinraft-server/tree/main/test). For visual changes also inspect the board at small and large viewport sizes. A successful build does not verify layout.

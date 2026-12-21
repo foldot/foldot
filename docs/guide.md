@@ -189,3 +189,9 @@ Select a shape and open Properties → Color styles. Name its fill and click Sav
 Select one unlocked object. Right-click it or press Ctrl/⌘ K and type **Select same**. Choose a type, fill, text style or component when available. The selection includes visible, editable matches across frames on this page. Press Shift+2 to see the selection. Locked layers, hidden layers and collapsed branches stay out.
 
 Fill compares colors and gradients. Text style compares base size, font, weight, alignment, ink, line height and tracking on text layers. Inline emphasis and actual words do not affect matching. Component selection includes the source and its instances. Copy style transfers line height and tracking along with the rest of the appearance.
+
+### Cluster workshop notes
+
+Paste one idea per line. Add a space and a hashtag such as `#research` or `#设计` to each idea. Select the notes and open **Properties → Cluster notes → By #tag**. Pinraft puts each first tag in a separate column, ignores case and keeps untagged notes in the last column. **By color** uses each note's base fill instead. The view fits the result. Undo restores all note positions together.
+
+Select ungrouped, unlocked sticky notes on the same page, either on the canvas or in a single free-layout frame. A disabled action means there is only one category or the notes are already arranged. Clustering moves notes without renaming them or creating permanent groups.

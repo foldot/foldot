@@ -1472,3 +1472,32 @@ test('a library group inserts linked siblings on another page with local overrid
   await btn(p, 'Detach selected instances').click();
   await btn(p, 'Save as component group').waitFor();
 });
+test('cluster workshop notes by first hashtag and undo the layout in one step', async (t) => {
+  const p = await fresh(t);
+  await p.mouse.click(110, 110);
+  await p.locator('.pr-root').evaluate((el) => {
+    const clipboardData = new DataTransfer();
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData });
+    event.clipboardData.setData('text/plain', 'Design #UX\nResearch #team\nInterview #ux\nFollow up');
+    el.dispatchEvent(event);
+  });
+  const notes = p.locator('.pr-note');
+  await notes.nth(3).waitFor();
+  const boxes = () =>
+    Promise.all(
+      ['Design', 'Research', 'Interview', 'Follow up'].map((hasText) => geom(notes.filter({ hasText }))),
+    );
+  const positions = () =>
+    notes.evaluateAll((els) => els.map((el) => [el.textContent, el.style.left, el.style.top]).sort());
+  const before = await positions();
+  await btn(p, 'Properties').click();
+  await btn(p, 'By #tag').click();
+  const [a, b, c, d] = await boxes();
+  assert.equal(a[0], c[0]);
+  assert.ok(c[1] > a[1] && d[0] > a[0] && d[0] > b[0]);
+  assert.ok(d[0] + d[2] < 1360);
+  assert.equal(await p.locator('.pr-inspector').count(), 0);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/cluster.png' });
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await positions(), before);
+});
