@@ -2086,7 +2086,7 @@ test('named versions can recover one edited object without replacing the current
   await open();
   await button(p, 'Preview').click();
   const picker = p.getByLabel('Saved object');
-  assert.match(await picker.innerText(), /Changed.*Lake Solana/);
+  assert.match(await picker.locator('option').nth(1).textContent(), /Changed.*Lake Solana/);
   assert.ok(await button(p, 'Insert copy').isDisabled());
   const picture = () => p.locator('.version-canvas img').evaluate((el) => decodeURIComponent(el.src));
   const full = await picture();
@@ -2114,7 +2114,7 @@ test('named versions can recover one edited object without replacing the current
   await content(p, 'Revised lake').waitFor({ state: 'hidden' });
   await open();
   await button(p, 'Preview').click();
-  assert.match(await picker.innerText(), /Removed.*Lake Solana/);
+  assert.match(await picker.locator('option').nth(1).textContent(), /Removed.*Lake Solana/);
   await picker.selectOption({ index: 1 });
   await button(p, 'Insert copy').click();
   await content(p, 'Lake Solana').waitFor();
