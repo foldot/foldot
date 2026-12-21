@@ -19,6 +19,8 @@ Open the **Pinraft** menu for a blank board or choose **Templates**. The gallery
 
 Only open executable HTML from trusted authors. Exchange plain **.pinraft** data with others when you want to open a document inside your own installation. An export includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
 
+Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Pinraft menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
+
 ## Choose a workflow
 
 | Goal | Starting point |

@@ -1668,3 +1668,31 @@ test('insert a template on the active page, keep existing work and undo as one e
   await content(p, 'Ready?').waitFor();
   assert.equal(await p.locator('[data-wire]').count(), 4);
 });
+test('Tide Cinema keeps ellipse geometry and interactive links in offline playback', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await p.locator('input[accept^=".pinraft"]').setInputFiles(join(process.cwd(), 'examples/tide.pinraft'));
+  await p.waitForURL(/#local=/);
+  await content(p, '海边见！').waitFor();
+  const radius = async (q, scope) =>
+    assert.equal(
+      await q
+        .locator(scope + ' .pr-ellipse')
+        .first()
+        .evaluate((el) => getComputedStyle(el).borderRadius),
+      '50%',
+    );
+  await radius(p, '.pr-stage');
+  const html = join(dir, 'tide.html');
+  await download(p, 'Editable HTML', html);
+  const q = await page(pathToFileURL(html).href, { offline: true });
+  await button(q, 'Present').click();
+  await radius(q, '.pr-screen');
+  for (const label of ['查看场次', '确认预约', '返回首页'])
+    await q.locator('.pr-screen').getByText(label, { exact: true }).click();
+  await q.locator('.pr-screen').getByText('查看场次', { exact: true }).waitFor();
+  await button(q, 'Exit presentation').click();
+  await edit(q, '海边见！', '明天见！');
+});
