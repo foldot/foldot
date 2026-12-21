@@ -80,3 +80,5 @@ Please see [CONTRIBUTING.md](CONTRIBUTING.md). The application and generated sam
 ### Recover an object
 
 Open **Board menu → Version history → Preview**. In Saved version, choose a changed or removed object to preview its visible contents, then insert a copy on the active page. Visible children and internal connections travel together. Hidden layers, comments and connections to outside objects stay behind. In a shared room the copy is visible to collaborators. Undo removes the insertion. Use Open copy for a private copy of the entire snapshot.
+
+In Properties, select text, a sticky note, a button, a rectangle or an ellipse to adjust line height and letter spacing as percentages of font size. For example, 150% line height on 20 px text puts successive lines 30 px apart. Upgrade room clients and server together before saving custom typography.

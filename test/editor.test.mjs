@@ -2124,3 +2124,36 @@ test('named versions can recover one edited object without replacing the current
   await p.keyboard.press('Shift+1');
   await content(p, 'Lake Solana').waitFor();
 });
+test(
+  'typography controls persist to another editor and support undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue(),
+      a = await page(url),
+      b = await page(url);
+    await b.getByText('Live', { exact: true }).waitFor();
+    await content(a, 'Lake Solana').locator('..').click();
+    await button(a, 'Properties').click();
+    for (const [label, value] of [
+      ['Line height (%)', '160'],
+      ['Letter spacing (%)', '5'],
+    ]) {
+      const input = a.getByLabel(label, { exact: true });
+      await input.fill(value);
+      await input.press('Enter');
+    }
+    const item = content(b, 'Lake Solana').locator('..');
+    await b.waitForFunction(() =>
+      [...document.querySelectorAll('.pr-text')].some((el) => el.style.letterSpacing === '0.05em'),
+    );
+    assert.equal(await item.evaluate((el) => el.style.lineHeight), '1.6');
+    await button(a, 'Undo').click();
+    await b.waitForFunction(
+      () => ![...document.querySelectorAll('.pr-text')].some((el) => el.style.letterSpacing === '0.05em'),
+    );
+    assert.equal(await item.evaluate((el) => el.style.lineHeight), '1.6');
+  },
+);
