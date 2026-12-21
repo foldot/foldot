@@ -108,6 +108,10 @@ Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes b
 
 ### Moving artwork between boards
 
+Use **Export → Selection .pinraft** to save just the selected objects and their editable contents. Choose **Pinraft → Insert .pinraft** to place them beside existing work, or drop a file at the desired position. For a multi-page file choose a source page. Undo removes the insertion in one step. Open .pinraft is still available to open the whole document.
+
+Insertion accepts one file up to 32 MiB. It keeps internal connectors, groups and visible descendants. It excludes comments and hidden layers, drops links to unselected objects and uses the displayed color without linking the source palette. Custom widget data and original pixels of cropped images remain in editable files.
+
 Copy a selection to another page with internal links intact. An object copied without its frame is placed independently. Select or drop several images to place them in a grid with one undo step. Batches allow up to 50 files totaling 12 MB. The shared editor checks a trial snapshot before accepting an import. Leave room for future edits as the room limit includes history.
 
 ## Workshops

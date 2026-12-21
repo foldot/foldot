@@ -1,15 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import {
-  shape,
-  wire,
-  projectScene,
-  vector,
-  canvasOverviewBounds,
-  pasteFragment,
-  type EditorHandle,
-  type Shape,
-  type DocumentData,
-} from '@pinraft/react';
+import { shape, wire, projectScene, vector, type Shape, type DocumentData } from '@pinraft/react';
 import { demo } from './demo';
 
 function columns(retro: boolean): DocumentData {
@@ -109,40 +99,6 @@ const templates = [
   { label: 'Decision flow', description: 'Map a branching process', build: flow },
   { label: 'Trip prototype', description: 'Connect and present three screens', build: demo },
 ];
-export function insertTemplate(editor: EditorHandle, doc: DocumentData) {
-  const { viewport, center, page } = editor;
-  const objects = projectScene(
-    editor.board
-      .get()
-      .shapes.filter((s) => (s.page ?? 'first') === page && s.kind !== 'wire' && s.kind !== 'comment'),
-  );
-  const bounds = canvasOverviewBounds(projectScene(doc.shapes.filter((s) => s.kind !== 'wire')));
-  const location = { ...center };
-  // Keep the current view's center when clear. Otherwise move right beyond existing content.
-  if (
-    objects.some((s) => {
-      const b = canvasOverviewBounds([s]);
-      return (
-        b.x < location.x + bounds.width / 2 + 48 &&
-        b.x + b.width > location.x - bounds.width / 2 - 48 &&
-        b.y < location.y + bounds.height / 2 + 48 &&
-        b.y + b.height > location.y - bounds.height / 2 - 48
-      );
-    })
-  ) {
-    const used = canvasOverviewBounds(objects);
-    location.x = used.x + used.width + 80 + bounds.width / 2;
-  }
-  const items = pasteFragment(doc, location);
-  editor.insert(items);
-  editor.setViewport(
-    location,
-    Math.max(
-      0.01,
-      Math.min(1, (viewport.width - 120) / bounds.width, (viewport.height - 160) / bounds.height),
-    ),
-  );
-}
 export function Templates({
   create,
   close,

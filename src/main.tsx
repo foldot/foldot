@@ -1,6 +1,6 @@
 import { Boards } from './boards';
 import { Review, ReviewLinks } from './review';
-import { Templates, insertTemplate } from './templates';
+import { Templates } from './templates';
 import { pdfExport } from './pdf';
 import { Versions } from './versions';
 import { useEffect, useRef, useState } from 'react';
@@ -83,6 +83,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   }, [menu, db]);
   const [saved, save] = useState(standalone ? 'File' : db ? 'Saved' : 'In memory');
   const file = useRef<HTMLInputElement>(null);
+  const inserting = useRef(false);
   const retry = useRef<() => void>(() => {});
   useEffect(() => {
     if (!db) return;
@@ -284,14 +285,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       )}
       {templates && (
         <Templates
-          insert={(data) => {
-            if (!editor.current) return;
-            try {
-              insertTemplate(editor.current, data);
-            } catch {
-              notify('Cannot insert this template. Try a new board or a smaller page.');
-            }
-          }}
+          insert={(data) => editor.current?.insertDocument(data)}
           create={create}
           close={() => showTemplates(false)}
         />
@@ -311,7 +305,22 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 My boards
               </button>
             )}
-            <button onClick={() => file.current?.click()}>Open .pinraft</button>
+            <button
+              onClick={() => {
+                inserting.current = false;
+                file.current?.click();
+              }}
+            >
+              Open .pinraft
+            </button>
+            <button
+              onClick={() => {
+                inserting.current = true;
+                file.current?.click();
+              }}
+            >
+              Insert .pinraft
+            </button>
             {db && board.isReady() && (
               <>
                 <button onClick={() => create({ ...board.get(), title: board.get().title + ' · Copy' })}>
@@ -376,6 +385,13 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           const input = e.target,
             f = input.files?.[0];
           if (!f) return;
+          if (inserting.current) {
+            inserting.current = false;
+            toggle(false);
+            input.value = '';
+            await editor.current?.insertFile(f);
+            return;
+          }
           try {
             if (f.size > 32 * 1024 * 1024) throw Error();
             await create(parseBoard(JSON.parse(await f.text())));

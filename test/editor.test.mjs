@@ -1820,3 +1820,126 @@ test(
     assert.equal(await cell(b).inputValue(), 'Thursday');
   },
 );
+test('insert an editable selection into an existing board and undo the whole import', async (t) => {
+  const page = await fixture(t),
+    source = await page(),
+    target = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await button(source, 'Board menu').click();
+  await button(source, 'Templates').click();
+  await button(source, 'Decision flow').click();
+  await content(source, 'Ready?').waitFor();
+  await source.keyboard.press('Control+a');
+  const path = join(dir, 'diagram.pinraft');
+  await download(source, 'Selection .pinraft', path);
+  const graph = JSON.parse(readFileSync(path, 'utf8'));
+  assert.equal(graph.contract, 'pinraft.board/1');
+  assert.equal(graph.entities.filter((e) => e.type === 'wire').length, 4);
+  const url = target.url();
+  const pending = target.waitForEvent('filechooser');
+  await button(target, 'Board menu').click();
+  await button(target, 'Insert .pinraft').click();
+  await (await pending).setFiles(path);
+  await content(target, 'Ready?').waitFor();
+  assert.equal(target.url(), url);
+  assert.equal(await target.locator('[data-wire]').count(), 4);
+  await target.keyboard.press('Escape');
+  await target.keyboard.press('1');
+  await content(target, 'Lake Solana').waitFor();
+  if (process.env.SHOTS) await target.screenshot({ path: join(process.env.SHOTS, 'transfer.png') });
+  await button(target, 'Undo').click();
+  await content(target, 'Ready?').waitFor({ state: 'detached' });
+  await content(target, 'Lake Solana').waitFor();
+  await button(target, 'Redo').click();
+  await content(target, 'Ready?').waitFor();
+  await target.getByText('Saved', { exact: true }).waitFor();
+  await target.reload();
+  await content(target, 'Ready?').waitFor();
+  assert.equal(await target.locator('[data-wire]').count(), 4);
+});
+test('drop a multi-page board, cancel or choose a page, and reject invalid files atomically', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const pages = [
+    { id: 'first', name: 'Private' },
+    { id: 'two', name: 'Plan' },
+  ];
+  const shapes = pages.map((page, i) => ({
+    id: 'item' + i,
+    page: page.id,
+    text: page.name,
+    kind: 'note',
+    x: 20,
+    y: 20,
+    width: 120,
+    height: 120,
+    angle: 0,
+    z: i,
+    size: 20,
+    ink: '#112233',
+    fill: '#fff1a8',
+  }));
+  const data = JSON.stringify({ version: 1, title: 'Workshop', pages, shapes });
+  const drop = (text) =>
+    p.locator('.pr-stage').evaluate((el, text) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([text], 'group.pinraft', { type: 'application/json' }));
+      el.dispatchEvent(
+        new DragEvent('drop', {
+          dataTransfer: dt,
+          clientX: 815,
+          clientY: 410,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }, text);
+  await drop(data);
+  const dialog = p.getByRole('dialog', { name: 'Insert a page' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  assert.equal(await p.locator('.pr-note').count(), 0);
+  await drop(data);
+  await dialog.getByLabel('Source page').selectOption('two');
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'page-import.png') });
+  await dialog.getByRole('button', { name: 'Insert page' }).click();
+  const note = p.locator('.pr-note');
+  await note.waitFor();
+  assert.equal(await note.innerText(), 'Plan');
+  const box = await note.boundingBox();
+  assert.ok(Math.abs(box.x + box.width / 2 - 815) < 1 && Math.abs(box.y + box.height / 2 - 410) < 1);
+  await drop('invalid');
+  await p.getByText(/valid .pinraft file/).waitFor();
+  assert.equal(await p.locator('.pr-note').count(), 1);
+  await button(p, 'Undo').click();
+  await note.waitFor({ state: 'detached' });
+});
+test(
+  'inserted board reaches the other editor and undo removes only its imported objects',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    const before = await b.locator('.pr-frame').count();
+    const chooser = a.waitForEvent('filechooser');
+    await button(a, 'Board menu').click();
+    await button(a, 'Insert .pinraft').click();
+    await (await chooser).setFiles(join(process.cwd(), 'examples/tide.pinraft'));
+    await content(a, '海边见！').waitFor();
+    await button(b, 'Frames').click();
+    await b.locator('.pr-layers').getByText(/发现活动/).waitFor();
+    await button(b, 'Close panel').click();
+    await b.keyboard.press('1');
+    await b.waitForFunction(() => document.querySelectorAll('.pr-frame').length === 6);
+    await content(b, 'Lake Solana').waitFor();
+    await button(a, 'Undo').click();
+    await b.waitForFunction((count) => document.querySelectorAll('.pr-frame').length === count, before);
+    await content(b, '海边见！').waitFor({ state: 'detached' });
+    await content(b, 'Lake Solana').waitFor();
+  },
+);
