@@ -1121,3 +1121,74 @@ test('present diagrams with routed arrows and labels inside frames', async (t) =
   assert.match(await slide.locator('path[marker-end]').getAttribute('d'), /H.*V.*H/);
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/diagram-slide.png' });
 });
+test('Alt measures gaps without changing the selection or interfering with drag copies', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 340, 350, 'A');
+  await memo(p, 840, 350, 'B');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await p.mouse.click(340, 350);
+  await p.mouse.move(840, 350);
+  await p.keyboard.down('Alt');
+  const label = p.locator('[data-gap]');
+  await label.waitFor();
+  assert.equal(await label.textContent(), '308');
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/measure.png' });
+  await p.keyboard.up('Alt');
+  await label.waitFor({ state: 'detached' });
+  await p.keyboard.down('Alt');
+  await drag(p, 340, 350, 340, 630);
+  await p.keyboard.up('Alt');
+  assert.equal(await p.locator('.pr-note').count(), 3);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-note').count(), 2);
+});
+test('drag between sibling notes snaps to equal gaps and clears the guides on release', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 280, 320, 'A');
+  await memo(p, 980, 320, 'B');
+  await memo(p, 590, 625, 'C');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await p.mouse.move(590, 625);
+  await p.mouse.down();
+  await p.mouse.move(633, 321, { steps: 12 });
+  const labels = p.locator('[data-gap]');
+  await labels.first().waitFor();
+  assert.deepEqual(await labels.allTextContents(), ['158', '158']);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/equal.png' });
+  await p.mouse.up();
+  await labels.first().waitFor({ state: 'detached' });
+  const r = await p.locator('.pr-note').filter({ hasText: 'C' }).boundingBox();
+  assert.equal(Math.round(r.x + r.width / 2), 630);
+  await p.keyboard.press('Control+z');
+  const prior = await p.locator('.pr-note').filter({ hasText: 'C' }).boundingBox();
+  assert.equal(Math.round(prior.y + prior.height / 2), 625);
+});
+test('Shift 2 centers the selected note and Shift 1 fits all without starting text input', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 230, 350, 'A');
+  await memo(p, 1100, 350, 'B');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await p.mouse.click(230, 350);
+  const note = p.locator('.pr-note').filter({ hasText: 'A' });
+  await p.keyboard.press('Shift+Digit2');
+  await p.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector('.pr-picked')?.getBoundingClientRect().left +
+          document.querySelector('.pr-picked')?.getBoundingClientRect().width / 2 -
+          innerWidth / 2,
+      ) < 2,
+  );
+  assert.equal(await p.locator('textarea').count(), 0);
+  await p.keyboard.press('Shift+Digit1');
+  await p.waitForFunction(() => document.querySelector('.pr-picked')?.getBoundingClientRect().left < 300);
+  assert.equal(await note.innerText(), 'A');
+  await note.dblclick();
+  const field = p.getByLabel('Edit content');
+  await field.fill('Email');
+  await field.press('Shift+Digit2');
+  assert.equal(await field.inputValue(), 'Email@');
+});

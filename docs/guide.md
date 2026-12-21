@@ -9,10 +9,11 @@
 | New board, reopen a local board or import a file | Pinraft menu |
 | Add a template to the current page | Pinraft → Templates → Insert on this page, then choose a template. Press 1 to see everything. |
 | Move around | Space + drag, hand tool or trackpad |
-| Zoom to fit | 1 |
+| Zoom to fit | Shift + 1 for the whole page, Shift + 2 for the selection |
 | Add a sticky, text, frame or button | N, T, F or B, then click or drag |
 | Rectangle, ellipse or pen | R, O or P |
 | Connect objects | L, click a source and a destination |
+| Check spacing | Select objects, then hold Alt/Option and hover over another object. Distances use board units, including margins for nested bounds. Drag between two siblings with Snap to objects enabled to see matching distances. |
 | Multi-select | Shift + click or drag a selection box |
 | Make a grid or a flow diagram | Select top-level objects and use the arrangement tools |
 | Add a table | Paste tab-separated cells. Double-click to edit |
