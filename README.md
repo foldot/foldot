@@ -10,7 +10,7 @@ An open-source infinite canvas for workshops, diagrams and clickable prototypes.
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Pinraft** menu for a blank board or choose **Templates**. The gallery includes a retrospective, project board, branching flow and clickable trip prototype. All shapes, cards and connectors are editable.
+Open the **Pinraft** menu for a blank board or choose **Templates**. The gallery includes a retrospective, project board, branching flow and clickable trip prototype. All shapes, cards and connectors are editable. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.

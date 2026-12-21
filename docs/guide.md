@@ -7,6 +7,7 @@
 | Action | How |
 | --- | --- |
 | New board, reopen a local board or import a file | Pinraft menu |
+| Add a template to the current page | Pinraft → Templates → Insert on this page, then choose a template. Press 1 to see everything. |
 | Move around | Space + drag, hand tool or trackpad |
 | Zoom to fit | 1 |
 | Add a sticky, text, frame or button | N, T, F or B, then click or drag |

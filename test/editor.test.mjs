@@ -1631,3 +1631,40 @@ test('PNG scale and canvas color export control actual dimensions and alpha', as
   assert.equal(h2, 2 * h);
   assert.equal(opaque[3], 255);
 });
+
+test('insert a template on the active page, keep existing work and undo as one edit', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Pages').click();
+  await button(p, 'Add page').click();
+  const url = p.url();
+  const insert = async (label) => {
+    await button(p, 'Board menu').click();
+    await button(p, 'Templates').click();
+    await button(p, 'Insert on this page').click();
+    await button(p, label).click();
+    assert.equal(p.url(), url);
+  };
+  await insert('Team retrospective');
+  await content(p, 'Small pull requests').waitFor();
+  await insert('Decision flow');
+  await content(p, 'Ready?').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  await button(p, 'Undo').click();
+  await content(p, 'Ready?').waitFor({ state: 'detached' });
+  await p.keyboard.press('1');
+  await content(p, 'Small pull requests').waitFor({ state: 'attached' });
+  await button(p, 'Redo').click();
+  await p.keyboard.press('1');
+  await content(p, 'Ready?').waitFor();
+  const last = await content(p, 'Plan a demo day').boundingBox(),
+    first = await content(p, 'New request').boundingBox();
+  assert.ok(first.x > last.x + last.width);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'insert.png') });
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await button(p, 'Pages').click();
+  await button(p, 'Page 2').click();
+  await content(p, 'Ready?').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+});

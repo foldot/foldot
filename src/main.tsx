@@ -1,6 +1,6 @@
 import { Boards } from './boards';
 import { Review, ReviewLinks } from './review';
-import { Templates } from './templates';
+import { Templates, insertTemplate } from './templates';
 import { pdfExport } from './pdf';
 import { Versions } from './versions';
 import { useEffect, useRef, useState } from 'react';
@@ -282,7 +282,20 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           }}
         />
       )}
-      {templates && <Templates create={create} close={() => showTemplates(false)} />}
+      {templates && (
+        <Templates
+          insert={(data) => {
+            if (!editor.current) return;
+            try {
+              insertTemplate(editor.current, data);
+            } catch {
+              notify('Cannot insert this template. Try a new board or a smaller page.');
+            }
+          }}
+          create={create}
+          close={() => showTemplates(false)}
+        />
+      )}
       {menu && (
         <>
           <div className="dismiss" onClick={() => toggle(false)} />

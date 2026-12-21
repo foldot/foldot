@@ -10,7 +10,7 @@
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Pinraft → New board** 创建空白画板，或从 **Templates** 选择团队复盘、项目看板、分支流程图和可点击原型。模板里的便签、卡片和连线都可以修改。
+点左上角 **Pinraft → New board** 创建空白画板，或从 **Templates** 选择团队复盘、项目看板、分支流程图和可点击原型。模板里的便签、卡片和连线都可以修改。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 ![四种画板模板](docs/templates.png)
 

@@ -522,3 +522,23 @@ body {
 .backup-actions small {
   color: #57687b;
 }
+
+.templates section {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  background: #eef2f5;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.templates section button {
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.templates section button[aria-pressed='true'] {
+  color: #00675e;
+  background: white;
+  box-shadow: 0 1px 3px #17263826;
+}
