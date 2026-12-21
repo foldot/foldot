@@ -74,6 +74,10 @@ export function Versions({
     });
   }, [preview, changes]);
   const selected = options.find((o) => o.id === choice);
+  const fragment = useMemo(
+    () => (preview && selected ? pageFragment(preview.saved, selected.page, [selected.id]) : undefined),
+    [preview, selected],
+  );
   const [name, change] = useState('');
   const [pending, wait] = useState(true);
   const [busy, saving] = useState(false);
@@ -150,7 +154,7 @@ export function Versions({
                 restore({ ...preview.saved, title: preview.saved.title + ' · ' + preview.version.name });
               }}
             >
-              {now ? 'Open saved copy' : 'Open copy'}
+              {now ? 'Open saved copy' : fragment ? 'Open full board copy' : 'Open copy'}
             </button>
           </header>
           <div className="version-comparison">
@@ -178,24 +182,30 @@ export function Versions({
                 ))}
               </select>
               <button
-                disabled={!selected}
+                disabled={!fragment?.shapes.length}
                 onClick={() => {
-                  if (!selected) return;
-                  const part = pageFragment(preview.saved, selected.page, [selected.id]);
-                  insert(part);
+                  if (!fragment) return;
+                  insert(fragment);
                   close();
                 }}
               >
                 {room ? 'Insert copy into room' : 'Insert copy'}
               </button>
               <small>
-                Copies visible contents to the active page.{' '}
-                {room && 'Everyone in the room will see the copy.'}
+                <span role="status">
+                  {fragment
+                    ? `Previewing ${fragment.shapes.length} visible ${fragment.shapes.length === 1 ? 'object' : 'objects'}.`
+                    : 'Select an object to preview it.'}
+                </span>{' '}
+                Copies go to the active page. {room && 'Everyone in the room will see the copy.'}
               </small>
             </div>
           )}
           <div className="version-canvas">
-            <BoardViewer key={now ? 'now' : 'saved'} data={now ? preview.current : preview.saved} />
+            <BoardViewer
+              key={now ? 'now' : 'saved:' + choice}
+              data={now ? preview.current : (fragment ?? preview.saved)}
+            />
           </div>
         </>
       ) : (

@@ -1359,6 +1359,15 @@ test(
       await b.locator('.version-canvas img').evaluate((el) => decodeURIComponent(el.src)),
       /Lake Solana/,
     );
+    await b.getByLabel('Saved object').selectOption({ index: 1 });
+    await b.getByText(/Everyone in the room will see/).waitFor();
+    await button(b, 'Insert copy into room').click();
+    await content(a, 'Lake Solana').waitFor();
+    await content(a, 'Current revision').waitFor();
+    await button(b, 'Undo').click();
+    await content(a, 'Lake Solana').waitFor({ state: 'hidden' });
+    await versions(b);
+    await button(b, 'Preview').click();
     await button(b, 'Open copy').click();
     await b.waitForURL(/#local=/);
     await content(b, 'Lake Solana').waitFor();
@@ -2079,7 +2088,19 @@ test('named versions can recover one edited object without replacing the current
   const picker = p.getByLabel('Saved object');
   assert.match(await picker.innerText(), /Changed.*Lake Solana/);
   assert.ok(await button(p, 'Insert copy').isDisabled());
+  const picture = () => p.locator('.version-canvas img').evaluate((el) => decodeURIComponent(el.src));
+  const full = await picture();
   await picker.selectOption({ index: 1 });
+  assert.match(await picture(), /Lake Solana/);
+  assert.ok((await picture()).length < full.length);
+  await button(p, 'Current snapshot').click();
+  assert.match(await picture(), /Revised lake/);
+  await button(p, 'Saved version').click();
+  await p.getByText('Previewing 1 visible object.').waitFor();
+  await picker.selectOption('');
+  assert.equal(await picture(), full);
+  await picker.selectOption({ index: 1 });
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'recover.png') });
   await button(p, 'Insert copy').click();
   await content(p, 'Lake Solana').waitFor();
   assert.equal(p.url(), url);
@@ -2087,4 +2108,19 @@ test('named versions can recover one edited object without replacing the current
   await content(p, 'Lake Solana').waitFor({ state: 'hidden' });
   await p.keyboard.press('Shift+1');
   await content(p, 'Revised lake').waitFor();
+
+  await content(p, 'Revised lake').locator('..').click();
+  await p.keyboard.press('Delete');
+  await content(p, 'Revised lake').waitFor({ state: 'hidden' });
+  await open();
+  await button(p, 'Preview').click();
+  assert.match(await picker.innerText(), /Removed.*Lake Solana/);
+  await picker.selectOption({ index: 1 });
+  await button(p, 'Insert copy').click();
+  await content(p, 'Lake Solana').waitFor();
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await p.locator('.pr-stage').waitFor();
+  await p.keyboard.press('Shift+1');
+  await content(p, 'Lake Solana').waitFor();
 });
