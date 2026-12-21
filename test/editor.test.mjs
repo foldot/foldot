@@ -1760,3 +1760,63 @@ test(
     await b.getByText('Yes, on Saturday').waitFor();
   },
 );
+test(
+  'a remote cell change in table focus preserves an unsaved draft',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Board menu').click();
+    await button(p, 'New board').click();
+    await p.waitForURL(/#local=/);
+    await p.getByText('Saved', { exact: true }).waitFor();
+    await p.locator('.pr-root').evaluate((el) => {
+      const event = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: new DataTransfer(),
+      });
+      event.clipboardData.setData('text/plain', 'Trip\tMonday\nRest\tSunday');
+      el.dispatchEvent(event);
+    });
+    await p.locator('.pr-table').waitFor();
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const q of [a, b]) {
+      await q.getByText('Live', { exact: true }).waitFor();
+      await q.locator('.pr-table').click();
+      await button(q, 'Focus table').click();
+    }
+    const cell = (q) => q.getByLabel('Row 1 column 2', { exact: true });
+    await cell(a).fill('Tuesday');
+    await cell(b).fill('Wednesday');
+    await cell(b).press('Enter');
+    const draft = a.getByLabel('Unsaved cell edit');
+    await draft.waitFor();
+    assert.equal(await draft.inputValue(), 'Tuesday');
+    assert.equal(await cell(a).inputValue(), 'Wednesday');
+    if (process.env.SHOTS) await a.screenshot({ path: join(process.env.SHOTS, 'cell-draft.png') });
+    await button(a, 'Dismiss').click();
+    await draft.waitFor({ state: 'detached' });
+    await cell(a).fill('Friday');
+    await button(b, 'Delete row 1').click();
+    await draft.waitFor();
+    assert.equal(await draft.inputValue(), 'Friday');
+    assert.equal(await cell(a).inputValue(), 'Sunday');
+    await button(a, 'Dismiss').click();
+    await button(b, 'Undo board edit').click();
+    await a.waitForFunction(
+      () => document.querySelector('[aria-label="Row 1 column 2"]')?.value === 'Wednesday',
+    );
+    await a.getByLabel('Search table').fill('Wednesday');
+    await cell(a).fill('Saturday');
+    await cell(b).fill('Thursday');
+    await cell(b).press('Enter');
+    await draft.waitFor();
+    assert.equal(await draft.inputValue(), 'Saturday');
+    await a.getByText('No matching rows').waitFor();
+    assert.equal(await cell(b).inputValue(), 'Thursday');
+  },
+);

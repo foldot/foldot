@@ -44,7 +44,7 @@ Select part of a label, note or text block while editing. Use the formatting but
 
 ### Working with tables
 
-Select a table and use **Focus table** to work on a larger grid. Filter all columns or just one, sort, rename columns, wrap text, edit cells and manage rows and columns. Sorting and filtering affect your view only. CSV always includes the entire table in stored order. The undo and redo buttons apply to the board history.
+Select a table and use **Focus table** to work on a larger grid. Filter all columns or just one, sort, rename columns, wrap text, edit cells and manage rows and columns. Sorting and filtering affect your view only. Tab and Shift+Tab move horizontally, including across pages. Enter moves down in display order. Shift+Enter inserts a line break. Paste a block of spreadsheet cells to update the visible rows in one step. If the block does not fit a sorted or filtered view, clear the view or use a smaller block. Copy any unsaved cell text shown in the recovery banner before closing. CSV always includes the entire table in stored order. The undo and redo buttons apply to the board history.
 
 ### Mind maps
 

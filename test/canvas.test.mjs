@@ -1192,3 +1192,75 @@ test('Shift 2 centers the selected note and Shift 1 fits all without starting te
   await field.press('Shift+Digit2');
   assert.equal(await field.inputValue(), 'Email@');
 });
+test('table keyboard travel and range paste follow visible rows after filtering and sorting', async (t) => {
+  const p = await fresh(t);
+  const paste = async (target, text) =>
+    target.evaluate((el, text) => {
+      const event = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: new DataTransfer(),
+      });
+      event.clipboardData.setData('text/plain', text);
+      el.dispatchEvent(event);
+    }, text);
+  await paste(p.locator('.pr-root'), 'Task 3\tBob\nOther\tSam\nTask 1\tLee');
+  await p.locator('.pr-table').click();
+  await btn(p, 'Focus table').click();
+  const dialog = p.getByRole('dialog', { name: 'Table view' });
+  const cell = (r, c) => dialog.getByLabel('Row ' + r + ' column ' + c, { exact: true });
+  const focused = (r, c) =>
+    p.waitForFunction(
+      (label) => document.activeElement?.getAttribute('aria-label') === label,
+      'Row ' + r + ' column ' + c,
+    );
+  await dialog.getByLabel('Search table').fill('Task');
+  await btn(p, 'Sort Column 1').click();
+  await cell(3, 1).press('Tab');
+  await focused(3, 2);
+  await cell(3, 2).fill('Lisa');
+  await cell(3, 2).press('Enter');
+  await focused(1, 2);
+  await cell(1, 2).press('Shift+Tab');
+  await focused(1, 1);
+  await cell(1, 1).press('Shift+Tab');
+  await focused(3, 2);
+  await paste(cell(3, 2), 'First\nLast');
+  assert.equal(await cell(3, 2).inputValue(), 'First');
+  assert.equal(await cell(1, 2).inputValue(), 'Last');
+  await btn(p, 'Undo board edit').click();
+  assert.equal(await cell(3, 2).inputValue(), 'Lisa');
+  assert.equal(await cell(1, 2).inputValue(), 'Bob');
+  await paste(cell(3, 2), 'First\nLast\nOverflow');
+  await dialog.getByRole('alert').waitFor();
+  assert.equal(await cell(3, 2).inputValue(), 'Lisa');
+  await dialog.getByLabel('Search table').fill('');
+  assert.equal(await cell(2, 2).inputValue(), 'Sam');
+});
+test('table navigation crosses page boundaries in both directions', async (t) => {
+  const p = await fresh(t);
+  await p.locator('.pr-root').evaluate((el) => {
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    event.clipboardData.setData(
+      'text/plain',
+      Array.from({ length: 54 }, (_, i) => 'Row ' + i + '\tTest').join('\n'),
+    );
+    el.dispatchEvent(event);
+  });
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('1');
+  await p.locator('.pr-table').click();
+  await btn(p, 'Focus table').click();
+  const focused = (label) =>
+    p.waitForFunction((s) => document.activeElement?.getAttribute('aria-label') === s, label);
+  await p.getByLabel('Row 50 column 2', { exact: true }).press('Tab');
+  await focused('Row 51 column 1');
+  await p.keyboard.press('Shift+Tab');
+  await focused('Row 50 column 2');
+  await p.keyboard.press('Enter');
+  await focused('Row 51 column 2');
+});
