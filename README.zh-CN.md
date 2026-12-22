@@ -1,16 +1,20 @@
-# Pinraft
+# <img src="src/foldot.svg" width="40" height="40" alt=""> Foldot Canvas
 
-开源无限画布，支持团队白板、思维导图、矢量绘制和原型演示。导出单个 HTML 文件，对方断网也能继续编辑。
+**Unfold your ideas.** The open-source canvas you can build on.
 
-[下载 HTML](https://github.com/pinraft/pinraft/releases) · [英文文档](README.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [协作服务](https://github.com/pinraft/pinraft-server) · MIT · Alpha
+Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成可交互、可交接的作品，也让开发者在同一张画布上构建专业工具。
+
+[本地运行](#单机使用) · [产品路线与开源边界](docs/roadmap.zh-CN.md) · [下载 HTML](https://github.com/pinraft/pinraft/releases) · [英文文档](README.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [协作服务](https://github.com/pinraft/pinraft-server) · MIT · Alpha
 
 ![可编辑的徒步预订流程](docs/board.png)
+
+本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持画框颜色模式。要体验 Foldot 和天文台示例，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
 
 ## 直接试用
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Pinraft → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 11 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 11 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -20,7 +24,7 @@
 
 ![徒步路线长页面原型](docs/weekend-guide.png)
 
-下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Pinraft 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
+下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Foldot 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
 ![十一种画板模板](docs/templates.png)
 
@@ -97,8 +101,8 @@ docker compose up -d --build --wait
 - **表格**　双击单元格，Tab 横移，Enter 下移，Shift+Enter 换行。选中表格后打开 Focus table，可按列查找、筛选、排序、折行和编辑。排序不影响原表，CSV 导出全部行。聚焦表格时，Tab 和 Shift+Tab 跨列移动，Enter 按当前显示顺序下移。可按筛选结果批量粘贴，超出范围会整批拒绝。遇到同一单元格冲突，请先复制提示框中的草稿。旧版表格可能仍按整表同步。
 - **版本对比**　打开 Version history → Preview，切换保存版和打开预览时的当前快照。统计包含页面、样式、隐藏对象和评论，关系变化计入来源对象。预览不修改画板，Open copy 始终从保存版建立独立副本。
 - **协作**　同页显示临时访客光标。按 C 落点评论，Enter 发布，Comments 可查看和重开已解决的讨论。评论匿名，持有可编辑文件或链接的人都能查看、更正和删除。删除主帖会同时删除回复，可撤销。确认期间若有人更新讨论，需要重新确认。多人编辑同一处文字遇到冲突时，请先复制恢复框中的本地草稿。
-- **版本**　Pinraft → Version history 保存命名版本，Open copy 打开独立副本。默认保存在本机，清除站点数据会删除本机版本。在共享房间选择 Shared room 可把服务端已提交的状态保存给全部编辑者，包含评论和隐藏图层。打开副本不覆盖共享房间。首次升级时先关闭旧标签页。
-- **跨画板复用**　选中对象后点 Export → Selection .pinraft。再用 Pinraft → Insert .pinraft 或拖入文件，多页时选择来源页，一次撤销可移除导入内容。导入保留内部联系和显示颜色，去掉评论、隐藏层、外部引用和共享色板绑定。可编辑文件仍含原图和自定义组件数据。
+- **版本**　Foldot → Version history 保存命名版本，Open copy 打开独立副本。默认保存在本机，清除站点数据会删除本机版本。在共享房间选择 Shared room 可把服务端已提交的状态保存给全部编辑者，包含评论和隐藏图层。打开副本不覆盖共享房间。首次升级时先关闭旧标签页。
+- **跨画板复用**　选中对象后点 Export → Selection .pinraft。再用 Foldot → Insert .pinraft 或拖入文件，多页时选择来源页，一次撤销可移除导入内容。导入保留内部联系和显示颜色，去掉评论、隐藏层、外部引用和共享色板绑定。可编辑文件仍含原图和自定义组件数据。
 - **导出**　SVG 和 PNG 可导出选区，默认透明，勾选 Include canvas color 可保留画布底色。PNG 支持 1～4 倍，默认 2 倍，长边最多 4096 像素。PDF 每个可见画框一页，无画框时输出当前页全图，文字已栅格化。图片裁剪保留原图，SVG 和可编辑文件仍包含裁掉的像素。发送前注意检查隐藏内容。
 
 ## 设计与布局
@@ -145,7 +149,7 @@ docker compose up -d --build --wait
 
 在 My boards 点击 Preview，可以预览和播放已保存的画板，选择 Duplicate 建立独立副本，或 Insert into current board 插入当前画板。插入共享房间前会提示确认，取消不会同步任何内容。
 
-从 Pinraft → My boards 浏览本地画板，可搜索、收藏、归档和恢复。Back up all 打包本机画板、已归档画板和本地命名版本，不包含协作房间缓存、房间链接和撤销历史。Restore backup 以独立副本恢复，不覆盖已有文件。备份上限 128 MiB，更大的集合请按画板分别导出。备份中可能含隐藏内容和评论，请妥善保管。
+从 Foldot → My boards 浏览本地画板，可搜索、收藏、归档和恢复。Back up all 打包本机画板、已归档画板和本地命名版本，不包含协作房间缓存、房间链接和撤销历史。Restore backup 以独立副本恢复，不覆盖已有文件。备份上限 128 MiB，更大的集合请按画板分别导出。备份中可能含隐藏内容和评论，请妥善保管。
 
 同一浏览器、同一网址下的多个本地标签页会同步已提交的修改，旧标签页写入前也会合并最新快照。保存失败时可重试或下载副本。共享房间断线时会单独提示本机保存状态，看到 Live 才表示同步完成。
 
@@ -167,7 +171,7 @@ docker compose up -d --build --wait
 
 按 Alt/Option+O 可从画布打开图层面板。输入图层名称或内容后按 Enter 定位。上下键浏览，左右键展开或折叠画框，Home 和 End 跳转到首尾。按 Esc 回到画布。
 
-在 **Pinraft → Compact toolbars** 切换标准和紧凑工具栏。同一浏览器中的同站点标签页会同步设置，协作者和导出文件不受影响。打开本地 HTML 时默认使用标准布局。
+在 **Foldot → Compact toolbars** 切换标准和紧凑工具栏。同一浏览器中的同站点标签页会同步设置，协作者和导出文件不受影响。打开本地 HTML 时默认使用标准布局。
 
 两人对同一个实例分别修改 State 和 Glaze，重连后会组合两项修改。若没有唯一匹配的原件，属性面板会显示提示。选择有效组合后再导出文件。协作编辑变体时请将前端、SDK 和服务端一起升级到 alpha.79 或更高版本。
 

@@ -29,7 +29,9 @@ const licenses =
     .join('') +
   readFileSync('node_modules/@pinraft/react/NOTICE', 'utf8');
 const page =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>Pinraft</title><style>' +
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:image/svg+xml;base64,' +
+  readFileSync('src/foldot.svg').toString('base64') +
+  '"><title>Foldot Canvas</title><style>' +
   output('.css') +
   '</style></head><body><main></main><script type="application/octet-stream" id="board"></script><script type="text/plain" id="licenses">' +
   licenses +

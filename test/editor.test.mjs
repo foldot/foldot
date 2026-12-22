@@ -67,6 +67,13 @@ test('edit, replay, persist, export, re-open offline twice', async (t) => {
   assert.equal(readFileSync(join(dir, 'trip.png')).toString('ascii', 1, 4), 'PNG');
   await download(p, 'Editable HTML', join(dir, 'trip.html'));
   const q = await page(pathToFileURL(join(dir, 'trip.html')).href, { offline: true });
+  assert.equal(await q.title(), 'Foldot Canvas');
+  assert.equal(
+    await button(q, 'Board menu')
+      .locator('img')
+      .evaluate((img) => img.naturalWidth > 0),
+    true,
+  );
   await edit(q, '周末 </script> & Alps', 'Offline');
   await download(q, 'Editable HTML', join(dir, 'again.html'));
   const r = await page(pathToFileURL(join(dir, 'again.html')).href, { offline: true });

@@ -62,4 +62,4 @@ server.on('upgrade', (req, socket, head) => {
   upstream.on('response', () => socket.destroy());
   upstream.end();
 });
-server.listen(Number(PORT), HOST, () => console.log('Pinraft listening at http://' + HOST + ':' + PORT));
+server.listen(Number(PORT), HOST, () => console.log('Foldot listening at http://' + HOST + ':' + PORT));

@@ -1,16 +1,20 @@
-# Pinraft
+# <img src="src/foldot.svg" width="40" height="40" alt=""> Foldot Canvas
 
-An open-source infinite canvas for workshops, diagrams and clickable prototypes. Export one HTML file that people can open, play and **edit offline**.
+**Unfold your ideas.** The open-source canvas you can build on.
 
-[Download HTML](https://github.com/pinraft/pinraft/releases) · [Canvas guide](docs/guide.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [Server](https://github.com/pinraft/pinraft-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
+Start with sticky notes, connect a flow, then turn frames into a clickable prototype. Send one **editable HTML file**. The next person can open it offline, change the design and save a new copy.
 
-![Three editable frames from the Alpine Club trip planner connected on the Pinraft canvas](docs/board.png)
+[Build main](#try-it-locally) · [Download HTML](https://github.com/pinraft/pinraft/releases) · [Canvas guide](docs/guide.md) · [Roadmap and licensing](docs/roadmap.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [Server](https://github.com/pinraft/pinraft-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
+
+![Three editable frames from the Alpine Club trip planner connected on the Foldot canvas](docs/board.png)
+
+**Which build?** This README shows main. [Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) still says Pinraft and predates frame color modes. Build main for Foldot and Solstice. Existing .pinraft files, browser storage keys and repository URLs stay the same.
 
 ## Open a board without installing anything
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Pinraft** menu for a blank board or choose **Templates**. On main, search eleven templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search eleven templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -29,7 +33,7 @@ Open [Northline](examples/weekend-guide.pinraft) and press **Present → See all
 
 ![Northline route guide and detail sheet](docs/weekend-guide.png)
 
-Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Pinraft menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
+Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Foldot menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
 Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and change State and Glaze in Properties. The instance follows the selected original while keeping its own label. See [component variants](docs/guide.md#component-variants) and [the SDK generator](https://github.com/pinraft/pinraft-sdk/blob/main/examples/ceramics.mjs).
 
@@ -45,7 +49,7 @@ Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and c
 | Plan a process | [Mind maps and diagram connectors](docs/guide.md#mind-maps) |
 | Design a flow | [Frames, components and auto layout](docs/guide.md#design-and-layout) |
 | Review work | [Read-only links and prototype playback](docs/guide.md#live-review-links) |
-| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.72) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
+| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.79) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
 ![Eleven editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)

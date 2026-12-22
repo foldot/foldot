@@ -1,4 +1,4 @@
-# How to evaluate Pinraft
+# How to evaluate Foldot
 
 Run the [local board](../README.md) with collaboration enabled. Use two separate browser profiles and a disposable room. Keep edit links private. These exercises check the current alpha and describe work still needed. Passing an exercise covers the listed behavior only.
 

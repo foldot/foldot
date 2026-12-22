@@ -11,7 +11,7 @@ import {
   WorkshopTimer,
   Voting,
   Board,
-  Pinraft,
+  Foldot,
   connect,
   parseBoard,
   download,
@@ -49,7 +49,7 @@ function saveHTML(data: DocumentData) {
     /(<script type="application\/octet-stream" id="board">)[^<]*/,
     (_, start) => start + encode(data),
   );
-  download(new Blob([html], { type: 'text/html' }), 'Pinraft.html');
+  download(new Blob([html], { type: 'text/html' }), 'Foldot.html');
 }
 function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
   const editor = useRef<EditorHandle | null>(null);
@@ -204,7 +204,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     );
   return (
     <>
-      <Pinraft
+      <Foldot
         density={compact ? 'compact' : 'standard'}
         key={id + generation}
         board={board}
@@ -239,16 +239,12 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         start={
           <button
             className="brand"
-            aria-label="Pinraft board menu"
+            aria-label="Foldot board menu"
             aria-expanded={menu}
             onClick={() => toggle(!menu)}
           >
-            <svg viewBox="0 0 32 32" fill="none">
-              <path d="M3 5h18l8 8-8 8H12v8L3 20Z" fill="#087c73" />
-              <path d="M12 5h9l8 8H12Z" fill="#6ecfc1" />
-              <path d="M12 13h8l-8 8Z" fill="#fff" />
-            </svg>
-            <strong>Pinraft</strong>
+            <img src={document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href} alt="" />
+            <strong>Foldot</strong>
             <small aria-hidden="true">⌄</small>
           </button>
         }
@@ -445,7 +441,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           }}
         >
           <div className="dialog" role="dialog" onClick={(e) => e.stopPropagation()}>
-            <h2>{link ? 'Share a board' : 'Pinraft'}</h2>
+            <h2>{link ? 'Share a board' : 'Foldot'}</h2>
             {link ? (
               <>
                 <p>

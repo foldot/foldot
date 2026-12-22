@@ -6,7 +6,7 @@ export const pdfExport: PictureExport = {
   async run({ scene, frames, title }) {
     const pdf = await PDFDocument.create();
     pdf.setTitle(title);
-    pdf.setCreator('Pinraft');
+    pdf.setCreator('Foldot');
     for (const frame of frames.length ? frames : [undefined]) {
       const items = (frame ? frameScene(scene, frame) : scene).map((s) =>
         s.kind !== 'wire' && s.to ? { ...s, to: undefined } : s,

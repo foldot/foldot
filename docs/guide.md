@@ -1,17 +1,17 @@
-# Canvas guide
+# Foldot Canvas guide
 
 [Home](../README.md) · [Design](#design-and-layout) · [Workshops](#workshops) · [Sharing](#live-review-links) · [Files](#board-library-and-backups)
 
 ## Try a template
 
-From the Pinraft menu, choose Templates and search by title or description. Use the eye icon to preview the template. Boards with frames also support Present from the preview. Escape closes one overlay at a time, then returns to preview and finally the gallery. Choose **New board** to work on a copy or **Insert on this page** to add the objects in one undoable edit. In a room, inserted objects are shared with all editors. Save your work before replacing a board in standalone file mode.
+From the Foldot menu, choose Templates and search by title or description. Use the eye icon to preview the template. Boards with frames also support Present from the preview. Escape closes one overlay at a time, then returns to preview and finally the gallery. Choose **New board** to work on a copy or **Insert on this page** to add the objects in one undoable edit. In a room, inserted objects are shared with all editors. Save your work before replacing a board in standalone file mode.
 
 ## Draw and organize
 
 | Action | How |
 | --- | --- |
-| New board, reopen a local board or import a file | Pinraft menu |
-| Add a template to the current page | Pinraft → Templates → Insert on this page, then choose a template. Press 1 to see everything. |
+| New board, reopen a local board or import a file | Foldot menu |
+| Add a template to the current page | Foldot → Templates → Insert on this page, then choose a template. Press 1 to see everything. |
 | Move around | Space + drag, hand tool or trackpad |
 | Zoom to fit | Shift + 1 for the whole page, Shift + 2 for the selection |
 | Add a sticky, text, frame or button | N, T, F or B, then click or drag |
@@ -122,7 +122,7 @@ Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes b
 
 ### Moving artwork between boards
 
-Use **Export → Selection .pinraft** to save just the selected objects and their editable contents. Choose **Pinraft → Insert .pinraft** to place them beside existing work, or drop a file at the desired position. For a multi-page file choose a source page. Undo removes the insertion in one step. Open .pinraft is still available to open the whole document.
+Use **Export → Selection .pinraft** to save just the selected objects and their editable contents. Choose **Foldot → Insert .pinraft** to place them beside existing work, or drop a file at the desired position. For a multi-page file choose a source page. Undo removes the insertion in one step. Open .pinraft is still available to open the whole document.
 
 Insertion accepts one file up to 32 MiB. It keeps internal connectors, groups and visible descendants. It excludes comments and hidden layers, drops links to unselected objects and uses the displayed color without linking the source palette. Custom widget data and original pixels of cropped images remain in editable files.
 
@@ -199,13 +199,13 @@ Choose Preview on a card in My boards to inspect the latest saved snapshot. You 
 
 ![A device library with boards, stars and recoverable archives](boards.png)
 
-Open Pinraft → My boards to find, star or archive boards stored in this browser. Archived boards remain available under Archived. Back up all downloads a .pinraft-backup file with local boards and their named local versions, including archived boards. It excludes room caches, room links and undo history. Treat backups as private. Restore backup creates new local copies in one transaction and leaves existing boards unchanged. Keep backups under 128 MiB. For larger collections export individual .pinraft files.
+Open Foldot → My boards to find, star or archive boards stored in this browser. Archived boards remain available under Archived. Back up all downloads a .pinraft-backup file with local boards and their named local versions, including archived boards. It excludes room caches, room links and undo history. Treat backups as private. Restore backup creates new local copies in one transaction and leaves existing boards unchanged. Keep backups under 128 MiB. For larger collections export individual .pinraft files.
 
 ### Local version history
 
 Choose Preview in Version history to inspect a saved board without opening a new copy. Switch between Saved version and Current snapshot to compare. The snapshot is captured when the version opens. Counts include all entities, including pages, styles, hidden objects and comments. Each changed relation counts against its source. View-only playback omits hidden layers and comments. Open copy always restores the saved version into a separate local board.
 
-Use Board menu → Version history to name and save a checkpoint. Open copy creates an independent local board. Duplicate board copies the current state directly. This device is the default. Local copies are removed with site data. Choose Shared room to save the committed server graph for all editors, including hidden content and comments. Opening a copy never replaces the live room. Keep exported backups. Close older Pinraft tabs during the first upgrade to allow IndexedDB to add its version stores.
+Use Board menu → Version history to name and save a checkpoint. Open copy creates an independent local board. Duplicate board copies the current state directly. This device is the default. Local copies are removed with site data. Choose Shared room to save the committed server graph for all editors, including hidden content and comments. Opening a copy never replaces the live room. Keep exported backups. Close older Foldot tabs during the first upgrade to allow IndexedDB to add its version stores.
 
 ### Local save recovery
 
@@ -237,7 +237,7 @@ Fill compares colors and gradients. Text style compares base size, font, weight,
 
 ### Cluster workshop notes
 
-Paste one idea per line. Add a space and a hashtag such as `#research` or `#设计` to each idea. Select the notes and open **Properties → Cluster notes → By #tag**. Pinraft puts each first tag in a separate column, ignores case and keeps untagged notes in the last column. **By color** uses each note's base fill instead. The view fits the result. Undo restores all note positions together.
+Paste one idea per line. Add a space and a hashtag such as `#research` or `#设计` to each idea. Select the notes and open **Properties → Cluster notes → By #tag**. Foldot puts each first tag in a separate column, ignores case and keeps untagged notes in the last column. **By color** uses each note's base fill instead. The view fits the result. Undo restores all note positions together.
 
 Select ungrouped, unlocked sticky notes on the same page, either on the canvas or in a single free-layout frame. A disabled action means there is only one category or the notes are already arranged. Clustering moves notes without renaming them or creating permanent groups.
 
@@ -267,7 +267,7 @@ The standard desktop rail uses 40 px buttons. On a short screen the rail can scr
 
 ### Compact toolbars
 
-Open **Pinraft → Compact toolbars** to switch between the standard and compact desktop creation and zoom controls. The web app remembers this choice for the same site in this browser and applies it to other tabs. It leaves board data, undo history, exported files and collaborators' settings unchanged. Local HTML files start in the standard mode each time. Both modes retain 44 px creation targets on narrow screens.
+Open **Foldot → Compact toolbars** to switch between the standard and compact desktop creation and zoom controls. The web app remembers this choice for the same site in this browser and applies it to other tabs. It leaves board data, undo history, exported files and collaborators' settings unchanged. Local HTML files start in the standard mode each time. Both modes retain 44 px creation targets on narrow screens.
 
 ### Component variants
 

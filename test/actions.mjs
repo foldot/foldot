@@ -1,5 +1,5 @@
 export function action(page, label) {
-  if (label === 'Board menu') return page.getByRole('button', { name: 'Pinraft board menu', exact: true });
+  if (label === 'Board menu') return page.getByRole('button', { name: 'Foldot board menu', exact: true });
   if (
     [
       'Pages',
