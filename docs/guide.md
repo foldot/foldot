@@ -52,6 +52,28 @@ Effects belong to the triggering object. They run when a pointer activates a lin
 
 These settings travel with editable documents, presentations and live views. Use compatible main builds on both ends. Older apps may reject saved documents containing transitions.
 
+## Smart animate
+
+Select **Templates → Design → Solstice**. In **Present**, click **View midnight edition**. The planet changes its center and size, the telescope rotates and the named paints change. Click again before it finishes to reverse from the current position. Keyboard activation, Back, and reduced motion skip the effect.
+
+### Build a second state
+
+1. Place an object and a button inside a frame. Select a button with no action. In **Properties → Prototype** choose **Create linked screen**.
+2. Foldot finds space on the right, copies the visible layers and internal connectors, assigns names to editable unnamed layers, and links the two buttons. Undo reverses this as a single edit. Comments, hidden subtrees and the original flow name stay on the original.
+3. Move, resize, rotate or recolor an object in the new frame. Press **Present** and click the button. A second click returns to the other state.
+
+For an existing pair of screens, give the corresponding objects matching **Layer name** values in Properties. Select the trigger, set **On click → Navigate to**, choose its destination and select **Transition → Smart animate**. Expand **matched layers** and click a row to edit that destination layer.
+
+![Smart animate settings and the destination layer list](smart-settings.png)
+
+### How matching works
+
+Names are case-sensitive and must be unique among siblings. Types must match. Nested layers match inside corresponding frames, including a single unnamed subframe on each side. The two outer screens can have different names. Shared colors, constraints and auto layout are resolved before motion. Rotation takes the shorter path. Button labels switch to the new text when activated.
+
+Overlays and swaps support the other transition options. A navigation with no matching layers or a gradient destination background uses a fade. Unmatched layers, different text, gradient layers, changed images, custom widgets and tables fade. Paths change their placement and paint. The individual path points do not interpolate.
+
+Editable HTML keeps layer names. Presentation HTML replaces matching names with local numbers. As with other exports, the playback data and full source images can be read. Use matching main builds of the app, SDK and server.
+
 ## Try a template
 
 From the Foldot menu, choose Templates and search by title or description. Use the eye icon to preview the template. Boards with frames also support Present from the preview. Escape closes one overlay at a time, then returns to preview and finally the gallery. Choose **New board** to work on a copy or **Insert on this page** to add the objects in one undoable edit. In a room, inserted objects are shared with all editors. Save your work before replacing a board in standalone file mode.

@@ -24,6 +24,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
 
+## 让对象在画框间移动
+
+打开 **Templates → Design → Solstice**，点 **Present → View midnight edition**。行星会移向右上方并缩小，望远镜会转向，星光和山体切换为夜间配色。图中的每个元素都可以继续编辑。
+
+![天文台从日间到夜间的三个过渡时刻](docs/solstice-motion.png)
+
+在自己的画框里选中还没有动作的按钮，点 **Properties → Prototype → Create linked screen**。Foldot 会复制可见内容，给未命名的可编辑图层补上名称，建立双向跳转。调整新画框里的对象再播放。一次撤销可还原复制和命名。
+
+已经有两个画框时，在两边给同类型图层取相同的名称，再给跳转按钮选择 **Transition → Smart animate**。展开匹配列表可直接定位到目标图层。重名、缺少配对、不同文字内容和渐变会用淡入淡出。仅演示文件使用匿名编号匹配。新格式需要配套的 main 编辑器和服务端。
+
 ## 在同一页交付不同流程
 
 从 **Templates → Prototype → Night ferry** 打开[夜航渡轮](examples/night-ferry.pinraft)。点 **Present** 可以在乘客和船员流程间切换。选 Passenger，点 Show boarding pass，再点 Find the gate。登船口是弹层，按方向键翻页会跳过它。

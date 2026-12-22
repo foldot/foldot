@@ -624,7 +624,7 @@ async function freezePlayback(p) {
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (...args) {
       const animation = animate.apply(this, args);
-      if (this.matches('.pr-screen')) {
+      if (this.matches('.pr-screen, .pr-screen *')) {
         animation.pause();
         animation.currentTime = animation.effect.getTiming().duration / 2;
       }
@@ -648,7 +648,9 @@ const effects = (p) =>
 async function finishMotion(p) {
   await p
     .locator('.pr-play .pr-screen')
-    .evaluateAll((nodes) => nodes.forEach((node) => node.getAnimations().forEach((a) => a.finish())));
+    .evaluateAll((nodes) =>
+      nodes.forEach((node) => node.getAnimations({ subtree: true }).forEach((a) => a.finish())),
+    );
   await p.locator('.pr-play [data-leaving]').waitFor({ state: 'detached' });
 }
 for (const engine of [chromium, firefox, webkit]) {
@@ -837,3 +839,274 @@ test('animated overlay swaps preserve one layer and clearing an effect restores 
   await q.keyboard.press('Escape');
   await active.waitFor({ state: 'detached' });
 });
+
+async function solstice(p) {
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.waitForURL(/#local=/);
+  await text(p, 'A sky full of stars').nth(1).waitFor();
+}
+const skyControls = (p) => p.locator('[data-active-screen] .pr-ellipse').first();
+const smartState = (p) =>
+  skyControls(p).evaluate((el) => {
+    const rect = el.getBoundingClientRect(),
+      style = getComputedStyle(el);
+    const scope = el.closest('[data-active-screen]');
+    const transform = getComputedStyle(scope.querySelectorAll('.pr-rect')[5]).transform;
+    return {
+      x: rect.x + rect.width / 2,
+      width: rect.width,
+      color: style.backgroundColor,
+      angle: Math.atan2(new DOMMatrixReadOnly(transform).b, new DOMMatrixReadOnly(transform).a),
+      animations: el.getAnimations().map((anim) => anim.effect.getTiming().duration),
+      wires: scope.querySelectorAll('[data-hotspot]').length,
+    };
+  });
+async function animateTime(p, t) {
+  await p.locator('.pr-play').evaluate((el, time) => {
+    for (const animation of el.getAnimations({ subtree: true })) animation.currentTime = time;
+  }, t);
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' smart layers interpolate real positions, scale, rotation and colors across an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await solstice(p);
+      const out = await save(p, 'smart', 'Presentation');
+      const payload = JSON.parse(readFileSync(out, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /Telescope|Planet|Lens|screen-0|object-2/);
+      assert.ok(Object.keys(payload.layerKeys).length > 20);
+      const q = await page(out, engine !== chromium);
+      await q.emulateMedia({ reducedMotion: 'no-preference' });
+      await freezePlayback(q);
+      const start = await smartState(q);
+      const capture = async (name) => {
+        if (process.env.SHOTS)
+          await q.screenshot({ path: join(process.env.SHOTS, engine.name() + '-smart-' + name + '.png') });
+      };
+      await capture('day');
+      const trigger = q.getByRole('button', { name: /View midnight/ });
+      if (engine === chromium) await trigger.click();
+      else await trigger.tap();
+      await animateTime(q, 275);
+      const middle = await smartState(q);
+      await capture('middle');
+      assert.deepEqual(middle.animations, [550]);
+      assert.equal(middle.wires, 1);
+      assert.equal(await q.locator('[data-leaving] .pr-ellipse').count(), 0);
+      await animateTime(q, 0);
+      const initial = await smartState(q);
+      assert.ok(Math.abs(start.x - initial.x) < 1, JSON.stringify({ start, initial }));
+      assert.ok(Math.abs(start.width - initial.width) < 1);
+      assert.equal(start.color, initial.color);
+      await finishMotion(q);
+      const end = await smartState(q);
+      await capture('night');
+      assert.ok(Math.abs(middle.x - (start.x + end.x) / 2) < 1, JSON.stringify({ start, middle, end }));
+      assert.ok(Math.abs(middle.width - (start.width + end.width) / 2) < 1);
+      assert.ok(
+        start.angle < 0 && end.angle > 0 && Math.abs(middle.angle - (start.angle + end.angle) / 2) < 0.02,
+        JSON.stringify({ start, middle, end }),
+      );
+      assert.notEqual(middle.color, start.color);
+      assert.notEqual(middle.color, end.color);
+      await link(q, /View daylight/);
+      await animateTime(q, 220);
+      const partial = await smartState(q);
+      await link(q, /View midnight/);
+      await animateTime(q, 0);
+      const interrupted = await smartState(q);
+      assert.ok(Math.abs(partial.x - interrupted.x) < 1, JSON.stringify({ partial, interrupted }));
+      await q.emulateMedia({ reducedMotion: 'reduce' });
+      await q.locator('[data-leaving]').waitFor({ state: 'detached' });
+      assert.deepEqual((await smartState(q)).animations, []);
+      await link(q, /View daylight/);
+      assert.deepEqual((await smartState(q)).animations, []);
+      await q.emulateMedia({ reducedMotion: 'no-preference' });
+      await trigger.press('Enter');
+      assert.deepEqual((await smartState(q)).animations, []);
+      await q.getByRole('button', { name: /View daylight/ }).waitFor();
+    },
+  );
+}
+
+test('smart animate matches can be inspected and checked before downloading', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await solstice(p);
+  await p.locator('.pr-stage .pr-button').first().click();
+  await click(p, 'Properties');
+  const mode = p.getByLabel('Transition', { exact: true });
+  assert.equal(await mode.inputValue(), 'smart');
+  const list = p.locator('.pr-matches');
+  await list.locator('summary').click();
+  assert.ok((await list.locator('li').count()) > 20);
+  await list.getByText('Planet', { exact: false }).first().waitFor();
+  await list.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot(p, 'smart-settings');
+  await mode.selectOption('fade');
+  assert.equal(await list.count(), 0);
+  await click(p, 'Undo');
+  assert.equal(await mode.inputValue(), 'smart');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  await click(p, 'Export');
+  await click(p, 'Preview presentation');
+  await freezePlayback(p);
+  await link(p, /View midnight/);
+  assert.deepEqual((await smartState(p)).animations, [550]);
+  await click(p, 'Back');
+  assert.deepEqual((await smartState(p)).animations, []);
+  await link(p, /View midnight/);
+  await p.setViewportSize({ width: 720, height: 620 });
+  await p.locator('[data-leaving]').waitFor({ state: 'detached' });
+  assert.deepEqual((await smartState(p)).animations, []);
+  await p.getByRole('button', { name: /View daylight/ }).waitFor();
+});
+
+test('create linked screen builds both directions in one undo step and opens a matched destination for editing', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  const common = {
+    x: 0,
+    y: 0,
+    width: 400,
+    height: 320,
+    angle: 0,
+    z: 1,
+    fill: '#fff6e3',
+    ink: '#073233',
+    size: 18,
+    text: '',
+  };
+  const items = [
+    { ...common, id: 'start', kind: 'frame', text: 'Choose a size', flowName: 'Configure' },
+    {
+      ...common,
+      id: 'dot',
+      kind: 'ellipse',
+      parent: 'start',
+      width: 80,
+      height: 80,
+      x: 42,
+      y: 40,
+      z: 2,
+      fill: '#087865',
+    },
+    {
+      ...common,
+      id: 'trigger',
+      kind: 'button',
+      parent: 'start',
+      x: 32,
+      y: 225,
+      width: 336,
+      height: 58,
+      z: 3,
+      text: 'Change size',
+      ink: '#ffffff',
+      fill: '#193e5d',
+    },
+  ];
+  await p.locator('input[accept*=".pinraft"]').setInputFiles({
+    name: 'one.pinraft',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Studio', shapes: items })),
+  });
+  await p.waitForURL(/#local=/);
+  const trigger = p.locator('[data-shape="trigger"]');
+  await trigger.click();
+  await click(p, 'Properties');
+  await action(p, 'Create linked screen').scrollIntoViewIfNeeded();
+  await shot(p, 'link-copy');
+  await click(p, 'Create linked screen');
+  const frames = p.locator('.pr-stage .pr-frame');
+  await frames.nth(1).waitFor();
+  await click(p, 'Undo');
+  assert.equal(await frames.count(), 1);
+  await click(p, 'Redo');
+  await frames.nth(1).waitFor();
+  await p.keyboard.press('Escape');
+  await trigger.click();
+  await click(p, 'Properties');
+  const list = p.locator('.pr-matches');
+  await list.getByText('2 matched layers').click();
+  await click(list, 'Show destination layer Ellipse 1 ellipse ↗');
+  const selected = p.locator('.pr-stage .pr-ellipse.pr-picked');
+  assert.notEqual(await selected.getAttribute('data-shape'), 'dot');
+  const label = p.getByLabel('Layer name', { exact: true });
+  assert.equal(await label.inputValue(), 'Ellipse 1');
+  await label.fill('Discard');
+  await label.press('Escape');
+  assert.equal(await label.inputValue(), 'Ellipse 1');
+  const x = p.getByLabel('X', { exact: true });
+  await x.fill('240');
+  await x.press('Enter');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const doc = await save(p, 'linked-source', 'Editable');
+  const q = await page(doc);
+  await freezePlayback(q);
+  await click(q, 'Present');
+  const dot = skyControls(q);
+  const initial = await dot.boundingBox();
+  await link(q, /Change size/);
+  const middle = await dot.boundingBox();
+  await finishMotion(q);
+  const final = await dot.boundingBox();
+  assert.ok(final.x > initial.x + 100);
+  assert.ok(Math.abs((initial.x + final.x) / 2 - middle.x) < 1);
+  await link(q, /Change size/);
+  await finishMotion(q);
+  assert.ok(Math.abs((await dot.boundingBox()).x - initial.x) < 1);
+});
+
+test(
+  'collaborators preserve a remote layer rename, update match counts and animate in a live viewer',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await solstice(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    const edit = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      viewer = await page();
+    const layer = (p) => p.getByLabel('Layer name', { exact: true });
+    for (const tab of [a, b]) {
+      await tab.goto(edit);
+      await tab.getByText('Live', { exact: true }).waitFor();
+      await tab.locator('[data-shape="object-3"]').click({ position: { x: 28, y: 14 } });
+      await click(tab, 'Properties');
+      assert.equal(await layer(tab).inputValue(), 'Planet');
+    }
+    await layer(b).fill('Unsaved');
+    await layer(a).fill('Orbit');
+    await layer(a).press('Enter');
+    await click(a, 'Close properties');
+    await a.keyboard.press('Escape');
+    await a.locator('.pr-stage .pr-button').first().click();
+    await click(a, 'Properties');
+    await a.getByText('24 matched layers').waitFor();
+    await viewer.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    await viewer.getByText('Live', { exact: true }).waitFor();
+    await layer(b).press('Enter');
+    await b.getByText(/The layer changed/).waitFor();
+    assert.equal(await layer(b).inputValue(), 'Orbit');
+    await click(a, 'Undo');
+    await a.getByText('25 matched layers').waitFor();
+    await b.waitForFunction(() => document.querySelector('[aria-label="Layer name"]').value === 'Planet');
+    await freezePlayback(viewer);
+    await click(viewer, 'Present');
+    await link(viewer, /View midnight/);
+    assert.deepEqual((await smartState(viewer)).animations, [550]);
+    await finishMotion(viewer);
+    await slideText(viewer, 'A sky full of stars').waitFor();
+    assert.equal(await viewer.locator('.pr-stage').count(), 0);
+  },
+);

@@ -89,6 +89,13 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Properties');
   await p.getByLabel('Mode color Heading').waitFor();
   await audit('Frame color modes');
+  await click('Close properties');
+  await p.keyboard.press('Escape');
+  await p.locator('.pr-stage .pr-button').first().click();
+  await click('Properties');
+  await p.locator('.pr-matches summary').click();
+  await audit('Matched prototype layers');
+
   await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/night-ferry.pinraft');
   await p.locator('[data-shape="crossing"]').waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

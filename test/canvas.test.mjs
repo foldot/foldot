@@ -557,7 +557,7 @@ test('quick actions search, keyboard activation and dismissal', async (t) => {
   await input.fill('no such action');
   await p.getByText('No matching actions').waitFor();
   await input.fill('rec');
-  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/palette.png' });
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/command-palette.png' });
   await input.press('Enter');
   await drag(p, 420, 320, 670, 470);
   assert.equal(await p.locator('.pr-rect').count(), 1);

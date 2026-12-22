@@ -26,6 +26,14 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ![Three sticky notes and the editable linked screens they generated](docs/notes-flow.png)
 
+## Animate objects between frames
+
+Open **Templates → Design → Solstice**, press **Present** and click **View midnight edition**. Watch the planet move and shrink, the telescope turn and the sky change color. All of these are editable canvas objects.
+
+![The observatory before, halfway through and after a smart transition](docs/solstice-motion.png)
+
+To build your own, select an unlinked button inside a frame. Choose **Properties → Prototype → Create linked screen**. Edit the new screen and play the link in either direction. [Layer matching and limits](docs/guide.md#smart-animate) · [SDK example](https://github.com/pinraft/pinraft-sdk#smart-animate)
+
 ## Hand off one flow on main
 
 Open **Templates → Prototype → Night ferry** or [download the board](examples/night-ferry.pinraft). In **Present**, switch between Passenger and Crew. In **Export**, choose Passenger, expand the list of included frames and preview it. The resulting **Presentation HTML** includes the boarding pass and gate overlay. The crew screens stay out of the file.
