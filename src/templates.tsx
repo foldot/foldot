@@ -9,6 +9,7 @@ import {
   type DocumentData,
 } from '@pinraft/react';
 import {
+  pulp,
   nightFerry,
   observatory,
   variants,
@@ -112,6 +113,12 @@ function flow(): DocumentData {
   return { version: 1, title: 'Decision flow', shapes };
 }
 const templates = [
+  {
+    label: 'Pulp juice bar',
+    description: 'Use variables and branch on a choice',
+    build: pulp,
+    category: 'Prototype',
+  },
   { label: 'Night ferry', description: 'Play and share two flows', build: nightFerry, category: 'Prototype' },
   {
     label: 'Solstice',

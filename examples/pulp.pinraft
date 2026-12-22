@@ -1,0 +1,2275 @@
+{
+  "contract": "pinraft.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "title": "Pulp · Juice bar",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "variable:cold",
+      "type": "variable",
+      "properties": {
+        "name": "Serve cold",
+        "initial": false
+      }
+    },
+    {
+      "id": "variable:flavor",
+      "type": "variable",
+      "properties": {
+        "name": "Flavor",
+        "initial": "Citrus"
+      }
+    },
+    {
+      "id": "variable:quantity",
+      "type": "variable",
+      "properties": {
+        "name": "Bottles",
+        "initial": 1
+      }
+    },
+    {
+      "id": "shape:menu",
+      "type": "frame",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "01    Choose",
+        "z": 0,
+        "radius": 20,
+        "flowName": "Juice bar",
+        "x": 0,
+        "y": 200,
+        "angle": 0,
+        "height": 506,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:juice-1",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "letterSpacing": 0.11,
+        "size": 12,
+        "text": "PULP   /   FRESHLY PRESSED",
+        "z": 1,
+        "font": "monospace",
+        "align": "left",
+        "x": 25,
+        "y": 21,
+        "angle": 0,
+        "height": 19,
+        "width": 316
+      }
+    },
+    {
+      "id": "shape:juice-2",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 38,
+        "text": "Pick a juice",
+        "z": 2,
+        "font": "Georgia",
+        "align": "left",
+        "x": 24,
+        "y": 49,
+        "angle": 0,
+        "height": 58,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:juice-3",
+      "type": "rect",
+      "properties": {
+        "fill": "#ffe6b1",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "radius": 18,
+        "x": 22,
+        "y": 114,
+        "angle": 0,
+        "height": 178,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:juice-4",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ec5826",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 4,
+        "x": 61,
+        "y": 154,
+        "angle": 0,
+        "height": 110,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:juice-5",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "x": 71,
+        "y": 164,
+        "angle": 0,
+        "height": 90,
+        "width": 90
+      }
+    },
+    {
+      "id": "shape:juice-6",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ffb741",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 6,
+        "x": 76,
+        "y": 169,
+        "angle": 0,
+        "height": 80,
+        "width": 80
+      }
+    },
+    {
+      "id": "shape:juice-7",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 7,
+        "x": 75,
+        "y": 207.4,
+        "angle": 0,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-8",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 8,
+        "x": 75,
+        "y": 207.4,
+        "angle": 0.7853981633974483,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-9",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 9,
+        "x": 75,
+        "y": 207.4,
+        "angle": 1.5707963267948966,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-10",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 10,
+        "x": 75,
+        "y": 207.4,
+        "angle": 2.356194490192345,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-11",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 11,
+        "x": 110,
+        "y": 203,
+        "angle": 0,
+        "height": 12,
+        "width": 12
+      }
+    },
+    {
+      "id": "shape:juice-12",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 12,
+        "x": 118,
+        "y": 137,
+        "angle": -0.57,
+        "height": 19,
+        "width": 46
+      }
+    },
+    {
+      "id": "shape:juice-13",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#922453",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 13,
+        "x": 193,
+        "y": 154,
+        "angle": 0,
+        "height": 110,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:juice-14",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 14,
+        "x": 203,
+        "y": 164,
+        "angle": 0,
+        "height": 90,
+        "width": 90
+      }
+    },
+    {
+      "id": "shape:juice-15",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#d93258",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 15,
+        "x": 208,
+        "y": 169,
+        "angle": 0,
+        "height": 80,
+        "width": 80
+      }
+    },
+    {
+      "id": "shape:juice-16",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 16,
+        "x": 207,
+        "y": 207.4,
+        "angle": 0,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-17",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 17,
+        "x": 207,
+        "y": 207.4,
+        "angle": 0.7853981633974483,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-18",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 18,
+        "x": 207,
+        "y": 207.4,
+        "angle": 1.5707963267948966,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-19",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 19,
+        "x": 207,
+        "y": 207.4,
+        "angle": 2.356194490192345,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-20",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 20,
+        "x": 242,
+        "y": 203,
+        "angle": 0,
+        "height": 12,
+        "width": 12
+      }
+    },
+    {
+      "id": "shape:juice-21",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 21,
+        "x": 250,
+        "y": 137,
+        "angle": -0.57,
+        "height": 19,
+        "width": 46
+      }
+    },
+    {
+      "id": "shape:juice-22",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "Pressed to order.",
+        "z": 22,
+        "align": "left",
+        "x": 26,
+        "y": 298,
+        "angle": 0,
+        "height": 25,
+        "width": 315
+      }
+    },
+    {
+      "id": "shape:juice-23",
+      "type": "button",
+      "properties": {
+        "fill": "#ffb741",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "Citrus",
+        "z": 23,
+        "radius": 24,
+        "x": 22,
+        "y": 338,
+        "angle": 0,
+        "height": 48,
+        "width": 322,
+        "assignment": {
+          "value": "Citrus",
+          "op": "set"
+        }
+      }
+    },
+    {
+      "id": "shape:juice-24",
+      "type": "button",
+      "properties": {
+        "fill": "#922453",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "Berry",
+        "z": 24,
+        "radius": 24,
+        "x": 22,
+        "y": 398,
+        "angle": 0,
+        "height": 48,
+        "width": 322,
+        "assignment": {
+          "value": "Berry",
+          "op": "set"
+        }
+      }
+    },
+    {
+      "id": "shape:juice-25",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#59685e",
+        "size": 13,
+        "text": "Prototype only · No payment",
+        "z": 25,
+        "align": "center",
+        "x": 26,
+        "y": 461,
+        "angle": 0,
+        "height": 20,
+        "width": 315
+      }
+    },
+    {
+      "id": "shape:order",
+      "type": "frame",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "02   Order",
+        "z": 26,
+        "radius": 20,
+        "x": 496,
+        "y": 200,
+        "angle": 0,
+        "height": 506,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:juice-27",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "letterSpacing": 0.11,
+        "size": 12,
+        "text": "PULP   /   YOUR ORDER",
+        "z": 27,
+        "font": "monospace",
+        "align": "left",
+        "x": 25,
+        "y": 21,
+        "angle": 0,
+        "height": 19,
+        "width": 316
+      }
+    },
+    {
+      "id": "shape:juice-28",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 38,
+        "text": "Citrus",
+        "z": 28,
+        "font": "Georgia",
+        "align": "left",
+        "x": 24,
+        "y": 49,
+        "angle": 0,
+        "height": 58,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:juice-29",
+      "type": "rect",
+      "properties": {
+        "fill": "#e1edde",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 29,
+        "radius": 14,
+        "x": 22,
+        "y": 128,
+        "angle": 0,
+        "height": 108,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:juice-30",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "letterSpacing": 0.11,
+        "size": 12,
+        "text": "BOTTLES",
+        "z": 30,
+        "font": "monospace",
+        "align": "left",
+        "x": 40,
+        "y": 143,
+        "angle": 0,
+        "height": 19,
+        "width": 194
+      }
+    },
+    {
+      "id": "shape:juice-31",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 36,
+        "text": "1",
+        "z": 31,
+        "align": "left",
+        "x": 40,
+        "y": 164,
+        "angle": 0,
+        "height": 55,
+        "width": 92
+      }
+    },
+    {
+      "id": "shape:juice-32",
+      "type": "button",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "Reset",
+        "z": 32,
+        "radius": 24,
+        "x": 153,
+        "y": 168,
+        "angle": 0,
+        "height": 48,
+        "width": 90,
+        "assignment": {
+          "value": 1,
+          "op": "set"
+        }
+      }
+    },
+    {
+      "id": "shape:juice-33",
+      "type": "button",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "+ 1",
+        "z": 33,
+        "radius": 24,
+        "x": 253,
+        "y": 168,
+        "angle": 0,
+        "height": 48,
+        "width": 70,
+        "assignment": {
+          "value": 1,
+          "op": "add"
+        }
+      }
+    },
+    {
+      "id": "shape:juice-34",
+      "type": "rect",
+      "properties": {
+        "fill": "#e1edde",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 34,
+        "radius": 14,
+        "x": 22,
+        "y": 248,
+        "angle": 0,
+        "height": 84,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:juice-35",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 18,
+        "text": "Cold",
+        "z": 35,
+        "align": "left",
+        "x": 39,
+        "y": 273,
+        "angle": 0,
+        "height": 28,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:juice-36",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 18,
+        "text": "No",
+        "z": 36,
+        "align": "left",
+        "x": 110,
+        "y": 273,
+        "angle": 0,
+        "height": 28,
+        "width": 85
+      }
+    },
+    {
+      "id": "shape:juice-37",
+      "type": "button",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "Toggle",
+        "z": 37,
+        "radius": 24,
+        "x": 212,
+        "y": 266,
+        "angle": 0,
+        "height": 48,
+        "width": 111,
+        "assignment": {
+          "op": "toggle"
+        }
+      }
+    },
+    {
+      "id": "shape:juice-38",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 15,
+        "text": "Your choice sets the collection counter.",
+        "z": 38,
+        "align": "left",
+        "x": 25,
+        "y": 347,
+        "angle": 0,
+        "height": 23,
+        "width": 317
+      }
+    },
+    {
+      "id": "shape:juice-39",
+      "type": "button",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "Find my counter",
+        "z": 39,
+        "radius": 24,
+        "x": 22,
+        "y": 384,
+        "angle": 0,
+        "height": 48,
+        "width": 322,
+        "condition": {
+          "op": "eq",
+          "value": "Citrus"
+        }
+      }
+    },
+    {
+      "id": "shape:juice-40",
+      "type": "button",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 16,
+        "interaction": {
+          "action": "back"
+        },
+        "text": "Change flavor",
+        "z": 40,
+        "radius": 24,
+        "x": 22,
+        "y": 441,
+        "angle": 0,
+        "height": 48,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:orange",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffb741",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "03   Citrus",
+        "z": 41,
+        "radius": 20,
+        "x": 992,
+        "y": 0,
+        "angle": 0,
+        "height": 428,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:juice-42",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "letterSpacing": 0.11,
+        "size": 12,
+        "text": "PULP    /    PICKUP",
+        "z": 42,
+        "font": "monospace",
+        "align": "left",
+        "x": 26,
+        "y": 22,
+        "angle": 0,
+        "height": 19,
+        "width": 311
+      }
+    },
+    {
+      "id": "shape:juice-43",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 38,
+        "text": "Counter A",
+        "z": 43,
+        "font": "Georgia",
+        "align": "left",
+        "x": 24,
+        "y": 52,
+        "angle": 0,
+        "height": 58,
+        "width": 319
+      }
+    },
+    {
+      "id": "shape:juice-44",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 44,
+        "radius": 15,
+        "x": 22,
+        "y": 130,
+        "angle": 0,
+        "height": 180,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:juice-45",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ec5826",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 45,
+        "x": 46,
+        "y": 176,
+        "angle": 0,
+        "height": 110,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:juice-46",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 46,
+        "x": 56,
+        "y": 186,
+        "angle": 0,
+        "height": 90,
+        "width": 90
+      }
+    },
+    {
+      "id": "shape:juice-47",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ffb741",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 47,
+        "x": 61,
+        "y": 191,
+        "angle": 0,
+        "height": 80,
+        "width": 80
+      }
+    },
+    {
+      "id": "shape:juice-48",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 48,
+        "x": 60,
+        "y": 229.4,
+        "angle": 0,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-49",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 49,
+        "x": 60,
+        "y": 229.4,
+        "angle": 0.7853981633974483,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-50",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 50,
+        "x": 60,
+        "y": 229.4,
+        "angle": 1.5707963267948966,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-51",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 51,
+        "x": 60,
+        "y": 229.4,
+        "angle": 2.356194490192345,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-52",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 52,
+        "x": 95,
+        "y": 225,
+        "angle": 0,
+        "height": 12,
+        "width": 12
+      }
+    },
+    {
+      "id": "shape:juice-53",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 53,
+        "x": 103,
+        "y": 159,
+        "angle": -0.57,
+        "height": 19,
+        "width": 46
+      }
+    },
+    {
+      "id": "shape:juice-54",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 26,
+        "text": "Citrus",
+        "z": 54,
+        "font": "Georgia",
+        "align": "left",
+        "x": 180,
+        "y": 157,
+        "angle": 0,
+        "height": 40,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:juice-55",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "Bottles",
+        "z": 55,
+        "align": "left",
+        "x": 180,
+        "y": 209,
+        "angle": 0,
+        "height": 26,
+        "width": 75
+      }
+    },
+    {
+      "id": "shape:juice-56",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "1",
+        "z": 56,
+        "align": "left",
+        "x": 258,
+        "y": 209,
+        "angle": 0,
+        "height": 26,
+        "width": 68
+      }
+    },
+    {
+      "id": "shape:juice-57",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "Cold",
+        "z": 57,
+        "align": "left",
+        "x": 180,
+        "y": 246,
+        "angle": 0,
+        "height": 25,
+        "width": 75
+      }
+    },
+    {
+      "id": "shape:juice-58",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "No",
+        "z": 58,
+        "align": "left",
+        "x": 258,
+        "y": 246,
+        "angle": 0,
+        "height": 25,
+        "width": 68
+      }
+    },
+    {
+      "id": "shape:juice-59",
+      "type": "button",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#ffffff",
+        "size": 16,
+        "interaction": {
+          "action": "back"
+        },
+        "text": "Edit order",
+        "z": 59,
+        "radius": 24,
+        "x": 22,
+        "y": 352,
+        "angle": 0,
+        "height": 48,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:pink",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffbbce",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "04   Berry",
+        "z": 60,
+        "radius": 20,
+        "x": 992,
+        "y": 478,
+        "angle": 0,
+        "height": 428,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:juice-61",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "letterSpacing": 0.11,
+        "size": 12,
+        "text": "PULP    /    PICKUP",
+        "z": 61,
+        "font": "monospace",
+        "align": "left",
+        "x": 26,
+        "y": 22,
+        "angle": 0,
+        "height": 19,
+        "width": 311
+      }
+    },
+    {
+      "id": "shape:juice-62",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 38,
+        "text": "Counter B",
+        "z": 62,
+        "font": "Georgia",
+        "align": "left",
+        "x": 24,
+        "y": 52,
+        "angle": 0,
+        "height": 58,
+        "width": 319
+      }
+    },
+    {
+      "id": "shape:juice-63",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 63,
+        "radius": 15,
+        "x": 22,
+        "y": 130,
+        "angle": 0,
+        "height": 180,
+        "width": 322
+      }
+    },
+    {
+      "id": "shape:juice-64",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#922453",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 64,
+        "x": 46,
+        "y": 176,
+        "angle": 0,
+        "height": 110,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:juice-65",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 65,
+        "x": 56,
+        "y": 186,
+        "angle": 0,
+        "height": 90,
+        "width": 90
+      }
+    },
+    {
+      "id": "shape:juice-66",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#d93258",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 66,
+        "x": 61,
+        "y": 191,
+        "angle": 0,
+        "height": 80,
+        "width": 80
+      }
+    },
+    {
+      "id": "shape:juice-67",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 67,
+        "x": 60,
+        "y": 229.4,
+        "angle": 0,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-68",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 68,
+        "x": 60,
+        "y": 229.4,
+        "angle": 0.7853981633974483,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-69",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 69,
+        "x": 60,
+        "y": 229.4,
+        "angle": 1.5707963267948966,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-70",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 70,
+        "x": 60,
+        "y": 229.4,
+        "angle": 2.356194490192345,
+        "height": 3.2,
+        "width": 82
+      }
+    },
+    {
+      "id": "shape:juice-71",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fff9e9",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 71,
+        "x": 95,
+        "y": 225,
+        "angle": 0,
+        "height": 12,
+        "width": 12
+      }
+    },
+    {
+      "id": "shape:juice-72",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "",
+        "z": 72,
+        "x": 103,
+        "y": 159,
+        "angle": -0.57,
+        "height": 19,
+        "width": 46
+      }
+    },
+    {
+      "id": "shape:juice-73",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 26,
+        "text": "Berry",
+        "z": 73,
+        "font": "Georgia",
+        "align": "left",
+        "x": 180,
+        "y": 157,
+        "angle": 0,
+        "height": 40,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:juice-74",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "Bottles",
+        "z": 74,
+        "align": "left",
+        "x": 180,
+        "y": 209,
+        "angle": 0,
+        "height": 26,
+        "width": 75
+      }
+    },
+    {
+      "id": "shape:juice-75",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 17,
+        "text": "1",
+        "z": 75,
+        "align": "left",
+        "x": 258,
+        "y": 209,
+        "angle": 0,
+        "height": 26,
+        "width": 68
+      }
+    },
+    {
+      "id": "shape:juice-76",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "Cold",
+        "z": 76,
+        "align": "left",
+        "x": 180,
+        "y": 246,
+        "angle": 0,
+        "height": 25,
+        "width": 75
+      }
+    },
+    {
+      "id": "shape:juice-77",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#1c3629",
+        "size": 16,
+        "text": "No",
+        "z": 77,
+        "align": "left",
+        "x": 258,
+        "y": 246,
+        "angle": 0,
+        "height": 25,
+        "width": 68
+      }
+    },
+    {
+      "id": "shape:juice-78",
+      "type": "button",
+      "properties": {
+        "fill": "#1c3629",
+        "ink": "#ffffff",
+        "size": 16,
+        "interaction": {
+          "action": "back"
+        },
+        "text": "Edit order",
+        "z": 78,
+        "radius": 24,
+        "x": 22,
+        "y": 352,
+        "angle": 0,
+        "height": 48,
+        "width": 322
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:menu",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-1",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-2",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-3",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-4",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-5",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-5",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-6",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-6",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-7",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-7",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-8",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-8",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-9",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-9",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-10",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-10",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-11",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-11",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-12",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-12",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-13",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-13",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-14",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-14",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-15",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-15",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-16",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-16",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-17",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-17",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-18",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-18",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-19",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-19",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-20",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-20",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-21",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-21",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-22",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-22",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-23",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-23",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-23",
+      "kind": "to",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-23",
+      "kind": "assignVariable",
+      "target": "variable:flavor"
+    },
+    {
+      "from": "shape:juice-24",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-24",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:juice-24",
+      "kind": "to",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-24",
+      "kind": "assignVariable",
+      "target": "variable:flavor"
+    },
+    {
+      "from": "shape:juice-25",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-25",
+      "kind": "parent",
+      "target": "shape:menu"
+    },
+    {
+      "from": "shape:order",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-27",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-27",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-28",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-28",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-28",
+      "kind": "displayVariable",
+      "target": "variable:flavor"
+    },
+    {
+      "from": "shape:juice-29",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-29",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-30",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-30",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-31",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-31",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-31",
+      "kind": "displayVariable",
+      "target": "variable:quantity"
+    },
+    {
+      "from": "shape:juice-32",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-32",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-32",
+      "kind": "assignVariable",
+      "target": "variable:quantity"
+    },
+    {
+      "from": "shape:juice-33",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-33",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-33",
+      "kind": "assignVariable",
+      "target": "variable:quantity"
+    },
+    {
+      "from": "shape:juice-34",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-34",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-35",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-35",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-36",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-36",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-36",
+      "kind": "displayVariable",
+      "target": "variable:cold"
+    },
+    {
+      "from": "shape:juice-37",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-37",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-37",
+      "kind": "assignVariable",
+      "target": "variable:cold"
+    },
+    {
+      "from": "shape:juice-38",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-38",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-39",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-39",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:juice-39",
+      "kind": "to",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-39",
+      "kind": "testVariable",
+      "target": "variable:flavor"
+    },
+    {
+      "from": "shape:juice-39",
+      "kind": "otherwise",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-40",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-40",
+      "kind": "parent",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:orange",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-42",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-42",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-43",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-43",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-44",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-44",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-45",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-45",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-46",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-46",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-47",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-47",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-48",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-48",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-49",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-49",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-50",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-50",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-51",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-51",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-52",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-52",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-53",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-53",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-54",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-54",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-55",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-55",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-56",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-56",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-56",
+      "kind": "displayVariable",
+      "target": "variable:quantity"
+    },
+    {
+      "from": "shape:juice-57",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-57",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-58",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-58",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:juice-58",
+      "kind": "displayVariable",
+      "target": "variable:cold"
+    },
+    {
+      "from": "shape:juice-59",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-59",
+      "kind": "parent",
+      "target": "shape:orange"
+    },
+    {
+      "from": "shape:pink",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-61",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-61",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-62",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-62",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-63",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-63",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-64",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-64",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-65",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-65",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-66",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-66",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-67",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-67",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-68",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-68",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-69",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-69",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-70",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-70",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-71",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-71",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-72",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-72",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-73",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-73",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-74",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-74",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-75",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-75",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-75",
+      "kind": "displayVariable",
+      "target": "variable:quantity"
+    },
+    {
+      "from": "shape:juice-76",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-76",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-77",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-77",
+      "kind": "parent",
+      "target": "shape:pink"
+    },
+    {
+      "from": "shape:juice-77",
+      "kind": "displayVariable",
+      "target": "variable:cold"
+    },
+    {
+      "from": "shape:juice-78",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:juice-78",
+      "kind": "parent",
+      "target": "shape:pink"
+    }
+  ]
+}

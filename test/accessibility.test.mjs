@@ -110,4 +110,13 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Present');
   await p.getByLabel('Prototype flow').selectOption('crew');
   await audit('Flow switcher');
+  await click('Exit presentation');
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/pulp.pinraft');
+  await p.locator('.pr-stage .pr-button').filter({ hasText: 'Find my counter' }).click();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Properties');
+  await p.locator('.pr-variables summary').click();
+  await audit('Prototype condition');
+  await click('New variable');
+  await audit('New variable');
 });

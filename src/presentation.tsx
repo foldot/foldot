@@ -5,7 +5,8 @@ import '@pinraft/react/styles.css';
 import './presentation.css';
 
 const { graph, initial, flowOnly, layerKeys } = JSON.parse(document.getElementById('slides')!.textContent!);
-const scene = projectScene(fromGraph(graph).shapes);
+const data = fromGraph(graph);
+const scene = projectScene(data.shapes);
 
 function Presentation() {
   const [playing, play] = useState(true);
@@ -13,6 +14,7 @@ function Presentation() {
     return (
       <Player
         scene={scene}
+        variables={data.variables}
         initial={initial}
         flowOnly={flowOnly}
         layerKeys={layerKeys}

@@ -1110,3 +1110,200 @@ test(
     assert.equal(await viewer.locator('.pr-stage').count(), 0);
   },
 );
+
+async function openPulp(p) {
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/pulp.pinraft');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Find my counter').waitFor();
+}
+async function inspectCounter(p) {
+  await p.locator('.pr-stage .pr-button').filter({ hasText: 'Find my counter' }).click();
+  await click(p, 'Properties');
+  await p.locator('.pr-variables summary').click();
+}
+const variableField = (p, label) =>
+  p.getByLabel(label, { exact: true }).or(p.getByRole('combobox', { name: label, exact: true }));
+test('prototype variables can be created, assigned, compared, removed and restored before offline handoff', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Preview Pulp juice bar');
+  await click(p.locator('.version-canvas'), 'Present');
+  await link(p, /Berry/);
+  await link(p, /Find my counter/);
+  await slideText(p, 'Counter B').waitFor();
+  await click(p, 'Exit presentation');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Find my counter').waitFor();
+  await shot(p, 'pulp');
+  await inspectCounter(p);
+  const field = (label) => variableField(p, label);
+  const choose = (label, value) => field(label).selectOption(value);
+  const edit = async (label, value) => {
+    await field(label).fill(value);
+    await field(label).press('Enter');
+  };
+  assert.equal(await field('Branch on').inputValue(), 'flavor');
+  assert.equal(await field('Otherwise').inputValue(), 'pink');
+  await field('Compare').scrollIntoViewIfNeeded();
+  await shot(p, 'pulp-inspector');
+  await click(p, 'New variable');
+  await field('Variable name').fill('Basket');
+  await choose('Variable type', 'number');
+  await field('Initial value').fill('3');
+  await click(p, 'Create variable');
+  await click(p, 'Edit Basket');
+  await field('Variable name').fill('Items');
+  await field('Initial value').fill('4');
+  await click(p, 'Save variable');
+  await choose('Set on click', { label: 'Items' });
+  await choose('Operation', 'add');
+  await edit('Amount', '2');
+  await choose('Branch on', { label: 'Items' });
+  await choose('Compare', 'gte');
+  await edit('Test value', '6');
+  await choose('Otherwise', 'menu');
+  await choose('Otherwise', 'pink');
+  await field('Compare').scrollIntoViewIfNeeded();
+  await shot(p, 'pulp-rule');
+  await click(p, 'Remove Items');
+  await p.locator('.pr-variables').getByRole('button', { name: 'Remove', exact: true }).click();
+  assert.equal(await field('Branch on').count(), 0);
+  await click(p, 'Close properties');
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Escape');
+  const copy = await page(await save(p, 'counter', 'Editable'));
+  await inspectCounter(copy);
+  assert.equal(await variableField(copy, 'Amount').inputValue(), '2');
+  assert.equal(await variableField(copy, 'Compare').inputValue(), 'gte');
+  assert.equal(await variableField(copy, 'Test value').inputValue(), '6');
+  await click(copy, 'Close properties');
+  await copy.keyboard.press('Escape');
+  await click(copy, 'Present');
+  await link(copy, /Berry/);
+  await link(copy, /Find my counter/);
+  await slideText(copy, 'Counter A').waitFor();
+});
+for (const engine of [chromium, firefox, webkit]) {
+  test(
+    engine.name() + ' plays prototype variables offline, branches from shared screens and resets choices',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openPulp(p);
+      const copy = await page(await save(p, 'order', 'Editable'));
+      await click(copy, 'Present');
+      await link(copy, /Berry/);
+      await slideText(copy, 'Berry').waitFor();
+      await link(copy, /\+ 1/);
+      await slideText(copy, '2').waitFor();
+      await link(copy, /Reset/);
+      await slideText(copy, '1').waitFor();
+      await click(copy, 'Exit presentation');
+      await click(copy, 'Export');
+      await scope(copy).selectOption('menu');
+      const { file, payload } = await presentation(copy, dir, 'juice-' + engine.name());
+      assert.equal(payload.flowOnly, true);
+      assert.equal(payload.graph.entities.filter((e) => e.type === 'variable').length, 3);
+      assert.equal(payload.graph.entities.filter((e) => e.type === 'frame').length, 4);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /Serve cold|variable:flavor|variable:quantity|variable:cold|shape:juice-/,
+      );
+      const q = await page(file, true);
+      const capture = async (name) => {
+        if (engine === chromium) await shot(q, name);
+      };
+      await slideText(q, 'Pick a juice').waitFor();
+      await capture('pulp-menu');
+      await q.locator('.pr-play').getByRole('button', { name: 'Berry' }).tap();
+      await link(q, /\+ 1/);
+      await link(q, /Toggle/);
+      await slideText(q, 'Yes').waitFor();
+      await slideText(q, '2').waitFor();
+      await capture('pulp-order');
+      await link(q, /Find my counter/);
+      await slideText(q, 'Counter B').waitFor();
+      await slideText(q, 'Yes').waitFor();
+      await slideText(q, '2').waitFor();
+      await capture('pulp-berry');
+      await link(q, /Edit order/);
+      await slideText(q, 'Berry').waitFor();
+      await slideText(q, '2').waitFor();
+      await click(q, 'Restart prototype');
+      await link(q, /Citrus/);
+      await slideText(q, '1').waitFor();
+      await slideText(q, 'No').waitFor();
+      await link(q, /Find my counter/);
+      await slideText(q, 'Counter A').waitFor();
+      await capture('pulp-citrus');
+    },
+  );
+}
+
+test(
+  'two reviewers retain independent prototype variables in one live room until revocation',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await openPulp(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    await p.getByLabel('Open view at', { exact: true }).selectOption('menu');
+    const address = await p.getByLabel('View link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    await Promise.all([a.goto(address), b.goto(address)]);
+    await link(a, /Berry/);
+    await link(a, /\+ 1/);
+    await link(a, /Toggle/);
+    await link(b, /Citrus/);
+    await link(b, /Find my counter/);
+    await slideText(b, 'Counter A').waitFor();
+    await slideText(b, '1').waitFor();
+    await slideText(b, 'No').waitFor();
+    await link(a, /Find my counter/);
+    await slideText(a, 'Counter B').waitFor();
+    await slideText(a, '2').waitFor();
+    await slideText(a, 'Yes').waitFor();
+    await click(p, 'Revoke view link');
+    for (const v of [a, b]) await v.getByText('View link unavailable').waitFor();
+  },
+);
+
+test('hiding either conditional destination disables the hotspot in the editor and exported player', async (t) => {
+  const { page, save } = await setup(t);
+  for (const hidden of ['pink', 'orange']) {
+    const p = await page();
+    const graph = JSON.parse(readFileSync('examples/pulp.pinraft', 'utf8'));
+    graph.entities.find((e) => e.id === 'shape:' + hidden).properties.hidden = true;
+    const trigger = graph.entities.find((e) => e.properties.condition);
+    trigger.properties.assignment = { op: 'set', value: 'Citrus' };
+    graph.relations.push({ kind: 'assignVariable', from: trigger.id, target: 'variable:flavor' });
+    await p
+      .locator('input[accept*=".pinraft"]')
+      .setInputFiles({
+        name: 'hidden.pinraft',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(graph)),
+      });
+    await p.waitForURL(/#local=/);
+    await text(p, 'Pick a juice').waitFor();
+    const file = await save(p, hidden, 'Presentation');
+    const raw = readFileSync(file, 'utf8');
+    assert.doesNotMatch(raw, hidden === 'pink' ? /Counter B/ : /Counter A/);
+    const offline = await page(file);
+    await click(p, 'Present');
+    for (const viewer of [p, offline]) {
+      await link(viewer, /Berry/);
+      await slideText(viewer, 'Find my counter').waitFor();
+      assert.equal(await viewer.getByRole('button', { name: 'Find my counter' }).count(), 0);
+      await slideText(viewer, 'Find my counter').click();
+      await slideText(viewer, 'Berry').waitFor();
+    }
+  }
+});

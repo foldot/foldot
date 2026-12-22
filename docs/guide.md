@@ -36,7 +36,7 @@ Try [Night ferry](../examples/night-ferry.pinraft) from **Templates → Prototyp
 
 ![The export menu lists the three passenger frames](scope.png)
 
-For a single flow, Foldot follows directed prototype links from visible child objects. A link to a nested layer includes its outer frame. Sheets and their destinations travel with the flow. Cycles are allowed. Diagram wires do not pull in more screens. Check the list carefully if another flow shares a destination. All visible children of included frames and original images are in the file. The file does not enforce copy protection. Editable HTML still contains the entire document.
+For a single flow, Foldot follows directed prototype links from visible child objects, including both [conditional paths](#prototype-variables). A link to a nested layer includes its outer frame. Sheets and their destinations travel with the flow. Cycles are allowed. Diagram wires do not pull in more screens. Check the list carefully if another flow shares a destination. All visible children of included frames and original images are in the file. The file does not enforce copy protection. Editable HTML still contains the entire document.
 
 **Share → Get view link → Open view at** starts a live review at a named flow. This is a shortcut. Viewers can switch flows and exit playback to see all visible pages. Revoking the view link disables every shortcut for that link. It cannot revoke downloaded files.
 
@@ -240,6 +240,26 @@ Select an object inside a frame. In **Properties → Prototype → On click**, c
 Press **Present**. Tab moves between active controls. Escape dismisses the top layer, then exits when no layers remain. Restart returns to the starting frame. Up to twelve distinct overlays can be open at once. Only the actions are saved. Each viewer controls their own playback.
 
 Try the [Jetty example](../examples/print-shop.pinraft) in a new board. Choose a size, open the paper details and close them. Pick A4, change to A3 and preview the confirmation. The print shop is fictional. This example also works in an exported editable HTML file.
+
+### Prototype variables
+
+Open **Templates → Prototype → Pulp juice bar** on main. Press **Present**, choose Berry, add a bottle and toggle Cold. Find my counter opens Counter B with two bottles. Choose Edit order to go back without losing those choices. Restart the prototype and select Citrus. This time you get one bottle at Counter A.
+
+![Two choices lead to the same order form. The solid and dashed links go to separate counters.](pulp.png)
+
+#### Build the same interaction
+
+1. Select a frame or one of its buttons. Open **Properties → Prototype → Prototype variables → New variable**. Give Flavor the Text type and the initial value Citrus. Create Bottles as a Number starting at 1 and Serve cold as a Boolean starting at False.
+2. Select the Berry button. Choose **On click → Navigate to** and the order frame. Set **Set on click → Flavor**, choose Set and enter Berry. Repeat with Citrus on the other button. Both buttons open the same screen.
+3. On the order screen, set **Show value** on a text layer to Flavor. In playback the variable replaces the label. Use `Juice · {{value}}` to keep a prefix. A Boolean displays Yes or No. The editor keeps the source label for static artwork.
+4. For the quantity control, use **Set on click → Bottles → Add** and an amount of 1. Negative amounts subtract. For Cold, choose **Serve cold → Toggle**. Leave the destination unset to stay on the order screen.
+5. For Find my counter, set the destination to Counter A. Under **Branch on**, select Flavor, compare with Equals and enter Citrus. Choose Counter B under **Otherwise**. The solid arrow is the match and the dashed arrow is the alternative.
+
+The player runs one assignment before one comparison per click. Numbers support ordering as well as equality. Text comparisons are case sensitive. To try a change, select another flow or restart. Each player begins with its own defaults. The underlying board and other viewers' choices stay unchanged.
+
+A conditional link needs two different destination frames. Removing either target or its test variable clears the whole conditional link. Undo restores it. Hiding a target removes the link from presentation exports and live review.
+
+**Before sharing** check both outcomes. A single-flow export includes both reachable paths even when one is unreachable with the initial value. Defaults, comparisons, assignment values and visible content are readable. Use synthetic data. Editable HTML contains all pages, author names for variables, hidden layers and comments. Only open HTML from a trusted source. Use matching main builds of the app, SDK and server.
 
 ### Scrolling a prototype
 

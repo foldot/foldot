@@ -8,7 +8,7 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ![Three editable frames from the Alpine Club trip planner connected on the Foldot canvas](docs/board.png)
 
-**Which build?** This README shows main. [Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) still says Pinraft and predates frame color modes, named flows, note-to-prototype generation and playback-only HTML. Build main to use them. Existing .pinraft files, browser storage keys and repository URLs stay the same.
+**Which build?** This README shows main. [Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) still says Pinraft and predates prototype variables, frame color modes, named flows, note-to-prototype generation and playback-only HTML. Build main to use them. Existing .pinraft files, browser storage keys and repository URLs stay the same.
 
 ## From notes to a prototype on main
 
@@ -25,6 +25,14 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 [Try the full workflow](docs/guide.md#offline-handoff) or [compare live review links](docs/guide.md#live-review-links).
 
 ![Three sticky notes and the editable linked screens they generated](docs/notes-flow.png)
+
+## Remember a choice across screens
+
+Try **Templates → Pulp juice bar** on main. Pick Berry, add a bottle, toggle Cold and find your counter. Restart with Citrus. The same order form now takes you to a different counter. Use [prototype variables](docs/guide.md#prototype-variables) to edit the rules or open the [example file](examples/pulp.pinraft).
+
+Both paths work in offline presentations. Back keeps the current choices. Restart restores defaults. Each visitor has an independent session. Share sample values only, since the playback file contains the rules and defaults.
+
+![Pulp juice bar with a shared order screen and two pickup counters](docs/pulp.png)
 
 ## Animate objects between frames
 
@@ -46,7 +54,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twelve templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search thirteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -84,7 +92,7 @@ Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and c
 | Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.79) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
-![Twelve editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)
+![Template gallery with Pulp, Night ferry and Solstice](docs/templates.png)
 
 ## Try it locally
 

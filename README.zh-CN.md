@@ -8,7 +8,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![可编辑的徒步预订流程](docs/board.png)
 
-本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持画框颜色模式、命名流程、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
+本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持原型变量、画框颜色模式、命名流程、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
 
 ## 从便签到离线交接
 
@@ -23,6 +23,18 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 | **Save .pinraft** | 供兼容编辑器打开的完整画板数据。 |
 
 仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
+
+## 让原型记住选择
+
+在 main 打开 **Templates → Pulp juice bar** 或导入[果汁店示例](examples/pulp.pinraft)。点 Present，选 Berry，增加一瓶，切换冷饮，再点 Find my counter。B 取餐台显示两瓶冷饮。重新开始后选 Citrus，同一张定制页会把你带到 A 取餐台。
+
+![两种口味共用定制页，实线和虚线分别通向不同取餐台](docs/pulp.png)
+
+选中按钮，打开 **Properties → Prototype → Prototype variables**。用 New variable 创建文本、数字或布尔变量。Set on click 可以赋值、加减或切换真假。Show value 可直接显示变量，标签里写 `数量 · {{value}}` 可以保留前缀。
+
+先设 Navigate to 和目标画框，再在 Branch on 中选择要判断的变量。条件成立时走实线，否则走 Otherwise 指向的虚线。一次点击可先写入一次再判断一次。删除任一目标或被判断的变量会移除整条条件跳转，可以撤销。
+
+返回保留选择，重新开始或切换流程恢复初值。每位访客独立操作。仅演示 HTML 包含两条可达路径和播放所需的初值、赋值、比较内容，请避免放入敏感信息。接手人需要修改规则时，请交付带全部源数据的 Editable HTML。
 
 ## 让对象在画框间移动
 
@@ -49,7 +61,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 12 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 13 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -61,7 +73,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Foldot 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
-![十二种画板模板](docs/templates.png)
+![模板库中的果汁店、夜航渡轮和天文台](docs/templates.png)
 
 ## 组件变体
 
@@ -130,7 +142,7 @@ docker compose up -d --build --wait
 ## 编辑与评审
 
 - **快捷操作**　按 Ctrl/⌘ K 搜索工具和命令。双击文字，选中片段后使用加粗、斜体、下划线或删除线。结束编辑后画布显示格式。
-- **流程图**　按 L 依次点击起点和终点。重复选择同一起点可以创建多个分支。选中线条后可改为直线、折线或曲线，拖动端点、反向或填写标签。按钮仍然使用单一的演示跳转目标。
+- **流程图**　按 L 依次点击起点和终点。重复选择同一起点可以创建多个分支。选中线条后可改为直线、折线或曲线，拖动端点、反向或填写标签。按钮可用原型变量决定跳转目标。
 - **精确排版**　多选同一自由布局里的对象，在 Properties 输入水平或垂直间距。也可以指定列数和间距后点 Apply grid，整个操作可一次撤销。
 - **测距**　Shift + 1 显示全页，Shift + 2 聚焦选区。在 Zoom and navigation 中可输入 1%～3000% 的缩放比例，支持小数。选中对象后按住 Alt 或 Option，将指针移到另一个对象上，查看水平、垂直间距或画框内边距。数值按画板单位显示，旋转对象按外接矩形计算。启用 Snap to objects 后，拖到两个同级对象正中间会等距吸附。
 - **表格**　双击单元格，Tab 横移，Enter 下移，Shift+Enter 换行。选中表格后打开 Focus table，可按列查找、筛选、排序、折行和编辑。排序不影响原表，CSV 导出全部行。聚焦表格时，Tab 和 Shift+Tab 跨列移动，Enter 按当前显示顺序下移。可按筛选结果批量粘贴，超出范围会整批拒绝。遇到同一单元格冲突，请先复制提示框中的草稿。旧版表格可能仍按整表同步。
