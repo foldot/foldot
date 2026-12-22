@@ -2183,3 +2183,130 @@ test('select same type across frames and transfer line height without replacing 
   await button(p, 'Undo').click();
   assert.equal(await day.evaluate((el) => el.style.lineHeight), '');
 });
+
+async function setAction(p, index, action, position, dismiss = true) {
+  await p.locator('.pr-stage .pr-button').nth(index).click();
+  await button(p, 'Properties').click();
+  await p.getByLabel('On click', { exact: true }).selectOption(action);
+  if (position) {
+    await p.getByLabel('Overlay position', { exact: true }).selectOption(position);
+    await p.getByLabel('Close on outside click').setChecked(dismiss);
+    if (!dismiss && process.env.SHOTS)
+      await p.screenshot({ path: join(process.env.SHOTS, 'prototype-settings.png') });
+  }
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+}
+test('nested overlays support Escape, focus restoration, explicit dismissal and offline playback', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await setAction(p, 0, 'overlay', 'bottom', false);
+  await setAction(p, 1, 'overlay', 'right');
+  await setAction(p, 2, 'close');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await content(p, 'Lake Solana').waitFor();
+  await download(p, 'Editable HTML', join(dir, 'overlay.html'));
+  const offline = await page(pathToFileURL(join(dir, 'overlay.html')).href, {
+    offline: true,
+    viewport: { width: 390, height: 844 },
+  });
+  for (const q of [p, offline]) {
+    await button(q, 'Present').click();
+    const stage = q.locator('.pr-prototype-stage'),
+      layers = stage.locator('.pr-overlay');
+    const top = stage.locator('.pr-screen:not([aria-hidden])');
+    const open = top.getByRole('button', { name: /Plan a visit/ });
+    await open.focus();
+    await q.keyboard.press('Enter');
+    await top.getByText('A day in the Alps').waitFor();
+    await q.mouse.click(6, 10);
+    assert.equal(await layers.count(), 1);
+    assert.equal(await stage.getByRole('button', { name: /Plan a visit/ }).count(), 0);
+    await layers.first().focus();
+    await q.keyboard.press('Tab');
+    await q.keyboard.press('Enter');
+    await top.getByText('You’re all set!').waitFor();
+    assert.equal(await layers.count(), 2);
+    await q.keyboard.press('Escape');
+    assert.equal(await layers.count(), 1);
+    assert.match(await q.evaluate(() => document.activeElement.textContent), /Reserve a place/);
+    await top.getByText(/Reserve a place/).click();
+    await top.getByText(/Back to trips/).click();
+    assert.equal(await layers.count(), 1);
+    await top.getByText(/Reserve a place/).click();
+    await q.mouse.click(6, 10);
+    assert.equal(await layers.count(), 1);
+    await button(q, 'Back').click();
+    await open.waitFor();
+    assert.equal(await open.evaluate((el) => document.activeElement === el), true);
+    await button(q, 'Exit presentation').click();
+  }
+});
+test(
+  'swap overlay on a view link replaces the active layer and keeps the original frame',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await setAction(p, 0, 'overlay', 'left');
+    await setAction(p, 1, 'swap', 'top');
+    await setAction(p, 2, 'back');
+    await button(p, 'Share').click();
+    await button(p, 'Get view link').click();
+    const view = await p.context().browser().newPage();
+    view.setDefaultTimeout(5500);
+    await view.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    await button(view, 'Present').click();
+    const stage = view.locator('.pr-prototype-stage');
+    await stage.getByText(/Plan a visit/).click();
+    await stage
+      .locator('.pr-overlay-left')
+      .getByText(/Reserve a place/)
+      .click();
+    await stage.locator('.pr-overlay-top').getByText('You’re all set!').waitFor();
+    assert.equal(await stage.locator('.pr-overlay').count(), 1);
+    await stage.getByText(/Back to trips/).click();
+    assert.equal(await stage.locator('.pr-overlay').count(), 0);
+    await stage.getByRole('button', { name: /Plan a visit/ }).waitFor();
+    assert.equal(await button(view, 'Back').isDisabled(), true);
+  },
+);
+test('print shop overlay sample opens, swaps and navigates through both sizes', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.waitForURL(/#local=/);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  const shot = async (name) => {
+    if (process.env.SHOTS)
+      await p.screenshot({ animations: 'disabled', path: join(process.env.SHOTS, 'shop-' + name + '.png') });
+  };
+  await shot('board');
+  await button(p, 'Present').click();
+  const play = p.locator('.pr-play');
+  const click = (name) => play.getByRole('button', { name }).click();
+  await play.getByText('Last Light', { exact: true }).waitFor();
+  const area = await play.locator('.pr-prototype-stage').boundingBox();
+  assert.ok(area.width > 350 && area.height > 600);
+  await shot('start');
+  await click(/Choose a size/);
+  await shot('sizes');
+  await click('About the paper');
+  await shot('paper');
+  await click('Close details');
+  await click(/A4/);
+  await play.getByText('Last Light · A4').waitFor();
+  assert.equal(await play.locator('.pr-overlay').count(), 1);
+  await click('Change size');
+  await click(/A3/);
+  await play.getByText('Last Light · A3').waitFor();
+  await click('Preview confirmation');
+  await play.getByText('Thank you').waitFor();
+  assert.equal(await play.locator('.pr-overlay').count(), 0);
+  await button(p, 'Back').click();
+  await play.getByRole('button', { name: /Choose a size/ }).waitFor();
+  await button(p, 'Exit presentation').click();
+});

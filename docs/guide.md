@@ -134,6 +134,23 @@ Press C and click to place a discussion, or choose Comments → Add comment. Ent
 
 ## Review and playback
 
+### Prototype actions
+
+Select an object inside a frame. In **Properties → Prototype → On click**, choose a behavior.
+
+| Action | During presentation |
+| --- | --- |
+| Navigate to | Go to another frame, dismissing overlays. Existing links keep this behavior. |
+| Open overlay | Display the destination over the current frame. Choose an edge or the center and whether a click outside closes it. |
+| Swap overlay | Replace the top overlay without adding a step, or open it if there is none. |
+| Close overlay | Dismiss just the top layer. |
+| Back | Close a layer first, then return to the last visited frame. |
+| None | Clear the action and destination. |
+
+Press **Present**. Tab moves between active controls. Escape dismisses the top layer, then exits when no layers remain. Restart returns to the starting frame. Up to twelve distinct overlays can be open at once. Only the actions are saved. Each viewer controls their own playback.
+
+Try the [Jetty example](../examples/print-shop.pinraft) in a new board. Choose a size, open the paper details and close them. Pick A4, change to A3 and preview the confirmation. The print shop is fictional. This example also works in an exported editable HTML file.
+
 ### Live review links
 
 Choose Share → Get view link and copy **View link** to share a live preview. Keep the edit link private. To stop updates choose Revoke view link. Anyone with the edit link can manage the room's single review link. Viewers receive all pages, visible objects and their original images, including pixels outside a crop. Hidden layers, comments, custom component props and edit history are excluded. Viewers can retain copies. Use a flattened PNG or PDF when hidden image pixels must stay private. The app and server must support review links.

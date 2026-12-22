@@ -19,6 +19,10 @@ Open the **Pinraft** menu for a blank board or choose **Templates**. The gallery
 
 Only open executable HTML from trusted authors. Exchange plain **.pinraft** data with others when you want to open a document inside your own installation. An export includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
 
+Open [Jetty print shop](examples/print-shop.pinraft) to explore a bottom sheet, a nested details panel and two checkout paths. Choose **Present → Choose a size → About the paper**. The illustration is built from editable shapes. [Build the example with the SDK](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs).
+
+![Print shop, size sheet and paper details in the prototype player](docs/print-shop.png)
+
 Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Pinraft menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
 ## Choose a workflow

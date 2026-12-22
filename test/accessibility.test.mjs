@@ -61,4 +61,14 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('My boards');
   await p.locator('.thumbnail svg').first().waitFor();
   await audit('Empty board thumbnail');
+  await click('Close boards');
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.locator('.pr-stage').getByText('Choose a size', { exact: false }).waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Present');
+  const stage = p.locator('.pr-play');
+  await stage.getByRole('button', { name: /Choose a size/ }).click();
+  await stage.getByRole('button', { name: 'About the paper' }).click();
+  await stage.getByText('Cotton rag').waitFor();
+  await audit('Nested prototype overlay');
 });
