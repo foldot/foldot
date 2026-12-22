@@ -38,6 +38,10 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
+### Keep typing
+
+On main, press **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while typing. The cursor moves into a fresh object on the right. Sticky notes stay separate for brainstorming. A flowchart shape gets a connector to the next shape. Press Enter to finish. [Keyboard guide](docs/guide.md#keep-typing)
+
 ### Connect to a new shape
 
 On main, drag a blue dot from a selected note to empty space. Choose a sticky note, rectangle, ellipse or diamond and type its text. Press Escape before choosing to cancel. One undo removes the new object and its connector together.

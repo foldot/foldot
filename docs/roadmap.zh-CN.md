@@ -9,6 +9,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 ## main 已支持
 
 - 在画布上收集便签、连接图形、排列画框，使用共享样式、组件变体和原型演示。
+- 用 ⌘ / Ctrl Enter [连续输入](guide.md#keep-typing)，快速记下多张独立便签或创建一行相连的流程图形。
+
 - 拖动蓝点或用键盘[接出下一个图形](guide.md#connect-to-a-new-shape)。对象和连线一起提交，可以一次撤销，宿主规则可以拒绝整次创建。
 
 - 在[印刷审稿模板](../examples/print-desk.foldot)里拖动贝塞尔连线，分开往返路径。在线协作与离线交接保留手动调整的曲线。

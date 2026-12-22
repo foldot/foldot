@@ -142,6 +142,18 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Keep typing
+
+Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or selecting an unlocked object. This works with a single ordinary sticky note, rectangle, ellipse or built-in polygon.
+
+- On a sticky note, type one idea, use the shortcut and start typing the next. The new note has the same size and appearance. It has no connector.
+- On a diagram shape, the shortcut starts a blank shape of the same kind with a connector. Undo removes the new shape and the wire together. The text you just committed to the original stays there.
+- Press **Enter** to finish or **Shift Enter** for a line break while editing. For connected sticky notes or a different destination, use [Connect to new shape](#connect-to-a-new-shape).
+
+The editor looks for a gap on the right. It pans when the next object would be off screen. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
+
+![Standalone ideas and a connected flow created with the same keyboard shortcut](quick-repeat.png)
+
 ### Connect to a new shape
 
 Try this on a blank board built from main.

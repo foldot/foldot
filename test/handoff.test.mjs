@@ -3411,7 +3411,9 @@ async function oneStep(p) {
   await click(p, 'New board');
   await p.waitForURL(/#local=/);
   await p.waitForFunction(
-    () => document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled',
+    () =>
+      document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled' &&
+      !document.querySelector('[data-shape]'),
   );
   await p.mouse.click(220, 230);
   await p.keyboard.press('r');
@@ -3603,3 +3605,127 @@ test('Bézier quick create repeats notes from the keyboard and produces a playab
   await link(exported, /Reach the bridge/);
   await link(exported, /Restart$/);
 });
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' Bézier quick repeat keeps sticky notes separate and connects new shapes while typing',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const field = editContent(p);
+      const notes = p.locator('.pr-stage .pr-note'),
+        wires = p.locator('[data-wire]');
+      await startFromNotes(p);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('v');
+      const first = notes.filter({ hasText: 'Explore trails' });
+      await first.dblclick();
+      await field.fill('Explore trails today');
+      await field.press('Control+Enter');
+      await notes.nth(3).waitFor();
+      assert.equal(await field.inputValue(), '');
+      assert.ok(await field.evaluate((e) => document.activeElement === e));
+      await field.fill('Look up weather');
+      await field.press('Meta+Enter');
+      await notes.nth(4).waitFor();
+      await field.fill('Pack water');
+      await field.press('Enter');
+      assert.equal(await wires.count(), 0);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      for (const name of ['Explore trails today', 'Look up weather', 'Pack water'])
+        await notes.filter({ hasText: name }).waitFor();
+      const bounds = await notes.evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().toJSON()));
+      assert.ok(bounds[3].left > bounds[0].right && bounds[4].left > bounds[3].right);
+      assert.ok(Math.abs(bounds[3].width - bounds[0].width) < 1);
+      await notes.last().click();
+      await p.keyboard.press('Control+Enter');
+      await field.press('Enter');
+      const latest = await notes.last().boundingBox();
+      assert.ok(latest.x + latest.width <= 1360);
+      await p.keyboard.press('Shift+1');
+      assert.equal(await notes.count(), 6);
+      await click(p, 'Undo');
+      assert.equal(await notes.count(), 5);
+      await oneStep(p);
+      const rect = p.locator('[data-kind=rect]');
+      await p.keyboard.press('Control+Enter');
+      await field.fill('Check details');
+      await field.press('Control+Enter');
+      await field.fill('Send for approval');
+      await field.press('Enter');
+      assert.equal(await rect.count(), 3);
+      assert.equal(await wires.count(), 2);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'repeat-steps', 'Editable'));
+      await text(copy, 'Send for approval').waitFor();
+      await text(copy, 'Check details').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+    },
+  );
+test('Bézier quick repeat protects composition, avoids locked sources and leaves typed content on undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  const rect = p.locator('[data-kind=rect]'),
+    wires = p.locator('[data-wire]'),
+    field = editContent(p);
+  await p.keyboard.press('Enter');
+  await field.fill('初次评审');
+  await field.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+      }),
+    ),
+  );
+  assert.equal(await rect.count(), 1);
+  assert.equal(await field.inputValue(), '初次评审');
+  await field.press('Control+Enter');
+  await field.press('Enter');
+  assert.equal(await wires.count(), 1);
+  await click(p, 'Undo');
+  await text(p, '初次评审').waitFor();
+  assert.equal(await wires.count(), 0);
+  assert.equal(await rect.count(), 1);
+  await rect.click();
+  await click(p, 'Lock');
+  await p.keyboard.press('Control+Enter');
+  assert.equal(await rect.count(), 1);
+  assert.equal(await wires.count(), 0);
+});
+test(
+  'Bézier quick repeat sends the committed label and a new connection to a peer',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await oneStep(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await a.keyboard.press('v');
+    await a.locator('[data-kind=rect]').dblclick();
+    await editContent(a).fill('Ask for a review');
+    await editContent(a).press('Control+Enter');
+    await editContent(a).press('Enter');
+    await b.locator('[data-wire]').waitFor({ state: 'attached' });
+    await text(b, 'Ask for a review').waitFor();
+    assert.equal(await b.locator('[data-kind=rect]').count(), 2);
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-kind=rect]').count(), 1);
+    await text(b, 'Ask for a review').waitFor();
+  },
+);
