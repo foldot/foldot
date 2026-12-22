@@ -1,0 +1,583 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Dispatch",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:floor",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Distribution   /   Automatic routing",
+        "z": 0,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 670,
+        "width": 1120
+      }
+    },
+    {
+      "id": "shape:heading",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#152936",
+        "letterSpacing": -0.06,
+        "size": 46,
+        "text": "Dispatch",
+        "z": 1,
+        "align": "left",
+        "x": 46,
+        "y": 21,
+        "angle": 0,
+        "height": 68,
+        "width": 530
+      }
+    },
+    {
+      "id": "shape:tag",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "03   /   LOGISTICS",
+        "z": 2,
+        "font": "monospace",
+        "align": "left",
+        "x": 880,
+        "y": 40,
+        "angle": 0,
+        "height": 25,
+        "width": 208
+      }
+    },
+    {
+      "id": "shape:top",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#152936",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 106,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:fast",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "01    EXPRESS",
+        "z": 4,
+        "font": "monospace",
+        "align": "left",
+        "x": 46,
+        "y": 123,
+        "angle": 0,
+        "height": 25,
+        "width": 246
+      }
+    },
+    {
+      "id": "shape:regular",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "02    STANDARD",
+        "z": 5,
+        "font": "monospace",
+        "align": "left",
+        "x": 46,
+        "y": 364,
+        "angle": 0,
+        "height": 25,
+        "width": 246
+      }
+    },
+    {
+      "id": "shape:middle",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#152936",
+        "size": 17,
+        "text": "",
+        "z": 6,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 344,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:bottom",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#152936",
+        "size": 17,
+        "text": "",
+        "z": 7,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 604,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:legend",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "size": 16,
+        "text": "Move a gray card to change the route. Select a link to toggle Auto.",
+        "z": 8,
+        "align": "left",
+        "x": 46,
+        "y": 612,
+        "angle": 0,
+        "height": 40,
+        "width": 1014
+      }
+    },
+    {
+      "id": "shape:order",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dcd8ff",
+        "ink": "#152936",
+        "size": 17,
+        "text": "Order",
+        "z": 9,
+        "radius": 18,
+        "align": "center",
+        "x": 46,
+        "y": 196,
+        "angle": 0,
+        "height": 78,
+        "width": 146
+      }
+    },
+    {
+      "id": "shape:door",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dcd8ff",
+        "ink": "#152936",
+        "size": 17,
+        "text": "Delivered",
+        "z": 10,
+        "radius": 18,
+        "align": "center",
+        "x": 928,
+        "y": 196,
+        "angle": 0,
+        "height": 78,
+        "width": 146
+      }
+    },
+    {
+      "id": "shape:packing",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#bdeedb",
+        "ink": "#152936",
+        "size": 17,
+        "text": "Packing",
+        "z": 11,
+        "radius": 18,
+        "align": "center",
+        "x": 46,
+        "y": 445,
+        "angle": 0,
+        "height": 78,
+        "width": 146
+      }
+    },
+    {
+      "id": "shape:shipment",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#bdeedb",
+        "ink": "#152936",
+        "size": 17,
+        "text": "Shipped",
+        "z": 12,
+        "radius": 18,
+        "align": "center",
+        "x": 928,
+        "y": 445,
+        "angle": 0,
+        "height": 78,
+        "width": 146
+      }
+    },
+    {
+      "id": "shape:dock",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#445669",
+        "size": 17,
+        "text": "Dock A",
+        "z": 13,
+        "radius": 15,
+        "align": "center",
+        "x": 340,
+        "y": 199,
+        "angle": 0,
+        "height": 88,
+        "width": 142
+      }
+    },
+    {
+      "id": "shape:stock",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#445669",
+        "size": 17,
+        "text": "Warehouse",
+        "z": 14,
+        "radius": 15,
+        "align": "center",
+        "x": 633,
+        "y": 171,
+        "angle": 0,
+        "height": 99,
+        "width": 153
+      }
+    },
+    {
+      "id": "shape:quality",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#445669",
+        "size": 17,
+        "text": "Inspection",
+        "z": 15,
+        "radius": 15,
+        "align": "center",
+        "x": 342,
+        "y": 429,
+        "angle": -0.13,
+        "height": 110,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:sorting",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#445669",
+        "size": 17,
+        "text": "Sorting",
+        "z": 16,
+        "radius": 15,
+        "align": "center",
+        "x": 629,
+        "y": 438,
+        "angle": 0,
+        "height": 92,
+        "width": 158
+      }
+    },
+    {
+      "id": "shape:express",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#5553cc",
+        "text": "Same day",
+        "z": 17,
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:ground",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "elbow",
+        "stroke": "#087d74",
+        "z": 18,
+        "dash": "dashed",
+        "ink": "#252432",
+        "text": "2–3 days",
+        "size": 17,
+        "autoRoute": true,
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:floor",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:top",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:top",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:fast",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:fast",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:regular",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:regular",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:middle",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:middle",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:order",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:order",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:door",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:door",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:packing",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:packing",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:shipment",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shipment",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:dock",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:dock",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:stock",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:stock",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:quality",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:quality",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:sorting",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sorting",
+      "kind": "parent",
+      "target": "shape:floor"
+    },
+    {
+      "from": "shape:express",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express",
+      "kind": "from",
+      "target": "shape:order"
+    },
+    {
+      "from": "shape:express",
+      "kind": "to",
+      "target": "shape:door"
+    },
+    {
+      "from": "shape:ground",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ground",
+      "kind": "from",
+      "target": "shape:packing"
+    },
+    {
+      "from": "shape:ground",
+      "kind": "to",
+      "target": "shape:shipment"
+    }
+  ]
+}

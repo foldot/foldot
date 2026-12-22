@@ -142,6 +142,21 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Automatic connector routing
+
+Open **Templates → Diagram → Dispatch** on main. Move the Warehouse card down, then undo. The purple curve changes sides as the available space changes. The green elbow avoids the rotated Inspection card. Straight links keep their straight segments.
+
+For a new link, choose a curve or elbow in **Shapes and lines**, then click the source and destination. The editor enables **Auto** on new connections. For an older connector, select it and press **Shift Q** or click **Auto**. You can also search Quick actions for Auto route.
+
+- Turning Auto on keeps the earlier bend and waypoint list. Turning it off restores them. Editing a bend or inserting a waypoint while Auto is on starts a new manual route. Undo restores the previous settings.
+- Dragging a label keeps Auto enabled. Reversing the wire mirrors its label position. Moving an obstacle changes the displayed route without adding points or extra history entries to the document.
+- The router checks visible object bounds, including rotated cards. It ignores other wires, comments, freehand paths, lines, arrows and very thin rules. A shared frame limits the search to that frame. Labels and other connectors can overlap.
+- The search travels forward along the main axis. It looks up to 320 board units beyond the endpoint span and considers at most 64 obstacles in a blocked corridor. If it cannot find a passage, the ordinary path remains visible. Select the connector for a warning. Move a card or add a waypoint to resolve it.
+
+Use matching main builds of Canvas, SDK and Server. Older versions can reject files containing the new property. Editable HTML contains its own compatible editor.
+
+![Automatic paths between orders, fulfillment and delivery](dispatch.png)
+
 ### Waypoints and labels
 
 Build main to use these controls. The alpha.80 release predates multi-point routes. With **Shapes and lines** open, the first row starts a curved, straight or elbow connector. Click the source and destination. Press L to start with a curve.
@@ -160,7 +175,7 @@ Build main to use these controls. The alpha.80 release predates multi-point rout
 | Move a label toward the source or destination by 5% | Shift + comma or Shift + period |
 | Reset the route | Shift 0 |
 
-The limit is 32 waypoints and one text label per wire. The editor does not route around obstacles automatically. When working together, simultaneous changes to the same point list resolve as a single property. A later drop based on a route that already changed during the drag is discarded. Coordinate changes to the same wire when working offline.
+The limit is 32 waypoints and one text label per wire. Manual routing follows your chosen points. When working together, simultaneous changes to the same point list resolve as a single property. A later drop based on a route that already changed during the drag is discarded. Coordinate changes to the same wire when working offline.
 
 ### Diagram connectors
 

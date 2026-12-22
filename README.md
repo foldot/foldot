@@ -38,6 +38,16 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
+### Automatic connector routing
+
+On main, open **Templates → Diagram → [Dispatch](examples/dispatch.foldot)**. Move the Warehouse card down and watch the express route shift above the other card. Select a link and press **Shift Q** or click **Auto** to compare paths.
+
+![Dispatch diagram showing the Auto switch, a smooth curve and a dashed elbow avoiding four cards](docs/dispatch.png)
+
+New curves and elbows from the editor default to automatic routing. Older files keep their original paths. Manual bends and waypoints take control when edited. [How routing works](docs/guide.md#automatic-connector-routing) · [SDK example](https://github.com/foldot/foldot-sdk#automatic-connector-routing)
+
+Use matching main builds of all three components for automatic paths. For offline handoff, export editable HTML from main. The alpha.80 release predates this feature.
+
 ### Route around an object on main
 
 Open **Templates → Diagram → [Release routes](examples/route-map.foldot)**. Drag a blue point on the purple path. Drag a hollow point to insert another one. Slide the Web edition label along the curve. Use **Shift 0** to reset the path. [Waypoint controls](docs/guide.md#waypoints-and-labels) · [SDK example](https://github.com/foldot/foldot-sdk#waypoints-and-labels)
@@ -96,7 +106,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search seventeen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search eighteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.

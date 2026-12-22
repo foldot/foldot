@@ -2685,6 +2685,7 @@ test('Bézier creation tools set the first route and keyboard waypoints are reve
     assert.equal(await wires.count(), 3);
     const id = await wires.last().getAttribute('data-wire');
     assert.match(await wireD(p, id), pattern);
+    assert.equal(await action(p, 'Auto route').getAttribute('aria-pressed'), String(route !== 'straight'));
     await click(p, 'Add waypoint');
     await routePoint(p, 0).waitFor();
     await p.keyboard.press('Shift+ArrowRight');
@@ -2731,4 +2732,258 @@ test('Bézier controls on a phone keep route editing, labels and reset inside th
     if (width === 390) await shot(p, 'waypoints-touch');
     await p.keyboard.press('Escape');
   }
+});
+
+async function openDispatch(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/dispatch.foldot');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire="express"]').waitFor({ state: 'attached' });
+}
+const automaticWire = (p, id = 'express') => p.locator('[data-wire="' + id + '"]');
+const autoStatus = (p, id) => automaticWire(p, id).getAttribute('data-route');
+async function checkClear(p, id, obstacles) {
+  const result = await automaticWire(p, id).evaluate((line, ids) => {
+    const boxes = ids.map((id) =>
+      document.querySelector('[data-shape="' + id + '"]').getBoundingClientRect(),
+    );
+    const hits = [];
+    for (let j = 0; j <= 250; j++) {
+      const v = line.getPointAtLength((line.getTotalLength() * j) / 250).matrixTransform(line.getScreenCTM());
+      if (boxes.some((b) => v.x > b.left && v.x < b.right && v.y > b.top && v.y < b.bottom)) hits.push(j);
+    }
+    return hits;
+  }, obstacles);
+  assert.deepEqual(result, []);
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' Bézier auto routing respects obstacles, follows movement, and survives both kinds of offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openDispatch(p);
+      const d = () => wireD(p, 'express');
+      const label = p.locator('[data-wire-label=express]');
+      const before = await d();
+      assert.equal(await autoStatus(p), 'detour');
+      assert.equal(await autoStatus(p, 'ground'), 'detour');
+      await checkClear(p, 'express', ['stock', 'dock']);
+      await checkClear(p, 'ground', ['quality', 'sorting']);
+      assert.ok(before.includes(' C '));
+      const lower = await wireD(p, 'ground');
+      assert.doesNotMatch(lower, / C /);
+      await p.mouse.click(...(await middleOf(label)));
+      await click(p, 'Auto route');
+      const direct = await d();
+      assert.notEqual(before, direct);
+      assert.equal(await autoStatus(p), null);
+      await p.keyboard.press('Shift+q');
+      assert.equal(await d(), before);
+      await p.keyboard.press('Escape');
+      await routeGesture(p, p.locator('[data-shape=stock]'), 15, 87);
+      assert.notEqual(await d(), before);
+      await checkClear(p, 'express', ['stock', 'dock']);
+      await click(p, 'Undo');
+      await p.keyboard.press('Escape');
+      assert.equal(await d(), before);
+      await routeGesture(p, label, 83, 0);
+      const moved = await label.getAttribute('x');
+      assert.ok(Number(moved) > 595);
+      assert.equal(await d(), before);
+      await click(p, 'Reverse connector');
+      assert.ok(Math.abs(Number(await label.getAttribute('x')) - Number(moved)) < 0.01);
+      await click(p, 'Reverse connector');
+      assert.equal(await d(), before);
+      await click(p, 'straight');
+      assert.equal(await autoStatus(p), null);
+      assert.match(await d(), / L /);
+      await click(p, 'curve');
+      assert.equal(await d(), before);
+      await p.keyboard.press('Escape');
+      const file = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Save .foldot');
+      const raw = JSON.parse(readFileSync(await (await file).path(), 'utf8'));
+      const saved = raw.entities.find((v) => v.id === 'shape:express').properties;
+      assert.equal(saved.autoRoute, true);
+      assert.equal(saved.waypoints, undefined);
+      assert.ok(saved.labelPercent > 50);
+      await p.keyboard.press('Escape');
+      const svg = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Export SVG');
+      const xml = readFileSync(await (await svg).path(), 'utf8');
+      for (const path of [before, lower]) assert.ok(xml.includes('d="' + path + '"'));
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'dispatch', 'Editable'));
+      assert.equal(await wireD(copy, 'express'), before);
+      const copyLabel = copy.locator('[data-wire-label=express]');
+      await copy.mouse.click(...(await middleOf(copyLabel)));
+      await click(copy, 'Add waypoint');
+      assert.equal(await autoStatus(copy), null);
+      assert.equal(await copy.locator('[data-waypoint]').count(), 1);
+      await click(copy, 'Undo');
+      assert.equal(await wireD(copy, 'express'), before);
+      await copy.keyboard.press('Escape');
+      const view = await page(await save(copy, 'show', 'Presentation'), true);
+      await view.locator('.pr-play').getByText('Same day', { exact: true }).waitFor();
+      const paths = await view
+        .locator('path[marker-end]')
+        .evaluateAll((lines) => lines.map((e) => e.getAttribute('d')));
+      assert.deepEqual(paths, [before, lower]);
+      assert.equal(
+        await view.locator('.pr-play').getByText('Same day', { exact: true }).getAttribute('x'),
+        moved,
+      );
+    },
+  );
+
+test('Bézier auto routing is opt-in for old files, reversible with manual waypoints and accessible on phones', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openRoutes(p);
+  const route = () => wireD(p, 'online');
+  const original = await route();
+  await p.touchscreen.tap(...(await middleOf(routeLabel(p))));
+  const button = action(p, 'Auto route');
+  assert.equal(await button.getAttribute('aria-pressed'), 'false');
+  await button.tap();
+  assert.equal(await autoStatus(p, 'online'), 'detour');
+  assert.equal(await p.locator('[data-waypoint]').count(), 0);
+  await checkClear(p, 'online', ['rights', 'hold']);
+  const bar = p.getByRole('toolbar', { name: 'Connector', exact: true });
+  assert.ok(
+    await bar.evaluate(
+      (e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth,
+    ),
+  );
+  await button.tap();
+  assert.equal(await route(), original);
+  assert.equal(await p.locator('[data-waypoint]').count(), 4);
+});
+test('Bézier auto route reports a blocked frame, honors manual edits and keeps hidden walls out', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const graph = JSON.parse(readFileSync('examples/dispatch.foldot', 'utf8'));
+  const wall = graph.entities.find((s) => s.id === 'shape:stock').properties;
+  wall.y = 0;
+  wall.height = 670;
+  const open = async () => {
+    const old = p.url();
+    await p
+      .locator('input[accept*=".foldot,"]')
+      .setInputFiles({
+        name: 'wall.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(graph)),
+      });
+    await p.waitForURL((url) => url.href !== old && url.hash.startsWith('#local='));
+    await p.locator('[data-wire=express]').waitFor({ state: 'attached' });
+  };
+  await open();
+  assert.equal(await autoStatus(p), 'blocked');
+  await p.mouse.click(...(await middleOf(p.locator('[data-wire-label=express]'))));
+  await p.getByText('No clear route.', { exact: false }).waitFor();
+  await typeBend(p, -71);
+  assert.equal(await autoStatus(p), null);
+  await click(p, 'Undo');
+  assert.equal(await autoStatus(p), 'blocked');
+  wall.hidden = true;
+  await open();
+  assert.equal(await autoStatus(p), 'detour');
+  await checkClear(p, 'express', ['dock']);
+});
+test(
+  'Bézier obstacle drags update the other editor and the live reviewer without saving computed points',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      p = await page();
+    await openDispatch(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    const edit = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      view = await page();
+    for (const client of [a, b]) {
+      await client.goto(edit);
+      await client.getByText('Live', { exact: true }).waitFor();
+    }
+    await view.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    await view.getByText('Live', { exact: true }).waitFor();
+    await click(view, 'Present');
+    const original = await wireD(a, 'express');
+    const shown = async (d) =>
+      view.waitForFunction(
+        (path) =>
+          [...document.querySelectorAll('.pr-screen path[marker-end]')].some(
+            (el) => el.getAttribute('d') === path,
+          ),
+        d,
+      );
+    const sync = async (d) =>
+      b.waitForFunction(
+        (path) => document.querySelector('[data-wire=express]')?.getAttribute('d') === path,
+        d,
+      );
+    await shown(original);
+    await a.keyboard.press('v');
+    await routeGesture(a, a.locator('[data-shape=stock]'), 30, 88, false);
+    const draft = await wireD(a, 'express');
+    assert.notEqual(draft, original);
+    assert.equal(await wireD(b, 'express'), original);
+    await a.mouse.up();
+    const changed = await wireD(a, 'express');
+    await sync(changed);
+    await shown(changed);
+    await click(a, 'Undo');
+    await sync(original);
+    await shown(original);
+    await click(p, 'Revoke view link');
+  },
+);
+
+test('Bézier auto routing tracks pinned obstacles in a scrolling prototype and restores the original path', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const graph = JSON.parse(readFileSync('examples/dispatch.foldot', 'utf8'));
+  graph.entities.find((e) => e.id === 'shape:floor').properties.viewportHeight = 385;
+  for (const id of ['dock', 'stock'])
+    graph.entities.find((e) => e.id === 'shape:' + id).properties.fixedOnScroll = true;
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'route-scroll.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await p.waitForURL(/#local=/);
+  const initial = await wireD(p, 'express');
+  await click(p, 'Present');
+  const link = p.locator('.pr-screen [data-slide-wires] path[marker-end]').first();
+  assert.equal(await link.getAttribute('d'), initial);
+  const scroller = p.locator('.pr-scroll-screen');
+  await scroller.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await p.waitForFunction(
+    (path) =>
+      document.querySelector('.pr-screen [data-slide-wires] path[marker-end]')?.getAttribute('d') !== path,
+    initial,
+  );
+  const changed = await link.getAttribute('d');
+  assert.equal(changed.match(/ C /g).length, 1);
+  await scroller.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await p.waitForFunction(
+    (path) =>
+      document.querySelector('.pr-screen [data-slide-wires] path[marker-end]')?.getAttribute('d') === path,
+    initial,
+  );
+  await click(p, 'Exit presentation');
+  assert.equal(await wireD(p, 'express'), initial);
 });

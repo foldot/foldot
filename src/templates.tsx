@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  dispatch,
   routeMap,
   printDesk,
   sideA,
@@ -148,6 +149,7 @@ const templates = [
     description: 'Plan the next release',
     build: () => columns(false),
   },
+  { category: 'Diagram', label: 'Dispatch', description: 'Route around moving objects', build: dispatch },
   {
     category: 'Diagram',
     label: 'Release routes',

@@ -74,6 +74,9 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.getByLabel('Connector bend', { exact: true }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await audit('Diagram bend controls');
+  await click('Auto route');
+  await audit('Automatic obstacle routing');
+  await click('Auto route');
   await click('Add waypoint');
   await audit('Move or remove a waypoint');
   await click('Remove waypoint');
