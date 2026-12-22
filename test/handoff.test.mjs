@@ -2872,13 +2872,11 @@ test('Bézier auto route reports a blocked frame, honors manual edits and keeps 
   wall.height = 670;
   const open = async () => {
     const old = p.url();
-    await p
-      .locator('input[accept*=".foldot,"]')
-      .setInputFiles({
-        name: 'wall.foldot',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(graph)),
-      });
+    await p.locator('input[accept*=".foldot,"]').setInputFiles({
+      name: 'wall.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
     await p.waitForURL((url) => url.href !== old && url.hash.startsWith('#local='));
     await p.locator('[data-wire=express]').waitFor({ state: 'attached' });
   };
@@ -2953,13 +2951,11 @@ test('Bézier auto routing tracks pinned obstacles in a scrolling prototype and 
   graph.entities.find((e) => e.id === 'shape:floor').properties.viewportHeight = 385;
   for (const id of ['dock', 'stock'])
     graph.entities.find((e) => e.id === 'shape:' + id).properties.fixedOnScroll = true;
-  await p
-    .locator('input[accept*=".foldot,"]')
-    .setInputFiles({
-      name: 'route-scroll.foldot',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(graph)),
-    });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'route-scroll.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
   await p.waitForURL(/#local=/);
   const initial = await wireD(p, 'express');
   await click(p, 'Present');
@@ -2987,3 +2983,210 @@ test('Bézier auto routing tracks pinned obstacles in a scrolling prototype and 
   await click(p, 'Exit presentation');
   assert.equal(await wireD(p, 'express'), initial);
 });
+
+async function openLoop(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/review-loop.foldot');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire=start]').waitFor({ state: 'attached' });
+}
+const card = (p, id) => p.locator('[data-shape="' + id + '"]');
+const startHandle = (p, side) => p.locator('[data-port="' + side + '"]');
+async function dragTo(p, from, end, release = true) {
+  const start = await middleOf(from);
+  await p.mouse.move(...start);
+  await p.mouse.down();
+  await p.mouse.move(...end, { steps: 10 });
+  if (release) await p.mouse.up();
+}
+const edgeOf = (p, id, side) =>
+  card(p, id).evaluate((el, side) => {
+    const r = el.getBoundingClientRect();
+    const matrix = new DOMMatrix(getComputedStyle(el).transform);
+    const scale = r.width / (el.offsetWidth * Math.abs(matrix.a) + el.offsetHeight * Math.abs(matrix.c));
+    const x = ((side === 'right' ? 1 : side === 'left' ? -1 : 0) * el.offsetWidth) / 2;
+    const y = ((side === 'bottom' ? 1 : side === 'top' ? -1 : 0) * el.offsetHeight) / 2;
+    return [
+      r.left + r.width / 2 + (x * matrix.a + y * matrix.c) * scale,
+      r.top + r.height / 2 + (x * matrix.b + y * matrix.d) * scale,
+    ];
+  }, side);
+const getPorts = async (p) => {
+  await click(p, 'Line style');
+  const pair = await Promise.all(
+    ['Start side', 'End side'].map((name) => p.getByLabel(name, { exact: true }).inputValue()),
+  );
+  await p.keyboard.press('Escape');
+  return pair;
+};
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' Bézier side handles preview, snap to a rotated card and retarget either side of the same object',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openLoop(p);
+      const wires = p.locator('[data-wire]');
+      await p.keyboard.press('v');
+      await card(p, 'brief').click();
+      assert.equal(await p.locator('[data-port]').count(), 4);
+      const target = await edgeOf(p, 'rework', 'left');
+      await dragTo(p, startHandle(p, 'bottom'), target, false);
+      const preview = p.locator('[data-connection-preview]');
+      await preview.waitFor({ state: 'attached' });
+      const planned = await preview.getAttribute('d');
+      assert.equal(await wires.count(), 5);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.equal(await wires.count(), 5);
+      await card(p, 'brief').click();
+      await dragTo(p, startHandle(p, 'bottom'), target);
+      await wires.nth(5).waitFor({ state: 'attached' });
+      const edge = wires.last(),
+        id = await edge.getAttribute('data-wire');
+      assert.equal(await edge.getAttribute('d'), planned);
+      assert.deepEqual(await getPorts(p), ['bottom', 'left']);
+      const anchors = (side) => p.locator('[data-anchor=' + side + ']');
+      const old = await wireD(p, id);
+      await dragTo(p, anchors('end'), await edgeOf(p, 'rework', 'bottom'));
+      const bent = await wireD(p, id);
+      assert.notEqual(bent, old);
+      assert.deepEqual(await getPorts(p), ['bottom', 'bottom']);
+      await dragTo(p, anchors('start'), await edgeOf(p, 'brief', 'left'));
+      assert.deepEqual(await getPorts(p), ['left', 'bottom']);
+      await click(p, 'Reverse connector');
+      assert.deepEqual(await getPorts(p), ['bottom', 'left']);
+      await p.keyboard.press('Shift+u');
+      assert.deepEqual(await getPorts(p), ['', '']);
+      await click(p, 'Undo');
+      await p.keyboard.press('Escape');
+      const restored = await wireD(p, id);
+      await p.getByText('Saved', { exact: true }).waitFor();
+      await p.reload();
+      assert.equal(await wireD(p, id), restored);
+      const download = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Save .foldot');
+      const graph = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+      const saved = graph.entities.find((s) => s.id === 'shape:' + id).properties;
+      assert.deepEqual([saved.fromPort, saved.toPort], ['bottom', 'left']);
+      await p.keyboard.press('Escape');
+      const editor = await page(await save(p, 'loop', 'Editable'));
+      assert.equal(await wireD(editor, id), restored);
+      const svg = editor.waitForEvent('download');
+      await click(editor, 'Export');
+      await click(editor, 'Export SVG');
+      assert.ok(readFileSync(await (await svg).path(), 'utf8').includes('d="' + restored + '"'));
+      await editor.keyboard.press('Escape');
+      const show = await page(await save(editor, 'loop-player', 'Presentation'), true);
+      await show.locator('.pr-play').getByText('Retry').waitFor();
+      const paths = await show
+        .locator('[data-slide-wires] path[marker-end]')
+        .evaluateAll((nodes) => nodes.map((e) => e.getAttribute('d')));
+      assert.ok(paths.includes(restored));
+      assert.equal(await show.locator('[data-port]').count(), 0);
+    },
+  );
+test('Bézier side selection from the toolbar remains editable with keyboard, automatic placement and undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Preview Review loop');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  const initial = await wireD(p, 'start');
+  await p.locator('[data-wire-label=start]').click();
+  await click(p, 'Line style');
+  const start = p.getByLabel('Start side', { exact: true }),
+    end = p.getByLabel('End side', { exact: true });
+  await start.selectOption('bottom');
+  await end.selectOption('bottom');
+  assert.notEqual(await wireD(p, 'start'), initial);
+  await end.selectOption('');
+  await p.keyboard.press('Escape');
+  assert.deepEqual(await getPorts(p), ['bottom', '']);
+  await click(p, 'Undo');
+  await click(p, 'Undo');
+  await click(p, 'Undo');
+  assert.equal(await wireD(p, 'start'), initial);
+  await p.locator('[data-wire-label=start]').click();
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('end side top');
+  await search.press('Enter');
+  assert.deepEqual(await getPorts(p), ['right', 'top']);
+  await click(p, 'Undo');
+  assert.equal(await wireD(p, 'start'), initial);
+});
+test('Bézier connection handles support tap then tap, empty-space cancellation and locked targets', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openLoop(p);
+  await p.keyboard.press('v');
+  await card(p, 'brief').tap();
+  await startHandle(p, 'bottom').tap();
+  await p.touchscreen.tap(...(await edgeOf(p, 'rework', 'bottom')));
+  await p.locator('[data-wire]').nth(5).waitFor({ state: 'attached' });
+  assert.deepEqual(await getPorts(p), ['bottom', 'bottom']);
+  await p.keyboard.press('Escape');
+  await card(p, 'layout').tap();
+  await click(p, 'Lock');
+  await p.keyboard.press('Escape');
+  await card(p, 'brief').tap();
+  await startHandle(p, 'bottom').tap();
+  await card(p, 'layout').tap();
+  assert.equal(await p.locator('[data-wire]').count(), 6);
+  await p.keyboard.press('Escape');
+  await card(p, 'brief').tap();
+  await startHandle(p, 'bottom').tap();
+  await p.touchscreen.tap(200, 640);
+  assert.equal(await p.locator('[data-wire]').count(), 6);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-connection-preview]').count(), 0);
+});
+test(
+  'Bézier pinned links sync and stale endpoint drags preserve a peer edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openLoop(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await a.keyboard.press('v');
+    await card(a, 'brief').click();
+    await dragTo(a, startHandle(a, 'bottom'), await edgeOf(a, 'rework', 'left'), false);
+    assert.equal(await b.locator('[data-wire]').count(), 5);
+    await a.mouse.up();
+    await b.locator('[data-wire]').nth(5).waitFor({ state: 'attached' });
+    const id = await a.locator('[data-wire]').last().getAttribute('data-wire');
+    assert.equal(await wireD(b, id), await wireD(a, id));
+    await a.keyboard.press('Escape');
+    for (const p of [a, b]) await p.mouse.click(...(await middleOf(p.locator('[data-wire-label=retry]'))));
+    await dragTo(a, a.locator('[data-anchor=end]'), await edgeOf(a, 'layout', 'left'), false);
+    await click(b, 'Line style');
+    await b.getByLabel('End side', { exact: true }).selectOption('right');
+    const remote = await wireD(b, 'retry');
+    await b.keyboard.press('Escape');
+    const field = b.getByLabel('Connector label');
+    await field.fill('Return');
+    await field.press('Enter');
+    await a.locator('.pr-wires').getByText('Return', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.equal(await wireD(a, 'retry'), remote);
+    assert.deepEqual(await getPorts(a), ['top', 'right']);
+    await click(a, 'Undo');
+    await b.locator('[data-wire="' + id + '"]').waitFor({ state: 'detached' });
+    assert.equal(await wireD(b, 'retry'), remote);
+    await click(owner, 'Revoke view link');
+  },
+);

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  reviewLoop,
   dispatch,
   routeMap,
   printDesk,
@@ -148,6 +149,12 @@ const templates = [
     label: 'Project board',
     description: 'Plan the next release',
     build: () => columns(false),
+  },
+  {
+    category: 'Diagram',
+    label: 'Review loop',
+    description: 'Drag from a shape and pin both ends',
+    build: reviewLoop,
   },
   { category: 'Diagram', label: 'Dispatch', description: 'Route around moving objects', build: dispatch },
   {

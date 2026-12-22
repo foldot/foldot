@@ -12,6 +12,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 - 在[印刷审稿模板](../examples/print-desk.foldot)里拖动贝塞尔连线，分开往返路径。在线协作与离线交接保留手动调整的曲线。
 - 为连线选择线型、粗细、颜色和箭头。用右下角 Help 搜索快捷键，按 F2 查看可见按钮的按键提示。
 
+- [从图形边缘拖出连线](../examples/review-loop.foldot)，单独固定或释放两端，移动和旋转图形时保留边的选择。
+
 - [曲线和折线自动避障](../examples/dispatch.foldot)会跟随卡片移动。遇到堵塞可以改用手动途经点。
 
 - [多点连线与沿线标签](../examples/route-map.foldot)支持拖动、按键微调、反向和撤销。路径在编辑、SVG 和离线演示中保持一致。

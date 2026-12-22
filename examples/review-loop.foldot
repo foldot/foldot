@@ -1,0 +1,581 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Review loop",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:work",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Studio    /    Feedback",
+        "z": 0,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 670,
+        "width": 1120
+      }
+    },
+    {
+      "id": "shape:heading",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#152936",
+        "letterSpacing": -0.06,
+        "size": 46,
+        "text": "Review loop",
+        "z": 1,
+        "align": "left",
+        "x": 46,
+        "y": 21,
+        "angle": 0,
+        "height": 68,
+        "width": 530
+      }
+    },
+    {
+      "id": "shape:tag",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "04   /   PRODUCTION",
+        "z": 2,
+        "font": "monospace",
+        "align": "left",
+        "x": 871,
+        "y": 40,
+        "angle": 0,
+        "height": 25,
+        "width": 208
+      }
+    },
+    {
+      "id": "shape:top",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#152936",
+        "size": 18,
+        "text": "",
+        "z": 3,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 106,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:fast",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "01    EDITORIAL",
+        "z": 4,
+        "font": "monospace",
+        "align": "left",
+        "x": 46,
+        "y": 123,
+        "angle": 0,
+        "height": 25,
+        "width": 246
+      }
+    },
+    {
+      "id": "shape:regular",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "02    ART DESK",
+        "z": 5,
+        "font": "monospace",
+        "align": "left",
+        "x": 46,
+        "y": 375,
+        "angle": 0,
+        "height": 25,
+        "width": 246
+      }
+    },
+    {
+      "id": "shape:bottom",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#152936",
+        "size": 18,
+        "text": "",
+        "z": 6,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 598,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:legend",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#f1f3f6",
+        "ink": "#667788",
+        "size": 16,
+        "text": "Select a card. Drag from a blue dot to the edge of another card.",
+        "z": 7,
+        "align": "left",
+        "x": 46,
+        "y": 612,
+        "angle": 0,
+        "height": 40,
+        "width": 1014
+      }
+    },
+    {
+      "id": "shape:brief",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#e5e9f9",
+        "ink": "#152936",
+        "size": 18,
+        "text": "Brief",
+        "z": 8,
+        "radius": 18,
+        "align": "center",
+        "x": 64,
+        "y": 216,
+        "angle": 0,
+        "height": 86,
+        "width": 169
+      }
+    },
+    {
+      "id": "shape:layout",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbd6ff",
+        "ink": "#152936",
+        "size": 18,
+        "text": "Layout",
+        "z": 9,
+        "radius": 18,
+        "align": "center",
+        "x": 385,
+        "y": 216,
+        "angle": 0,
+        "height": 86,
+        "width": 169
+      }
+    },
+    {
+      "id": "shape:approval",
+      "type": "diamond",
+      "properties": {
+        "bold": true,
+        "fill": "#ffde91",
+        "ink": "#152936",
+        "size": 18,
+        "text": "Ready?",
+        "z": 10,
+        "align": "center",
+        "x": 699,
+        "y": 182,
+        "angle": 0,
+        "height": 154,
+        "width": 196
+      }
+    },
+    {
+      "id": "shape:publish",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#bdeedb",
+        "ink": "#152936",
+        "size": 18,
+        "text": "Publish",
+        "z": 11,
+        "radius": 42,
+        "align": "center",
+        "x": 929,
+        "y": 449,
+        "angle": 0,
+        "height": 84,
+        "width": 147
+      }
+    },
+    {
+      "id": "shape:rework",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbd6ff",
+        "ink": "#152936",
+        "size": 18,
+        "text": "Revise",
+        "z": 12,
+        "radius": 18,
+        "align": "center",
+        "x": 381,
+        "y": 440,
+        "angle": -0.13,
+        "height": 93,
+        "width": 177
+      }
+    },
+    {
+      "id": "shape:start",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#5553cc",
+        "fromPort": "right",
+        "z": 13,
+        "ink": "#252432",
+        "text": "Draft",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:check",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#5553cc",
+        "fromPort": "right",
+        "z": 14,
+        "ink": "#252432",
+        "text": "Review",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:yes",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#087d74",
+        "fromPort": "right",
+        "z": 15,
+        "ink": "#252432",
+        "text": "Yes",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "top",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:no",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#5553cc",
+        "fromPort": "bottom",
+        "z": 16,
+        "ink": "#252432",
+        "text": "No",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "right",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:retry",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#5553cc",
+        "fromPort": "top",
+        "z": 17,
+        "dash": "dashed",
+        "ink": "#252432",
+        "text": "Retry",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "bottom",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:work",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:top",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:top",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:fast",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:fast",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:regular",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:regular",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:brief",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:brief",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:layout",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:layout",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:approval",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:approval",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:rework",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:rework",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:start",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:start",
+      "kind": "from",
+      "target": "shape:brief"
+    },
+    {
+      "from": "shape:start",
+      "kind": "to",
+      "target": "shape:layout"
+    },
+    {
+      "from": "shape:check",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:check",
+      "kind": "from",
+      "target": "shape:layout"
+    },
+    {
+      "from": "shape:check",
+      "kind": "to",
+      "target": "shape:approval"
+    },
+    {
+      "from": "shape:yes",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:yes",
+      "kind": "from",
+      "target": "shape:approval"
+    },
+    {
+      "from": "shape:yes",
+      "kind": "to",
+      "target": "shape:publish"
+    },
+    {
+      "from": "shape:no",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:no",
+      "kind": "from",
+      "target": "shape:approval"
+    },
+    {
+      "from": "shape:no",
+      "kind": "to",
+      "target": "shape:rework"
+    },
+    {
+      "from": "shape:retry",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:retry",
+      "kind": "from",
+      "target": "shape:rework"
+    },
+    {
+      "from": "shape:retry",
+      "kind": "to",
+      "target": "shape:layout"
+    }
+  ]
+}

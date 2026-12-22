@@ -142,6 +142,22 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Connect from a side
+
+Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a blue dot to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape or a drop on empty space cancels.
+
+Open **Templates → Diagram → Review loop** on main. Drag from the bottom of Brief to the left of the rotated Revise card. Select the new link, drag the arrowhead to the bottom of Revise and undo. To change the other end, drag the small white circle. Reversing the connector swaps the fixed sides, waypoints and label direction.
+
+![Start side and End side controls in the connector style menu](connection-sides.png)
+
+- **Line style → Start side / End side** lets you choose Top, Right, Bottom, Left or Auto independently. You can also search Quick actions for a command such as **End side · top**.
+- Press **Shift U** with a connector selected to return both ends to automatic placement. This preserves manual bends, waypoints, color and stroke.
+- A fixed side is local to the shape. Its location rotates with that shape. Curves use the local outward direction. Elbows follow the nearest horizontal or vertical axis. Straight lines directly join the chosen points, even when a card is in the way.
+- Endpoint placement and **Auto route** are separate. A fixed side can still use obstacle routing. Tight layouts may need a manual waypoint or a different side.
+- The blue start dots are hidden while editing, for locked objects and when a shape is very small on screen. Zoom in to reveal them. Prototype buttons and mind maps retain their own connection gestures. Press L to use the original two-click tool.
+
+Use main builds of all three components. Existing files without fixed sides retain their automatic attachments.
+
 ### Automatic connector routing
 
 Open **Templates → Diagram → Dispatch** on main. Move the Warehouse card down, then undo. The purple curve changes sides as the available space changes. The green elbow avoids the rotated Inspection card. Straight links keep their straight segments.

@@ -38,6 +38,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 从图形边缘拖出连线
+
+在 main 版打开 **Templates → Diagram → [Review loop](examples/review-loop.foldot)**。选中 Brief 卡片，拖动下方蓝点到 Revise 的左边缘。松手前会显示预览。手机上也可以先点蓝点，再点目标。
+
+![从 Brief 底部拖出连线，吸附到旋转后的 Revise 左侧](docs/review-loop.png)
+
+- 拖动线端，可改绑到同一图形的另一条边，或换一个对象。移到目标中央会改用自动落点。
+- 在 **Line style → Start side / End side** 中可以分别选上、右、下、左或 Auto。按 **Shift U** 让两端回到自动落点。反向时，两端的边也会对调。
+- 固定边跟随对象移动、缩放和旋转。此功能需要三端配套的 main 版本。alpha.80 尚未支持，可从 main 导出可编辑 HTML 交给未升级的用户。
+
 ### 连线自动避障
 
 在 main 版打开 **Templates → Diagram → [Dispatch](examples/dispatch.foldot)**。把 Warehouse 卡片往下拖，观察紫色快线自动从另一侧绕过 Dock A。选中连线，按 **Shift Q** 或点 **Auto** 查看切换前后的区别。
@@ -123,7 +133,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 18 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 19 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 
