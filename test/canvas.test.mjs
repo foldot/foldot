@@ -1579,3 +1579,106 @@ test(
     assert.equal(await camera(), original);
   },
 );
+test('hide interface keeps the camera and selection, allows keyboard editing and restores on Escape', async (t) => {
+  const p = await fresh(t);
+  await memo(p, 500, 430, 'Focus');
+  const picked = p.locator('.pr-note.pr-picked');
+  await picked.waitFor();
+  const initial = await geom(picked);
+  const camera = () => p.locator('.pr-stage .pr-world').evaluate((el) => el.style.transform);
+  const transform = await camera();
+  await p.keyboard.press('Control+Backslash');
+  const restore = btn(p, 'Show interface');
+  await restore.waitFor();
+  assert.equal(await p.locator('.pr-bar:visible').count(), 0);
+  assert.deepEqual(await geom(picked), initial);
+  assert.equal(await camera(), transform);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/focus.png' });
+  await p.keyboard.press('ArrowRight');
+  assert.equal((await geom(picked))[0], initial[0] + 1);
+  await p.keyboard.press('Escape');
+  await btn(p, 'Properties').waitFor();
+  assert.equal(await camera(), transform);
+  await btn(p, 'Undo').click();
+  assert.deepEqual(await geom(picked), initial);
+  await btn(p, 'Zoom and navigation').click();
+  await btn(p, 'Hide interface').click();
+  await restore.click();
+  await btn(p, 'Board menu').waitFor();
+  await p.reload();
+  await btn(p, 'Board menu').waitFor();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.keyboard.press('Control+k');
+  await p.getByLabel('Find tools and actions').fill('hide interface');
+  await p.keyboard.press('Enter');
+  await restore.click();
+  await btn(p, 'Board menu').waitFor();
+});
+test('layer picker finds covered group members, skips hidden items and respects locked layers', async (t) => {
+  const p = await fresh(t);
+  const rect = (id, x, z, options = {}) => ({
+    id,
+    kind: 'rect',
+    x,
+    y: 80,
+    width: 250,
+    height: 180,
+    z,
+    angle: 0,
+    fill: '#e5d5fa',
+    ink: '#162232',
+    text: id,
+    size: 18,
+    ...options,
+  });
+  const data = {
+    version: 1,
+    title: 'Layers',
+    shapes: [
+      rect('Base', 50, 1, { group: 'pair', name: 'Behind the cover' }),
+      rect('Sibling', 560, 2, { group: 'pair' }),
+      rect('Locked', 60, 3, { locked: true }),
+      rect('Hidden', 70, 4, { hidden: true }),
+      rect('Cover', 85, 5, { fill: '#abddd4' }),
+    ],
+  };
+  await p
+    .locator('input[accept*=".pinraft"]')
+    .setInputFiles({
+      name: 'layers.pinraft',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await p.locator('[data-shape="Cover"]').waitFor();
+  const cover = p.locator('[data-shape="Cover"]');
+  const pick = async () => {
+    await cover.click({ button: 'right' });
+    await btn(p, 'Select layer').click();
+    const list = p.getByRole('dialog', { name: 'Layers at point' });
+    await list.waitFor();
+    const options = list.getByRole('option');
+    assert.equal(await options.count(), 3);
+    assert.match(await options.first().innerText(), /Cover/);
+    return list;
+  };
+  const list = await pick();
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/choose-layer.png' });
+  await list.getByLabel('Find a layer').fill('Behind');
+  await p.keyboard.press('Enter');
+  const selected = () =>
+    p.locator('.pr-item.pr-picked').evaluateAll((els) => els.map((el) => el.dataset.shape));
+  assert.deepEqual(await selected(), ['Base']);
+  await p.keyboard.press('Shift+ArrowDown');
+  assert.equal(await p.locator('[data-shape="Base"]').evaluate((el) => el.style.top), '90px');
+  assert.equal(await p.locator('[data-shape="Sibling"]').evaluate((el) => el.style.top), '80px');
+  await p.keyboard.press('Escape');
+  await p.locator('[data-shape="Sibling"]').click();
+  assert.equal((await selected()).length, 2);
+  await p.locator('[data-shape="Sibling"]').click({ modifiers: ['Meta'] });
+  assert.deepEqual(await selected(), ['Sibling']);
+  await p.keyboard.press('Escape');
+  await pick();
+  await list.getByRole('option').filter({ hasText: 'Locked' }).click();
+  await p.keyboard.press('Delete');
+  await p.locator('[data-shape="Locked"]').waitFor();
+});

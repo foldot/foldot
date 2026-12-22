@@ -154,3 +154,7 @@ docker compose up -d --build --wait
 在自由布局画框中选中子对象，在 Properties → Constraints 设置固定边距、居中、双边拉伸或按比例缩放。父画框调整和子对象的对应变化可以一次撤销。
 
 在 Properties → Color styles 为颜色命名，点 Save color。其他页面的对象可选择这个颜色样式，修改时联动更新。Detach color 解除单个对象关联，Remove style from board 移除整张画板上的样式定义，保留当前显示颜色。
+
+### 图层选择与专注模式
+
+在重叠对象上右击，选择 Select layer，可搜索被遮挡的图层。按住 Ctrl（Mac 上为 ⌘）单击，可单独选中组内对象。按 Ctrl/⌘ 加反斜杠可隐藏工具栏，再按一次或点击右上角按钮恢复。专注模式不会改变画板内容和协作者的界面。

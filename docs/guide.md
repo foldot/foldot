@@ -248,3 +248,13 @@ Select a heading and open **Properties → Text styles**. Enter a name and choos
 **Detach text style** keeps the current appearance on the selected object. **Remove text style** asks for confirmation and detaches all its users. Undo restores the definition and its links. Fixed-size text boxes may need resizing for larger type.
 
 ![Two headings linked to one text style](text-styles.png)
+
+### Choose an overlapping layer
+
+Right-click a stack of objects and choose **Select layer**. The menu lists the visible objects under that point, front to back. Search by layer name or label, use the arrow keys and press Enter. Each row shows a color, object type, size and lock state. Picking one item leaves the rest of the group in place. For a visible member, hold Ctrl (⌘ on Mac) and click it directly. Shift adds or removes individual members. Locked objects remain protected.
+
+![Search the layers behind the pointer](choose-layer.png)
+
+### Hide the interface
+
+Choose **Zoom and navigation → Hide interface** or press Ctrl/⌘ + backslash. The current camera and selection stay in place. Canvas gestures, keyboard shortcuts and quick actions remain available. Use the upper-right **Show interface** button or repeat the shortcut. Escape also restores the controls from Hand or Select after dismissing open panels. Each editor has its own setting and reloading restores the standard interface.

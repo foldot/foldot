@@ -26,6 +26,10 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   };
   const click = (label) => action(p, label).click();
   await audit('Canvas');
+  await p.keyboard.press('Control+Backslash');
+  await action(p, 'Show interface').waitFor();
+  await audit('Focus mode');
+  await click('Show interface');
   await p.mouse.click(845, 121, { button: 'right' });
   await audit('Menu');
   await p.keyboard.press('Escape');

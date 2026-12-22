@@ -1,7 +1,7 @@
 {
   "name": "pinraft",
   "private": true,
-  "version": "0.1.0-alpha.74",
+  "version": "0.1.0-alpha.75",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@pinraft/react": "https://codeload.github.com/pinraft/pinraft-sdk/tar.gz/4cf5cebae5678e5bc468a59e5e36d0597391e873",
+    "@pinraft/react": "https://codeload.github.com/pinraft/pinraft-sdk/tar.gz/fa04f412e31c7d2a9e40a92c52701efdc7a325a6",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
