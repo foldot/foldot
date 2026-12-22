@@ -43,7 +43,7 @@ async function download(p, name, target) {
 test('edit, replay, persist, export, re-open offline twice', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'desktop.png') });
   await button(p, 'Present').click();
@@ -56,9 +56,9 @@ test('edit, replay, persist, export, re-open offline twice', async (t) => {
   await p.getByText('Saved', { exact: true }).waitFor();
   await p.reload();
   await content(p, '周末 </script> & Alps').waitFor();
-  await download(p, 'Save .pinraft', join(dir, 'trip.pinraft'));
-  const data = JSON.parse(readFileSync(join(dir, 'trip.pinraft')));
-  assert.equal(data.contract, 'pinraft.board/1');
+  await download(p, 'Save .foldot', join(dir, 'trip.foldot'));
+  const data = JSON.parse(readFileSync(join(dir, 'trip.foldot')));
+  assert.equal(data.contract, 'foldot.board/1');
   assert.equal(data.entities.filter((e) => e.id.startsWith('shape:')).length, 21);
   assert.equal(data.relations.filter((r) => r.kind === 'to').length, 3);
   await download(p, 'Export SVG', join(dir, 'trip.svg'));
@@ -148,7 +148,7 @@ test(
 test('mobile viewport, shared styles, flow links and round-trip JSON', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await p.locator('.pr-stage .pr-button').first().click();
   await button(p, 'Color').click();
@@ -165,8 +165,8 @@ test('mobile viewport, shared styles, flow links and round-trip JSON', async (t)
   await p.locator('.pr-play .pr-button').click();
   await p.locator('.pr-play').getByText('You’re all set!').waitFor();
   await button(p, 'Exit presentation').click();
-  await download(p, 'Save .pinraft', join(dir, 'trip.pinraft'));
-  await p.locator('input[accept*=".pinraft"]').setInputFiles(join(dir, 'trip.pinraft'));
+  await download(p, 'Save .foldot', join(dir, 'trip.foldot'));
+  await p.locator('input[accept*=".foldot"]').setInputFiles(join(dir, 'trip.foldot'));
   await p.waitForURL(/#local=/);
   await p.getByText('Saved', { exact: true }).waitFor();
   await content(p, 'Lake Solana').waitFor();
@@ -211,14 +211,14 @@ test('properties, instance overrides, hidden layer and normalized export', async
   assert.equal(await p.locator('.pr-button').count(), 2);
   const dir = mkdtempSync(join(tmpdir(), 'graph-'));
   t.after(() => rmSync(dir, { recursive: true }));
-  await download(p, 'Save .pinraft', join(dir, 'board.pinraft'));
-  const graph = JSON.parse(readFileSync(join(dir, 'board.pinraft')));
+  await download(p, 'Save .foldot', join(dir, 'board.foldot'));
+  const graph = JSON.parse(readFileSync(join(dir, 'board.foldot')));
   assert.equal(graph.relations.filter((r) => r.kind === 'instanceOf').length, 1);
 });
 test('crop a photo, cancel, undo, render and reopen offline', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await button(p, 'Board menu').click();
   await p.getByText('New board', { exact: true }).click();
@@ -414,14 +414,14 @@ test('opening a v3 device database preserves existing board and metadata', async
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
-    const db = await result(indexedDB.open('pinraft'));
+    const db = await result(indexedDB.open('foldot'));
     const stores = ['boards', 'titles', 'graphs'];
     const entries = await Promise.all(
       stores.map((s) => result(db.transaction(s).objectStore(s).get('welcome'))),
     );
     db.close();
-    await result(indexedDB.deleteDatabase('pinraft'));
-    const req = indexedDB.open('pinraft', 3);
+    await result(indexedDB.deleteDatabase('foldot'));
+    const req = indexedDB.open('foldot', 3);
     req.onupgradeneeded = () =>
       stores.forEach((s, i) => req.result.createObjectStore(s).put(entries[i], 'welcome'));
     const old = await result(req);
@@ -439,7 +439,7 @@ test('opening a v3 device database preserves existing board and metadata', async
 test('pin a question, sync a reply, resolve, reopen and export', { skip: !process.env.SYNC }, async (t) => {
   const page = await fixture(t),
     local = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await button(local, 'Share').click();
   const url = await local.getByLabel('Edit link').inputValue();
@@ -497,7 +497,7 @@ test('mobile comment placement preserves the viewport', async (t) => {
 test('selection export includes only the chosen frame and its visible children', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const frame = p.locator('.pr-frame').first();
   await frame.click({ position: { x: 6, y: 12 } });
@@ -522,7 +522,7 @@ test('PDF exports a page per frame, including from offline HTML', async (t) => {
   const { PDFDocument } = await import('pdf-lib');
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await download(p, 'Editable HTML', join(dir, 'trip.html'));
   const q = await page(pathToFileURL(join(dir, 'trip.html')).href, { offline: true });
@@ -539,7 +539,7 @@ test('frameless PDF, table grid and wrapping survive export', async (t) => {
   const { PDFDocument } = await import('pdf-lib');
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await button(p, 'Board menu').click();
   await p.getByText('New board', { exact: true }).click();
@@ -569,7 +569,7 @@ test(
   async (t) => {
     const page = await fixture(t),
       local = await page();
-    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
     t.after(() => rmSync(dir, { recursive: true }));
     await button(local, 'Share').click();
     const url = await local.getByLabel('Edit link').inputValue();
@@ -796,7 +796,7 @@ test('an older local tab merges the latest checkpoint even without broadcast sup
 test('failed local transaction offers a recoverable download and retry', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await p.evaluate(() => {
     const original = IDBObjectStore.prototype.put;
@@ -1027,7 +1027,7 @@ test('copy a nested linked object to another page as an independent object', asy
       clipboardData: new DataTransfer(),
     });
     el.dispatchEvent(event);
-    return event.clipboardData.getData('application/x-pinraft');
+    return event.clipboardData.getData('application/x-foldot');
   });
   assert.ok(clip);
   await button(p, 'Pages').click();
@@ -1038,7 +1038,7 @@ test('copy a nested linked object to another page as an independent object', asy
       cancelable: true,
       clipboardData: new DataTransfer(),
     });
-    event.clipboardData.setData('application/x-pinraft', clip);
+    event.clipboardData.setData('application/x-foldot', clip);
     el.dispatchEvent(event);
   }, clip);
   await p.locator('.pr-stage .pr-button').waitFor();
@@ -1150,7 +1150,7 @@ test(
   async (t) => {
     const page = await fixture(t),
       p = await page();
-    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
     t.after(() => rmSync(dir, { recursive: true }));
     const first = p.locator('.pr-frame').first();
     await first.click({ position: { x: 5, y: 6 }, button: 'right' });
@@ -1429,7 +1429,7 @@ test('local gallery previews, stars, searches and restores archived boards', asy
 test('device backup restores named versions to new boards and rolls back invalid batches', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const menu = async (q, name) => {
     await button(q, 'Board menu').click();
@@ -1445,16 +1445,16 @@ test('device backup restores named versions to new boards and rolls back invalid
   await menu(p, 'My boards');
   const download = p.waitForEvent('download');
   await button(p, 'Back up all').click();
-  const file = join(dir, 'local.pinraft-backup');
+  const file = join(dir, 'local.foldot-backup');
   await (await download).saveAs(file);
   const data = JSON.parse(readFileSync(file, 'utf8'));
   assert.equal(data.boards.length, 1);
   assert.equal(data.boards[0].versions.length, 1);
   const q = await page();
   await menu(q, 'My boards');
-  const input = q.locator('input[accept=".pinraft-backup"]');
+  const input = q.locator('input[accept=".foldot-backup"]');
   await input.setInputFiles({
-    name: 'bad.pinraft-backup',
+    name: 'bad.foldot-backup',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ ...data, boards: [...data.boards, {}] })),
   });
@@ -1555,9 +1555,9 @@ test(
 test('local timer expires and is absent from the exported document', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
-  await download(p, 'Save .pinraft', join(dir, 'before.pinraft'));
+  await download(p, 'Save .foldot', join(dir, 'before.foldot'));
   await p.keyboard.press('Escape');
   await button(p, 'More tools').click();
   await button(p, 'Timer').click();
@@ -1566,8 +1566,8 @@ test('local timer expires and is absent from the exported document', async (t) =
   await p.getByLabel('Remaining time').filter({ hasText: '0:01' }).waitFor();
   await p.getByLabel('Remaining time').filter({ hasText: 'Time’s up' }).waitFor();
   await button(p, 'Close timer').click();
-  await download(p, 'Save .pinraft', join(dir, 'after.pinraft'));
-  assert.deepEqual(readFileSync(join(dir, 'before.pinraft')), readFileSync(join(dir, 'after.pinraft')));
+  await download(p, 'Save .foldot', join(dir, 'after.foldot'));
+  assert.deepEqual(readFileSync(join(dir, 'before.foldot')), readFileSync(join(dir, 'after.foldot')));
   await p.reload();
   await p.getByText('Saved', { exact: true }).waitFor();
   assert.equal(await button(p, 'Open timer').count(), 0);
@@ -1728,9 +1728,9 @@ test('insert a template on the active page, keep existing work and undo as one e
 test('Tide Cinema keeps ellipse geometry and interactive links in offline playback', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
-  await p.locator('input[accept^=".pinraft"]').setInputFiles(join(process.cwd(), 'examples/tide.pinraft'));
+  await p.locator('input[accept^=".foldot"]').setInputFiles(join(process.cwd(), 'examples/tide.foldot'));
   await p.waitForURL(/#local=/);
   await content(p, '海边见！').waitFor();
   const radius = async (q, scope) =>
@@ -1873,22 +1873,22 @@ test('insert an editable selection into an existing board and undo the whole imp
   const page = await fixture(t),
     source = await page(),
     target = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await button(source, 'Board menu').click();
   await button(source, 'Templates').click();
   await button(source, 'Decision flow').click();
   await content(source, 'Ready?').waitFor();
   await source.keyboard.press('Control+a');
-  const path = join(dir, 'diagram.pinraft');
-  await download(source, 'Selection .pinraft', path);
+  const path = join(dir, 'diagram.foldot');
+  await download(source, 'Selection .foldot', path);
   const graph = JSON.parse(readFileSync(path, 'utf8'));
-  assert.equal(graph.contract, 'pinraft.board/1');
+  assert.equal(graph.contract, 'foldot.board/1');
   assert.equal(graph.entities.filter((e) => e.type === 'wire').length, 4);
   const url = target.url();
   const pending = target.waitForEvent('filechooser');
   await button(target, 'Board menu').click();
-  await button(target, 'Insert .pinraft').click();
+  await button(target, 'Insert .foldot').click();
   await (await pending).setFiles(path);
   await content(target, 'Ready?').waitFor();
   assert.equal(target.url(), url);
@@ -1933,7 +1933,7 @@ test('drop a multi-page board, cancel or choose a page, and reject invalid files
   const drop = (text) =>
     p.locator('.pr-stage').evaluate((el, text) => {
       const dt = new DataTransfer();
-      dt.items.add(new File([text], 'group.pinraft', { type: 'application/json' }));
+      dt.items.add(new File([text], 'group.foldot', { type: 'application/json' }));
       el.dispatchEvent(
         new DragEvent('drop', {
           dataTransfer: dt,
@@ -1958,7 +1958,7 @@ test('drop a multi-page board, cancel or choose a page, and reject invalid files
   const box = await note.boundingBox();
   assert.ok(Math.abs(box.x + box.width / 2 - 815) < 1 && Math.abs(box.y + box.height / 2 - 410) < 1);
   await drop('invalid');
-  await p.getByText(/valid .pinraft file/).waitFor();
+  await p.getByText(/valid .foldot file/).waitFor();
   assert.equal(await p.locator('.pr-note').count(), 1);
   await button(p, 'Undo').click();
   await note.waitFor({ state: 'detached' });
@@ -1977,8 +1977,8 @@ test(
     const before = await b.locator('.pr-frame').count();
     const chooser = a.waitForEvent('filechooser');
     await button(a, 'Board menu').click();
-    await button(a, 'Insert .pinraft').click();
-    await (await chooser).setFiles(join(process.cwd(), 'examples/tide.pinraft'));
+    await button(a, 'Insert .foldot').click();
+    await (await chooser).setFiles(join(process.cwd(), 'examples/tide.foldot'));
     await content(a, '海边见！').waitFor();
     await button(b, 'Frames').click();
     await b
@@ -2207,7 +2207,7 @@ async function setAction(p, index, action, position, dismiss = true) {
 test('nested overlays support Escape, focus restoration, explicit dismissal and offline playback', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await setAction(p, 0, 'overlay', 'bottom', false);
   await setAction(p, 1, 'overlay', 'right');
@@ -2284,7 +2284,7 @@ test(
 test('print shop overlay sample opens, swaps and navigates through both sizes', async (t) => {
   const page = await fixture(t),
     p = await page();
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.waitForURL(/#local=/);
   await p.getByText('Saved', { exact: true }).waitFor();
   const shot = async (name) => {
@@ -2522,7 +2522,7 @@ test(
     await width(a, 358);
     await button(a, 'Close properties').click();
     await a.keyboard.press('Escape');
-    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
     t.after(() => rmSync(dir, { recursive: true }));
     await download(a, 'Editable HTML', join(dir, 'layout.html'));
     const q = await page(pathToFileURL(join(dir, 'layout.html')).href, { offline: true });
@@ -2547,7 +2547,7 @@ test('template gallery filters, plays overlays, returns to search and inserts a 
   };
   const search = p.getByLabel('Search templates');
   await show();
-  assert.equal(await p.locator('.template-grid article').count(), 14);
+  assert.equal(await p.locator('.template-grid article').count(), 15);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-eight.png') });
   await search.fill('none found');
   await button(p, 'Clear search').click();
@@ -2652,7 +2652,7 @@ test(
       await a.screenshot({ path: join(process.env.SHOTS, 'text-styles.png') });
     }
     await close(a);
-    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
     t.after(() => rmSync(dir, { recursive: true }));
     await download(a, 'Editable HTML', join(dir, 'styles.html'));
     const q = await page(pathToFileURL(join(dir, 'styles.html')).href, { offline: true });
@@ -2721,7 +2721,7 @@ async function scrollingFrame(p, direction = 'vertical') {
 test('scrolling prototype links to a layer, pins the header and restores page history in an offline export', async (t) => {
   const page = await fixture(t),
     p = await page();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await scrollingFrame(p);
   await p.locator('.pr-stage .pr-image').first().click();
@@ -2867,8 +2867,8 @@ test('scrolling prototype keeps both connector endpoints attached when only one 
       item('line', 'wire', 0, 0, 3, { from: 'fixed', to: 'body', width: 1, height: 1, routing: 'straight' }),
     ],
   };
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'connector.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'connector.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(data)),
   });
@@ -2893,7 +2893,7 @@ test('scrolling prototype keeps both connector endpoints attached when only one 
 test('scrolling prototype guide has a fixed navigation group and three working overlay destinations', async (t) => {
   const page = await fixture(t),
     p = await page();
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/weekend-guide.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/weekend-guide.foldot');
   await p.waitForURL(/#local=/);
   await content(p, 'The ridge path').waitFor();
   await button(p, 'Present').click();
@@ -2966,7 +2966,7 @@ test('compact toolbars are a device preference that syncs between local tabs wit
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'compact.png') });
   await p.reload();
   await height(p, 29);
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await download(p, 'Editable HTML', join(dir, 'local.html'));
   const offline = await page(pathToFileURL(join(dir, 'local.html')).href, { offline: true });
@@ -3053,7 +3053,7 @@ test('component variants validate combinations, keep overrides and restore named
   await button(p, 'Reset overrides').click();
   await card.getByText(/Back to trips/).waitFor();
   await button(p, 'Close properties').click();
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await download(p, 'Editable HTML', join(dir, 'variants.html'));
   const offline = await page(pathToFileURL(join(dir, 'variants.html')).href, { offline: true });
@@ -3209,7 +3209,7 @@ test(
   async (t) => {
     const page = await fixture(t),
       local = await page();
-    await local.locator('input[accept*=".pinraft"]').setInputFiles('examples/ceramics.pinraft');
+    await local.locator('input[accept*=".foldot"]').setInputFiles('examples/ceramics.foldot');
     await local.waitForURL(/#local=/);
     await content(local, 'Glaze workshop').waitFor();
     await button(local, 'Share').click();
@@ -3269,7 +3269,7 @@ test(
   },
 );
 async function openModes(p) {
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/observatory.foldot');
   await p.waitForURL(/#local=/);
   await content(p, 'A sky full of stars').nth(1).waitFor();
 }
@@ -3310,7 +3310,7 @@ test('color modes keep the base palette intact after editing, resetting, duplica
   assert.deepEqual(await colors(p), [expected[0], 'rgb(136, 204, 170)']);
   await button(p, 'Close properties').click();
   await p.keyboard.press('Escape');
-  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await download(p, 'Editable HTML', join(dir, 'modes.html'));
   const offline = await page(pathToFileURL(join(dir, 'modes.html')).href, { offline: true });
@@ -3512,8 +3512,8 @@ test('a base frame keeps its local component colors on palette removal, reload, 
       },
     ],
   };
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'colors.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'colors.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(data)),
   });
@@ -3548,4 +3548,80 @@ test('a base frame keeps its local component colors on palette removal, reload, 
     await q.locator('.pr-play .pr-button').evaluate((el) => el.style.backgroundColor),
     expected[1],
   );
+});
+
+test('upgrading a v1 workspace copies titles, snapshots, version data and preferences only once', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const menu = async (name) => {
+    await button(p, 'Board menu').click();
+    await button(p, name).click();
+  };
+  await menu('Version history');
+  await p.getByLabel('Version name').fill('Before import');
+  await button(p, 'Save version').click();
+  await p.getByText('Before import').waitFor();
+  await button(p, 'Close history').click();
+  await edit(p, 'Lake Solana', 'Earlier board');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.goto('about:blank');
+  await p.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: '<main></main>' }));
+  await p.goto(app);
+  await p.evaluate(async () => {
+    const result = (req) =>
+      new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    const db = await result(indexedDB.open('foldot'));
+    const stores = [...db.objectStoreNames];
+    const read = db.transaction(stores);
+    const copies = await Promise.all(
+      stores.map(async (name) => {
+        const store = read.objectStore(name);
+        const [keys, values] = await Promise.all([result(store.getAllKeys()), result(store.getAll())]);
+        if (name === 'graphs') for (const v of values) v.contract = 'studio.board/1';
+        if (name === 'versions') for (const v of values) v.data.contract = 'studio.board/1';
+        return { name, keys, values };
+      }),
+    );
+    db.close();
+    const old = indexedDB.open('studio', 4);
+    old.onupgradeneeded = () => {
+      for (const { name, keys, values } of copies) {
+        const store = old.result.createObjectStore(name);
+        keys.forEach((key, i) => store.add(values[i], key));
+      }
+    };
+    (await result(old)).close();
+    await result(indexedDB.deleteDatabase('foldot'));
+    localStorage.setItem('studio:toolbar-density', 'compact');
+  });
+  await p.unroute('**/*');
+  await p.reload();
+  await content(p, 'Earlier board').waitFor();
+  assert.equal(await p.locator('.pr-root').getAttribute('data-density'), 'compact');
+  await menu('Version history');
+  await p.getByText('Before import').waitFor();
+  await button(p, 'Close history').click();
+  await edit(p, 'Earlier board', 'Current board');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await content(p, 'Current board').waitFor();
+  const tags = await p.evaluate(async () => {
+    const result = (req) =>
+      new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    return Promise.all(
+      ['studio', 'foldot'].map(async (name) => {
+        const db = await result(indexedDB.open(name));
+        const data = await result(db.transaction('graphs').objectStore('graphs').get('welcome'));
+        db.close();
+        return data.contract;
+      }),
+    );
+  });
+  assert.deepEqual(tags, ['studio.board/1', 'foldot.board/1']);
 });

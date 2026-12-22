@@ -20,13 +20,13 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 - **Editable HTML** downloads Foldot-editable.html. It includes a complete editor, every page, hidden content, comments, custom data and source images. It excludes the room key and undo history. Open the file offline, change a heading and use **Save a copy** or Ctrl/⌘ S. Check that the download finished before closing. Reopen the new copy to continue. Changes in a file do not sync back to the source room.
 - **Presentation HTML** downloads Foldot-presentation.html. It opens directly in playback. Use **Include** to choose a [linked flow](#prototype-flows) or all visible frames on the page. Select a frame before exporting the full page to start there. Exit leads to **Play again**. Other pages, comments, hidden layers, unframed notes and widget properties stay out. The viewer can still extract playback data and original images, including cropped pixels. This file provides no copy protection.
-- **Save .pinraft** exports plain data. Use it when the next editor already has a compatible installation. Open executable HTML only from trusted sources.
+- **Save .foldot** exports plain data. Use it when the next editor already has a compatible installation. Open executable HTML only from trusted sources.
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
 ## Prototype flows
 
-Try [Night ferry](../examples/night-ferry.pinraft) from **Templates → Prototype**. Both journeys use regular frames and buttons. Select the outer frame and edit **Properties → Prototype → Flow starting point**. Enter commits a name, Escape cancels the draft and **Remove flow start** clears the name without changing the links. A nested starting frame becomes active again when it returns to the top level. Newly generated note prototypes start with a name like Flow 1.
+Try [Night ferry](../examples/night-ferry.foldot) from **Templates → Prototype**. Both journeys use regular frames and buttons. Select the outer frame and edit **Properties → Prototype → Flow starting point**. Enter commits a name, Escape cancels the draft and **Remove flow start** clears the name without changing the links. A nested starting frame becomes active again when it returns to the top level. Newly generated note prototypes start with a name like Flow 1.
 
 **Present** opens the selected frame or the first named flow in reading order. Switch flows at the top of the player. A switch resets scroll positions, overlays and navigation history. The arrow keys step through reachable screens and skip frames reached only as overlays. **All frames** includes every visible top-level frame in reading order. The Frames panel also searches flow names.
 
@@ -44,7 +44,7 @@ Use compatible main builds of the editor and server for documents with flow name
 
 ## Prototype transitions
 
-In [Night ferry](../examples/night-ferry.pinraft), select the **Show boarding pass** button and open **Properties → Prototype → Transition**. Try **Move left** for a forward step, **Move right** for returning, **Fade** for a scene change or **Zoom** for gate details. Move up and Move down work for vertical layouts. Set the duration in milliseconds (50–2,000) and choose Ease out, Ease in out or Linear. Use **Instant** to remove the effect without removing the link.
+In [Night ferry](../examples/night-ferry.foldot), select the **Show boarding pass** button and open **Properties → Prototype → Transition**. Try **Move left** for a forward step, **Move right** for returning, **Fade** for a scene change or **Zoom** for gate details. Move up and Move down work for vertical layouts. Set the duration in milliseconds (50–2,000) and choose Ease out, Ease in out or Linear. Use **Instant** to remove the effect without removing the link.
 
 ![The selected boarding pass button has a 350 ms fade and linear easing](motion-settings.png)
 
@@ -136,7 +136,7 @@ Choose Formats → Mind map and click to place a topic. Press Enter to finish it
 
 ### Diagram connectors
 
-Press L, then click a source and a destination to draw a connector. Repeat from the same source to branch. Select a wire to change its route, label or direction, drag either endpoint, or delete it. Selecting a button as the source sets its prototype destination. Existing single links remain supported. Upgrade the editor and service together before drawing branches.
+Press L, then click a source and a destination to draw a connector. Repeat from the same source to branch. Curves use cubic Bézier segments and open arrow tips. A dashed alternative shares its color and stroke weight with the arrow. Multiple incoming links can spread along a target edge. Select a wire to change its route, label or direction, drag either endpoint, or delete it. Selecting a button as the source sets its prototype destination. Existing single links remain supported. Upgrade the editor and service together before drawing branches.
 
 ## Design and layout
 
@@ -212,11 +212,11 @@ Double-click a photo and choose a crop ratio. Original, square, landscape, portr
 
 ### SVG input
 
-Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes become editable objects in a single undo step. Use solid-color paths, rectangles, circles, ellipses, polygons, polylines and lines. Keep files under 1 MB and under 2,000 objects. Composite effects, text, CSS-based styling and filled compound paths are unsupported. The importer approximates stroke and transform details. SVG export is for viewing. Use .pinraft for round trips.
+Drop a simple SVG file on the canvas, paste SVG source or choose Image. Shapes become editable objects in a single undo step. Use solid-color paths, rectangles, circles, ellipses, polygons, polylines and lines. Keep files under 1 MB and under 2,000 objects. Composite effects, text, CSS-based styling and filled compound paths are unsupported. The importer approximates stroke and transform details. SVG export is for viewing. Use .foldot for round trips.
 
 ### Moving artwork between boards
 
-Use **Export → Selection .pinraft** to save just the selected objects and their editable contents. Choose **Foldot → Insert .pinraft** to place them beside existing work, or drop a file at the desired position. For a multi-page file choose a source page. Undo removes the insertion in one step. Open .pinraft is still available to open the whole document.
+Use **Export → Selection .foldot** to save just the selected objects and their editable contents. Choose **Foldot → Insert .foldot** to place them beside existing work, or drop a file at the desired position. For a multi-page file choose a source page. Undo removes the insertion in one step. Open .foldot is still available to open the whole document.
 
 Insertion accepts one file up to 32 MiB. It keeps internal connectors, groups and visible descendants. It excludes comments and hidden layers, drops links to unselected objects and uses the displayed color without linking the source palette. Custom widget data and original pixels of cropped images remain in editable files.
 
@@ -261,7 +261,21 @@ Select an object inside a frame. In **Properties → Prototype → On click**, c
 
 Press **Present**. Tab moves between active controls. Escape dismisses the top layer, then exits when no layers remain. Restart returns to the starting frame. Up to twelve distinct overlays can be open at once. Only the actions are saved. Each viewer controls their own playback.
 
-Try the [Jetty example](../examples/print-shop.pinraft) in a new board. Choose a size, open the paper details and close them. Pick A4, change to A3 and preview the confirmation. The print shop is fictional. This example also works in an exported editable HTML file.
+Try the [Jetty example](../examples/print-shop.foldot) in a new board. Choose a size, open the paper details and close them. Pick A4, change to A3 and preview the confirmation. The print shop is fictional. This example also works in an exported editable HTML file.
+
+### Ordered actions and compound conditions
+
+Choose **Templates → Prototype → Side A records**. This demo uses a simulated cart. It never submits an order.
+
+- Select **Shop as member** on the first frame and open **Properties → Prototype variables**. The first step sets the account type. Two more steps set the quantity and subtotal. Click the up or down arrows to change the order. The trash button removes one step.
+- Select **Add a record**. Each click adds one record and 24 to the subtotal without changing screens. Choose **Add action** to append a step. Each step reads the result of earlier steps.
+- Select **Check shipping**. The first comparison checks membership. The next one checks for at least two records. Choose **All conditions** for both or **Any condition** for either. Choose **Add condition** to test another value. Use the same variable twice to check a numeric range.
+- For a Boolean variable, choose the pencil to set true and false labels, such as Member and Guest. Rules still compare Boolean values. Clearing both labels restores Yes and No.
+- Under **Present → Test variables**, try a different account or quantity during playback. These fields are independent, so editing one test value does not run other actions. Reset values restores defaults on the current screen. Restart also returns to the start. The test panel is available to authors in editable boards. It is absent from view links, filtered previews and presentation HTML.
+
+![Editing several comparisons in one shipping rule](rules.png)
+
+One click accepts up to 16 ordered writes followed by one flat group of up to 16 comparisons. Mixed nested expressions are outside this version. All writes are evaluated together. A missing input or a number outside the supported range prevents the entire activation. Deleting a referenced variable removes its entire action or comparison list. Removing a comparison list also removes the conditional link. Use Undo to restore the prior rule. Coordinate edits to the same list with other authors since it syncs as one property.
 
 ### Prototype variables
 
@@ -277,7 +291,7 @@ Open **Templates → Prototype → Pulp juice bar** on main. Press **Present**, 
 4. For the quantity control, use **Set on click → Bottles → Add** and an amount of 1. Negative amounts subtract. For Cold, choose **Serve cold → Toggle**. Leave the destination unset to stay on the order screen.
 5. For Find my counter, set the destination to Counter A. Under **Branch on**, select Flavor, compare with Equals and enter Citrus. Choose Counter B under **Otherwise**. The solid arrow is the match and the dashed arrow is the alternative.
 
-The player runs one assignment before one comparison per click. Numbers support ordering as well as equality. Text comparisons are case sensitive. To try a change, select another flow or restart. Each player begins with its own defaults. The underlying board and other viewers' choices stay unchanged.
+The player runs the [ordered assignments](#ordered-actions-and-compound-conditions) before testing their results. Numbers support ordering as well as equality. Text comparisons are case sensitive. To try a change, select another flow or restart. Each player begins with its own defaults. The underlying board and other viewers' choices stay unchanged.
 
 Select the button on the canvas. Drag the solid handle to change the matching destination or the dashed handle to change **Otherwise**. Dropping on a layer selects its outer frame. Undo restores the previous link. Links that skip a frame on the same row can pass below the intervening screen. Use **Fit all** to bring the paths into view. SVG, PNG and board previews include both paths when both targets are visible.
 
@@ -293,7 +307,7 @@ Design the complete page in one top-level frame. In **Properties → Prototype �
 
 Select a child and use **Fix position when scrolling** to keep it in view. Fixing a nested frame keeps all its children together. To jump to a section, choose **On click → Navigate to**, then choose an item in **Scroll to layer**. Allow space for a fixed header above a destination. Viewers can use touch, wheel, Page Up and Page Down. Hold Shift for horizontal movement. An overlay keeps the page beneath it at its current position. Back restores the preceding visit and Restart returns to the top.
 
-Try [Northline](../examples/weekend-guide.pinraft). Press Present, choose **See all stops**, visit each location, then choose **Back to the top**. The example uses editable native shapes. Each top-level frame can scroll independently in the player. In a nested frame, the outermost frame controls scrolling. Static exports show the full artwork.
+Try [Northline](../examples/weekend-guide.foldot). Press Present, choose **See all stops**, visit each location, then choose **Back to the top**. The example uses editable native shapes. Each top-level frame can scroll independently in the player. In a nested frame, the outermost frame controls scrolling. Static exports show the full artwork.
 
 ![Northline hero, scrolled itinerary and a bottom overlay](weekend-guide.png)
 
@@ -307,7 +321,7 @@ Click **Present** on a view link to explore frame prototypes without editing. Sh
 
 ### Export for review
 
-Select a frame or objects for Selection SVG or Selection PNG. PNG scale ranges from 1× to 4× (default 2×), capped at 4096 pixels on the longer side. Choose Include canvas color for an opaque PNG or SVG. Both default to transparency. Export PDF uses one flattened image per visible frame in reading order, keeping labeled diagram arrows between visible members and excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .pinraft for editing. PDF creation runs locally using pdf-lib.
+Select a frame or objects for Selection SVG or Selection PNG. PNG scale ranges from 1× to 4× (default 2×), capped at 4096 pixels on the longer side. Choose Include canvas color for an opaque PNG or SVG. Both default to transparency. Export PDF uses one flattened image per visible frame in reading order, keeping labeled diagram arrows between visible members and excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .foldot for editing. PDF creation runs locally using pdf-lib.
 
 ## Storage
 
@@ -317,7 +331,7 @@ Choose Preview on a card in My boards to inspect the latest saved snapshot. You 
 
 ![A device library with boards, stars and recoverable archives](boards.png)
 
-Open Foldot → My boards to find, star or archive boards stored in this browser. Archived boards remain available under Archived. Back up all downloads a .pinraft-backup file with local boards and their named local versions, including archived boards. It excludes room caches, room links and undo history. Treat backups as private. Restore backup creates new local copies in one transaction and leaves existing boards unchanged. Keep backups under 128 MiB. For larger collections export individual .pinraft files.
+Open Foldot → My boards to find, star or archive boards stored in this browser. Archived boards remain available under Archived. Back up all downloads a .foldot-backup file with local boards and their named local versions, including archived boards. It excludes room caches, room links and undo history. Treat backups as private. Restore backup creates new local copies in one transaction and leaves existing boards unchanged. Keep backups under 128 MiB. For larger collections export individual .foldot files.
 
 ### Local version history
 
@@ -333,7 +347,7 @@ Offline edits to a page deleted by another editor can appear under **Recovered p
 
 ### Embed the editor
 
-For a React host, start with the [typed widget example](https://github.com/pinraft/pinraft-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
+For a React host, start with the [typed widget example](https://github.com/foldot/foldot-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
 
 ### Keyboard menus
 

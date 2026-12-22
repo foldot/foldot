@@ -66,7 +66,7 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.locator('.thumbnail svg').first().waitFor();
   await audit('Empty board thumbnail');
   await click('Close boards');
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.locator('.pr-stage').getByText('Choose a size', { exact: false }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await click('Present');
@@ -76,14 +76,14 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await stage.getByText('Cotton rag').waitFor();
   await audit('Nested prototype overlay');
   await click('Exit presentation');
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/ceramics.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/ceramics.foldot');
   await p.locator('.pr-stage').getByText('10:00', { exact: true }).locator('..').click();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await click('Properties');
   await p.getByLabel('Variant Glaze').selectOption('Cobalt');
   await audit('Component variant controls');
   await click('Close properties');
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/observatory.foldot');
   await p.locator('[data-shape="screen-1"]').click({ position: { x: 8, y: 12 } });
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await click('Properties');
@@ -102,7 +102,7 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.locator('.pr-matches summary').click();
   await audit('Matched prototype layers');
 
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/night-ferry.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/night-ferry.foldot');
   await p.locator('[data-shape="crossing"]').waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await click('Export');
@@ -117,7 +117,7 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.getByLabel('Prototype flow').selectOption('crew');
   await audit('Flow switcher');
   await click('Exit presentation');
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/pulp.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/pulp.foldot');
   await p.locator('.pr-stage .pr-button').filter({ hasText: 'Find my counter' }).click();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await click('Properties');
@@ -140,4 +140,24 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await colors.locator('summary').click();
   await click('Create style from #922453');
   await audit('Selection color style name');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/side-a.foldot');
+  const openRules = async (name) => {
+    await p.locator('.pr-stage .pr-button').filter({ hasText: name }).click();
+    await click('Properties');
+    await p.locator('.pr-variables summary').click();
+  };
+  await openRules('Shop as member');
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await audit('Ordered variable actions');
+  await click('Close properties');
+  await p.keyboard.press('Escape');
+  await openRules('Check shipping');
+  await audit('Compound conditions');
+  await click('Edit Membership');
+  await audit('Boolean labels');
+  await click('Close properties');
+  await p.keyboard.press('Escape');
+  await click('Present');
+  await click('Test variables');
+  await audit('Test variables');
 });

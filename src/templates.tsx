@@ -1,14 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
-  BoardViewer,
-  shape,
-  wire,
-  projectScene,
-  vector,
-  type Shape,
-  type DocumentData,
-} from '@pinraft/react';
-import {
+  sideA,
   seedSwap,
   pulp,
   nightFerry,
@@ -108,12 +101,18 @@ function flow(): DocumentData {
   shapes.push(
     wire(start, review),
     wire(review, gate),
-    { ...wire(gate, ready, 'elbow'), text: 'Yes' },
-    { ...wire(gate, revise, 'elbow'), text: 'No' },
+    { ...wire(gate, ready), text: 'Yes' },
+    { ...wire(gate, revise), text: 'No' },
   );
   return { version: 1, title: 'Decision flow', shapes };
 }
 const templates = [
+  {
+    label: 'Side A records',
+    description: 'Combine actions and conditions',
+    build: sideA,
+    category: 'Prototype',
+  },
   {
     label: 'Seed swap',
     description: 'Recolor a pair of garden posters',

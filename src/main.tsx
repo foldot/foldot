@@ -1,3 +1,4 @@
+import { upgradeWorkspace } from './upgrade';
 import { importTable } from './spreadsheet';
 import { Boards } from './boards';
 import { Review, ReviewLinks } from './review';
@@ -14,18 +15,18 @@ import {
   Board,
   Foldot,
   connect,
-  parseBoard,
+  readBoardFile,
   download,
   type DocumentData,
   type Presentation,
   toGraph,
-} from '@pinraft/react';
-import '@pinraft/react/styles.css';
+} from '@foldot/react';
+import '@foldot/react/styles.css';
 import './web.css';
 import { demo } from './demo';
 import { saveUpdates, openDB, persist, load, encode, decode, recent, type Entry } from './storage';
 
-const densityKey = 'pinraft:toolbar-density';
+const densityKey = 'foldot:toolbar-density';
 function readCompact() {
   try {
     return location.protocol !== 'file:' && localStorage.getItem(densityKey) === 'compact';
@@ -90,7 +91,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   const [votes] = useState(() => {
     if (!room) return;
     try {
-      const key = 'pinraft-participant';
+      const key = 'foldot-participant';
       const id = sessionStorage.getItem(key) ?? crypto.randomUUID();
       sessionStorage.setItem(key, id);
       return new Voting(id);
@@ -385,7 +386,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 file.current?.click();
               }}
             >
-              Open .pinraft
+              Open .foldot
             </button>
             <button
               onClick={() => {
@@ -393,7 +394,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 file.current?.click();
               }}
             >
-              Insert .pinraft
+              Insert .foldot
             </button>
             <button onClick={() => tableFile.current?.click()} title="First row contains column names">
               Insert CSV or TSV
@@ -472,7 +473,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       <input
         ref={file}
         type="file"
-        accept=".pinraft,application/json"
+        accept=".foldot,application/json"
         hidden
         onChange={async (e) => {
           const input = e.target,
@@ -487,9 +488,9 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           }
           try {
             if (f.size > 32 * 1024 * 1024) throw Error();
-            await create(parseBoard(JSON.parse(await f.text())));
+            await create(await readBoardFile(f));
           } catch {
-            notify('Choose a valid .pinraft file under 32 MiB.');
+            notify('Choose a valid .foldot file under 32 MiB.');
           } finally {
             input.value = '';
           }
@@ -564,6 +565,7 @@ async function boot() {
     return;
   }
   const db = standalone ? undefined : await openDB().catch(() => undefined);
+  if (db) await upgradeWorkspace(db);
   let board: Board;
   const loaded = db ? await load(db, id) : undefined;
   const bytes = loaded?.bytes;

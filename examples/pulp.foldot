@@ -1,5 +1,5 @@
 {
-  "contract": "pinraft.board/1",
+  "contract": "foldot.board/1",
   "entities": [
     {
       "id": "board",

@@ -1,4 +1,4 @@
-import { shape, type Shape, type DocumentData } from '@pinraft/react';
+import { shape, type Shape, type DocumentData } from '@foldot/react';
 
 // Original, deterministic artwork. Every image travels with the document.
 function landscape(variant: number) {

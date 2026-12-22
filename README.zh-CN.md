@@ -4,11 +4,11 @@
 
 Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成可交互、可交接的作品，也让开发者在同一张画布上构建专业工具。
 
-[本地运行](#单机使用) · [产品路线与开源边界](docs/roadmap.zh-CN.md) · [下载 HTML](https://github.com/pinraft/pinraft/releases) · [英文文档](README.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [协作服务](https://github.com/pinraft/pinraft-server) · MIT · Alpha
+[本地运行](#单机使用) · [产品路线与开源边界](docs/roadmap.zh-CN.md) · [下载 HTML](https://github.com/foldot/foldot/releases) · [英文文档](README.md) · [React SDK](https://github.com/foldot/foldot-sdk) · [协作服务](https://github.com/foldot/foldot-server) · MIT · Alpha
 
 ![可编辑的徒步预订流程](docs/board.png)
 
-本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持原型变量、画框颜色模式、命名流程、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
+本文对应 main 分支。[Alpha.79](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.79) 使用旧名称，尚不支持原型变量、画框颜色模式、命名流程、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。当前画板格式是 **.foldot**。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
 ## 从便签到离线交接
 
@@ -20,31 +20,47 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 | --- | --- |
 | **Editable HTML** | 编辑器和完整画板，含所有页面、隐藏图层、评论与原图。接手人离线编辑后点 **Save a copy** 或按 Ctrl/⌘ S，确认新文件已下载再关闭。 |
 | **Presentation HTML** | 仅演示，可选一条流程或当前页所有可见画框。下载前可预览并核对画框清单。评论、画框外便签、隐藏图层和其他页面不会打包。播放数据和原图仍可读取，包括裁掉的像素。 |
-| **Save .pinraft** | 供兼容编辑器打开的完整画板数据。 |
+| **Save .foldot** | 供兼容编辑器打开的完整画板数据。 |
 
 仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
 
+## 绘制贝塞尔连接线
+
+打开 Templates → Decision flow，或按 L 依次点击两个对象。默认连线使用三次贝塞尔曲线，开放式箭头与线条等粗，沿曲线末端的切线收口。多条线连到同一张画框时会分开落点。选中连接线仍可切换直线和折线。
+
+![决策流程的贝塞尔分支](docs/decision.png)
+
+## 用多步操作和复合条件搭建原型
+
+在 Templates → Prototype 中打开 [Side A 唱片店](examples/side-a.foldot)。以会员身份进入，点 Add a record，同时更新张数和金额。点 Check shipping 查看运费。换访客重试，可以对照两条路径。示例不会下单或收费。
+
+选中按钮，展开 Properties → Prototype variables。用 Add action 添加步骤，箭头调整顺序。用 Add condition 追加判断，选择全部满足或任一满足。每次点击最多按顺序写入 16 个值，然后执行一组最多 16 个判断。可为布尔值设置“会员”和“访客”等显示文案。
+
+在 Present → Test variables 可以临时试填数值。重置值会保留当前画面，重新开始则返回首屏。试填值不会保存或同步。在线评审和仅演示 HTML 不提供试填面板。
+
+![唱片店原型](docs/side-a.png)
+
 ## 让原型记住选择
 
-在 main 打开 **Templates → Pulp juice bar** 或导入[果汁店示例](examples/pulp.pinraft)。点 Present，选 Berry，增加一瓶，切换冷饮，再点 Find my counter。B 取餐台显示两瓶冷饮。重新开始后选 Citrus，同一张定制页会把你带到 A 取餐台。
+在 main 打开 **Templates → Pulp juice bar** 或导入[果汁店示例](examples/pulp.foldot)。点 Present，选 Berry，增加一瓶，切换冷饮，再点 Find my counter。B 取餐台显示两瓶冷饮。重新开始后选 Citrus，同一张定制页会把你带到 A 取餐台。
 
 ![两种口味共用定制页，实线和虚线分别通向不同取餐台](docs/pulp.png)
 
 选中按钮，打开 **Properties → Prototype → Prototype variables**。用 New variable 创建文本、数字或布尔变量。Set on click 可以赋值、加减或切换真假。Show value 可直接显示变量，标签里写 `数量 · {{value}}` 可以保留前缀。
 
-先设 Navigate to 和目标画框，再在 Branch on 中选择要判断的变量。条件成立时走实线，否则走 Otherwise 指向的虚线。一次点击可先写入一次再判断一次。选中按钮，拖动实线或虚线末端可分别改目标，拖到子图层会选取其所在的顶层画框。按 Shift+1 可以查看完整路径。两个目标都可见时，SVG 和 PNG 导出会同时显示两条线。删除任一目标或被判断的变量会移除整条条件跳转，可以撤销。
+先设 Navigate to 和目标画框，再在 Branch on 中选择要判断的变量。条件成立时走实线，否则走 Otherwise 指向的虚线。一次点击可以先按顺序写入多个值再判断。选中按钮，拖动实线或虚线末端可分别改目标，拖到子图层会选取其所在的顶层画框。按 Shift+1 可以查看完整路径。两个目标都可见时，SVG 和 PNG 导出会同时显示两条线。删除任一目标或被判断的变量会移除整条条件跳转，可以撤销。
 
 返回保留选择，重新开始或切换流程恢复初值。每位访客独立操作。仅演示 HTML 包含两条可达路径和播放所需的初值、赋值、比较内容，请避免放入敏感信息。接手人需要修改规则时，请交付带全部源数据的 Editable HTML。
 
 ## 一次调整整组选区的颜色
 
-在 main 打开 **Templates → Design → Seed swap** 或导入[海报源文件](examples/seed-swap.pinraft)。点击左侧画框的空白边缘，打开 **Properties → Selection colors**。把 `#EB5732` 换成 `#B11F5B`，十片花瓣会一起变色。右侧海报保持原样。
+在 main 打开 **Templates → Design → Seed swap** 或导入[海报源文件](examples/seed-swap.foldot)。点击左侧画框的空白边缘，打开 **Properties → Selection colors**。把 `#EB5732` 换成 `#B11F5B`，十片花瓣会一起变色。右侧海报保持原样。
 
 ![左侧预览三种新配色，右侧保留原稿](docs/selection-colors.png)
 
 点图层数可以选中同色图层。点加号能把同色且尚未绑定样式的主填充或独立文字颜色保存成共享样式。输入三位或六位十六进制颜色，点眼睛比较原色，点箭头恢复单色，点 Cancel 放弃预览。可同时互换两种颜色，点 Apply colors 一次提交，撤销一次全部恢复。手机竖屏上，调色面板显示在作品下方。
 
-预览只在本机展示。局部替换会解除受影响的颜色样式关联，色板保持原样。组件实例仅覆盖修改的属性。已被实例引用的原件、锁定或隐藏的图层、折叠的子主题、图片、表格、评论、连接线和扩展组件会跳过。详见[选区颜色 SDK](https://github.com/pinraft/pinraft-sdk#selection-colors)。
+预览只在本机展示。局部替换会解除受影响的颜色样式关联，色板保持原样。组件实例仅覆盖修改的属性。已被实例引用的原件、锁定或隐藏的图层、折叠的子主题、图片、表格、评论、连接线和扩展组件会跳过。详见[选区颜色 SDK](https://github.com/foldot/foldot-sdk#selection-colors)。
 
 ## 导入和编辑表格
 
@@ -52,7 +68,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![从 CSV 导入后可以直接在画布编辑的课程表](docs/field-day.png)
 
-使用 UTF-8 的 .csv 或 .tsv 文件，每次一份，大小不超过 2 MiB。首行之后可有 1 至 1,000 行数据，最多 100 列。列名单行不超过 100 个字符，每格不超过 10,000 个字符。带逗号、制表符或换行的字段请用双引号包裹。导出时看起来像公式的内容会加单引号前缀。自定义格式可参考 [React 读取器示例](https://github.com/pinraft/pinraft-sdk#custom-file-importers)。
+使用 UTF-8 的 .csv 或 .tsv 文件，每次一份，大小不超过 2 MiB。首行之后可有 1 至 1,000 行数据，最多 100 列。列名单行不超过 100 个字符，每格不超过 10,000 个字符。带逗号、制表符或换行的字段请用双引号包裹。导出时看起来像公式的内容会加单引号前缀。自定义格式可参考 [React 读取器示例](https://github.com/foldot/foldot-sdk#custom-file-importers)。
 
 ## 让对象在画框间移动
 
@@ -66,7 +82,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 在同一页交付不同流程
 
-从 **Templates → Prototype → Night ferry** 打开[夜航渡轮](examples/night-ferry.pinraft)。点 **Present** 可以在乘客和船员流程间切换。选 Passenger，点 Show boarding pass，再点 Find the gate。登船口是弹层，按方向键翻页会跳过它。
+从 **Templates → Prototype → Night ferry** 打开[夜航渡轮](examples/night-ferry.foldot)。点 **Present** 可以在乘客和船员流程间切换。选 Passenger，点 Show boarding pass，再点 Find the gate。登船口是弹层，按方向键翻页会跳过它。
 
 ![乘客和船员两条独立流程](docs/ferry.png)
 
@@ -77,19 +93,19 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 直接试用
 
-从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
+从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 14 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 15 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
-打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
+打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 
 ![版画店的尺寸选择和纸张详情](docs/print-shop.png)
 
-打开[徒步路线示例](examples/weekend-guide.pinraft)，点击 Present 和 See all stops，试试固定导航、页内跳转和三个地点的弹层。选中顶层画框，在 Properties → Prototype 中设置滚动方向和演示窗口大小。编辑时保留完整页面，演示时显示选定的区域。
+打开[徒步路线示例](examples/weekend-guide.foldot)，点击 Present 和 See all stops，试试固定导航、页内跳转和三个地点的弹层。选中顶层画框，在 Properties → Prototype 中设置滚动方向和演示窗口大小。编辑时保留完整页面，演示时显示选定的区域。
 
 ![徒步路线长页面原型](docs/weekend-guide.png)
 
-下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Foldot 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
+下载[潮汐放映室示例](examples/tide.foldot)的原始文件，从 Foldot 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
 ![模板库中的种子交换海报、果汁店和夜航渡轮](docs/templates.png)
 
@@ -119,13 +135,13 @@ npm run dev
 1. 点 **Present**，体验徒步预订流程。
 2. 退出演示，双击改文字。选中按钮换色，三个按钮会一起更新。
 3. 点 **Link to object**，再选一个目标画框，重新演示跳转效果。
-4. 点 **Export → Editable HTML**，断网打开后继续修改。只打开可信来源的 HTML。如需纯数据交换，可选择 **Save .pinraft**，再从左上角菜单导入。
+4. 点 **Export → Editable HTML**，断网打开后继续修改。只打开可信来源的 HTML。如需纯数据交换，可选择 **Save .foldot**，再从左上角菜单导入。
 
 ## 多人协作
 
 ~~~sh
-git clone https://github.com/pinraft/pinraft.git
-cd pinraft
+git clone https://github.com/foldot/foldot.git
+cd foldot
 docker compose up -d --build --wait
 ~~~
 
@@ -139,7 +155,7 @@ docker compose up -d --build --wait
 
 只读链接也可以点 Present 演示原型。Show hotspots 标出可点击区域，Tab 和 Enter 打开链接，Backspace 返回上一访问位置，方向键按画框顺序切换，Home 和 End 跳到首尾，Esc 退出。
 
-当前为 Alpha 版本。画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出可编辑 HTML 会包含整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/pinraft/pinraft-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
+当前为 Alpha 版本。画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出可编辑 HTML 会包含整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/foldot/foldot-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
 
 ## 画布操作
 
@@ -167,7 +183,7 @@ docker compose up -d --build --wait
 - **版本对比**　打开 Version history → Preview，切换保存版和打开预览时的当前快照。统计包含页面、样式、隐藏对象和评论，关系变化计入来源对象。预览不修改画板，Open copy 始终从保存版建立独立副本。
 - **协作**　同页显示临时访客光标。按 C 落点评论，Enter 发布，Comments 可查看和重开已解决的讨论。评论匿名，持有可编辑文件或链接的人都能查看、更正和删除。删除主帖会同时删除回复，可撤销。确认期间若有人更新讨论，需要重新确认。多人编辑同一处文字遇到冲突时，请先复制恢复框中的本地草稿。
 - **版本**　Foldot → Version history 保存命名版本，Open copy 打开独立副本。默认保存在本机，清除站点数据会删除本机版本。在共享房间选择 Shared room 可把服务端已提交的状态保存给全部编辑者，包含评论和隐藏图层。打开副本不覆盖共享房间。首次升级时先关闭旧标签页。
-- **跨画板复用**　选中对象后点 Export → Selection .pinraft。再用 Foldot → Insert .pinraft 或拖入文件，多页时选择来源页，一次撤销可移除导入内容。导入保留内部联系和显示颜色，去掉评论、隐藏层、外部引用和共享色板绑定。可编辑文件仍含原图和自定义组件数据。
+- **跨画板复用**　选中对象后点 Export → Selection .foldot。再用 Foldot → Insert .foldot 或拖入文件，多页时选择来源页，一次撤销可移除导入内容。导入保留内部联系和显示颜色，去掉评论、隐藏层、外部引用和共享色板绑定。可编辑文件仍含原图和自定义组件数据。
 - **导出**　SVG 和 PNG 可导出选区，默认透明，勾选 Include canvas color 可保留画布底色。PNG 支持 1～4 倍，默认 2 倍，长边最多 4096 像素。PDF 每个可见画框一页，无画框时输出当前页全图，文字已栅格化。图片裁剪保留原图，SVG 和可编辑文件仍包含裁掉的像素。发送前注意检查隐藏内容。
 
 ## 设计与布局
@@ -194,7 +210,7 @@ docker compose up -d --build --wait
 
 双击图片可选择原图、方形、横屏、竖屏或自定义裁剪比例，拖动画面调整构图。自由布局下切换比例会保持画框中心和面积，Reset 可恢复原图比例和视野。
 
-可从 Image 选择简单 SVG，也可以拖入文件或粘贴 SVG 源码。基础形状和路径会转换为可编辑对象。建议使用纯色图形，文件小于 1 MB、对象少于 2,000 个。复杂效果、文字、CSS 样式和带填充的复合路径暂不支持。完整往返请使用 .pinraft 文件。
+可从 Image 选择简单 SVG，也可以拖入文件或粘贴 SVG 源码。基础形状和路径会转换为可编辑对象。建议使用纯色图形，文件小于 1 MB、对象少于 2,000 个。复杂效果、文字、CSS 样式和带填充的复合路径暂不支持。完整往返请使用 .foldot 文件。
 
 跨页复制保留选区内部链接。单独复制子对象会解除对原画框的依赖。可一次导入多张图片，自动排布，整批撤销。每批最多 50 个文件、合计不超过 12 MB，共享房间导入前会检查预计快照大小。
 
@@ -210,7 +226,11 @@ docker compose up -d --build --wait
 
 ## 数据与恢复
 
-新版可编辑文件、本地缓存和 SQLite 对象及关系记录使用同一份 pinraft.board/1 契约。旧版文件仍可导入。升级前请关闭旧标签页，协作成员请使用相同版本。
+当前完整画板和选区使用 `.foldot`，整库备份使用 `.foldot-backup`，React 包为 `@foldot/react`。升级前先备份并关闭旧标签页。已有 Compose 实例请保留原来的项目名和数据卷。升级服务端与客户端后再一起进入协作房间。
+
+保留旧版 v1 文件及备份的原扩展名。打开时可在系统文件选择器切换到所有文件，再通过 Save .foldot 另存。新工作区为空时，支持列出 IndexedDB 数据库的浏览器会复制同源、结构匹配的 v3 或 v4 画板库，旧库保持原样。换设备、域名或端口时请用备份恢复。
+
+新版可编辑文件、本地缓存和 SQLite 对象及关系记录使用同一份 foldot.board/1 契约。旧版文件仍可导入。升级前请关闭旧标签页，协作成员请使用相同版本。
 
 在 My boards 点击 Preview，可以预览和播放已保存的画板，选择 Duplicate 建立独立副本，或 Insert into current board 插入当前画板。插入共享房间前会提示确认，取消不会同步任何内容。
 
@@ -222,7 +242,7 @@ docker compose up -d --build --wait
 
 ## 开发者示例
 
-[下载离线 React 示例](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.79)，或直接查看[任务卡片与外部侧栏实现](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx)。
+[下载离线 React 示例](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.79)，或直接查看[任务卡片与外部侧栏实现](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx)。
 
 按 Shift+F10 打开选区或画布菜单，方向键、Home 和 End 移动焦点，Enter 执行，Esc 退出。快捷键提示随系统变化。
 
@@ -243,6 +263,6 @@ docker compose up -d --build --wait
 
 ### 画框颜色模式
 
-main 源码版已加入 [Solstice 天文台示例](examples/observatory.pinraft)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。alpha.79 发布包还没有这项功能，使用前请同步更新前端与服务端源码。
+main 源码版已加入 [Solstice 天文台示例](examples/observatory.foldot)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。alpha.79 发布包还没有这项功能，使用前请同步更新前端与服务端源码。
 
 组件实例使用所在画框的配色。原件位于深色模式画框时，画框外的实例仍用基础色。删除共享颜色或复制到另一张画板，实例保留当前外观，其他字段继续跟随原件。在同一张画板上想保留色板关联时请使用 Duplicate。

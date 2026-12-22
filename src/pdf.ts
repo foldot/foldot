@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
-import { frameScene, vector, raster, download, type PictureExport } from '@pinraft/react';
+import { frameScene, vector, raster, download, type PictureExport } from '@foldot/react';
 
 export const pdfExport: PictureExport = {
   label: 'Export PDF',

@@ -727,8 +727,8 @@ test('dense note overview supports hit testing and zoom restores actual text', a
     fill: ['#ffe394', '#97ddba', '#ffd2bc', '#a8cfff'][i % 4],
     ink: '#212134',
   }));
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'dense.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'dense.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ title: 'Planning', version: 1, shapes })),
   });
@@ -1642,8 +1642,8 @@ test('layer picker finds covered group members, skips hidden items and respects 
       rect('Cover', 85, 5, { fill: '#abddd4' }),
     ],
   };
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'layers.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'layers.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(data)),
   });
@@ -1730,8 +1730,8 @@ test('keyboard layer navigation expands and collapses parents and returns focus 
       rect('Hidden', 30, 3, { parent: 'frame', hidden: true }),
     ],
   };
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'layers.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'layers.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(data)),
   });
@@ -1785,13 +1785,11 @@ test('keyboard layer navigation reaches the end of a large board without mountin
     text: 'Card ' + i,
     size: 18,
   }));
-  await p
-    .locator('input[accept*=".pinraft"]')
-    .setInputFiles({
-      name: 'cards.pinraft',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Many layers', shapes })),
-    });
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'cards.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Many layers', shapes })),
+  });
   await p.locator('[data-shape="card-0"]').waitFor({ state: 'attached' });
   await p.keyboard.press('Alt+o');
   await p.getByLabel('Search layers').waitFor();

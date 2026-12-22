@@ -23,13 +23,11 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(process.env.APP || 'http://127.0.0.1:4100/');
   const start = performance.now();
-  await page
-    .locator('input[accept*=".pinraft"]')
-    .setInputFiles({
-      name: 'sample.pinraft',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Load test', shapes })),
-    });
+  await page.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'sample.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Load test', shapes })),
+  });
   await page.waitForURL(/#local=/);
   await page.locator('.pr-note,[data-batch]').first().waitFor();
   const loaded = performance.now() - start;

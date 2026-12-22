@@ -1,5 +1,5 @@
 {
-  "name": "pinraft",
+  "name": "foldot",
   "private": true,
   "version": "0.1.0-alpha.79",
   "type": "module",
@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@pinraft/react": "https://codeload.github.com/pinraft/pinraft-sdk/tar.gz/19896a6c3b7177d8a31a051285b3e90eaa27f093",
+    "@foldot/react": "https://codeload.github.com/foldot/foldot-sdk/tar.gz/f419aa44c5045d99a5c10716415c16a15618d5ec",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

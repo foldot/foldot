@@ -12,7 +12,7 @@ for (const engine of [firefox, webkit]) {
     { skip: !process.env.COMPAT, timeout: 60000 },
     async (t) => {
       const b = await engine.launch();
-      const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+      const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
       const errors = [];
       t.after(async () => {
         await b.close();

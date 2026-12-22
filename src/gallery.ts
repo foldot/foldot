@@ -1,13 +1,15 @@
-import { fromGraph, layoutTopics, shape, topic, type DocumentData, type Shape } from '@pinraft/react';
-import posterBoard from '../examples/seed-swap.pinraft';
-import pulpBoard from '../examples/pulp.pinraft';
-import ferry from '../examples/night-ferry.pinraft';
-import skies from '../examples/observatory.pinraft';
-import clay from '../examples/ceramics.pinraft';
-import route from '../examples/weekend-guide.pinraft';
-import jetty from '../examples/print-shop.pinraft';
-import cinema from '../examples/tide.pinraft';
+import { fromGraph, layoutTopics, shape, topic, type DocumentData, type Shape } from '@foldot/react';
+import recordBoard from '../examples/side-a.foldot';
+import posterBoard from '../examples/seed-swap.foldot';
+import pulpBoard from '../examples/pulp.foldot';
+import ferry from '../examples/night-ferry.foldot';
+import skies from '../examples/observatory.foldot';
+import clay from '../examples/ceramics.foldot';
+import route from '../examples/weekend-guide.foldot';
+import jetty from '../examples/print-shop.foldot';
+import cinema from '../examples/tide.foldot';
 
+export const sideA = () => fromGraph(recordBoard);
 export const seedSwap = () => fromGraph(posterBoard);
 export const pulp = () => fromGraph(pulpBoard);
 export const nightFerry = () => fromGraph(ferry);

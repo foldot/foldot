@@ -2,7 +2,7 @@ import { build } from 'esbuild';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 const options = {
   bundle: true,
-  loader: { '.pinraft': 'json' },
+  loader: { '.foldot': 'json' },
   format: 'iife',
   jsx: 'automatic',
   write: false,
@@ -12,7 +12,7 @@ const options = {
   define: { 'process.env.NODE_ENV': '"production"' },
 };
 const licenses =
-  ['react', 'react-dom', 'scheduler', '@pinraft/react', 'loro-crdt', 'lucide-react']
+  ['react', 'react-dom', 'scheduler', '@foldot/react', 'loro-crdt', 'lucide-react']
     .map((p) => p + '\n' + readFileSync('node_modules/' + p + '/LICENSE', 'utf8'))
     .join('\n') +
   [
@@ -25,7 +25,7 @@ const licenses =
   ]
     .map((file) => '\n' + file + '\n' + readFileSync('node_modules/' + file, 'utf8'))
     .join('') +
-  readFileSync('node_modules/@pinraft/react/NOTICE', 'utf8');
+  readFileSync('node_modules/@foldot/react/NOTICE', 'utf8');
 async function bundle(entry, title, payload, define = {}) {
   const result = await build({
     ...options,

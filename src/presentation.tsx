@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Player, fromGraph, projectScene } from '@pinraft/react';
-import '@pinraft/react/styles.css';
+import { Player, fromGraph, projectScene } from '@foldot/react';
+import '@foldot/react/styles.css';
 import './presentation.css';
 
 const { graph, initial, flowOnly, layerKeys } = JSON.parse(document.getElementById('slides')!.textContent!);

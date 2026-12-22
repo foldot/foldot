@@ -1,7 +1,7 @@
-import { type DocumentData, Board, toGraph, parseBoard } from '@pinraft/react';
+import { type DocumentData, Board, toGraph, parseBoard, importBoard } from '@foldot/react';
 export function openDB() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('pinraft', 4);
+    const request = indexedDB.open('foldot', 4);
     request.onupgradeneeded = () => {
       for (const name of ['boards', 'titles', 'graphs', 'versions', 'versionInfo'])
         if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name);
@@ -87,7 +87,7 @@ export function saveUpdates(
 ) {
   const channel =
     !key.startsWith('room:') && typeof BroadcastChannel !== 'undefined'
-      ? new BroadcastChannel('pinraft-local-' + key)
+      ? new BroadcastChannel('foldot-local-' + key)
       : null;
   let dirty = false,
     merging = false,
@@ -290,7 +290,7 @@ export async function backupDevice(db: IDBDatabase) {
           parseBoard(b.graph);
           for (const v of b.versions) parseBoard(v.graph);
         }
-        const json = JSON.stringify({ format: 'pinraft.backup/1', boards });
+        const json = JSON.stringify({ format: 'foldot.backup/1', boards });
         if (new Blob([json]).size > 128 * 1024 * 1024) throw Error('Backup exceeds 128 MiB');
         resolve(json);
       } catch (e) {
@@ -299,9 +299,14 @@ export async function backupDevice(db: IDBDatabase) {
     };
   });
 }
-export function restoreDevice(db: IDBDatabase, text: string) {
+export function restoreDevice(db: IDBDatabase, text: string, filename?: string) {
   const input = JSON.parse(text);
-  if (input?.format !== 'pinraft.backup/1' || !Array.isArray(input.boards) || !input.boards.length)
+  const source = filename?.match(/\.([a-z][a-z0-9-]{1,39})-backup$/i)?.[1]?.toLowerCase();
+  if (
+    (input?.format !== 'foldot.backup/1' && (!source || input?.format !== source + '.backup/1')) ||
+    !Array.isArray(input.boards) ||
+    !input.boards.length
+  )
     throw Error('Invalid backup');
   const tx = db.transaction(['titles', 'graphs', 'boards', 'versions', 'versionInfo'], 'readwrite', {
     durability: 'strict',
@@ -312,7 +317,7 @@ export function restoreDevice(db: IDBDatabase, text: string) {
     try {
       for (const item of input.boards) {
         const key = crypto.randomUUID();
-        const data = parseBoard(item.graph);
+        const data = importBoard(item.graph, source);
         const board = new Board({ ...data, title: data.title + ' · Restored' });
         try {
           tx.objectStore('boards').add(board.snapshot(), key);
@@ -337,7 +342,7 @@ export function restoreDevice(db: IDBDatabase, text: string) {
             id = crypto.randomUUID();
           if (typeof name !== 'string' || name.length > 100 || !Number.isFinite(time))
             throw Error('Invalid version');
-          const graph = toGraph(parseBoard(version.graph));
+          const graph = toGraph(importBoard(version.graph, source));
           tx.objectStore('versions').add({ data: graph }, [key, id]);
           tx.objectStore('versionInfo').add({ id, name, time }, [key, id]);
         }

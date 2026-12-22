@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BoardViewer, type DocumentData, download, vector, projectScene, firstSheet } from '@pinraft/react';
+import { BoardViewer, type DocumentData, download, vector, projectScene, firstSheet } from '@foldot/react';
 import { backupDevice, restoreDevice, boardPreview, organize, recent, type Entry } from './storage';
 
 function Thumbnail({ db, item }: { db: IDBDatabase; item: Entry }) {
@@ -176,7 +176,7 @@ export function Boards({
                 try {
                   download(
                     new Blob([await backupDevice(db)], { type: 'application/json' }),
-                    'Boards.pinraft-backup',
+                    'Boards.foldot-backup',
                   );
                 } catch {
                   report('Unable to create backup. Export large boards individually.');
@@ -192,7 +192,7 @@ export function Boards({
             </button>
             <input
               hidden
-              accept=".pinraft-backup"
+              accept=".foldot-backup"
               type="file"
               ref={file}
               onChange={async (e) => {
@@ -202,7 +202,7 @@ export function Boards({
                 working(true);
                 try {
                   if (backup.size > 128 * 1024 * 1024) throw Error();
-                  const count = await restoreDevice(db, await backup.text());
+                  const count = await restoreDevice(db, await backup.text(), backup.name);
                   report('Restored copies: ' + count);
                   search('');
                   tab('Recent');

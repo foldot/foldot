@@ -14,7 +14,7 @@ services:
       retries: 10
   sync:
     build:
-      context: https://github.com/pinraft/pinraft-server.git#9dba6f13e65da04f46cc8f3e730223599cf52d72
+      context: https://github.com/foldot/foldot-server.git#61abb36e6b29c7a9ad47c5bb172bfcefe961d944
     volumes:
       - boards:/app/data
 volumes:

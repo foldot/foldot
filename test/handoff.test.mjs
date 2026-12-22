@@ -154,8 +154,8 @@ test('presentation HTML includes visible frames and excludes other pages, hidden
       }),
     ],
   };
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'privacy.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'privacy.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(data)),
   });
@@ -166,7 +166,7 @@ test('presentation HTML includes visible frames and excludes other pages, hidden
   assert.ok(Buffer.byteLength(raw) < 650000, 'The player should not include the collaboration engine');
   const payload = JSON.parse(raw.match(/id="slides">([^<]+)<\/script>/)[1]);
   assert.doesNotMatch(JSON.stringify(payload), /private|comment|widget|draft|extra|hidden/);
-  assert.equal(payload.graph.contract, 'pinraft.board/1');
+  assert.equal(payload.graph.contract, 'foldot.board/1');
   const q = await page(show);
   await q.getByText('Public headline').waitFor();
   await q.getByText('Public total').waitFor();
@@ -187,7 +187,7 @@ test('presentation export requires a frame and plays nested overlays from a real
   assert.ok(await action(p, 'Presentation HTML').isDisabled());
   assert.ok(await action(p, 'Editable HTML').isEnabled());
   await p.keyboard.press('Escape');
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.locator('.pr-stage').getByText('Choose a size', { exact: false }).first().waitFor();
   const demo = await save(p, 'jetty', 'Presentation');
   const q = await page(demo);
@@ -309,7 +309,7 @@ test('shared prototypes appear and undo together across editors', { skip: !proce
 });
 
 async function openFerry(p) {
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/night-ferry.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/night-ferry.foldot');
   await p.waitForURL(/#local=/);
   await text(p, 'Departure checks').waitFor();
 }
@@ -807,7 +807,7 @@ test(
 test('animated overlay swaps preserve one layer and clearing an effect restores instant playback', async (t) => {
   const { page, save } = await setup(t);
   const p = await page();
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.waitForURL(/#local=/);
   await p
     .locator('.pr-stage .pr-button')
@@ -841,7 +841,7 @@ test('animated overlay swaps preserve one layer and clearing an effect restores 
 });
 
 async function solstice(p) {
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/observatory.foldot');
   await p.waitForURL(/#local=/);
   await text(p, 'A sky full of stars').nth(1).waitFor();
 }
@@ -1011,8 +1011,8 @@ test('create linked screen builds both directions in one undo step and opens a m
       fill: '#193e5d',
     },
   ];
-  await p.locator('input[accept*=".pinraft"]').setInputFiles({
-    name: 'one.pinraft',
+  await p.locator('input[accept*=".foldot"]').setInputFiles({
+    name: 'one.foldot',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Studio', shapes: items })),
   });
@@ -1112,7 +1112,7 @@ test(
 );
 
 async function openPulp(p) {
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/pulp.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/pulp.foldot');
   await p.waitForURL(/#local=/);
   await text(p, 'Find my counter').waitFor();
 }
@@ -1279,18 +1279,16 @@ test('hiding either conditional destination disables the hotspot in the editor a
   const { page, save } = await setup(t);
   for (const hidden of ['pink', 'orange']) {
     const p = await page();
-    const graph = JSON.parse(readFileSync('examples/pulp.pinraft', 'utf8'));
+    const graph = JSON.parse(readFileSync('examples/pulp.foldot', 'utf8'));
     graph.entities.find((e) => e.id === 'shape:' + hidden).properties.hidden = true;
     const trigger = graph.entities.find((e) => e.properties.condition);
     trigger.properties.assignment = { op: 'set', value: 'Citrus' };
     graph.relations.push({ kind: 'assignVariable', from: trigger.id, target: 'variable:flavor' });
-    await p
-      .locator('input[accept*=".pinraft"]')
-      .setInputFiles({
-        name: 'hidden.pinraft',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(graph)),
-      });
+    await p.locator('input[accept*=".foldot"]').setInputFiles({
+      name: 'hidden.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
     await p.waitForURL(/#local=/);
     await text(p, 'Pick a juice').waitFor();
     const file = await save(p, hidden, 'Presentation');
@@ -1418,7 +1416,7 @@ for (const engine of [chromium, firefox, webkit]) {
 test('selection colors respect the active mode and let the user target matching layers', async (t) => {
   const { page } = await setup(t);
   const p = await page();
-  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/observatory.foldot');
   await p.waitForURL(/#local=/);
   await openPalette(p, 'screen-1');
   const panel = palette(p);
@@ -1678,4 +1676,377 @@ test('selection colors in Seed swap preview both posters and keep the original t
   }
   await click(replay, 'Next');
   await slideText(replay, 'Seed Swap').waitFor();
+});
+
+async function recordStore(p) {
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/side-a.foldot');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Check shipping').waitFor();
+}
+async function inspectRules(p, label) {
+  await p.locator('.pr-stage .pr-button').filter({ hasText: label }).click();
+  await click(p, 'Properties');
+  await p.locator('.pr-variables summary').click();
+}
+const ruleField = (p, label) => p.locator('.pr-variables').getByLabel(label, { exact: true });
+for (const engine of [chromium, firefox, webkit]) {
+  test(
+    engine.name() + ' ordered actions and all conditions play after offline handoff, reset and restart',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await recordStore(p);
+      const q = await page(await save(p, 'records', 'Editable'));
+      await click(q, 'Export');
+      await scope(q).selectOption('shop');
+      const { file, payload } = await presentation(q, dir, 'side-a-' + engine.name());
+      assert.equal(payload.flowOnly, true);
+      assert.equal(payload.graph.entities.filter((e) => e.type === 'variable').length, 3);
+      assert.equal(payload.graph.entities.filter((e) => e.type === 'frame').length, 4);
+      assert.ok(payload.graph.relations.some((e) => e.kind === 'assignVariable:2'));
+      assert.ok(payload.graph.relations.some((e) => e.kind === 'testVariable:1'));
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /Membership|variable:club|variable:records|variable:subtotal|shape:bag/,
+      );
+      const v = await page(file, true);
+      const capture = async (name) => {
+        if (engine === chromium) await shot(v, 'record-' + name);
+      };
+      const check = async (labels) => {
+        for (const name of labels) await slideText(v, name).waitFor();
+      };
+      const tap = async (name) => v.locator('.pr-play').getByRole('button', { name, exact: true }).tap();
+      await check(['Fresh press']);
+      await capture('store');
+      await tap('Shop as member');
+      await check(['Member', '1', '24']);
+      await tap('Check shipping');
+      await check(['Standard rate', '$6']);
+      await tap('Edit bag');
+      await tap('Add a record');
+      await check(['Member', '2', '48']);
+      await capture('bag');
+      await tap('Check shipping');
+      await check(['Free shipping', '$0']);
+      await capture('free');
+      await tap('Edit bag');
+      await tap('Add a record');
+      await check(['3', '72']);
+      await tap('Reset');
+      await check(['1', '24']);
+      await tap('Add a record');
+      await tap('Change account');
+      await tap('Continue as guest');
+      await check(['Guest', '1', '24']);
+      await tap('Add a record');
+      await tap('Check shipping');
+      await check(['Standard rate', 'Guest', '$6']);
+      await capture('guest');
+      await click(v, 'Restart prototype');
+      await tap('Shop as member');
+      await check(['Member', '1', '24']);
+    },
+  );
+}
+test('edit ordered actions, reorder and compare all or any, then change Boolean labels in a saved copy', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Preview Side A records');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Fresh press').waitFor();
+  await shot(p, 'record-board');
+  await inspectRules(p, 'Add a record');
+  const field = (label) => ruleField(p, label);
+  const choose = (label, value) => field(label).selectOption(value);
+  const number = async (label, value) => {
+    await field(label).fill(value);
+    await field(label).press('Enter');
+  };
+  assert.equal(await field('Operation 2').inputValue(), 'add');
+  await choose('Add action', 'records');
+  await number('Set value 3', '8');
+  await click(p, 'Move action 3 up');
+  await click(p, 'Move action 2 up');
+  assert.equal(await field('Set value').inputValue(), '8');
+  await click(p, 'Move action 1 down');
+  assert.equal(await field('Set value 2').inputValue(), '8');
+  await click(p, 'Undo');
+  assert.equal(await field('Set value').inputValue(), '8');
+  await click(p, 'Remove action 2');
+  assert.equal(await field('Set on click 2').inputValue(), 'subtotal');
+  await click(p, 'Undo');
+  await p
+    .locator('.pr-variables .pr-rule-step')
+    .nth(1)
+    .evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  await shot(p, 'record-actions');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  await inspectRules(p, 'Check shipping');
+  assert.equal(await field('Match conditions').inputValue(), 'all');
+  await choose('Add condition', 'subtotal');
+  await choose('Compare 3', 'gte');
+  await number('Test value 3', '50');
+  await click(p, 'Remove condition 3');
+  assert.equal(await field('Compare 3').count(), 0);
+  await click(p, 'Undo');
+  assert.equal(await field('Test value 3').inputValue(), '50');
+  await choose('Match conditions', 'any');
+  await field('Compare 2').evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  await shot(p, 'record-rules');
+  await click(p, 'Edit Membership');
+  await field('True label').fill('Subscriber');
+  await field('False label').fill('Visitor');
+  await click(p, 'Save variable');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const copy = await page(await save(p, 'edited-store', 'Editable'));
+  await click(copy, 'Present');
+  await link(copy, /Shop as member/);
+  await slideText(copy, 'Subscriber').waitFor();
+  await link(copy, /Check shipping/);
+  await slideText(copy, 'Free shipping').waitFor();
+  await click(copy, 'Restart prototype');
+  await link(copy, /Continue as guest/);
+  await slideText(copy, 'Visitor').waitFor();
+  await link(copy, /Check shipping/);
+  await slideText(copy, 'Standard rate').waitFor();
+  await link(copy, /Edit bag/);
+  await link(copy, /Add a record/);
+  await slideText(copy, '9').waitFor();
+  await slideText(copy, '48').waitFor();
+  await link(copy, /Check shipping/);
+  await slideText(copy, 'Free shipping').waitFor();
+});
+
+test('ordered actions have a local test panel in editable boards and never send test inputs to exported presentations', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await recordStore(p);
+  const source = await page(await save(p, 'test-values', 'Editable'));
+  await click(source, 'Present');
+  await link(source, /Continue as guest/);
+  await click(source, 'Test variables');
+  const panel = source.locator('.pr-test-values');
+  const input = (key) => panel.getByLabel(key, { exact: true });
+  await input('Membership').selectOption({ label: 'Member' });
+  await input('Records').fill('2');
+  await input('Records').press('Enter');
+  await source.locator('.pr-screen').getByText('Member', { exact: true }).waitFor();
+  await slideText(source, '2').waitFor();
+  await shot(source, 'record-test');
+  await link(source, /Check shipping/);
+  await slideText(source, 'Free shipping').waitFor();
+  await link(source, /Edit bag/);
+  await click(source, 'Reset values');
+  await source.locator('.pr-screen').getByText('Guest', { exact: true }).waitFor();
+  await slideText(source, '1').waitFor();
+  await input('Subtotal').fill('99999990');
+  await input('Subtotal').press('Enter');
+  await slideText(source, '99999990').waitFor();
+  assert.equal(await source.locator('.pr-play').getByRole('button', { name: 'Add a record' }).count(), 0);
+  await click(source, 'Reset values');
+  await link(source, /Add a record/);
+  assert.equal(await input('Records').inputValue(), '2');
+  assert.equal(await input('Subtotal').inputValue(), '48');
+  await source.setViewportSize({ width: 390, height: 844 });
+  await source.waitForFunction(
+    () =>
+      document.querySelector('.pr-test-values').getBoundingClientRect().top >=
+      document.querySelector('.pr-screen').getBoundingClientRect().bottom,
+  );
+  await shot(source, 'record-test-phone');
+  await source.keyboard.press('Escape');
+  assert.equal(await panel.count(), 0);
+  await slideText(source, '2').waitFor();
+  await source.setViewportSize({ width: 1360, height: 840 });
+  await click(source, 'Exit presentation');
+  await source.getByText('File', { exact: true }).waitFor();
+  await click(source, 'Export');
+  await click(source, 'Preview presentation');
+  await slideText(source, 'Fresh press').waitFor();
+  assert.equal(await action(source, 'Test variables').count(), 0);
+  await click(source, 'Exit presentation');
+  await source.keyboard.press('Escape');
+  const view = await page(await save(source, 'checked', 'Presentation'));
+  assert.equal(await action(view, 'Test variables').count(), 0);
+  await link(view, /Continue as guest/);
+  await slideText(view, 'Guest').waitFor();
+  await slideText(view, '1').waitFor();
+  await slideText(view, '24').waitFor();
+});
+
+test(
+  'ordered actions sync as complete lists, two viewers keep independent values and a changed rule survives reload',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await recordStore(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const edit = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    await owner.getByLabel('Open view at', { exact: true }).selectOption('shop');
+    const address = await owner.getByLabel('View link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      x = await page(),
+      y = await page();
+    await Promise.all([a.goto(edit), b.goto(edit), x.goto(address), y.goto(address)]);
+    for (const editor of [a, b]) await editor.getByText('Live', { exact: true }).waitFor();
+    for (const viewer of [x, y]) {
+      await slideText(viewer, 'Fresh press').waitFor();
+      assert.equal(await action(viewer, 'Test variables').count(), 0);
+    }
+    await link(x, /Continue as guest/);
+    await link(y, /Shop as member/);
+    await link(x, /Add a record/);
+    await slideText(x, '48').waitFor();
+    await slideText(y, '24').waitFor();
+    await inspectRules(a, 'Check shipping');
+    await inspectRules(b, 'Add a record');
+    const change = async () => {
+      const field = ruleField(b, 'Amount 2');
+      await field.fill('12');
+      await field.press('Enter');
+    };
+    await Promise.all([ruleField(a, 'Match conditions').selectOption('any'), change()]);
+    await a.getByText('Live', { exact: true }).waitFor();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await inspectRules(b, 'Check shipping');
+    assert.equal(await ruleField(b, 'Match conditions').inputValue(), 'any');
+    await link(x, /Check shipping/);
+    await slideText(x, 'Free shipping').waitFor();
+    await link(x, /Edit bag/);
+    await link(x, /Add a record/);
+    await slideText(x, '3').waitFor();
+    await slideText(x, '60').waitFor();
+    await link(y, /Check shipping/);
+    await slideText(y, 'Free shipping').waitFor();
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[aria-label="Match conditions"]')?.value === 'all');
+    await link(y, /Edit bag/);
+    await link(y, /Check shipping/);
+    await slideText(y, 'Standard rate').waitFor();
+    await click(owner, 'Revoke view link');
+    for (const viewer of [x, y]) await viewer.getByText('View link unavailable').waitFor();
+  },
+);
+
+test('native downloads and backups use Foldot names and v1 data, including inserted selections', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await recordStore(p);
+  const file = async (label) => {
+    const pending = p.waitForEvent('download');
+    await click(p, label);
+    const dl = await pending;
+    return { name: dl.suggestedFilename(), data: readFileSync(await dl.path()) };
+  };
+  await click(p, 'Export');
+  const full = await file('Save .foldot');
+  assert.match(full.name, /\.foldot$/);
+  const graph = JSON.parse(full.data);
+  assert.equal(graph.contract, 'foldot.board/1');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Control+a');
+  await click(p, 'Export');
+  const selected = await file('Selection .foldot');
+  assert.match(selected.name, /-selection\.foldot$/);
+  assert.equal(JSON.parse(selected.data).contract, graph.contract);
+  await p.keyboard.press('Escape');
+  const q = await page();
+  await click(q, 'Board menu');
+  const picker = q.waitForEvent('filechooser');
+  await click(q, 'Insert .foldot');
+  await (await picker).setFiles({ name: selected.name, mimeType: 'application/json', buffer: selected.data });
+  await text(q, 'Fresh press').waitFor();
+  await click(q, 'Undo');
+  await text(q, 'Fresh press').waitFor({ state: 'detached' });
+  await q.keyboard.press('Shift+1');
+  await text(q, 'Lake Solana').waitFor();
+  const html = await save(p, 'source-data', 'Editable');
+  const raw = readFileSync(html, 'utf8').match(/id="board">([^<]+)<\/script>/)[1];
+  assert.deepEqual(JSON.parse(Buffer.from(raw, 'base64').toString()), graph);
+  await click(p, 'Board menu');
+  await click(p, 'My boards');
+  const backup = await file('Back up all');
+  assert.equal(backup.name, 'Boards.foldot-backup');
+  const bundle = JSON.parse(backup.data);
+  assert.equal(bundle.format, 'foldot.backup/1');
+  assert.ok(bundle.boards.every((b) => b.graph.contract === 'foldot.board/1'));
+});
+
+test('Bézier paths and open arrow tips agree across selection, zoom, labels and static export', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Decision flow');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire]').nth(3).waitFor({ state: 'attached' });
+  const lines = p.locator('.pr-wires path[marker-end]');
+  const inspect = () =>
+    lines.evaluateAll((paths) =>
+      paths.map((p) => {
+        const id = p.getAttribute('marker-end').slice(5, -1);
+        const marker = document.getElementById(id);
+        const tip = marker.querySelector('path');
+        const length = p.getTotalLength(),
+          pt = p.getPointAtLength(length),
+          near = p.getPointAtLength(length - 0.1);
+        return {
+          d: p.getAttribute('d'),
+          color: getComputedStyle(p).stroke,
+          tipColor: getComputedStyle(tip).stroke,
+          pivot: [marker.refX.baseVal.value, marker.refY.baseVal.value],
+          tip: tip.getAttribute('d'),
+          join: getComputedStyle(tip).strokeLinejoin,
+          orientation: marker.getAttribute('orient'),
+          dy: Math.abs(pt.y - near.y),
+        };
+      }),
+    );
+  const paths = await inspect();
+  assert.equal(paths.length, 4);
+  for (const line of paths) {
+    assert.match(line.d, / C /);
+    assert.equal(line.color, line.tipColor);
+    assert.deepEqual(line.pivot, [10, 6]);
+    assert.match(line.tip, / L 10 6 L /);
+    assert.equal(line.join, 'round');
+    assert.equal(line.orientation, 'auto');
+    assert.ok(line.dy < 0.01);
+  }
+  const point = await lines.nth(2).evaluate((e) => {
+    const v = e.getPointAtLength(e.getTotalLength() * 0.25).matrixTransform(e.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.mouse.click(...point);
+  await p.getByLabel('Connector label').waitFor();
+  const active = (await inspect())[2];
+  assert.equal(active.color, active.tipColor);
+  assert.notEqual(active.color, paths[2].color);
+  await click(p, 'Zoom in');
+  assert.equal((await inspect())[2].d, active.d);
+  await click(p, 'straight');
+  assert.match((await inspect())[2].d, / L /);
+  await click(p, 'elbow');
+  assert.match((await inspect())[2].d, / H .* V /);
+  await click(p, 'curve');
+  assert.equal((await inspect())[2].d, active.d);
+  await p.keyboard.press('Escape');
+  const pending = p.waitForEvent('download');
+  await click(p, 'Export');
+  await click(p, 'Export SVG');
+  const svg = readFileSync(await (await pending).path(), 'utf8');
+  for (const line of paths) assert.ok(svg.includes('d="' + line.d + '"'));
+  assert.ok(svg.includes('d="' + paths[0].tip + '"'));
 });

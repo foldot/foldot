@@ -4,7 +4,7 @@ COPY package*.json ./
 RUN npm ci
 COPY build.mjs tsconfig.json ./
 COPY src ./src
-COPY examples/*.pinraft ./examples/
+COPY examples/*.foldot ./examples/
 RUN npm run build
 FROM node:24-alpine
 WORKDIR /app

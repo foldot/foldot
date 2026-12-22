@@ -4,11 +4,11 @@
 
 Start with sticky notes, connect a flow, then turn frames into a clickable prototype. Send one **editable HTML file**. The next person can open it offline, change the design and save a new copy.
 
-[Build main](#try-it-locally) · [Download HTML](https://github.com/pinraft/pinraft/releases) · [Canvas guide](docs/guide.md) · [Roadmap and licensing](docs/roadmap.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/pinraft/pinraft-sdk) · [Server](https://github.com/pinraft/pinraft-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
+[Build main](#try-it-locally) · [Download HTML](https://github.com/foldot/foldot/releases) · [Canvas guide](docs/guide.md) · [Roadmap and licensing](docs/roadmap.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/foldot/foldot-sdk) · [Server](https://github.com/foldot/foldot-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
 
 ![Three editable frames from the Alpine Club trip planner connected on the Foldot canvas](docs/board.png)
 
-**Which build?** This README shows main. [Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) still says Pinraft and predates prototype variables, frame color modes, named flows, note-to-prototype generation and playback-only HTML. Build main to use them. Existing .pinraft files, browser storage keys and repository URLs stay the same.
+**Which build?** This README shows main. [Alpha.79](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.79) uses the former name and predates prototype variables, frame color modes, named flows, note-to-prototype generation and playback-only HTML. Build main to use them. The current file format is **.foldot**. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
 ## From notes to a prototype on main
 
@@ -20,15 +20,27 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 | --- | --- |
 | **Editable HTML** | The editor and full board, including other pages, hidden layers, comments and original images. The recipient can edit and choose **Save a copy**. |
 | **Presentation HTML** | A player with one linked flow or every visible frame on this page. No editor. The file still contains readable playback data and cropped-out pixels. |
-| **Save .pinraft** | Full board data to open in another compatible editor. |
+| **Save .foldot** | Full board data to open in another compatible editor. |
 
 [Try the full workflow](docs/guide.md#offline-handoff) or [compare live review links](docs/guide.md#live-review-links).
 
 ![Three sticky notes and the editable linked screens they generated](docs/notes-flow.png)
 
+## Draw connected flows
+
+Open **Templates → Decision flow** or press **L** and choose two objects. The default connector is a cubic Bézier curve. Its open arrowhead follows the tangent at the endpoint. Paths sharing an edge can land separately. Straight and elbow routes remain available.
+
+![Curved branches from a decision to two next steps](docs/decision.png)
+
+## Test a prototype with multiple actions
+
+Try [Side A records](examples/side-a.foldot). Select **Shop as member** and add a record. The quantity and subtotal change together. Check shipping, then repeat as a guest. The shipping rule checks both the account type and quantity. Use **Present → Test variables** to try values without editing the board. [Build the rule](docs/guide.md#ordered-actions-and-compound-conditions) · [SDK example](https://github.com/foldot/foldot-sdk#ordered-actions-and-compound-conditions)
+
+![Side A prototype with one cart and two shipping outcomes](docs/side-a.png)
+
 ## Remember a choice across screens
 
-Try **Templates → Pulp juice bar** on main. Pick Berry, add a bottle, toggle Cold and find your counter. Restart with Citrus. The same order form now takes you to a different counter. Use [prototype variables](docs/guide.md#prototype-variables) to edit the rules or open the [example file](examples/pulp.pinraft).
+Try **Templates → Pulp juice bar** on main. Pick Berry, add a bottle, toggle Cold and find your counter. Restart with Citrus. The same order form now takes you to a different counter. Use [prototype variables](docs/guide.md#prototype-variables) to edit the rules or open the [example file](examples/pulp.foldot).
 
 Drag the dashed endpoint to change the alternative destination. Both paths appear in live review and static exports and work in offline presentations. Back keeps the current choices. Restart restores defaults. Each visitor has an independent session. Share sample values only, since the playback file contains the rules and defaults.
 
@@ -40,7 +52,7 @@ Open **Templates → Design → Seed swap** on main. Select the left frame, open
 
 ![Previewing a new palette on the left poster while keeping the other poster unchanged](docs/selection-colors.png)
 
-[Editable posters](examples/seed-swap.pinraft) · [Link a color style](docs/guide.md#selection-colors) · [React SDK](https://github.com/pinraft/pinraft-sdk#selection-colors)
+[Editable posters](examples/seed-swap.foldot) · [Link a color style](docs/guide.md#selection-colors) · [React SDK](https://github.com/foldot/foldot-sdk#selection-colors)
 
 ## Bring in a spreadsheet
 
@@ -48,7 +60,7 @@ On main, drop [field-day.csv](examples/field-day.csv) onto the canvas or use **F
 
 ![Workshop schedule imported from CSV as a native Foldot table](docs/field-day.png)
 
-[File limits and quoting](docs/guide.md#working-with-tables) · [Register your own reader in React](https://github.com/pinraft/pinraft-sdk#custom-file-importers)
+[File limits and quoting](docs/guide.md#working-with-tables) · [Register your own reader in React](https://github.com/foldot/foldot-sdk#custom-file-importers)
 
 ## Animate objects between frames
 
@@ -56,46 +68,46 @@ Open **Templates → Design → Solstice**, press **Present** and click **View m
 
 ![The observatory before, halfway through and after a smart transition](docs/solstice-motion.png)
 
-To build your own, select an unlinked button inside a frame. Choose **Properties → Prototype → Create linked screen**. Edit the new screen and play the link in either direction. [Layer matching and limits](docs/guide.md#smart-animate) · [SDK example](https://github.com/pinraft/pinraft-sdk#smart-animate)
+To build your own, select an unlinked button inside a frame. Choose **Properties → Prototype → Create linked screen**. Edit the new screen and play the link in either direction. [Layer matching and limits](docs/guide.md#smart-animate) · [SDK example](https://github.com/foldot/foldot-sdk#smart-animate)
 
 ## Hand off one flow on main
 
-Open **Templates → Prototype → Night ferry** or [download the board](examples/night-ferry.pinraft). In **Present**, switch between Passenger and Crew. In **Export**, choose Passenger, expand the list of included frames and preview it. The resulting **Presentation HTML** includes the boarding pass and gate overlay. The crew screens stay out of the file.
+Open **Templates → Prototype → Night ferry** or [download the board](examples/night-ferry.foldot). In **Present**, switch between Passenger and Crew. In **Export**, choose Passenger, expand the list of included frames and preview it. The resulting **Presentation HTML** includes the boarding pass and gate overlay. The crew screens stay out of the file.
 
-[How to make a named flow](docs/guide.md#prototype-flows) · [Edit prototype transitions](docs/guide.md#prototype-transitions) · [Build the Night ferry sample](https://github.com/pinraft/pinraft-sdk/blob/main/examples/night-ferry.mjs)
+[How to make a named flow](docs/guide.md#prototype-flows) · [Edit prototype transitions](docs/guide.md#prototype-transitions) · [Build the Night ferry sample](https://github.com/foldot/foldot-sdk/blob/main/examples/night-ferry.mjs)
 
 ![Passenger and crew journeys on the Night ferry board](docs/ferry.png)
 
 ## Open a board without installing anything
 
-[Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
+[Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search fourteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search fifteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
 3. Choose **Link to object** and select a different frame. Play the flow again.
 4. Choose **Export → Editable HTML**. Open the downloaded file with the network disconnected and keep editing. Save another copy with Ctrl/⌘ S.
 
-Only open executable HTML from trusted authors. Exchange plain **.pinraft** data with others when you want to open a document inside your own installation. Editable HTML includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
+Only open executable HTML from trusted authors. Exchange plain **.foldot** data with others when you want to open a document inside your own installation. Editable HTML includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
 
-Open [Jetty print shop](examples/print-shop.pinraft) to explore a bottom sheet, a nested details panel and two checkout paths. Choose **Present → Choose a size → About the paper**. The illustration is built from editable shapes. [Build the example with the SDK](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs).
+Open [Jetty print shop](examples/print-shop.foldot) to explore a bottom sheet, a nested details panel and two checkout paths. Choose **Present → Choose a size → About the paper**. The illustration is built from editable shapes. [Build the example with the SDK](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs).
 
 ![Print shop, size sheet and paper details in the prototype player](docs/print-shop.png)
 
 In **Studio schedule**, select the outer frame, open Properties and change its width. Each row fills the available space. Session names stretch and room labels stay fixed. Use **Shift+A** on your own selection to create an auto-layout frame.
 
-Open [Northline](examples/weekend-guide.pinraft) and press **Present → See all stops**. This [scrolling prototype](docs/guide.md#scrolling-a-prototype) has fixed navigation, section links and three overlays. Generate the board with the [SDK example](https://github.com/pinraft/pinraft-sdk/blob/main/examples/weekend-guide.mjs).
+Open [Northline](examples/weekend-guide.foldot) and press **Present → See all stops**. This [scrolling prototype](docs/guide.md#scrolling-a-prototype) has fixed navigation, section links and three overlays. Generate the board with the [SDK example](https://github.com/foldot/foldot-sdk/blob/main/examples/weekend-guide.mjs).
 
 ![Northline route guide and detail sheet](docs/weekend-guide.png)
 
-Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Foldot menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
+Download [Tide Cinema](examples/tide.foldot) with the raw file button and open it from the Foldot menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
-Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and change State and Glaze in Properties. The instance follows the selected original while keeping its own label. See [component variants](docs/guide.md#component-variants) and [the SDK generator](https://github.com/pinraft/pinraft-sdk/blob/main/examples/ceramics.mjs).
+Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and change State and Glaze in Properties. The instance follows the selected original while keeping its own label. See [component variants](docs/guide.md#component-variants) and [the SDK generator](https://github.com/foldot/foldot-sdk/blob/main/examples/ceramics.mjs).
 
 ![Little Kiln component set and linked booking buttons](docs/ceramics.png)
 
-**On main** · Try [Solstice](examples/observatory.pinraft) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. Use the current source for this example. The alpha.79 release predates color modes.
+**On main** · Try [Solstice](examples/observatory.foldot) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. Use the current source for this example. The alpha.79 release predates color modes.
 
 ## Choose a workflow
 
@@ -105,7 +117,7 @@ Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and c
 | Plan a process | [Mind maps and diagram connectors](docs/guide.md#mind-maps) |
 | Design a flow | [Frames, components and auto layout](docs/guide.md#design-and-layout) |
 | Review work | [Read-only links and prototype playback](docs/guide.md#live-review-links) |
-| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.79) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
+| Build a custom tool | [Offline SDK demo](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.79) and [source](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
 ![Template gallery with Seed swap, Pulp and Night ferry](docs/templates.png)
@@ -124,26 +136,30 @@ Open [localhost:4100](http://127.0.0.1:4100). The app works without an account o
 ## Self-host with collaboration
 
 ~~~sh
-git clone https://github.com/pinraft/pinraft.git
-cd pinraft
+git clone https://github.com/foldot/foldot.git
+cd foldot
 docker compose up -d --build --wait
 ~~~
 
 Open [localhost:4100](http://127.0.0.1:4100) and choose **Share → Open shared copy**. Open the same link in another browser. The original local board stays separate. Anyone with the link can edit the copy. Save the link to revisit that room.
 
-The SDK and sync service are pinned to public Git commits. The initial build needs network access. Compose exposes only the web service on loopback. SQLite lives in the boards volume. Run `docker compose down` to stop without deleting it. For shared deployments read the [server security notes](https://github.com/pinraft/pinraft-server#deployment-boundary) first. Use TLS and access control. This alpha is intended for trusted collaborators.
+The SDK and sync service are pinned to public Git commits. The initial build needs network access. Compose exposes only the web service on loopback. SQLite lives in the boards volume. Run `docker compose down` to stop without deleting it. For shared deployments read the [server security notes](https://github.com/foldot/foldot-server#deployment-boundary) first. Use TLS and access control. This alpha is intended for trusted collaborators.
 
 ## Storage and limits
+
+Main uses `.foldot`, `.foldot-backup`, `foldot.board/1` and the `@foldot/react` package. Upgrade the SDK, server and editor together. Existing Compose users should retain the same project name and volume after changing the checkout directory. Back up data before upgrading.
+
+Keep earlier version-one files and backups under their original extensions when importing. Choose All files in the system picker if necessary. To import an earlier board, use **Open .foldot**, then **Save .foldot**. When the current workspace is empty, browsers supporting IndexedDB database enumeration can copy a compatible v3 or v4 workspace on the same origin. The previous database remains untouched. Restore a backup manually if you changed device, hostname or port.
 
 Browser boards use IndexedDB on this device and origin. Wait for **Saved** before closing. Clearing site data removes local boards. File mode relies on explicit downloads. Shared rooms use Loro over WebSocket and report **Live** after synchronization. Keep backups of important work.
 
 For shared rooms, update clients and server together. Older builds can reject new layout, discussion or prototype settings. Images are inline, up to 3.5 MB each. Room snapshots including their history must fit in 16 MiB. SVG and PNG approximate the editor's appearance. Text wrapping and custom components can differ. The app does not import other editors' project files.
 
-This version uses the SDK's pinraft.board/1 contract in editable JSON, offline HTML, the local graph cache and server records. Existing v1 documents remain importable. IndexedDB stores the graph alongside its collaboration checkpoint in one transaction. SQLite stores typed entities and relations with the same checkpoint. Close older tabs before upgrading. Keep collaborators on the same version.
+This version uses the SDK's foldot.board/1 contract in editable JSON, offline HTML, the local graph cache and server records. Existing v1 documents remain importable. IndexedDB stores the graph alongside its collaboration checkpoint in one transaction. SQLite stores typed entities and relations with the same checkpoint. Close older tabs before upgrading. Keep collaborators on the same version.
 
 ## Develop
 
-The editor is provided by [@pinraft/react](https://github.com/pinraft/pinraft-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set SYNC=1 to include the two-browser reconnect test against the Compose stack.
+The editor is provided by [@foldot/react](https://github.com/foldot/foldot-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set SYNC=1 to include the two-browser reconnect test against the Compose stack.
 
 For browser compatibility checks, install Playwright's Firefox and WebKit builds and run `COMPAT=1 node --test test/compat.test.mjs` against the running app. This covers editing, local persistence, playback and opening an exported file without HTTP requests. Chromium runs the full suite.
 

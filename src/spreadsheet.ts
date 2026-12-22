@@ -5,7 +5,7 @@ import {
   tableHeaderRows,
   type BoardTable,
   type FileImporter,
-} from '@pinraft/react';
+} from '@foldot/react';
 
 // First record supplies column names. Quoted newlines belong to the same cell.
 // Reject oversize data while scanning so insertion never silently drops rows.

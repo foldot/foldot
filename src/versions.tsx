@@ -9,7 +9,7 @@ import {
   sharedVersions,
   type Board,
   type DocumentData,
-} from '@pinraft/react';
+} from '@foldot/react';
 import { checkpoints, readCheckpoint, writeCheckpoint, type Version } from './storage';
 export function Versions({
   db,

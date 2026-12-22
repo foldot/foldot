@@ -10,11 +10,12 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 - 在画布上收集便签、连接图形、排列画框，使用共享样式、组件变体和原型演示。
 - 从所选便签生成可编辑画框和按钮，保留连线分支。可导出用于播放的单个 HTML，可选择命名流程或当前页所有可见画框。文件中仍可读取播放数据和原图。
-- 可在[选区颜色](../examples/seed-swap.pinraft)中预览和批量替换多种颜色，也能把重复的填充色保存为共享样式。
-- 通过[原型变量](../examples/pulp.pinraft)记住选择，修改文字、加减数字、切换布尔值，按条件跳转到两个画框。在线和离线播放时，每位访客单独操作。
-- 在本机编辑，交换 .pinraft 数据，或导出单个可编辑 HTML。接手人断网也能继续修改并另存副本。原型支持淡入、缩放、四向移动和同名图层之间的智能动画，可配置时长与缓动。可编辑文件包含源数据，包括评论和隐藏图层。请只打开可信来源的 HTML。
+- 可在[选区颜色](../examples/seed-swap.foldot)中预览和批量替换多种颜色，也能把重复的填充色保存为共享样式。
+- 支持[多步操作与复合条件](../examples/side-a.foldot)、作者试填值和布尔值文案。
+- 通过[原型变量](../examples/pulp.foldot)记住选择，修改文字、加减数字、切换布尔值，按条件跳转到两个画框。在线和离线播放时，每位访客单独操作。
+- 在本机编辑，交换 .foldot 数据，或导出单个可编辑 HTML。接手人断网也能继续修改并另存副本。原型支持淡入、缩放、四向移动和同名图层之间的智能动画，可配置时长与缓动。可编辑文件包含源数据，包括评论和隐藏图层。请只打开可信来源的 HTML。
 - 用 Docker 自托管多人协作。编辑者可以提供独立的在线查看链接。查看者看不到评论、隐藏图层和编辑历史，但能收到可见内容和原始图片，包括裁剪范围外的像素。
-- 在 React 中嵌入编辑器，自定义有类型的组件、属性面板、命令、文件读取器和导出器。可参考[可运行的宿主示例](https://github.com/pinraft/pinraft-sdk/tree/main/examples)。
+- 在 React 中嵌入编辑器，自定义有类型的组件、属性面板、命令、文件读取器和导出器。可参考[可运行的宿主示例](https://github.com/foldot/foldot-sdk/tree/main/examples)。
 
 ## 接下来的顺序
 
@@ -28,12 +29,12 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开源和商业边界
 
-[前端](../LICENSE)、[协作后端](https://github.com/pinraft/pinraft-server/blob/main/LICENSE)和完整自托管画板所需的[基础 SDK](https://github.com/pinraft/pinraft-sdk/blob/main/LICENSE)长期保持 MIT 开源。现有 MIT 能力继续开放，完整自托管不需要购买任何组件。
+[前端](../LICENSE)、[协作后端](https://github.com/foldot/foldot-server/blob/main/LICENSE)和完整自托管画板所需的[基础 SDK](https://github.com/foldot/foldot-sdk/blob/main/LICENSE)长期保持 MIT 开源。现有 MIT 能力继续开放，完整自托管不需要购买任何组件。
 
 未来新增的独立专业能力可以收费。商业支持、全功能云服务、企业定制和行业模块也在考虑范围内。具体定价和商业条款尚未确定。产品共用一条代码主线，行业模块可复用，客户专属规则与集成单独隔离。
 
 ## 兼容和维护
 
-Foldot 是新的对外品牌。GitHub 地址、`@pinraft/react`、`Pinraft` 组件导出、.pinraft 文件和浏览器存储键保持兼容。画板、SDK 和数据库使用 `pinraft.board/1` 统一描述对象、属性和关系。本体格式在基础 SDK 中维护，不另拆包。
+[Foldot 组织](https://github.com/foldot)下的三个开源仓库是 foldot、foldot-sdk 和 foldot-server。使用 `@foldot/react`、`Foldot` 组件、.foldot 文件和新的浏览器数据库。详见[升级说明](../README.zh-CN.md#数据与恢复)。画板、SDK 和数据库使用 `foldot.board/1` 统一描述对象、属性和关系。本体格式在基础 SDK 中维护，不另拆包。
 
 编辑器和服务端应配套升级。新增数据可能无法由旧版读取。合入前验证旧画板、多人协作、撤销、导出以及真实浏览器布局。工作流上线时同步更新中英文路线文档。常规改动推送到 main，重要里程碑再打标签发版。

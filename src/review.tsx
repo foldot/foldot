@@ -6,7 +6,7 @@ import {
   type Board,
   type DocumentData,
   type SyncStatus,
-} from '@pinraft/react';
+} from '@foldot/react';
 export function Review({ token, initialFlow }: { token: string; initialFlow?: string }) {
   const [data, receive] = useState<DocumentData>();
   const [status, update] = useState<SyncStatus>('Connecting');

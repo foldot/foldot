@@ -1,0 +1,2407 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "title": "Side A · Record club",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "variable:club",
+      "type": "variable",
+      "properties": {
+        "name": "Membership",
+        "initial": false,
+        "labels": {
+          "off": "Guest",
+          "on": "Member"
+        }
+      }
+    },
+    {
+      "id": "variable:records",
+      "type": "variable",
+      "properties": {
+        "name": "Records",
+        "initial": 1
+      }
+    },
+    {
+      "id": "variable:subtotal",
+      "type": "variable",
+      "properties": {
+        "name": "Subtotal",
+        "initial": 24
+      }
+    },
+    {
+      "id": "shape:shop",
+      "type": "frame",
+      "properties": {
+        "fill": "#fff9ed",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "01   Store",
+        "z": 0,
+        "radius": 14,
+        "flowName": "Record club",
+        "x": 0,
+        "y": 188,
+        "angle": 0,
+        "height": 544,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:vinyl-1",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SIDE A    /    RECORD CLUB",
+        "z": 1,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 18,
+        "angle": 0,
+        "height": 19,
+        "width": 236
+      }
+    },
+    {
+      "id": "shape:vinyl-2",
+      "type": "rect",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 2,
+        "radius": 0,
+        "x": 24,
+        "y": 49,
+        "angle": 0,
+        "height": 2,
+        "width": 318
+      }
+    },
+    {
+      "id": "shape:vinyl-3",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": -0.055,
+        "size": 40,
+        "text": "Fresh press",
+        "z": 3,
+        "align": "left",
+        "x": 21,
+        "y": 62,
+        "angle": 0,
+        "height": 61,
+        "width": 325
+      }
+    },
+    {
+      "id": "shape:vinyl-4",
+      "type": "rect",
+      "properties": {
+        "fill": "#b9a2ff",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 4,
+        "radius": 7,
+        "x": 23,
+        "y": 136,
+        "angle": 0,
+        "height": 186,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:vinyl-5",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "x": 149,
+        "y": 148,
+        "angle": 0,
+        "height": 162,
+        "width": 162
+      }
+    },
+    {
+      "id": "shape:vinyl-6",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 6,
+        "weight": 1,
+        "x": 157.1,
+        "y": 156.1,
+        "angle": 0,
+        "height": 145.8,
+        "width": 145.8
+      }
+    },
+    {
+      "id": "shape:vinyl-7",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 7,
+        "weight": 1,
+        "x": 166.82,
+        "y": 165.82,
+        "angle": 0,
+        "height": 126.36,
+        "width": 126.36
+      }
+    },
+    {
+      "id": "shape:vinyl-8",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 8,
+        "weight": 1,
+        "x": 176.54,
+        "y": 175.54,
+        "angle": 0,
+        "height": 106.92,
+        "width": 106.92
+      }
+    },
+    {
+      "id": "shape:vinyl-9",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 9,
+        "weight": 1,
+        "x": 186.26,
+        "y": 185.26,
+        "angle": 0,
+        "height": 87.48,
+        "width": 87.48
+      }
+    },
+    {
+      "id": "shape:vinyl-10",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#f8dd5d",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 10,
+        "x": 197.6,
+        "y": 196.6,
+        "angle": 0,
+        "height": 64.8,
+        "width": 64.8
+      }
+    },
+    {
+      "id": "shape:vinyl-11",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 11,
+        "x": 224.573,
+        "y": 223.573,
+        "angle": 0,
+        "height": 10.854000000000001,
+        "width": 10.854000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-12",
+      "type": "rect",
+      "properties": {
+        "fill": "#ffc090",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 12,
+        "radius": 0,
+        "x": 53,
+        "y": 155,
+        "angle": 0,
+        "height": 148,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:vinyl-13",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 13,
+        "x": 66,
+        "y": 166,
+        "angle": 0.28,
+        "height": 83,
+        "width": 45
+      }
+    },
+    {
+      "id": "shape:vinyl-14",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#b9a2ff",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 14,
+        "x": 85,
+        "y": 170,
+        "angle": 0.28,
+        "height": 83,
+        "width": 45
+      }
+    },
+    {
+      "id": "shape:vinyl-15",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 15,
+        "x": 104,
+        "y": 174,
+        "angle": 0.28,
+        "height": 83,
+        "width": 45
+      }
+    },
+    {
+      "id": "shape:vinyl-16",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#b9a2ff",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 16,
+        "x": 123,
+        "y": 178,
+        "angle": 0.28,
+        "height": 83,
+        "width": 45
+      }
+    },
+    {
+      "id": "shape:vinyl-17",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 17,
+        "x": 142,
+        "y": 182,
+        "angle": 0.28,
+        "height": 83,
+        "width": 45
+      }
+    },
+    {
+      "id": "shape:vinyl-18",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "STEREO   01",
+        "z": 18,
+        "font": "monospace",
+        "align": "left",
+        "x": 64,
+        "y": 274,
+        "angle": 0,
+        "height": 19,
+        "width": 130
+      }
+    },
+    {
+      "id": "shape:vinyl-19",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 22,
+        "text": "Night Shift LP",
+        "z": 19,
+        "align": "left",
+        "x": 24,
+        "y": 335,
+        "angle": 0,
+        "height": 34,
+        "width": 316
+      }
+    },
+    {
+      "id": "shape:vinyl-20",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 15,
+        "text": "$24 each   ·   Simulated checkout",
+        "z": 20,
+        "align": "left",
+        "x": 24,
+        "y": 372,
+        "angle": 0,
+        "height": 23,
+        "width": 318
+      }
+    },
+    {
+      "id": "shape:vinyl-21",
+      "type": "button",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "Shop as member",
+        "z": 21,
+        "radius": 23,
+        "x": 23,
+        "y": 415,
+        "angle": 0,
+        "height": 46,
+        "width": 320,
+        "assignment": {
+          "op": "set",
+          "value": true,
+          "then": [
+            {
+              "value": 1,
+              "op": "set"
+            },
+            {
+              "value": 24,
+              "op": "set"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:vinyl-22",
+      "type": "button",
+      "properties": {
+        "fill": "#b9a2ff",
+        "ink": "#201d2b",
+        "size": 16,
+        "text": "Continue as guest",
+        "z": 22,
+        "radius": 23,
+        "x": 23,
+        "y": 469,
+        "angle": 0,
+        "height": 46,
+        "width": 320,
+        "assignment": {
+          "op": "set",
+          "value": false,
+          "then": [
+            {
+              "value": 1,
+              "op": "set"
+            },
+            {
+              "value": 24,
+              "op": "set"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:bag",
+      "type": "frame",
+      "properties": {
+        "fill": "#fff9ed",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "02   Bag",
+        "z": 23,
+        "radius": 14,
+        "x": 492,
+        "y": 188,
+        "angle": 0,
+        "height": 544,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:vinyl-24",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SIDE A    /    RECORD CLUB",
+        "z": 24,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 18,
+        "angle": 0,
+        "height": 19,
+        "width": 236
+      }
+    },
+    {
+      "id": "shape:vinyl-25",
+      "type": "rect",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 25,
+        "radius": 0,
+        "x": 24,
+        "y": 49,
+        "angle": 0,
+        "height": 2,
+        "width": 318
+      }
+    },
+    {
+      "id": "shape:vinyl-26",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": -0.045,
+        "size": 38,
+        "text": "Your bag",
+        "z": 26,
+        "align": "left",
+        "x": 23,
+        "y": 63,
+        "angle": 0,
+        "height": 58,
+        "width": 321
+      }
+    },
+    {
+      "id": "shape:vinyl-27",
+      "type": "rect",
+      "properties": {
+        "fill": "#b9a2ff",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 27,
+        "radius": 17,
+        "x": 241,
+        "y": 76,
+        "angle": 0,
+        "height": 33,
+        "width": 101
+      }
+    },
+    {
+      "id": "shape:vinyl-28",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 15,
+        "text": "Guest",
+        "z": 28,
+        "align": "center",
+        "x": 243,
+        "y": 81,
+        "angle": 0,
+        "height": 23,
+        "width": 97
+      }
+    },
+    {
+      "id": "shape:vinyl-29",
+      "type": "rect",
+      "properties": {
+        "fill": "#ffc090",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 29,
+        "radius": 9,
+        "x": 23,
+        "y": 136,
+        "angle": 0,
+        "height": 163,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:vinyl-30",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 30,
+        "x": 39,
+        "y": 152,
+        "angle": 0,
+        "height": 86,
+        "width": 86
+      }
+    },
+    {
+      "id": "shape:vinyl-31",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 31,
+        "weight": 1,
+        "x": 43.3,
+        "y": 156.3,
+        "angle": 0,
+        "height": 77.4,
+        "width": 77.4
+      }
+    },
+    {
+      "id": "shape:vinyl-32",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 32,
+        "weight": 1,
+        "x": 48.46,
+        "y": 161.46,
+        "angle": 0,
+        "height": 67.08,
+        "width": 67.08
+      }
+    },
+    {
+      "id": "shape:vinyl-33",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 33,
+        "weight": 1,
+        "x": 53.62,
+        "y": 166.62,
+        "angle": 0,
+        "height": 56.760000000000005,
+        "width": 56.760000000000005
+      }
+    },
+    {
+      "id": "shape:vinyl-34",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 34,
+        "weight": 1,
+        "x": 58.78,
+        "y": 171.78,
+        "angle": 0,
+        "height": 46.440000000000005,
+        "width": 46.440000000000005
+      }
+    },
+    {
+      "id": "shape:vinyl-35",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#b9a2ff",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 35,
+        "x": 64.8,
+        "y": 177.8,
+        "angle": 0,
+        "height": 34.4,
+        "width": 34.4
+      }
+    },
+    {
+      "id": "shape:vinyl-36",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 36,
+        "x": 79.119,
+        "y": 192.119,
+        "angle": 0,
+        "height": 5.7620000000000005,
+        "width": 5.7620000000000005
+      }
+    },
+    {
+      "id": "shape:vinyl-37",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "NIGHT SHIFT LP",
+        "z": 37,
+        "font": "monospace",
+        "align": "left",
+        "x": 144,
+        "y": 154,
+        "angle": 0,
+        "height": 19,
+        "width": 168
+      }
+    },
+    {
+      "id": "shape:vinyl-38",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 32,
+        "text": "1",
+        "z": 38,
+        "align": "left",
+        "x": 145,
+        "y": 179,
+        "angle": 0,
+        "height": 49,
+        "width": 174
+      }
+    },
+    {
+      "id": "shape:vinyl-39",
+      "type": "button",
+      "properties": {
+        "fill": "#fff9ed",
+        "ink": "#201d2b",
+        "size": 16,
+        "text": "Reset",
+        "z": 39,
+        "radius": 23,
+        "x": 38,
+        "y": 239,
+        "angle": 0,
+        "height": 46,
+        "width": 107,
+        "assignment": {
+          "op": "set",
+          "value": 1,
+          "then": [
+            {
+              "value": 24,
+              "op": "set"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:vinyl-40",
+      "type": "button",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "Add a record",
+        "z": 40,
+        "radius": 23,
+        "x": 155,
+        "y": 239,
+        "angle": 0,
+        "height": 46,
+        "width": 172,
+        "assignment": {
+          "op": "add",
+          "value": 1,
+          "then": [
+            {
+              "value": 24,
+              "op": "add"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:vinyl-41",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SUBTOTAL · USD",
+        "z": 41,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 329,
+        "angle": 0,
+        "height": 19,
+        "width": 139
+      }
+    },
+    {
+      "id": "shape:vinyl-42",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 33,
+        "text": "24",
+        "z": 42,
+        "align": "right",
+        "x": 153,
+        "y": 311,
+        "angle": 0,
+        "height": 51,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:vinyl-43",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 15,
+        "text": "Free shipping for members with 2+ LPs.",
+        "z": 43,
+        "align": "left",
+        "x": 24,
+        "y": 377,
+        "angle": 0,
+        "height": 23,
+        "width": 324
+      }
+    },
+    {
+      "id": "shape:vinyl-44",
+      "type": "button",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "Check shipping",
+        "z": 44,
+        "radius": 23,
+        "x": 23,
+        "y": 415,
+        "angle": 0,
+        "height": 46,
+        "width": 320,
+        "condition": {
+          "op": "eq",
+          "value": true,
+          "match": "all",
+          "tests": [
+            {
+              "value": 2,
+              "op": "gte"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shape:vinyl-45",
+      "type": "button",
+      "properties": {
+        "fill": "#fff9ed",
+        "ink": "#201d2b",
+        "size": 16,
+        "interaction": {
+          "action": "back"
+        },
+        "text": "Change account",
+        "z": 45,
+        "radius": 23,
+        "x": 23,
+        "y": 469,
+        "angle": 0,
+        "height": 46,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:free",
+      "type": "frame",
+      "properties": {
+        "fill": "#afecca",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "03   Club",
+        "z": 46,
+        "radius": 14,
+        "x": 984,
+        "y": 0,
+        "angle": 0,
+        "height": 438,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:vinyl-47",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SIDE A    /    RECORD CLUB",
+        "z": 47,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 18,
+        "angle": 0,
+        "height": 19,
+        "width": 236
+      }
+    },
+    {
+      "id": "shape:vinyl-48",
+      "type": "rect",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 48,
+        "radius": 0,
+        "x": 24,
+        "y": 49,
+        "angle": 0,
+        "height": 2,
+        "width": 318
+      }
+    },
+    {
+      "id": "shape:vinyl-49",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": -0.045,
+        "size": 37,
+        "text": "Free shipping",
+        "z": 49,
+        "align": "left",
+        "x": 20,
+        "y": 68,
+        "angle": 0,
+        "height": 57,
+        "width": 328
+      }
+    },
+    {
+      "id": "shape:vinyl-50",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9ed",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 50,
+        "radius": 10,
+        "x": 23,
+        "y": 143,
+        "angle": 0,
+        "height": 149,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:vinyl-51",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 51,
+        "x": 40,
+        "y": 160,
+        "angle": 0,
+        "height": 114,
+        "width": 114
+      }
+    },
+    {
+      "id": "shape:vinyl-52",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 52,
+        "weight": 1,
+        "x": 45.699999999999996,
+        "y": 165.7,
+        "angle": 0,
+        "height": 102.60000000000001,
+        "width": 102.60000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-53",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 53,
+        "weight": 1,
+        "x": 52.54,
+        "y": 172.54,
+        "angle": 0,
+        "height": 88.92,
+        "width": 88.92
+      }
+    },
+    {
+      "id": "shape:vinyl-54",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 54,
+        "weight": 1,
+        "x": 59.379999999999995,
+        "y": 179.38,
+        "angle": 0,
+        "height": 75.24000000000001,
+        "width": 75.24000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-55",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 55,
+        "weight": 1,
+        "x": 66.22,
+        "y": 186.22,
+        "angle": 0,
+        "height": 61.56,
+        "width": 61.56
+      }
+    },
+    {
+      "id": "shape:vinyl-56",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#afecca",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 56,
+        "x": 74.2,
+        "y": 194.2,
+        "angle": 0,
+        "height": 45.6,
+        "width": 45.6
+      }
+    },
+    {
+      "id": "shape:vinyl-57",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 57,
+        "x": 93.181,
+        "y": 213.181,
+        "angle": 0,
+        "height": 7.638000000000001,
+        "width": 7.638000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-58",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SHIPPING",
+        "z": 58,
+        "font": "monospace",
+        "align": "left",
+        "x": 172,
+        "y": 162,
+        "angle": 0,
+        "height": 19,
+        "width": 165
+      }
+    },
+    {
+      "id": "shape:vinyl-59",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 42,
+        "text": "$0",
+        "z": 59,
+        "align": "left",
+        "x": 170,
+        "y": 186,
+        "angle": 0,
+        "height": 64,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:vinyl-60",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 16,
+        "text": "Member",
+        "z": 60,
+        "align": "left",
+        "x": 173,
+        "y": 254,
+        "angle": 0,
+        "height": 25,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:vinyl-61",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 15,
+        "text": "Nothing has been charged.",
+        "z": 61,
+        "align": "left",
+        "x": 25,
+        "y": 309,
+        "angle": 0,
+        "height": 23,
+        "width": 317
+      }
+    },
+    {
+      "id": "shape:vinyl-62",
+      "type": "button",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#ffffff",
+        "size": 16,
+        "interaction": {
+          "action": "back"
+        },
+        "text": "Edit bag",
+        "z": 62,
+        "radius": 23,
+        "x": 23,
+        "y": 360,
+        "angle": 0,
+        "height": 46,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:standard",
+      "type": "frame",
+      "properties": {
+        "fill": "#f8dd5d",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "04   Standard",
+        "z": 63,
+        "radius": 14,
+        "x": 984,
+        "y": 483,
+        "angle": 0,
+        "height": 438,
+        "width": 366
+      }
+    },
+    {
+      "id": "shape:vinyl-64",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SIDE A    /    RECORD CLUB",
+        "z": 64,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 18,
+        "angle": 0,
+        "height": 19,
+        "width": 236
+      }
+    },
+    {
+      "id": "shape:vinyl-65",
+      "type": "rect",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 65,
+        "radius": 0,
+        "x": 24,
+        "y": 49,
+        "angle": 0,
+        "height": 2,
+        "width": 318
+      }
+    },
+    {
+      "id": "shape:vinyl-66",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": -0.045,
+        "size": 37,
+        "text": "Standard rate",
+        "z": 66,
+        "align": "left",
+        "x": 20,
+        "y": 68,
+        "angle": 0,
+        "height": 57,
+        "width": 328
+      }
+    },
+    {
+      "id": "shape:vinyl-67",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff9ed",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 67,
+        "radius": 10,
+        "x": 23,
+        "y": 143,
+        "angle": 0,
+        "height": 149,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:vinyl-68",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 68,
+        "x": 40,
+        "y": 160,
+        "angle": 0,
+        "height": 114,
+        "width": 114
+      }
+    },
+    {
+      "id": "shape:vinyl-69",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 69,
+        "weight": 1,
+        "x": 45.699999999999996,
+        "y": 165.7,
+        "angle": 0,
+        "height": 102.60000000000001,
+        "width": 102.60000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-70",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 70,
+        "weight": 1,
+        "x": 52.54,
+        "y": 172.54,
+        "angle": 0,
+        "height": 88.92,
+        "width": 88.92
+      }
+    },
+    {
+      "id": "shape:vinyl-71",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 71,
+        "weight": 1,
+        "x": 59.379999999999995,
+        "y": 179.38,
+        "angle": 0,
+        "height": 75.24000000000001,
+        "width": 75.24000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-72",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "stroke": "#575163",
+        "text": "",
+        "z": 72,
+        "weight": 1,
+        "x": 66.22,
+        "y": 186.22,
+        "angle": 0,
+        "height": 61.56,
+        "width": 61.56
+      }
+    },
+    {
+      "id": "shape:vinyl-73",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ffc090",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 73,
+        "x": 74.2,
+        "y": 194.2,
+        "angle": 0,
+        "height": 45.6,
+        "width": 45.6
+      }
+    },
+    {
+      "id": "shape:vinyl-74",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#201d2b",
+        "size": 17,
+        "text": "",
+        "z": 74,
+        "x": 93.181,
+        "y": 213.181,
+        "angle": 0,
+        "height": 7.638000000000001,
+        "width": 7.638000000000001
+      }
+    },
+    {
+      "id": "shape:vinyl-75",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "letterSpacing": 0.07,
+        "size": 12,
+        "text": "SHIPPING",
+        "z": 75,
+        "font": "monospace",
+        "align": "left",
+        "x": 172,
+        "y": 162,
+        "angle": 0,
+        "height": 19,
+        "width": 165
+      }
+    },
+    {
+      "id": "shape:vinyl-76",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 42,
+        "text": "$6",
+        "z": 76,
+        "align": "left",
+        "x": 170,
+        "y": 186,
+        "angle": 0,
+        "height": 64,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:vinyl-77",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 16,
+        "text": "Guest",
+        "z": 77,
+        "align": "left",
+        "x": 173,
+        "y": 254,
+        "angle": 0,
+        "height": 25,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:vinyl-78",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#201d2b",
+        "size": 15,
+        "text": "Nothing has been charged.",
+        "z": 78,
+        "align": "left",
+        "x": 25,
+        "y": 309,
+        "angle": 0,
+        "height": 23,
+        "width": 317
+      }
+    },
+    {
+      "id": "shape:vinyl-79",
+      "type": "button",
+      "properties": {
+        "fill": "#201d2b",
+        "ink": "#ffffff",
+        "size": 16,
+        "interaction": {
+          "action": "back"
+        },
+        "text": "Edit bag",
+        "z": 79,
+        "radius": 23,
+        "x": 23,
+        "y": 360,
+        "angle": 0,
+        "height": 46,
+        "width": 320
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:shop",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-1",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-2",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-3",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-4",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-5",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-5",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-6",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-6",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-7",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-7",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-8",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-8",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-9",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-9",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-10",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-10",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-11",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-11",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-12",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-12",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-13",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-13",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-14",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-14",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-15",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-15",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-16",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-16",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-17",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-17",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-18",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-18",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-19",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-19",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-20",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-20",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-21",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-21",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-21",
+      "kind": "to",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-21",
+      "kind": "assignVariable",
+      "target": "variable:club"
+    },
+    {
+      "from": "shape:vinyl-21",
+      "kind": "assignVariable:1",
+      "target": "variable:records"
+    },
+    {
+      "from": "shape:vinyl-21",
+      "kind": "assignVariable:2",
+      "target": "variable:subtotal"
+    },
+    {
+      "from": "shape:vinyl-22",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-22",
+      "kind": "parent",
+      "target": "shape:shop"
+    },
+    {
+      "from": "shape:vinyl-22",
+      "kind": "to",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-22",
+      "kind": "assignVariable",
+      "target": "variable:club"
+    },
+    {
+      "from": "shape:vinyl-22",
+      "kind": "assignVariable:1",
+      "target": "variable:records"
+    },
+    {
+      "from": "shape:vinyl-22",
+      "kind": "assignVariable:2",
+      "target": "variable:subtotal"
+    },
+    {
+      "from": "shape:bag",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-24",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-24",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-25",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-25",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-26",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-26",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-27",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-27",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-28",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-28",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-28",
+      "kind": "displayVariable",
+      "target": "variable:club"
+    },
+    {
+      "from": "shape:vinyl-29",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-29",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-30",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-30",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-31",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-31",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-32",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-32",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-33",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-33",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-34",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-34",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-35",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-35",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-36",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-36",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-37",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-37",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-38",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-38",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-38",
+      "kind": "displayVariable",
+      "target": "variable:records"
+    },
+    {
+      "from": "shape:vinyl-39",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-39",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-39",
+      "kind": "assignVariable",
+      "target": "variable:records"
+    },
+    {
+      "from": "shape:vinyl-39",
+      "kind": "assignVariable:1",
+      "target": "variable:subtotal"
+    },
+    {
+      "from": "shape:vinyl-40",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-40",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-40",
+      "kind": "assignVariable",
+      "target": "variable:records"
+    },
+    {
+      "from": "shape:vinyl-40",
+      "kind": "assignVariable:1",
+      "target": "variable:subtotal"
+    },
+    {
+      "from": "shape:vinyl-41",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-41",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-42",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-42",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-42",
+      "kind": "displayVariable",
+      "target": "variable:subtotal"
+    },
+    {
+      "from": "shape:vinyl-43",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-43",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-44",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-44",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:vinyl-44",
+      "kind": "to",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-44",
+      "kind": "testVariable",
+      "target": "variable:club"
+    },
+    {
+      "from": "shape:vinyl-44",
+      "kind": "testVariable:1",
+      "target": "variable:records"
+    },
+    {
+      "from": "shape:vinyl-44",
+      "kind": "otherwise",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-45",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-45",
+      "kind": "parent",
+      "target": "shape:bag"
+    },
+    {
+      "from": "shape:free",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-47",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-47",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-48",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-48",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-49",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-49",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-50",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-50",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-51",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-51",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-52",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-52",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-53",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-53",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-54",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-54",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-55",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-55",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-56",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-56",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-57",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-57",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-58",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-58",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-59",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-59",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-60",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-60",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-60",
+      "kind": "displayVariable",
+      "target": "variable:club"
+    },
+    {
+      "from": "shape:vinyl-61",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-61",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:vinyl-62",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-62",
+      "kind": "parent",
+      "target": "shape:free"
+    },
+    {
+      "from": "shape:standard",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-64",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-64",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-65",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-65",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-66",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-66",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-67",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-67",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-68",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-68",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-69",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-69",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-70",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-70",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-71",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-71",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-72",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-72",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-73",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-73",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-74",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-74",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-75",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-75",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-76",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-76",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-77",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-77",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-77",
+      "kind": "displayVariable",
+      "target": "variable:club"
+    },
+    {
+      "from": "shape:vinyl-78",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-78",
+      "kind": "parent",
+      "target": "shape:standard"
+    },
+    {
+      "from": "shape:vinyl-79",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:vinyl-79",
+      "kind": "parent",
+      "target": "shape:standard"
+    }
+  ]
+}
