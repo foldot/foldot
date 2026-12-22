@@ -1520,13 +1520,25 @@ test(
     await send('touchStart', point(0));
     for (let i = 1; i <= 10; i++) await send('touchMove', point(i));
     await send('touchEnd', []);
-    await p.waitForFunction(
-      (x) => Math.abs(document.querySelector('.pr-pin').getBoundingClientRect().x - x) < 2,
-      before.x + 100,
-    );
+    // A drag preview can occupy the drop point before the change is committed.
+    const at = (dx, dy) =>
+      p.waitForFunction(
+        ({ x, y }) => {
+          const el = document.querySelector('.pr-pin');
+          if (!el || el.style.transform.includes('translate')) return false;
+          const rect = el.getBoundingClientRect();
+          return Math.abs(rect.x - x) < 1 && Math.abs(rect.y - y) < 1;
+        },
+        { x: before.x + dx, y: before.y + dy },
+      );
+    await at(100, 60);
     assert.equal(await p.locator('.pr-discussion').count(), 0);
     await btn(p, 'Undo').tap();
-    assert.ok(Math.abs((await pin.boundingBox()).x - before.x) < 1);
+    await at(0, 0);
+    await btn(p, 'Redo').tap();
+    await at(100, 60);
+    await btn(p, 'Undo').tap();
+    await at(0, 0);
     await pin.tap();
     await p.getByText('Mobile pin').waitFor();
   },
