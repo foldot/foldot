@@ -82,6 +82,9 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Remove waypoint');
   await click('Line style');
   await audit('Connector line style');
+  await p.getByLabel('Custom line weight').fill('2.5');
+  await p.getByLabel('Custom line weight').press('Enter');
+  await audit('Custom weight and select same line property');
   await p.getByLabel('Start side', { exact: true }).selectOption('custom');
   await p.getByLabel('End side', { exact: true }).selectOption('custom');
   await audit('Custom edge percentages');

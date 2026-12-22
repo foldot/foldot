@@ -4195,3 +4195,152 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+async function openLineMatches(p) {
+  const graph = JSON.parse(readFileSync('examples/rail-services.foldot', 'utf8'));
+  const props = (id) => graph.entities.find((e) => e.id === 'shape:' + id).properties;
+  const common = { stroke: '#a91e67', weight: 2.5, dash: 'dotted', startTip: 'none', endTip: 'open' };
+  Object.assign(props('express'), common);
+  Object.assign(props('local'), common, {
+    stroke: '#A91E67',
+    startTip: undefined,
+    endTip: undefined,
+    arrowheads: 'end',
+  });
+  Object.assign(props('shuttle'), common, { weight: 6 });
+  Object.assign(props('night'), common, { locked: true });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'match.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire=express]').waitFor({ state: 'attached' });
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' Bézier matching line styles handles older presets, locked wires, exact weights and single-step undo',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openLineMatches(p);
+      const selected = () =>
+        wireHalo(p).evaluateAll((els) => els.map((e) => e.getAttribute('data-wire-selected')).sort());
+      await pickWire(p, 'express');
+      await p.keyboard.press('Shift+j');
+      assert.deepEqual(await selected(), ['express', 'local']);
+      await click(p, 'Line style');
+      const field = p.getByLabel('Custom line weight', { exact: true });
+      assert.equal(await field.inputValue(), '2.5');
+      for (const n of ['', '0.5', '41']) {
+        await field.fill(n);
+        await field.press('Enter');
+        assert.equal(await field.inputValue(), '2.5');
+      }
+      await field.fill('12');
+      await field.press('Escape');
+      assert.equal(await field.inputValue(), '2.5');
+      await field.press('ArrowUp');
+      assert.equal(await field.inputValue(), '2.75');
+      await field.press('Shift+ArrowUp');
+      assert.equal(await field.inputValue(), '3.75');
+      await field.press('Enter');
+      await p.keyboard.press('Escape');
+      await click(p, 'Undo');
+      await click(p, 'Line style');
+      assert.equal(await field.inputValue(), '2.5');
+      await p.keyboard.press('Escape');
+      await click(p, 'Redo');
+      await click(p, 'Line style');
+      assert.equal(await field.inputValue(), '3.75');
+      await p.keyboard.press('Escape');
+      await pickWire(p, 'local');
+      await click(p, 'Line style');
+      await p.getByLabel('Select same', { exact: true }).selectOption('stroke');
+      assert.deepEqual(await selected(), ['express', 'local', 'shuttle']);
+      await click(p, 'Line style');
+      assert.equal(await field.inputValue(), '');
+      await field.fill('4.125');
+      await field.press('Enter');
+      await click(p, 'End tip · Solid arrow');
+      await click(p, 'Line color #008575');
+      assert.equal(await p.getByLabel('Line hex color').inputValue(), '#008575');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'same-stroke', 'Editable'));
+      await copy.locator('[data-wire=night]').waitFor({ state: 'attached' });
+      await pickWire(copy, 'local');
+      await copy.keyboard.press('Shift+j');
+      assert.equal(await wireHalo(copy).count(), 3);
+      await click(copy, 'Line style');
+      assert.equal(await copy.getByLabel('Custom line weight').inputValue(), '4.125');
+      await copy.keyboard.press('Escape');
+      await copy.keyboard.press('Escape');
+      const show = await page(await save(copy, 'stroke-show', 'Presentation'), true);
+      await show.locator('[data-slide-wires] path[marker-end]').first().waitFor({ state: 'attached' });
+      assert.equal(
+        await show.locator('[data-slide-wires] path[marker-end][stroke-width="4.125"]').count(),
+        3,
+      );
+      assert.equal(await show.locator('[data-slide-wires] path[marker-end][stroke-width="2.5"]').count(), 1);
+    },
+  );
+test('Bézier matching line controls fit a two-row narrow selection and target the full thick stroke', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openRail(p);
+  await pickWire(p, 'express');
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('select same path type');
+  await query.press('Enter');
+  assert.equal(await wireHalo(p).count(), 2);
+  await click(p, 'Line style');
+  const field = p.getByLabel('Custom line weight');
+  await field.fill('32');
+  await field.press('Enter');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  const pos = await p.locator('[data-wire=express]').evaluate((el) => {
+    const v = el.getPointAtLength(el.getTotalLength() * 0.35).matrixTransform(el.getScreenCTM());
+    return [v.x, v.y + 13];
+  });
+  await p.mouse.click(...pos);
+  await p.getByLabel('Connector label').waitFor();
+  await p.keyboard.press('Shift+k');
+  assert.equal(await wireHalo(p).count(), 4);
+  for (const width of [320, 360, 375, 390, 428, 480]) {
+    await p.setViewportSize({ width, height: 680 });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const toolbar = p.getByRole('toolbar', { name: 'Connector', exact: true });
+    const rect = await toolbar.boundingBox();
+    assert.ok(
+      rect.height <= 86 && rect.x >= 0 && rect.x + rect.width <= width + 1,
+      JSON.stringify({ width, rect }),
+    );
+    assert.ok(await toolbar.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  }
+});
+test('Bézier matching line by color, weight, pattern, tips and path type works on touch', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openLineMatches(p);
+  await p.keyboard.press('Shift+1');
+  const source = p.locator('[data-wire-label=express]');
+  for (const [key, n] of [
+    ['stroke', 3],
+    ['weight', 2],
+    ['dash', 3],
+    ['tips', 3],
+    ['routing', 2],
+    ['appearance', 2],
+  ]) {
+    await p.touchscreen.tap(...(await middleOf(source)));
+    await action(p, 'Line style').tap();
+    await p.getByLabel('Select same', { exact: true }).selectOption(key);
+    assert.equal(await wireHalo(p).count(), n);
+    await p.keyboard.press('Escape');
+  }
+});

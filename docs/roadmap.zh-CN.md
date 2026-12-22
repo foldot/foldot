@@ -9,6 +9,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 ## main 已支持
 
 - 在画布上收集便签、连接图形、排列画框，使用共享样式、组件变体和原型演示。
+- [按外观或指定属性选中多条连线](guide.md#select-matching-connectors)，精确调整带小数的线宽。
+
 - [批量编辑连线](guide.md#edit-multiple-connectors)，查看混合属性、输入十六进制颜色，或把一条线的外观粘贴到多条线。每次操作可以一次撤销。
 
 - [分别选择连线起止标记](guide.md#style-each-end-of-a-connector)。可以只交换标记，也可以反转连接关系。离线播放与 SVG 导出保留两端样式。

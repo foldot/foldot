@@ -38,6 +38,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 选择相似连线
+
+在 main 版选中一条线，打开 **Line style → Select same**，按颜色、线宽、线型、两端标记、路径类型或完整外观匹配。按 **Shift J** 可以直接选中外观相同的线。在 Weight 里输入 **3.25** 并回车，即可一次修改整个选区。[操作指南](docs/guide.md#select-matching-connectors) · [SDK 示例](https://github.com/foldot/foldot-sdk#select-matching-connectors)
+
 ### 批量编辑连线
 
 在 main 版按住 Shift 点选连线或标签，再次点选即可移出选区。触屏上先点一条线，开启工具栏里的 **Select multiple connectors**，然后依次点选其他线。按 **Shift K** 可选中本页全部可见且未锁定的图表连线。

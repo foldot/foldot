@@ -142,6 +142,20 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Select matching connectors
+
+1. Open **Templates → Diagram → Rail services** on main. Select **Express**, then open **Line style → Select same**. Choose **Path type**. Express and Shuttle both use straight connectors.
+2. Open **Line style** again and enter **3.25** in **Weight**. Press Enter to apply or Escape to cancel. The field accepts values from 1 to 40 px, including decimals. Use Up or Down to adjust the draft by 0.25 px, or Shift with either key for 1 px. Undo restores both previous widths.
+3. For a keyboard-only search after selecting a line, open Quick actions and enter **Select same line color** or **Select same line pattern**. Press **Shift J** to match the full appearance.
+
+![Select same controls inside Line style on a single connector](match-line.png)
+
+**Line style** matches the displayed color, weight, pattern and both tips. It ignores routing, text, pinned positions, bends and waypoints. **Path type** matches straight, curve or elbow. A line with default arrowheads and another with the same explicit tips match. The editor only selects visible, unlocked diagram connectors on the current page. The matching set is a one-time selection. Later edits do not add similar lines automatically.
+
+![A precise 3.25 px weight shared by three selected lines with mixed patterns](line-weight.png)
+
+The weight field shows the chosen value even when an extremely short connector draws thinner to make room for its tips. [Compare connector styles in the SDK](https://github.com/foldot/foldot-sdk#select-matching-connectors)
+
 ### Edit multiple connectors
 
 1. Open **Templates → Diagram → Rail services** on main. Select **Local**. Hold Shift and click **Shuttle** and **Night train**. Shift-click again to remove a line. You can click the label or the stroke. On touch screens, tap one line and turn on **Select multiple connectors** in the floating toolbar. Tap other lines to toggle them. Turn the button off to return to single selection.

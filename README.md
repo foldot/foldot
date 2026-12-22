@@ -38,6 +38,10 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
+### Select matching connectors
+
+On main, select a line, then open **Line style → Select same**. Choose color, weight, pattern, tips, path type or the full appearance. Press **Shift J** to match the appearance directly. Enter a precise weight such as **3.25 px** and press Enter to change every selected line in one step. [Try the workflow](docs/guide.md#select-matching-connectors) · [SDK example](https://github.com/foldot/foldot-sdk#select-matching-connectors)
+
 ### Edit multiple connectors
 
 On main, Shift-click lines or their labels to add or remove a connector. On touch screens, tap a line, turn on **Select multiple connectors** in its toolbar and tap the other lines. **Shift K** selects all visible, unlocked diagram connectors on the current page.
