@@ -8,7 +8,21 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![可编辑的徒步预订流程](docs/board.png)
 
-本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持画框颜色模式。要体验 Foldot 和天文台示例，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
+本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持画框颜色模式、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
+
+## 从便签到离线交接
+
+在 main 新建画板，粘贴三行短句，每行一个步骤。选中 2 至 12 张同页、未编组、未锁定的顶层便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
+
+![原便签与生成的可点击流程](docs/notes-flow.png)
+
+| 导出选项 | 接手人会收到什么 |
+| --- | --- |
+| **Editable HTML** | 编辑器和完整画板，含所有页面、隐藏图层、评论与原图。接手人离线编辑后点 **Save a copy** 或按 Ctrl/⌘ S，确认新文件已下载再关闭。 |
+| **Presentation HTML** | 仅演示，含当前页所有可见画框。选中画框可指定起始屏。评论、画框外便签、隐藏图层和其他页面不会打包。播放数据和原图仍可读取，包括裁掉的像素。 |
+| **Save .pinraft** | 供兼容编辑器打开的完整画板数据。 |
+
+仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
 
 ## 直接试用
 
@@ -74,7 +88,7 @@ docker compose up -d --build --wait
 
 只读链接也可以点 Present 演示原型。Show hotspots 标出可点击区域，Tab 和 Enter 打开链接，Backspace 返回上一访问位置，方向键按画框顺序切换，Home 和 End 跳到首尾，Esc 退出。
 
-当前为 Alpha 版本。画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出会包含当前整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/pinraft/pinraft-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
+当前为 Alpha 版本。画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出可编辑 HTML 会包含整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/pinraft/pinraft-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
 
 ## 画布操作
 
@@ -157,7 +171,7 @@ docker compose up -d --build --wait
 
 ## 开发者示例
 
-[下载离线 React 示例](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.56)，或直接查看[任务卡片与外部侧栏实现](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx)。
+[下载离线 React 示例](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.79)，或直接查看[任务卡片与外部侧栏实现](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx)。
 
 按 Shift+F10 打开选区或画布菜单，方向键、Home 和 End 移动焦点，Enter 执行，Esc 退出。快捷键提示随系统变化。
 

@@ -2,6 +2,28 @@
 
 [Home](../README.md) · [Design](#design-and-layout) · [Workshops](#workshops) · [Sharing](#live-review-links) · [Files](#board-library-and-backups)
 
+## Offline handoff
+
+In a new board on main, paste the following lines as plain text.
+
+~~~text
+Explore trails
+Choose a guide
+Get a ticket
+~~~
+
+Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use 2–12 unlocked, ungrouped notes outside frames on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
+
+Click **Present** and follow a button. Press Escape, double-click a title to edit it, then use **Export**. Creating a prototype leaves the notes intact. One undo removes the generated objects together. The screens are independent copies and edits do not rewrite the notes.
+
+![Handoff choices in the editable offline file](notes-options.png)
+
+- **Editable HTML** downloads Foldot-editable.html. It includes a complete editor, every page, hidden content, comments, custom data and source images. It excludes the room key and undo history. Open the file offline, change a heading and use **Save a copy** or Ctrl/⌘ S. Check that the download finished before closing. Reopen the new copy to continue. Changes in a file do not sync back to the source room.
+- **Presentation HTML** downloads Foldot-presentation.html. It opens directly in playback. Select a frame before export to start there. Every visible top-level frame on the page is included, even unlinked ones. Exit leads to **Play again**. Other pages, comments, hidden layers, unframed notes and widget properties stay out. The viewer can still extract playback data and original images, including cropped pixels. This file provides no copy protection.
+- **Save .pinraft** exports plain data. Use it when the next editor already has a compatible installation. Open executable HTML only from trusted sources.
+
+Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
+
 ## Try a template
 
 From the Foldot menu, choose Templates and search by title or description. Use the eye icon to preview the template. Boards with frames also support Present from the preview. Escape closes one overlay at a time, then returns to preview and finally the gallery. Choose **New board** to work on a copy or **Insert on this page** to add the objects in one undoable edit. In a room, inserted objects are shared with all editors. Save your work before replacing a board in standalone file mode.

@@ -4,6 +4,7 @@ Run the [local board](../README.md) with collaboration enabled. Use two separate
 
 | Workflow | Try it | Expected result | Remaining work |
 | --- | --- | --- | --- |
+| Hand off a flow | [Create a prototype](guide.md#offline-handoff) from three notes. Export both HTML files and disconnect. | The presentation plays without editor controls. Edit the source and save a new copy. The original stays unchanged. | Incremental regeneration from a changed note flow and user-defined screen templates |
 | Facilitate a retro | Paste four ideas with two different hashtags, select the notes, cluster by tag, undo, then vote. | The original text survives. Undo restores the positions. Peers see the shared layout. | Large sessions with independent facilitator roles and moderation |
 | Revise a design | Save a named text style on a heading, link another heading, change tracking and line height, then detach one. | Linked typography updates across pages. The words and inline marks stay intact. Detached layers keep their appearance. | Local font management, numeric and string variables, and cross-file libraries |
 | Compare color modes | In the Solstice template on main, change the Heading swatch for Midnight, then reset it. | Daylight stays unchanged. The reset restores the base color. | Variable aliases and shared color collections across files |

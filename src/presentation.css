@@ -1,0 +1,37 @@
+body {
+  margin: 0;
+  background: #191927;
+  color: #fff;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+main {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+}
+main > section {
+  text-align: center;
+  max-width: 24rem;
+  padding: 24px;
+}
+main > section h1 {
+  margin: 12px 0 0;
+  font-size: 24px;
+}
+main > section p {
+  margin: 8px 0 24px;
+  color: #c6ccdb;
+}
+main > section button {
+  background: #8be4c6;
+  color: #10373c;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  outline-offset: 4px;
+}

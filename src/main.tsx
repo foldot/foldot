@@ -16,6 +16,8 @@ import {
   parseBoard,
   download,
   type DocumentData,
+  type Presentation,
+  toGraph,
 } from '@pinraft/react';
 import '@pinraft/react/styles.css';
 import './web.css';
@@ -44,12 +46,19 @@ const id = standalone
     : location.hash.match(/^#local=([a-f0-9-]{36})$/)?.[1] || 'welcome';
 if (!standalone) window.addEventListener('hashchange', () => location.reload());
 
+declare const __FOLDOT_PLAYER__: string;
+function savePresentation({ data, initial }: Presentation) {
+  const json = JSON.stringify({ graph: toGraph(data), initial }).replaceAll('<', '\\u003c');
+  const html = __FOLDOT_PLAYER__.replace('__SLIDES__', () => json);
+  download(new Blob([html], { type: 'text/html' }), 'Foldot-presentation.html');
+}
+
 function saveHTML(data: DocumentData) {
   const html = template.replace(
     /(<script type="application\/octet-stream" id="board">)[^<]*/,
     (_, start) => start + encode(data),
   );
-  download(new Blob([html], { type: 'text/html' }), 'Foldot.html');
+  download(new Blob([html], { type: 'text/html' }), 'Foldot-editable.html');
 }
 function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
   const editor = useRef<EditorHandle | null>(null);
@@ -108,6 +117,24 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   }, [menu, db]);
   const [saved, save] = useState(standalone ? 'File' : db ? 'Saved' : 'In memory');
   const file = useRef<HTMLInputElement>(null);
+  function saveCopy() {
+    saveHTML(board.get());
+    if (standalone) save('Copy requested');
+  }
+  useEffect(() => {
+    if (!standalone) return;
+    save('File');
+    return board.subscribe(() => save('Unsaved edits'));
+  }, [board]);
+  useEffect(() => {
+    if (saved !== 'Unsaved edits') return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [saved]);
   const inserting = useRef(false);
   const retry = useRef<() => void>(() => {});
   useEffect(() => {
@@ -133,7 +160,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         (document.activeElement as HTMLElement)?.blur();
-        saveHTML(board.get());
+        saveCopy();
       }
     };
     window.addEventListener('keydown', keys);
@@ -235,7 +262,8 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         workshop={timer}
         votes={votes}
         exporters={[pdfExport]}
-        onExportHTML={saveHTML}
+        onExportHTML={saveCopy}
+        onExportPresentation={savePresentation}
         start={
           <button
             className="brand"
@@ -258,6 +286,19 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             >
               {saved === 'Save failed' ? saved : room ? status : saved}
             </span>
+            {standalone && (
+              <button
+                className="share"
+                aria-label="Save a copy"
+                title="Download an editable HTML copy (Ctrl/⌘ S)"
+                onClick={saveCopy}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+                </svg>
+                <b>Save a copy</b>
+              </button>
+            )}
             {!standalone && board.isReady() && (
               <button aria-label="Share" className="share" onClick={shareCopy}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">

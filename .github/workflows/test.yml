@@ -20,5 +20,6 @@ jobs:
           docker compose up -d --build --wait
           SYNC=1 npm test
           COMPAT=1 node --test test/compat.test.mjs
+          COMPAT=1 node --test --test-name-pattern="hands off a prototype" test/handoff.test.mjs
       - if: always()
         run: docker compose down

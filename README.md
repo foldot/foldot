@@ -8,7 +8,23 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ![Three editable frames from the Alpine Club trip planner connected on the Foldot canvas](docs/board.png)
 
-**Which build?** This README shows main. [Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) still says Pinraft and predates frame color modes. Build main for Foldot and Solstice. Existing .pinraft files, browser storage keys and repository URLs stay the same.
+**Which build?** This README shows main. [Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) still says Pinraft and predates frame color modes, note-to-prototype generation and playback-only HTML. Build main to use them. Existing .pinraft files, browser storage keys and repository URLs stay the same.
+
+## From notes to a prototype on main
+
+1. Open a blank board. Paste three short lines of text, one per step. Keep the notes selected.
+2. Choose **Properties → Create prototype**, then **Present**. Click through the screens. To build a branching flow, connect the notes before generating.
+3. Choose how to hand it off. Both HTML files run offline. Only open HTML from trusted authors.
+
+| Export | What travels with it |
+| --- | --- |
+| **Editable HTML** | The editor and full board, including other pages, hidden layers, comments and original images. The recipient can edit and choose **Save a copy**. |
+| **Presentation HTML** | A player with all visible frames on this page and their original images. No editor. The file still contains readable playback data and cropped-out pixels. |
+| **Save .pinraft** | Full board data to open in another compatible editor. |
+
+[Try the full workflow](docs/guide.md#offline-handoff) or [compare live review links](docs/guide.md#live-review-links).
+
+![Three sticky notes and the editable linked screens they generated](docs/notes-flow.png)
 
 ## Open a board without installing anything
 
@@ -21,7 +37,7 @@ Open the **Foldot** menu for a blank board or choose **Templates**. On main, sea
 3. Choose **Link to object** and select a different frame. Play the flow again.
 4. Choose **Export → Editable HTML**. Open the downloaded file with the network disconnected and keep editing. Save another copy with Ctrl/⌘ S.
 
-Only open executable HTML from trusted authors. Exchange plain **.pinraft** data with others when you want to open a document inside your own installation. An export includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
+Only open executable HTML from trusted authors. Exchange plain **.pinraft** data with others when you want to open a document inside your own installation. Editable HTML includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
 
 Open [Jetty print shop](examples/print-shop.pinraft) to explore a bottom sheet, a nested details panel and two checkout paths. Choose **Present → Choose a size → About the paper**. The illustration is built from editable shapes. [Build the example with the SDK](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs).
 
