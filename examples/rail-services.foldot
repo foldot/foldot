@@ -1,0 +1,1021 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Rail services",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:map",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Wayfinding    /    Rail services",
+        "z": 0,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 670,
+        "width": 1120
+      }
+    },
+    {
+      "id": "shape:heading",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#152640",
+        "letterSpacing": -0.055,
+        "size": 46,
+        "text": "Rail services",
+        "z": 1,
+        "align": "left",
+        "x": 52,
+        "y": 24,
+        "angle": 0,
+        "height": 65,
+        "width": 598
+      }
+    },
+    {
+      "id": "shape:edition",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#465c77",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "CITY RAIL    /    WEEKDAYS",
+        "z": 2,
+        "font": "monospace",
+        "align": "right",
+        "x": 693,
+        "y": 40,
+        "angle": 0,
+        "height": 34,
+        "width": 368
+      }
+    },
+    {
+      "id": "shape:rule",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#d6e0e6",
+        "ink": "#152640",
+        "size": 19,
+        "text": "",
+        "z": 3,
+        "radius": 0,
+        "align": "center",
+        "x": 52,
+        "y": 108,
+        "angle": 0,
+        "height": 1,
+        "width": 1016
+      }
+    },
+    {
+      "id": "shape:footer",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#d6e0e6",
+        "ink": "#152640",
+        "size": 19,
+        "text": "",
+        "z": 4,
+        "radius": 0,
+        "align": "center",
+        "x": 52,
+        "y": 584,
+        "angle": 0,
+        "height": 1,
+        "width": 1016
+      }
+    },
+    {
+      "id": "shape:a",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#465c77",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "01   DEPARTURE",
+        "z": 5,
+        "font": "monospace",
+        "align": "left",
+        "x": 104,
+        "y": 127,
+        "angle": 0,
+        "height": 30,
+        "width": 245
+      }
+    },
+    {
+      "id": "shape:b",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#465c77",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "02   SERVICE",
+        "z": 6,
+        "font": "monospace",
+        "align": "center",
+        "x": 448,
+        "y": 127,
+        "angle": 0,
+        "height": 30,
+        "width": 224
+      }
+    },
+    {
+      "id": "shape:c",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#465c77",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "03   ARRIVAL",
+        "z": 7,
+        "font": "monospace",
+        "align": "left",
+        "x": 819,
+        "y": 127,
+        "angle": 0,
+        "height": 30,
+        "width": 245
+      }
+    },
+    {
+      "id": "shape:express-from",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#cff2e6",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Harbour",
+        "z": 8,
+        "radius": 15,
+        "align": "center",
+        "x": 104,
+        "y": 181,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:express-to",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#cff2e6",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Central",
+        "z": 9,
+        "radius": 15,
+        "align": "center",
+        "x": 819,
+        "y": 181,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:express-code",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#006f63",
+        "ink": "#ffffff",
+        "size": 15,
+        "text": "E",
+        "z": 10,
+        "align": "center",
+        "x": 48,
+        "y": 196,
+        "angle": 0,
+        "height": 36,
+        "width": 36
+      }
+    },
+    {
+      "id": "shape:express-from-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#006f63",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "08:00",
+        "z": 11,
+        "font": "monospace",
+        "align": "center",
+        "x": 166.5,
+        "y": 248,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:express-to-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#006f63",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "08:18",
+        "z": 12,
+        "font": "monospace",
+        "align": "center",
+        "x": 881.5,
+        "y": 248,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:express",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "straight",
+        "stroke": "#006f63",
+        "fromPort": "right",
+        "z": 13,
+        "dash": "solid",
+        "startTip": "circle",
+        "ink": "#252432",
+        "text": "Express",
+        "endTip": "arrow",
+        "size": 17,
+        "toPort": "left",
+        "weight": 4,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:local-from",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe9ff",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Market",
+        "z": 14,
+        "radius": 15,
+        "align": "center",
+        "x": 104,
+        "y": 283,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:local-to",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe9ff",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Riverside",
+        "z": 15,
+        "radius": 15,
+        "align": "center",
+        "x": 819,
+        "y": 283,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:local-code",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#285fb8",
+        "ink": "#ffffff",
+        "size": 15,
+        "text": "L",
+        "z": 16,
+        "align": "center",
+        "x": 48,
+        "y": 298,
+        "angle": 0,
+        "height": 36,
+        "width": 36
+      }
+    },
+    {
+      "id": "shape:local-from-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#285fb8",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "08:12",
+        "z": 17,
+        "font": "monospace",
+        "align": "center",
+        "x": 166.5,
+        "y": 350,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:local-to-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#285fb8",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "08:41",
+        "z": 18,
+        "font": "monospace",
+        "align": "center",
+        "x": 881.5,
+        "y": 350,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:local",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#285fb8",
+        "fromPort": "right",
+        "z": 19,
+        "dash": "dashed",
+        "startTip": "diamond",
+        "ink": "#252432",
+        "text": "Local",
+        "endTip": "open",
+        "size": 17,
+        "toPort": "left",
+        "weight": 4,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:shuttle-from",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#ffe4d5",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Museum",
+        "z": 20,
+        "radius": 15,
+        "align": "center",
+        "x": 104,
+        "y": 385,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:shuttle-to",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#ffe4d5",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Airport",
+        "z": 21,
+        "radius": 15,
+        "align": "center",
+        "x": 819,
+        "y": 385,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:shuttle-code",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#bd4c23",
+        "ink": "#ffffff",
+        "size": 15,
+        "text": "S",
+        "z": 22,
+        "align": "center",
+        "x": 48,
+        "y": 400,
+        "angle": 0,
+        "height": 36,
+        "width": 36
+      }
+    },
+    {
+      "id": "shape:shuttle-from-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#bd4c23",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "08:20",
+        "z": 23,
+        "font": "monospace",
+        "align": "center",
+        "x": 166.5,
+        "y": 452,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:shuttle-to-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#bd4c23",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "08:46",
+        "z": 24,
+        "font": "monospace",
+        "align": "center",
+        "x": 881.5,
+        "y": 452,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:shuttle",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "straight",
+        "stroke": "#bd4c23",
+        "fromPort": "right",
+        "z": 25,
+        "dash": "dash-dot",
+        "startTip": "bar",
+        "ink": "#252432",
+        "text": "Shuttle",
+        "endTip": "triangle",
+        "size": 17,
+        "toPort": "left",
+        "weight": 4,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:night-from",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#eae2ff",
+        "ink": "#152640",
+        "size": 19,
+        "text": "Old Town",
+        "z": 26,
+        "radius": 15,
+        "align": "center",
+        "x": 104,
+        "y": 487,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:night-to",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#eae2ff",
+        "ink": "#152640",
+        "size": 19,
+        "text": "West End",
+        "z": 27,
+        "radius": 15,
+        "align": "center",
+        "x": 819,
+        "y": 487,
+        "angle": 0,
+        "height": 66,
+        "width": 197
+      }
+    },
+    {
+      "id": "shape:night-code",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#6a4fb5",
+        "ink": "#ffffff",
+        "size": 15,
+        "text": "N",
+        "z": 28,
+        "align": "center",
+        "x": 48,
+        "y": 502,
+        "angle": 0,
+        "height": 36,
+        "width": 36
+      }
+    },
+    {
+      "id": "shape:night-from-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#6a4fb5",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "23:40",
+        "z": 29,
+        "font": "monospace",
+        "align": "center",
+        "x": 166.5,
+        "y": 554,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:night-to-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#6a4fb5",
+        "letterSpacing": 0.065,
+        "size": 13,
+        "text": "00:05",
+        "z": 30,
+        "font": "monospace",
+        "align": "center",
+        "x": 881.5,
+        "y": 554,
+        "angle": 0,
+        "height": 26,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:night",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#6a4fb5",
+        "fromPort": "right",
+        "z": 31,
+        "dash": "dotted",
+        "startTip": "open",
+        "ink": "#252432",
+        "text": "Night train",
+        "endTip": "diamond",
+        "size": 17,
+        "toPort": "left",
+        "weight": 4,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:hint",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffefe",
+        "ink": "#465c77",
+        "size": 16,
+        "text": "Select a service label, then open Line style to change either tip. Shift Y swaps the tips.",
+        "z": 32,
+        "align": "left",
+        "x": 52,
+        "y": 602,
+        "angle": 0,
+        "height": 46,
+        "width": 1016
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:map",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:edition",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:edition",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:rule",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:rule",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:footer",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:footer",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:a",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:a",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:b",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:b",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:c",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:c",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:express-from",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express-from",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:express-to",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express-to",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:express-code",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express-code",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:express-from-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express-from-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:express-to-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express-to-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:express",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:express",
+      "kind": "from",
+      "target": "shape:express-from"
+    },
+    {
+      "from": "shape:express",
+      "kind": "to",
+      "target": "shape:express-to"
+    },
+    {
+      "from": "shape:local-from",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:local-from",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:local-to",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:local-to",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:local-code",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:local-code",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:local-from-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:local-from-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:local-to-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:local-to-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:local",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:local",
+      "kind": "from",
+      "target": "shape:local-from"
+    },
+    {
+      "from": "shape:local",
+      "kind": "to",
+      "target": "shape:local-to"
+    },
+    {
+      "from": "shape:shuttle-from",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shuttle-from",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:shuttle-to",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shuttle-to",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:shuttle-code",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shuttle-code",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:shuttle-from-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shuttle-from-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:shuttle-to-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shuttle-to-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:shuttle",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:shuttle",
+      "kind": "from",
+      "target": "shape:shuttle-from"
+    },
+    {
+      "from": "shape:shuttle",
+      "kind": "to",
+      "target": "shape:shuttle-to"
+    },
+    {
+      "from": "shape:night-from",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-from",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:night-to",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-to",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:night-code",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-code",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:night-from-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-from-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:night-to-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-to-time",
+      "kind": "parent",
+      "target": "shape:map"
+    },
+    {
+      "from": "shape:night",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night",
+      "kind": "from",
+      "target": "shape:night-from"
+    },
+    {
+      "from": "shape:night",
+      "kind": "to",
+      "target": "shape:night-to"
+    },
+    {
+      "from": "shape:hint",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hint",
+      "kind": "parent",
+      "target": "shape:map"
+    }
+  ]
+}

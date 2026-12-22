@@ -142,6 +142,26 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Style each end of a connector
+
+Open **Templates → Diagram → Rail services** on main. Click the **Express** label, open **Line style**, then choose one icon in each of the **Start** and **End** rows. The small preview above the panel shows both choices. On a short screen, scroll the style panel to reach the lower rows.
+
+![The start circle and solid end arrow selected in Line style](wire-tips.png)
+
+| With a connector selected | Result |
+| --- | --- |
+| Shift I | Cycle the start tip |
+| Shift O | Cycle the end tip |
+| Shift Y or the swap button | Exchange the two tips without moving the label, changing the route or reversing the relationship |
+| Shift R | Reverse the actual connection. The start style follows the new source and the end style follows the new destination |
+| Shift E | Apply the next None, End or Both preset, clearing individual choices |
+
+Each row offers no tip, an open arrow, a solid arrow, an inward triangle, a diamond, a circle and a bar. For a start-only arrow, pick an arrow in Start and None in End. Search **Start tip** or **End tip** in Quick actions to choose by name. Press F1 and search **tip** for shortcuts.
+
+Short connectors reduce their displayed stroke when there is too little space for the markers. The chosen weight stays in the document. Two editors can style opposite ends of the same wire independently. Choosing a preset replaces both. Prototype interactions and standalone arrow shapes keep their own controls.
+
+[SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector) · [Server compatibility](https://github.com/foldot/foldot-server#style-each-end-of-a-connector)
+
 ### Keep typing
 
 Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or selecting an unlocked object. This works with a single ordinary sticky note, rectangle, ellipse or built-in polygon.

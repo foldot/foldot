@@ -3738,3 +3738,192 @@ test(
     await text(b, 'Ask for a review').waitFor();
   },
 );
+
+async function openRail(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/rail-services.foldot');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire=express]').waitFor({ state: 'attached' });
+}
+const railMarkers = (p, id = 'express') =>
+  p.locator('[data-wire="' + id + '"]').evaluate((el) => {
+    const path = el.previousElementSibling;
+    return ['start', 'end'].map((where) => {
+      const id = path.getAttribute('marker-' + where)?.slice(5, -1);
+      if (!id) return null;
+      const marker = document.getElementById(id);
+      const tip = marker.querySelector('path');
+      return {
+        d: tip.getAttribute('d'),
+        stroke: tip.getAttribute('stroke'),
+        fill: tip.getAttribute('fill'),
+        orient: marker.getAttribute('orient'),
+      };
+    });
+  });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' Bézier independent tips match the toolbar, keyboard, vector and offline player',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openRail(p);
+      const original = await railMarkers(p);
+      assert.match(original[0].d, / A /);
+      assert.equal(original[0].orient, 'auto-start-reverse');
+      assert.equal(original[1].orient, 'auto');
+      assert.equal(original[1].fill, '#006f63');
+      const initial = await wireD(p, 'express');
+      await pickWire(p, 'express');
+      await click(p, 'Line style');
+      await click(p, 'Start tip · Bar');
+      await click(p, 'End tip · Diamond');
+      await click(p, 'Line color #dc4249');
+      await click(p, 'Dash dot');
+      const tips = await railMarkers(p);
+      assert.equal(tips[0].fill, 'none');
+      assert.match(tips[0].d, / V /);
+      assert.equal(tips[0].stroke, '#dc4249');
+      assert.equal(tips[1].fill, '#dc4249');
+      assert.match(tips[1].d, / L .* L .* L /);
+      await click(p, 'Swap tips');
+      const swapped = await railMarkers(p);
+      assert.deepEqual(
+        swapped.map((t) => t.d),
+        [tips[1].d, tips[0].d],
+      );
+      assert.equal(await wireD(p, 'express'), initial);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+y');
+      assert.deepEqual(await railMarkers(p), tips);
+      await p.keyboard.press('Shift+i');
+      assert.deepEqual(await railMarkers(p), [null, tips[1]]);
+      await p.keyboard.press('Shift+o');
+      assert.match((await railMarkers(p))[1].d, / A /);
+      await p.keyboard.press('Control+k');
+      const search = p.getByLabel('Find tools and actions');
+      await search.fill('start tip bar');
+      await search.press('Enter');
+      await p.keyboard.press('Control+k');
+      await search.fill('end tip diamond');
+      await search.press('Enter');
+      assert.deepEqual(await railMarkers(p), tips);
+      await p.keyboard.press('Shift+r');
+      assert.notEqual(await wireD(p, 'express'), initial);
+      assert.deepEqual(await railMarkers(p), tips);
+      await p.keyboard.press('Shift+r');
+      await click(p, 'Line style');
+      await click(p, 'Arrowheads None');
+      assert.deepEqual(await railMarkers(p), [null, null]);
+      await p.keyboard.press('Escape');
+      await click(p, 'Undo');
+      assert.deepEqual(await railMarkers(p), tips);
+      await p.getByText('Saved', { exact: true }).waitFor();
+      await p.reload();
+      assert.deepEqual(await railMarkers(p), tips);
+      const dl = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Export SVG');
+      const svg = readFileSync(await (await dl).path(), 'utf8');
+      for (const tip of tips)
+        assert.ok(svg.includes('d="' + tip.d + '" fill="' + tip.fill + '" stroke="' + tip.stroke + '"'));
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'routes', 'Editable'));
+      assert.deepEqual(await railMarkers(copy), tips);
+      const player = await page(await save(copy, 'rail', 'Presentation'), true);
+      const line = player.locator('[data-slide-wires] path[stroke="#dc4249"][marker-start]');
+      await line.waitFor({ state: 'attached' });
+      assert.equal(await line.getAttribute('d'), initial);
+      const result = await line.evaluate((path) =>
+        ['start', 'end'].map((pos) => {
+          const ref = path.getAttribute('marker-' + pos).slice(5, -1);
+          return document.getElementById(ref).querySelector('path').getAttribute('d');
+        }),
+      );
+      assert.deepEqual(
+        result,
+        tips.map((x) => x.d),
+      );
+      assert.equal(await player.locator('.pr-stage').count(), 0);
+    },
+  );
+test('Bézier independent tips stay reachable at phone widths, including start-only and repeated tips', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openRail(p);
+  await p.keyboard.press('Shift+1');
+  const label = p.locator('[data-wire-label=express]');
+  await p.touchscreen.tap(...(await middleOf(label)));
+  await action(p, 'Line style').tap();
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const menu = p.getByRole('group', { name: 'Line appearance' });
+    const r = await menu.boundingBox();
+    assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= width && r.y + r.height <= height);
+    assert.ok(await menu.evaluate((e) => e.scrollWidth <= e.clientWidth));
+    await action(p, 'Start tip · Open arrow').tap();
+    await action(p, 'End tip · None').tap();
+    const [a, b] = await railMarkers(p);
+    assert.equal(a.fill, 'none');
+    assert.equal(b, null);
+    await action(p, 'End tip · Open arrow').tap();
+    assert.ok(await action(p, 'Swap tips').isDisabled());
+    await action(p, 'Start tip · Circle').tap();
+    await action(p, 'End tip · Inward triangle').tap();
+    assert.equal((await railMarkers(p))[1].fill, '#006f63');
+  }
+});
+test(
+  'Bézier independent tips on a live wire merge across editors and undo only one end in review',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openRail(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      view = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await pickWire(p, 'express');
+      await click(p, 'Line style');
+    }
+    await view.goto(await owner.getByLabel('View link', { exact: true }).inputValue());
+    await view.getByText('Live', { exact: true }).waitFor();
+    await click(view, 'Present');
+    const first = await railMarkers(a),
+      bar = (await railMarkers(a, 'shuttle'))[0].d,
+      diamond = (await railMarkers(a, 'night'))[1].d;
+    const check = (p, start, end) =>
+      p.waitForFunction(
+        ([start, end]) => {
+          const line =
+            document.querySelector('[data-wire=express]')?.previousElementSibling ??
+            document.querySelector('[data-slide-wires] path[marker-start][stroke="#006f63"]');
+          if (!line) return false;
+          return [start, end].every((d, i) => {
+            const id = line.getAttribute(i ? 'marker-end' : 'marker-start')?.slice(5, -1);
+            return id && document.getElementById(id)?.querySelector('path')?.getAttribute('d') === d;
+          });
+        },
+        [start, end],
+      );
+    await Promise.all([click(a, 'Start tip · Bar'), click(b, 'End tip · Diamond')]);
+    for (const p of [a, b, view]) await check(p, bar, diamond);
+    await click(a, 'Undo');
+    for (const p of [a, b, view]) await check(p, first[0].d, diamond);
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await check(b, first[0].d, diamond);
+    await click(owner, 'Revoke view link');
+  },
+);

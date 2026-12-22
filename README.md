@@ -38,6 +38,16 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
+### Style each end of a connector
+
+Open **Templates → Diagram → [Rail services](examples/rail-services.foldot)** on main. Select the Express line and open **Line style**. Try a circle at the start and a solid arrow at the end. **Shift Y** swaps just the tips. **Shift R** reverses the underlying connection.
+
+![Four rail services with independent tips and stroke patterns](docs/rail-services.png)
+
+Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [Controls and shortcuts](docs/guide.md#style-each-end-of-a-connector) · [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector)
+
+Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
+
 ### Keep typing
 
 On main, press **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while typing. The cursor moves into a fresh object on the right. Sticky notes stay separate for brainstorming. A flowchart shape gets a connector to the next shape. Press Enter to finish. [Keyboard guide](docs/guide.md#keep-typing)
@@ -138,7 +148,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty-one templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.

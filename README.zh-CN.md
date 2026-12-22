@@ -38,6 +38,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 单独设置连线两端的样式
+
+在 main 版打开 **Templates → Diagram → [Rail services](examples/rail-services.foldot)**。选中 Express 连线，打开 **Line style**。起点和终点各有七种选择，试试圆点配实心箭头。**Shift Y** 只交换标记，**Shift R** 会反转连接关系。
+
+![四条线路展示不同的起止标记和线型](docs/rail-services.png)
+
+按 **Shift I**、**Shift O** 分别切换起点和终点样式。[操作指南](docs/guide.md#style-each-end-of-a-connector) · [SDK 示例](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector)
+
+协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
+
 ### 连续输入
 
 在 main 版输入文字时按 **⌘ Enter**，Windows 和 Linux 用 **Ctrl Enter**，光标直接进入右侧的新对象。记便签时不加连线，画流程图时自动连接同类图形。按 Enter 完成。[键盘操作](docs/guide.md#keep-typing)
@@ -155,7 +165,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 20 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 21 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 

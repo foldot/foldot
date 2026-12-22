@@ -85,6 +85,11 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.getByLabel('Start side', { exact: true }).selectOption('custom');
   await p.getByLabel('End side', { exact: true }).selectOption('custom');
   await audit('Custom edge percentages');
+  await click('Start tip · Circle');
+  await click('End tip · Solid arrow');
+  await audit('Independent connector tips');
+  await click('Swap tips');
+  await audit('Swapped connector tips');
   await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
   await p.keyboard.press('v');

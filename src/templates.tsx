@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  railServices,
   signalFlow,
   reviewLoop,
   dispatch,
@@ -150,6 +151,12 @@ const templates = [
     label: 'Project board',
     description: 'Plan the next release',
     build: () => columns(false),
+  },
+  {
+    category: 'Diagram',
+    label: 'Rail services',
+    description: 'Mix start and end markers on each line',
+    build: railServices,
   },
   {
     category: 'Diagram',
