@@ -1,6 +1,13 @@
-import { useEffect, useState } from 'react';
-import { watchBoard, BoardViewer, type DocumentData, type SyncStatus } from '@pinraft/react';
-export function Review({ token }: { token: string }) {
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  watchBoard,
+  BoardViewer,
+  firstSheet,
+  type Board,
+  type DocumentData,
+  type SyncStatus,
+} from '@pinraft/react';
+export function Review({ token, initialFlow }: { token: string; initialFlow?: string }) {
   const [data, receive] = useState<DocumentData>();
   const [status, update] = useState<SyncStatus>('Connecting');
   useEffect(() => {
@@ -11,7 +18,7 @@ export function Review({ token }: { token: string }) {
       update(s);
     });
   }, [token]);
-  if (data) return <BoardViewer data={data} status={status} />;
+  if (data) return <BoardViewer data={data} status={status} initialFlow={initialFlow} />;
   return (
     <div className="veil">
       <div className="dialog">
@@ -26,8 +33,13 @@ export function Review({ token }: { token: string }) {
     </div>
   );
 }
-export function ReviewLinks({ link }: { link: string }) {
+export function ReviewLinks({ link, board }: { link: string; board: Board }) {
+  const data = useSyncExternalStore(board.subscribe, board.get);
+  const flows = data.shapes.filter((s) => s.kind === 'frame' && !s.parent && !s.hidden && s.flowName);
+  const [start, choose] = useState('');
+  const missing = !!start && !flows.some((f) => f.id === start);
   const [view, set] = useState('');
+  const url = missing ? '' : start ? view + '&flow=' + start : view;
   const [busy, wait] = useState(false);
   const [message, notify] = useState('');
   async function manage(action: 'enable' | 'revoke') {
@@ -62,11 +74,49 @@ export function ReviewLinks({ link }: { link: string }) {
       </p>
       {view ? (
         <>
-          <input readOnly value={view} aria-label="View link" onClick={(e) => e.currentTarget.select()} />
+          {(flows.length > 0 || missing) && (
+            <>
+              <label>
+                Open view at
+                <select
+                  aria-label="Open view at"
+                  value={start}
+                  onChange={(event) => {
+                    choose(event.target.value);
+                    notify('');
+                  }}
+                >
+                  <option value="">Board overview</option>
+                  {missing && (
+                    <option value={start} disabled>
+                      Flow unavailable
+                    </option>
+                  )}
+                  {flows.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.flowName} ·{' '}
+                      {data.pages?.find((page) => page.id === (f.page ?? firstSheet.id))?.name ??
+                        firstSheet.name}{' '}
+                      · {f.text}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {start && (
+                <p>
+                  {missing
+                    ? 'Choose another flow or the overview.'
+                    : 'Viewers can exit the flow and see every visible page. For just this flow, export Presentation HTML.'}
+                </p>
+              )}
+            </>
+          )}
+          <input readOnly value={url} aria-label="View link" onClick={(e) => e.currentTarget.select()} />
           <button
+            disabled={missing}
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(view);
+                await navigator.clipboard.writeText(url);
                 notify('View link copied');
               } catch {
                 notify('Select the view link to copy it.');

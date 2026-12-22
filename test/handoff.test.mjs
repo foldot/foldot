@@ -307,3 +307,313 @@ test('shared prototypes appear and undo together across editors', { skip: !proce
   await b.locator('.pr-frame').first().waitFor({ state: 'detached' });
   assert.equal(await b.locator('.pr-note').count(), 3);
 });
+
+async function openFerry(p) {
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/night-ferry.pinraft');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Departure checks').waitFor();
+}
+const slideText = (p, label) => p.locator('.pr-play').getByText(label, { exact: true });
+const scope = (p) => p.getByLabel('Presentation scope', { exact: true });
+const flow = (p) => p.getByLabel('Prototype flow', { exact: true });
+async function openStart(p, id) {
+  await p.locator('[data-shape="' + id + '"]').click({ position: { x: 6, y: 12 } });
+  await click(p, 'Properties');
+  return p.getByLabel('Flow name', { exact: true });
+}
+async function presentation(p, dir, name) {
+  const download = p.waitForEvent('download');
+  await click(p, 'Presentation HTML');
+  const file = join(dir, name + '.html');
+  await (await download).saveAs(file);
+  const html = readFileSync(file, 'utf8');
+  const payload = JSON.parse(html.match(/id="slides">([^<]+)<\/script>/)[1]);
+  if (process.env.SHOTS) await (await download).saveAs(join(process.env.SHOTS, name + '.html'));
+  return { file, payload };
+}
+
+test('named prototype flows preview and export only linked screens, with overlays outside the slide sequence', async (t) => {
+  const { page, dir, save } = await setup(t);
+  const p = await page();
+  await openFerry(p);
+  await shot(p, 'ferry');
+  await click(p, 'Present');
+  assert.equal(await flow(p).inputValue(), 'crossing');
+  await slideText(p, 'The last crossing').waitFor();
+  await shot(p, 'passenger');
+  await link(p, /Show boarding pass/);
+  await link(p, /Find the gate/);
+  await slideText(p, 'Gate 03').waitFor();
+  await shot(p, 'gate');
+  await flow(p).selectOption('crew');
+  assert.equal(await p.locator('.pr-overlay').count(), 0);
+  await slideText(p, 'Departure checks').waitFor();
+  await link(p, /Review manifest/);
+  await slideText(p, 'Ready to sail').waitFor();
+  await shot(p, 'crew');
+  await click(p, 'Next');
+  await slideText(p, 'Departure checks').waitFor();
+  await flow(p).selectOption('');
+  await p
+    .locator('.pr-play [aria-live]')
+    .getByText(/1 \/ 5/)
+    .waitFor();
+  await click(p, 'Exit presentation');
+  await click(p, 'Export');
+  assert.equal(await scope(p).inputValue(), 'crossing');
+  const summary = p.getByText('3 of 5 frames included', { exact: true });
+  await summary.click();
+  const names = p.locator('.pr-presentation-export li');
+  assert.equal(await names.count(), 3);
+  assert.match((await names.allTextContents()).join(' '), /Gate details/);
+  await shot(p, 'scope');
+  await click(p, 'Preview presentation');
+  await slideText(p, 'The last crossing').waitFor();
+  assert.equal(await flow(p).count(), 0);
+  await click(p, 'Exit presentation');
+  await summary.waitFor();
+  const passenger = await presentation(p, dir, 'passenger-only');
+  assert.equal(passenger.payload.flowOnly, true);
+  assert.doesNotMatch(
+    JSON.stringify(passenger.payload),
+    /flowName|Crew|crew|MANIFEST|Ready to sail|Fuel and radio|Departure checks/,
+  );
+  assert.equal(passenger.payload.graph.entities.filter((e) => e.type === 'frame').length, 3);
+  await scope(p).selectOption('crew');
+  await p.getByText('2 of 5 frames included', { exact: true }).waitFor();
+  const staff = await presentation(p, dir, 'crew-only');
+  assert.doesNotMatch(JSON.stringify(staff.payload), /flowName|Gull Island|boarding pass|Gate 03/);
+  const q = await page(passenger.file, true);
+  assert.equal(await flow(q).count(), 0);
+  await slideText(q, 'The last crossing').waitFor();
+  await q.locator('.pr-play').getByRole('button', { name: 'Show boarding pass' }).tap();
+  await link(q, /Find the gate/);
+  await slideText(q, 'Gate 03').waitFor();
+  await shot(q, 'flow-phone');
+  await q.keyboard.press('Escape');
+  await click(q, 'Next');
+  await slideText(q, 'The last crossing').waitFor();
+  await q.keyboard.press('End');
+  await slideText(q, 'West Pier → Gull Island').waitFor();
+  await q.keyboard.press('Home');
+  await slideText(q, 'The last crossing').waitFor();
+  const r = await page(staff.file);
+  await slideText(r, 'Departure checks').waitFor();
+  await link(r, /Review manifest/);
+  await click(r, 'Restart prototype');
+  await slideText(r, 'Departure checks').waitFor();
+  await scope(p).selectOption('');
+  const full = await presentation(p, dir, 'all-frames');
+  assert.equal(full.payload.graph.entities.filter((e) => e.type === 'frame').length, 5);
+  assert.equal(full.payload.flowOnly, undefined);
+  await p.keyboard.press('Escape');
+  const editable = await save(p, 'routes', 'Editable');
+  const source = await page(editable);
+  await click(source, 'Present');
+  await flow(source).selectOption('crew');
+  await slideText(source, 'Departure checks').waitFor();
+});
+test('flow starts can be authored, renamed, removed and restored across offline copies', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await text(p, 'Lake Solana').waitFor();
+  const frame = p.locator('.pr-stage .pr-frame').nth(1);
+  const id = await frame.getAttribute('data-shape');
+  const input = await openStart(p, id);
+  await input.fill('Alpine route');
+  await input.press('Enter');
+  await input.fill('Discard me');
+  await input.press('Escape');
+  assert.equal(await input.inputValue(), 'Alpine route');
+  await input.fill('  徒步路线  ');
+  await input.press('Enter');
+  assert.equal(await input.inputValue(), '徒步路线');
+  await shot(p, 'flow-name');
+  await click(p, 'Remove flow start');
+  assert.equal(await input.inputValue(), '');
+  await click(p, 'Undo');
+  assert.equal(await input.inputValue(), '徒步路线');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await text(p, 'Lake Solana').waitFor();
+  await click(p, 'Present');
+  await slideText(p, 'A day in the Alps').waitFor();
+  assert.equal(await flow(p).inputValue(), id);
+  await click(p, 'Exit presentation');
+  const offline = await page(await save(p, 'route', 'Editable'));
+  await click(offline, 'Present');
+  await slideText(offline, 'A day in the Alps').waitFor();
+  assert.match(await flow(offline).locator('option:checked').innerText(), /徒步路线/);
+});
+test(
+  'a live review follows named flows and a deleted start never expands an open export to the whole page',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await openFerry(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    const edit = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const view = await p.getByLabel('View link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      r = await page();
+    for (const client of [a, b]) {
+      await client.goto(edit);
+      await client.getByText('Live', { exact: true }).waitFor();
+    }
+    await r.goto(view);
+    await r.locator('.pr-viewer').waitFor();
+    await click(r, 'Present');
+    await flow(r).selectOption('crew');
+    await slideText(r, 'Departure checks').waitFor();
+    const input = await openStart(a, 'crew');
+    const other = await openStart(b, 'crew');
+    await other.fill('Local draft');
+    await input.fill('Harbor team');
+    await input.press('Enter');
+    await r.waitForFunction(() =>
+      document.querySelector('[aria-label="Prototype flow"]')?.textContent.includes('Harbor team'),
+    );
+    await other.press('Enter');
+    await b.getByText(/The flow changed/).waitFor();
+    assert.equal(await other.inputValue(), 'Harbor team');
+    await click(b, 'Close properties');
+    await click(b, 'Export');
+    await scope(b).selectOption('crew');
+    await click(b, 'Preview presentation');
+    await slideText(b, 'Departure checks').waitFor();
+    await input.fill('Final route');
+    await input.press('Enter');
+    await r.waitForFunction(() =>
+      document.querySelector('[aria-label="Prototype flow"]')?.textContent.includes('Final route'),
+    );
+    await click(b, 'Exit presentation');
+    await b.getByText(/Board updated since preview/).waitFor();
+    await click(a, 'Close properties');
+    await a.keyboard.press('Backspace');
+    await b.getByText(/Starting frame unavailable/).waitFor();
+    assert.ok(await action(b, 'Presentation HTML').isDisabled());
+    assert.ok(await action(b, 'Preview presentation').isDisabled());
+    await r.locator('.pr-play').waitFor({ state: 'detached' });
+    await click(a, 'Undo');
+    await b.getByText('2 of 5 frames included', { exact: true }).waitFor();
+    assert.equal(await scope(b).inputValue(), 'crew');
+    await click(r, 'Present');
+    await flow(r).selectOption('crew');
+    await slideText(r, 'Departure checks').waitFor();
+  },
+);
+test(
+  'a live flow link opens the requested prototype, keeps full review access and follows revocation',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await openFerry(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    const field = p.getByLabel('View link', { exact: true });
+    const base = await field.inputValue();
+    const choice = p.getByLabel('Open view at', { exact: true });
+    await choice.selectOption('crew');
+    assert.equal(await field.inputValue(), base + '&flow=crew');
+    await p.getByText(/Viewers can exit the flow/).waitFor();
+    if (process.env.SHOTS)
+      await p.screenshot({
+        path: join(process.env.SHOTS, 'flow-link.png'),
+        mask: [p.locator('.dialog input')],
+      });
+    const viewer = await page();
+    await viewer.goto(await field.inputValue());
+    await slideText(viewer, 'Departure checks').waitFor();
+    assert.equal(await flow(viewer).inputValue(), 'crew');
+    await link(viewer, /Review manifest/);
+    await slideText(viewer, 'Ready to sail').waitFor();
+    await click(viewer, 'Exit presentation');
+    await viewer.locator('.pr-viewer img').waitFor();
+    assert.equal(await viewer.locator('.pr-stage').count(), 0);
+    await viewer.goto(base + '&flow=unknown');
+    await viewer.getByText('Flow unavailable').waitFor();
+    assert.equal(await viewer.locator('.pr-play').count(), 0);
+    await choice.selectOption('crossing');
+    await viewer.goto(await field.inputValue());
+    await slideText(viewer, 'The last crossing').waitFor();
+    await click(p, 'Revoke view link');
+    await viewer.getByText('View link unavailable').waitFor();
+    assert.equal(await viewer.locator('.pr-play').count(), 0);
+    await viewer.reload();
+    await viewer.getByText('View link unavailable').waitFor();
+  },
+);
+
+for (const engine of [firefox, webkit]) {
+  test(
+    engine.name() + ' exports an isolated flow from a mobile gallery and plays it offline',
+    { skip: !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, dir } = await setup(t, engine);
+      const p = await page(undefined, true);
+      await click(p, 'Board menu');
+      await click(p, 'Templates');
+      await click(p, 'Preview Night ferry');
+      await click(p.locator('.version-canvas'), 'Present');
+      await flow(p).selectOption('crew');
+      await slideText(p, 'Departure checks').waitFor();
+      await click(p, 'Exit presentation');
+      await click(p, 'Create board');
+      await p.waitForURL(/#local=/);
+      await text(p, 'Departure checks').waitFor();
+      await click(p, 'Export');
+      await scope(p).selectOption('crew');
+      await p.getByText('2 of 5 frames included', { exact: true }).waitFor();
+      assert.ok(
+        await p
+          .locator('.pr-export')
+          .evaluate(
+            (el) => el.scrollWidth === el.clientWidth && el.getBoundingClientRect().right <= innerWidth,
+          ),
+      );
+      await shot(p, engine.name() + '-scope');
+      const { file, payload } = await presentation(p, dir, engine.name() + '-crew');
+      assert.doesNotMatch(JSON.stringify(payload), /West Pier|Gate 03|Show boarding pass|flowName/);
+      assert.deepEqual(
+        payload.graph.entities.filter((e) => e.type === 'frame').map((e) => e.properties.text),
+        ['01   /   Crew desk', '02   /   Manifest'],
+      );
+      const q = await page(file, true);
+      await q.locator('.pr-play').getByRole('button', { name: 'Review manifest' }).tap();
+      await slideText(q, 'Ready to sail').waitFor();
+      await click(q, 'Next');
+      await slideText(q, 'Departure checks').waitFor();
+      await click(q, 'Exit presentation');
+      await click(q, 'Play again');
+      await slideText(q, 'Departure checks').waitFor();
+    },
+  );
+}
+
+test('an unnamed screen can be exported on its own and full-page playback can still start there', async (t) => {
+  const { page, dir } = await setup(t);
+  const p = await page();
+  await openFerry(p);
+  await p.locator('[data-shape="gate"]').click({ position: { x: 6, y: 12 } });
+  await click(p, 'Export');
+  assert.equal(await scope(p).inputValue(), '');
+  const full = await presentation(p, dir, 'gate-first');
+  const screen = full.payload.graph.entities.find((e) => e.id === 'shape:' + full.payload.initial);
+  assert.equal(screen.properties.text, 'Gate details');
+  assert.equal(full.payload.graph.entities.filter((e) => e.type === 'frame').length, 5);
+  await scope(p).selectOption('gate');
+  await p.getByText('1 of 5 frames included', { exact: true }).waitFor();
+  const part = await presentation(p, dir, 'gate-only');
+  assert.equal(part.payload.graph.entities.filter((e) => e.type === 'frame').length, 1);
+  const q = await page(part.file);
+  await slideText(q, 'Gate 03').waitFor();
+  await click(q, 'Next');
+  await slideText(q, 'Gate 03').waitFor();
+  assert.equal(await q.getByRole('button', { name: 'Return to pass' }).count(), 0);
+});

@@ -8,7 +8,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![可编辑的徒步预订流程](docs/board.png)
 
-本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持画框颜色模式、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
+本文对应 main 分支。[Alpha.79](https://github.com/pinraft/pinraft/releases/tag/v0.1.0-alpha.79) 保留原名 Pinraft，尚不支持画框颜色模式、命名流程、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。旧画板、浏览器存储键和仓库地址保持兼容。
 
 ## 从便签到离线交接
 
@@ -19,16 +19,26 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 | 导出选项 | 接手人会收到什么 |
 | --- | --- |
 | **Editable HTML** | 编辑器和完整画板，含所有页面、隐藏图层、评论与原图。接手人离线编辑后点 **Save a copy** 或按 Ctrl/⌘ S，确认新文件已下载再关闭。 |
-| **Presentation HTML** | 仅演示，含当前页所有可见画框。选中画框可指定起始屏。评论、画框外便签、隐藏图层和其他页面不会打包。播放数据和原图仍可读取，包括裁掉的像素。 |
+| **Presentation HTML** | 仅演示，可选一条流程或当前页所有可见画框。下载前可预览并核对画框清单。评论、画框外便签、隐藏图层和其他页面不会打包。播放数据和原图仍可读取，包括裁掉的像素。 |
 | **Save .pinraft** | 供兼容编辑器打开的完整画板数据。 |
 
 仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
+
+## 在同一页交付不同流程
+
+从 **Templates → Prototype → Night ferry** 打开[夜航渡轮](examples/night-ferry.pinraft)。点 **Present** 可以在乘客和船员流程间切换。选 Passenger，点 Show boarding pass，再点 Find the gate。登船口是弹层，按方向键翻页会跳过它。
+
+![乘客和船员两条独立流程](docs/ferry.png)
+
+- **设置起点**　选中一个顶层画框，在 **Properties → Prototype → Flow starting point** 输入名称。新建便签原型时，首屏会自动成为命名起点。名称随画板保存，可以撤销。
+- **导出一条流程**　在 **Export → Include** 选择 Passenger。展开清单可见五个画框中的三个。点旁边的播放按钮预览，再点 **Presentation HTML**。原型链接会带入目标画框和弹层，普通连线不会。所有包含的画框仍保留原始图片。
+- **在线评审**　选择 **Share → Get view link → Open view at**，可以让对方直接从指定流程开始。查看者退出演示后仍能看到各页的可见内容。只想交付一个流程时，请发送该流程的演示 HTML。
 
 ## 直接试用
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 11 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 12 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -40,7 +50,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Foldot 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
-![十一种画板模板](docs/templates.png)
+![十二种画板模板](docs/templates.png)
 
 ## 组件变体
 
@@ -98,7 +108,7 @@ docker compose up -d --build --wait
 - N 打开 24 色便签面板。便签支持 S、M、L 三档尺寸，选择 Stack 可拖出新便签。F 打开画框预设面板。
 - Ctrl/⌘ G 编组，Ctrl/⌘ Shift G 解组，Ctrl/⌘ Shift L 锁定。按住 Alt 拖动复制。拖动四角缩放，拖动顶端圆点旋转。
 - 右下角切换线格、点阵或无网格，设置吸附、显示尺寸。M 切换小地图，Ctrl/⌘ 0 恢复 100%。
-- 页面菜单可新建和重命名页面。JSON、HTML 包含所有页面，静态图片导出当前页。使用新增图形前请让协作者升级到相同版本。
+- 页面菜单可新建和重命名页面。JSON 和可编辑 HTML 包含所有页面，静态图片导出当前页。使用新增图形前请让协作者升级到相同版本。
 
 页面菜单支持重命名、复制、排序和删除。手机上从 More tools → Manage pages 进入。自由布局中多选同层的未锁定普通对象，拖动角点等比缩放，拖动顶部圆点旋转。单选普通图形后，拖动边缘控制点可仅修改宽度或高度。
 

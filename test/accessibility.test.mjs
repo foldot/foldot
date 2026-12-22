@@ -89,4 +89,18 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Properties');
   await p.getByLabel('Mode color Heading').waitFor();
   await audit('Frame color modes');
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/night-ferry.pinraft');
+  await p.locator('[data-shape="crossing"]').waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Export');
+  await p.getByText('3 of 5 frames included', { exact: true }).click();
+  await audit('Presentation export scope');
+  await click('Preview presentation');
+  await p.locator('.pr-play').getByText('The last crossing').waitFor();
+  await audit('Filtered presentation preview');
+  await click('Exit presentation');
+  await p.keyboard.press('Escape');
+  await click('Present');
+  await p.getByLabel('Prototype flow').selectOption('crew');
+  await audit('Flow switcher');
 });

@@ -8,7 +8,16 @@ import {
   type Shape,
   type DocumentData,
 } from '@pinraft/react';
-import { observatory, variants, northline, printShop, tide, schedule, launchMap } from './gallery';
+import {
+  nightFerry,
+  observatory,
+  variants,
+  northline,
+  printShop,
+  tide,
+  schedule,
+  launchMap,
+} from './gallery';
 import { demo } from './demo';
 
 function columns(retro: boolean): DocumentData {
@@ -103,6 +112,7 @@ function flow(): DocumentData {
   return { version: 1, title: 'Decision flow', shapes };
 }
 const templates = [
+  { label: 'Night ferry', description: 'Play and share two flows', build: nightFerry, category: 'Prototype' },
   {
     label: 'Solstice',
     category: 'Design',

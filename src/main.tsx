@@ -47,8 +47,8 @@ const id = standalone
 if (!standalone) window.addEventListener('hashchange', () => location.reload());
 
 declare const __FOLDOT_PLAYER__: string;
-function savePresentation({ data, initial }: Presentation) {
-  const json = JSON.stringify({ graph: toGraph(data), initial }).replaceAll('<', '\\u003c');
+function savePresentation({ data, initial, flowOnly }: Presentation) {
+  const json = JSON.stringify({ graph: toGraph(data), initial, flowOnly }).replaceAll('<', '\\u003c');
   const html = __FOLDOT_PLAYER__.replace('__SLIDES__', () => json);
   download(new Blob([html], { type: 'text/html' }), 'Foldot-presentation.html');
 }
@@ -514,7 +514,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                   </button>
                   {!room && <a href={link}>Open shared copy</a>}
                 </div>
-                <ReviewLinks key={link} link={link} />
+                <ReviewLinks key={link} link={link} board={board} />
               </>
             ) : (
               <p>{msg}</p>
@@ -536,9 +536,9 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   );
 }
 async function boot() {
-  const token = !standalone && location.hash.match(/^#view=([a-f0-9]{48})$/)?.[1];
-  if (token) {
-    root.render(<Review token={token} />);
+  const view = !standalone && location.hash.match(/^#view=([a-f0-9]{48})(?:&flow=([\w.-]{1,128}))?$/);
+  if (view) {
+    root.render(<Review token={view[1]} initialFlow={view[2]} />);
     return;
   }
   const db = standalone ? undefined : await openDB().catch(() => undefined);

@@ -839,3 +839,29 @@ body {
     height: clamp(128px, 19vh, 166px);
   }
 }
+.review-options label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #435367;
+  font-size: 13px;
+}
+.review-options select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px;
+  color: #152f3b;
+  background: #eef4f4;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  text-overflow: ellipsis;
+  margin-bottom: 10px;
+}
+.review-options p {
+  font-size: 13px;
+}
+.review-options button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

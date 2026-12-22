@@ -19,10 +19,28 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 ![Handoff choices in the editable offline file](notes-options.png)
 
 - **Editable HTML** downloads Foldot-editable.html. It includes a complete editor, every page, hidden content, comments, custom data and source images. It excludes the room key and undo history. Open the file offline, change a heading and use **Save a copy** or Ctrl/⌘ S. Check that the download finished before closing. Reopen the new copy to continue. Changes in a file do not sync back to the source room.
-- **Presentation HTML** downloads Foldot-presentation.html. It opens directly in playback. Select a frame before export to start there. Every visible top-level frame on the page is included, even unlinked ones. Exit leads to **Play again**. Other pages, comments, hidden layers, unframed notes and widget properties stay out. The viewer can still extract playback data and original images, including cropped pixels. This file provides no copy protection.
+- **Presentation HTML** downloads Foldot-presentation.html. It opens directly in playback. Use **Include** to choose a [linked flow](#prototype-flows) or all visible frames on the page. Select a frame before exporting the full page to start there. Exit leads to **Play again**. Other pages, comments, hidden layers, unframed notes and widget properties stay out. The viewer can still extract playback data and original images, including cropped pixels. This file provides no copy protection.
 - **Save .pinraft** exports plain data. Use it when the next editor already has a compatible installation. Open executable HTML only from trusted sources.
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
+
+## Prototype flows
+
+Try [Night ferry](../examples/night-ferry.pinraft) from **Templates → Prototype**. Both journeys use regular frames and buttons. Select the outer frame and edit **Properties → Prototype → Flow starting point**. Enter commits a name, Escape cancels the draft and **Remove flow start** clears the name without changing the links. A nested starting frame becomes active again when it returns to the top level. Newly generated note prototypes start with a name like Flow 1.
+
+**Present** opens the selected frame or the first named flow in reading order. Switch flows at the top of the player. A switch resets scroll positions, overlays and navigation history. The arrow keys step through reachable screens and skip frames reached only as overlays. **All frames** includes every visible top-level frame in reading order. The Frames panel also searches flow names.
+
+![The Night ferry passenger flow](passenger.png)
+
+**Export → Include** lets you choose a named flow, follow links from an unnamed frame or include every visible frame. A selected named start takes priority. With no frame selected the first named flow is the default. Expand the frame count to inspect the contents. Preview the export with the play button before downloading. If the board changes during preview, the export menu warns you. Check the latest contents again.
+
+![The export menu lists the three passenger frames](scope.png)
+
+For a single flow, Foldot follows directed prototype links from visible child objects. A link to a nested layer includes its outer frame. Sheets and their destinations travel with the flow. Cycles are allowed. Diagram wires do not pull in more screens. Check the list carefully if another flow shares a destination. All visible children of included frames and original images are in the file. The file does not enforce copy protection. Editable HTML still contains the entire document.
+
+**Share → Get view link → Open view at** starts a live review at a named flow. This is a shortcut. Viewers can switch flows and exit playback to see all visible pages. Revoking the view link disables every shortcut for that link. It cannot revoke downloaded files.
+
+Use compatible main builds of the editor and server for documents with flow names. Older clients may reject those boards.
 
 ## Try a template
 

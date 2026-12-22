@@ -2547,7 +2547,7 @@ test('template gallery filters, plays overlays, returns to search and inserts a 
   };
   const search = p.getByLabel('Search templates');
   await show();
-  assert.equal(await p.locator('.template-grid article').count(), 11);
+  assert.equal(await p.locator('.template-grid article').count(), 12);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-eight.png') });
   await search.fill('none found');
   await button(p, 'Clear search').click();
@@ -3512,13 +3512,11 @@ test('a base frame keeps its local component colors on palette removal, reload, 
       },
     ],
   };
-  await p
-    .locator('input[accept*=".pinraft"]')
-    .setInputFiles({
-      name: 'colors.pinraft',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(data)),
-    });
+  await p.locator('input[accept*=".pinraft"]').setInputFiles({
+    name: 'colors.pinraft',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
   await p.waitForURL(/#local=/);
   const buttons = p.locator('.pr-stage .pr-button');
   const expected = ['rgb(223, 85, 23)', 'rgb(19, 70, 70)'];
