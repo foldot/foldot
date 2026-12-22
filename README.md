@@ -10,7 +10,7 @@ An open-source infinite canvas for workshops, diagrams and clickable prototypes.
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Pinraft** menu for a blank board or choose **Templates**. The gallery includes a retrospective, project board, branching flow and clickable trip prototype. All shapes, cards and connectors are editable. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Pinraft** menu for a blank board or choose **Templates**. Search eight templates or use the eye button to preview a board and play its prototype. Try **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -23,6 +23,8 @@ Open [Jetty print shop](examples/print-shop.pinraft) to explore a bottom sheet, 
 
 ![Print shop, size sheet and paper details in the prototype player](docs/print-shop.png)
 
+In **Studio schedule**, select the outer frame, open Properties and change its width. Each row fills the available space. Session names stretch and room labels stay fixed. Use **Shift+A** on your own selection to create an auto-layout frame.
+
 Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Pinraft menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
 ## Choose a workflow
@@ -33,10 +35,10 @@ Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open 
 | Plan a process | [Mind maps and diagram connectors](docs/guide.md#mind-maps) |
 | Design a flow | [Frames, components and auto layout](docs/guide.md#design-and-layout) |
 | Review work | [Read-only links and prototype playback](docs/guide.md#live-review-links) |
-| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.56) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
+| Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.72) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
-![Four board templates with editable cards and connectors](docs/templates.png)
+![Eight editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)
 
 ## Try it locally
 
@@ -65,7 +67,7 @@ The SDK and sync service are pinned to public Git commits. The initial build nee
 
 Browser boards use IndexedDB on this device and origin. Wait for **Saved** before closing. Clearing site data removes local boards. File mode relies on explicit downloads. Shared rooms use Loro over WebSocket and report **Live** after synchronization. Keep backups of important work.
 
-This alpha supports basic frame layout, button links and nested frames. Images are inline, up to 3.5 MB each. Room snapshots including their history must fit in 16 MiB. SVG and PNG approximate the editor's appearance. Text wrapping and custom components can differ. The app does not import other editors' project files.
+For shared rooms, update clients and server together. Older builds can reject new layout, discussion or prototype settings. Images are inline, up to 3.5 MB each. Room snapshots including their history must fit in 16 MiB. SVG and PNG approximate the editor's appearance. Text wrapping and custom components can differ. The app does not import other editors' project files.
 
 This version uses the SDK's pinraft.board/1 contract in editable JSON, offline HTML, the local graph cache and server records. Existing v1 documents remain importable. IndexedDB stores the graph alongside its collaboration checkpoint in one transaction. SQLite stores typed entities and relations with the same checkpoint. Close older tabs before upgrading. Keep collaborators on the same version.
 

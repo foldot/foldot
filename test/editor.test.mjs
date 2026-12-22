@@ -2410,3 +2410,184 @@ test('drag comment pins between objects and paper without opening a thread or le
   await pin.click();
   await p.getByText('Pinned to A day in the Alps').waitFor();
 });
+test('Shift+A hugs a selection and per-side padding, fill and manual sizing persist', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Board menu').click();
+  await p.getByText('New board', { exact: true }).click();
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () => document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled',
+  );
+  await p.mouse.click(120, 120);
+  await p.locator('.pr-root').evaluate((el) => {
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    event.clipboardData.setData('text/plain', 'Research\nBuild\nTest');
+    el.dispatchEvent(event);
+  });
+  await p.locator('.pr-note.pr-picked').nth(2).waitFor();
+  await p.keyboard.press('Shift+a');
+  const frame = p.locator('.pr-stage .pr-frame');
+  const field = (label) => p.getByLabel(label, { exact: true });
+  const number = async (label, n) => {
+    const el = field(label);
+    await el.fill(String(n));
+    await el.press('Enter');
+  };
+  const dim = (el, axis) => el.evaluate((node, key) => parseFloat(node.style[key]), axis);
+  await frame.waitFor();
+  await field('Layout direction').selectOption('horizontal');
+  assert.equal(await field('Width sizing').inputValue(), 'hug');
+  assert.equal(await field('Height sizing').inputValue(), 'hug');
+  const item = content(p, 'Research').locator('..');
+  const base = await dim(item, 'width');
+  const initial = await dim(frame, 'width');
+  assert.equal(initial, base * 3 + 24 + 32);
+  await button(p, 'Separate padding').click();
+  await number('left padding', 44);
+  assert.equal(await dim(frame, 'width'), initial + 28);
+  const row = await frame.boundingBox();
+  const panel = await p.locator('.pr-inspector').boundingBox();
+  assert.ok(row.x + row.width < panel.x);
+  const order = await p
+    .locator('.pr-note')
+    .evaluateAll((els) =>
+      els.sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left)).map((el) => el.textContent),
+    );
+  assert.deepEqual(order, ['Research', 'Build', 'Test']);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'auto-layout.png') });
+  await number('Width', initial + 100);
+  assert.equal(await field('Width sizing').inputValue(), 'fixed');
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await item.click();
+  await button(p, 'Properties').click();
+  await field('Width sizing').selectOption('fill');
+  assert.equal(await dim(item, 'width'), base + 72);
+  await button(p, 'Undo').click();
+  assert.equal(await dim(item, 'width'), base);
+  await button(p, 'Redo').click();
+  assert.equal(await dim(item, 'width'), base + 72);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await item.waitFor();
+  assert.equal(await dim(item, 'width'), base + 72);
+  assert.equal(await dim(frame, 'width'), initial + 100);
+});
+test(
+  'live layout reflows a linked button across editors, export and undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const q of [a, b]) await q.getByText('Live', { exact: true }).waitFor();
+    const panel = async (q) => {
+      await q
+        .locator('.pr-frame')
+        .first()
+        .click({ position: { x: 6, y: 12 } });
+      await button(q, 'Properties').click();
+    };
+    await panel(a);
+    await a.getByLabel('Layout direction').selectOption('vertical');
+    await a.getByLabel('Height sizing', { exact: true }).selectOption('hug');
+    await button(a, 'Close properties').click();
+    await a.keyboard.press('Escape');
+    await a.locator('.pr-stage .pr-button').first().click();
+    await button(a, 'Properties').click();
+    await a.getByLabel('Width sizing', { exact: true }).selectOption('fill');
+    const width = async (q, n) =>
+      q.waitForFunction((n) => document.querySelector('.pr-stage .pr-button')?.style.width === n + 'px', n);
+    await width(b, 288);
+    await panel(b);
+    const input = b.getByLabel('Width', { exact: true });
+    await input.fill('390');
+    await input.press('Enter');
+    await width(a, 358);
+    await button(a, 'Close properties').click();
+    await a.keyboard.press('Escape');
+    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    t.after(() => rmSync(dir, { recursive: true }));
+    await download(a, 'Editable HTML', join(dir, 'layout.html'));
+    const q = await page(pathToFileURL(join(dir, 'layout.html')).href, { offline: true });
+    await width(q, 358);
+    await button(q, 'Present').click();
+    await q.locator('.pr-play .pr-button').click();
+    await q.locator('.pr-play').getByText('A day in the Alps').waitFor();
+    await button(b, 'Undo').click();
+    await width(a, 288);
+  },
+);
+test('template gallery filters, plays overlays, returns to search and inserts a responsive frame', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const show = async () => {
+    await button(p, 'Board menu').click();
+    await button(p, 'Templates').click();
+    await p.locator('.template-grid img').first().waitFor();
+    await p
+      .locator('.template-grid img')
+      .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+  };
+  const search = p.getByLabel('Search templates');
+  await show();
+  assert.equal(await p.locator('.template-grid article').count(), 8);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-eight.png') });
+  await search.fill('none found');
+  await button(p, 'Clear search').click();
+  await search.fill('overlay');
+  await button(p, 'Preview Jetty print shop').click();
+  const viewer = p.locator('.version-canvas');
+  await button(viewer, 'Present').click();
+  await viewer.getByRole('button', { name: /Choose a size/ }).click();
+  await viewer.getByRole('button', { name: 'About the paper' }).click();
+  assert.equal(await viewer.locator('.pr-overlay').count(), 2);
+  for (const n of [1, 0]) {
+    await p.keyboard.press('Escape');
+    assert.equal(await viewer.locator('.pr-overlay').count(), n);
+  }
+  await p.keyboard.press('Escape');
+  await button(viewer, 'Present').waitFor();
+  await button(p, 'Back to templates').click();
+  assert.equal(await search.inputValue(), 'overlay');
+  assert.ok(await button(p, 'Preview Jetty print shop').evaluate((el) => document.activeElement === el));
+  await search.fill('auto layout');
+  await button(p, 'Insert on this page').click();
+  await button(p, 'Preview Studio schedule').click();
+  await viewer.locator('img').evaluate((img) => img.decode());
+  await button(p, 'Insert on this page').click();
+  const title = content(p, 'Open studio');
+  await title.waitFor();
+  const child = p.locator('.pr-stage .pr-text').filter({ hasText: 'Bookbinding' });
+  const original = await child.evaluate((el) => parseFloat(el.style.width));
+  await button(p, 'Properties').click();
+  const width = p.getByLabel('Width', { exact: true });
+  await width.fill('740');
+  await width.press('Enter');
+  assert.equal(await child.evaluate((el) => parseFloat(el.style.width)), original + 100);
+  const bounds = await p.locator('.pr-frame.pr-picked').boundingBox();
+  assert.ok(bounds.x + bounds.width < (await p.locator('.pr-inspector').boundingBox()).x);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'studio-schedule.png') });
+  await button(p, 'Undo').click();
+  await button(p, 'Undo').click();
+  await title.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Shift+1');
+  await content(p, 'Lake Solana').waitFor();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await show();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-phone.png') });
+  await search.fill('潮汐');
+  assert.equal(await p.locator('.template-grid article').count(), 1);
+  await button(p, 'Preview Tide Cinema').click();
+  await button(viewer, 'Present').click();
+  await viewer.locator('.pr-play').getByText('查看场次', { exact: false }).waitFor();
+});

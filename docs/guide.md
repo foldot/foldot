@@ -2,6 +2,10 @@
 
 [Home](../README.md) · [Design](#design-and-layout) · [Workshops](#workshops) · [Sharing](#live-review-links) · [Files](#board-library-and-backups)
 
+## Try a template
+
+From the Pinraft menu, choose Templates and search by title or description. Use the eye icon to preview the template. Boards with frames also support Present from the preview. Escape closes one overlay at a time, then returns to preview and finally the gallery. Choose **New board** to work on a copy or **Insert on this page** to add the objects in one undoable edit. In a room, inserted objects are shared with all editors. Save your work before replacing a board in standalone file mode.
+
 ## Draw and organize
 
 | Action | How |
@@ -66,9 +70,19 @@ Select two or more objects in a free layout and open Properties. Set Horizontal 
 
 ### Auto layout
 
+Select sibling objects and press **Shift+A** to place them in an auto-layout frame in reading order. Use the same shortcut on a free-layout frame to turn on layout. The command is also available in the context menu and quick actions.
+
 Select a frame and open Properties. Choose horizontal, vertical or grid layout. Set spacing and padding, distribute along the main axis and align or stretch on the cross axis. **Fit content** resizes the frame once. Drag a child into another layout slot to change its order. Hidden children do not take up space. Free layout restores original child coordinates.
 
 Select sibling objects or frames and choose Create frame from the context menu. Remove frame only keeps the contents and can be undone. The outermost frames define slides and PDF pages. Hide or lock a frame to apply it to its descendants. Frame layout uses axis-aligned containers.
+
+**Width sizing** and **Height sizing** work independently. Choose **Hug contents** on an auto-layout frame to keep fitting its visible children when their sizes or spacing change. **Fill container** shares remaining space between flexible siblings on the main axis and fills the available cross axis. A child in a hugging parent uses its stored size along the parent's hugging axis to avoid a circular dependency. **Fixed** preserves the displayed size. Editing a dimension or dragging a resize handle makes the changed axis fixed.
+
+Use **Separate padding** to set each edge independently. Rejoining uses the top value for all edges. Grid layouts allow different column and row gaps. Keep width fixed or filled for wrapping. Choosing Hug contents for grid width fits all items on one row.
+
+Open **Studio schedule** to try it. Change the outer width from 640 to 740. The three rows expand and the middle labels take the extra 100 units. The room labels remain fixed. Change a row's padding to see the parent height adapt.
+
+![Responsive layout with a selected enclosing frame](studio-schedule.png)
 
 Use Layers to find objects by type, content, table cells or custom name. Collapse a frame, rename a layer without changing canvas text, lock it, toggle visibility or change its position among siblings. Multi-select siblings in a free layout and choose Properties for visual alignment and equal spacing.
 

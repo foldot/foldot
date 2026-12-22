@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 const result = await build({
   entryPoints: ['src/main.tsx'],
   bundle: true,
+  loader: { '.pinraft': 'json' },
   format: 'iife',
   jsx: 'automatic',
   write: false,

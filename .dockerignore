@@ -4,3 +4,4 @@
 !src/**
 !build.mjs
 !serve.mjs
+!examples/*.pinraft

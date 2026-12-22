@@ -289,6 +289,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       )}
       {templates && (
         <Templates
+          shared={!!room}
           insert={(data) => editor.current?.insertDocument(data)}
           create={create}
           close={() => showTemplates(false)}

@@ -10,7 +10,7 @@
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Pinraft → New board** 创建空白画板，或从 **Templates** 选择团队复盘、项目看板、分支流程图和可点击原型。模板里的便签、卡片和连线都可以修改。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Pinraft → New board** 创建空白画板，或打开 **Templates**，搜索 8 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -18,7 +18,11 @@
 
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Pinraft 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
-![四种画板模板](docs/templates.png)
+![八种画板模板](docs/templates.png)
+
+## 自动布局
+
+选中几个同层对象，按 **Shift+A** 创建自动布局画框。在 Properties 里分别设置宽高。Hug contents 会随子项变化调整画框，Fill container 会分配剩余空间，Fixed 会固定当前尺寸。点 Separate padding 可单独设置四条边的内边距。进协作房间前请确保编辑器和服务端都支持这些设置。
 
 ## 单机使用
 

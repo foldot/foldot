@@ -1,5 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { shape, wire, projectScene, vector, type Shape, type DocumentData } from '@pinraft/react';
+import {
+  BoardViewer,
+  shape,
+  wire,
+  projectScene,
+  vector,
+  type Shape,
+  type DocumentData,
+} from '@pinraft/react';
+import { printShop, tide, schedule, launchMap } from './gallery';
 import { demo } from './demo';
 
 function columns(retro: boolean): DocumentData {
@@ -97,19 +106,28 @@ const templates = [
   { label: 'Team retrospective', description: 'Keep, change and try', build: () => columns(true) },
   { label: 'Project board', description: 'Plan the next release', build: () => columns(false) },
   { label: 'Decision flow', description: 'Map a branching process', build: flow },
+  { label: 'Launch mind map', description: 'Branch out from a product idea', build: launchMap },
   { label: 'Trip prototype', description: 'Connect and present three screens', build: demo },
+  { label: 'Jetty print shop', description: 'Try nested prototype overlays', build: printShop },
+  { label: 'Studio schedule', description: 'Resize a responsive auto layout', build: schedule },
+  { label: 'Tide Cinema', description: 'Explore a Chinese film prototype', build: tide },
 ];
 export function Templates({
   create,
+  shared,
   close,
   insert,
 }: {
+  shared: boolean;
   insert: (doc: DocumentData) => void;
   create: (doc: DocumentData) => void;
   close: () => void;
 }) {
+  const [query, search] = useState('');
+  const [preview, inspect] = useState<DocumentData>();
   const [here, setHere] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const restore = useRef<DocumentData | undefined>(undefined);
   const [cards] = useState(() =>
     templates.map((t) => {
       const doc = t.build();
@@ -125,38 +143,120 @@ export function Templates({
     d.showModal();
     return () => d.close();
   }, []);
+  const filtered = cards.filter((card) =>
+    query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((term) => [card.label, card.description, card.doc.title].join(' ').toLowerCase().includes(term)),
+  );
+  useLayoutEffect(() => {
+    if (preview || !restore.current) return;
+    const index = filtered.findIndex((card) => card.doc === restore.current);
+    dialog.current?.querySelectorAll<HTMLButtonElement>('.template-preview')[index]?.focus();
+    restore.current = undefined;
+  }, [preview]);
+  function useCard(doc: DocumentData) {
+    close();
+    if (here) insert(doc);
+    else create(doc);
+  }
+  const destination = here ? (shared ? 'Insert into room' : 'Insert on this page') : 'Create board';
   return (
-    <dialog className="templates" aria-label="Templates" ref={dialog} onCancel={close}>
-      <header>
-        <h2>Start with a template</h2>
-        <button aria-label="Close templates" onClick={close}>
-          ×
-        </button>
-      </header>
-      <section role="group" aria-label="Template destination">
-        <button aria-pressed={!here} onClick={() => setHere(false)}>
-          New board
-        </button>
-        <button aria-pressed={here} onClick={() => setHere(true)}>
-          Insert on this page
-        </button>
-      </section>
-      <div>
-        {cards.map(({ label, description, doc, src }) => (
-          <button
-            key={label}
-            onClick={() => {
-              close();
-              if (here) insert(doc);
-              else create(doc);
-            }}
-          >
-            <img src={src} alt="" />
-            <strong>{label}</strong>
-            <span>{description}</span>
-          </button>
-        ))}
-      </div>
+    <dialog
+      className={preview ? 'version-preview' : 'templates'}
+      aria-label="Templates"
+      ref={dialog}
+      onKeyDown={(e) => e.stopPropagation()}
+      onCancel={(e) => {
+        if (preview) {
+          e.preventDefault();
+          inspect(undefined);
+        } else close();
+      }}
+    >
+      {preview ? (
+        <>
+          <header>
+            <button autoFocus onClick={() => inspect(undefined)}>
+              Back to templates
+            </button>
+            <strong>{preview.title}</strong>
+            <button onClick={() => useCard(preview)}>{destination}</button>
+          </header>
+          {here && shared && (
+            <div className="version-comparison">Everyone in this room will see the inserted objects.</div>
+          )}
+          <div className="version-canvas">
+            <BoardViewer data={preview} />
+          </div>
+        </>
+      ) : (
+        <>
+          <header>
+            <h2>Start with a template</h2>
+            <button aria-label="Close templates" onClick={close}>
+              ×
+            </button>
+          </header>
+          <div className="template-tools">
+            <section role="group" aria-label="Template destination">
+              <button aria-pressed={!here} onClick={() => setHere(false)}>
+                New board
+              </button>
+              <button aria-pressed={here} onClick={() => setHere(true)}>
+                Insert on this page
+              </button>
+            </section>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+              placeholder="Search templates"
+              aria-label="Search templates"
+            />
+          </div>
+          {here && shared && <p>Everyone in this room will see the inserted objects.</p>}
+          {!filtered.length && (
+            <p role="status">
+              No matching templates. <button onClick={() => search('')}>Clear search</button>
+            </p>
+          )}
+          <div className="template-grid">
+            {filtered.map(({ label, description, doc, src }) => (
+              <article key={label}>
+                <button className="template-open" onClick={() => useCard(doc)}>
+                  <img src={src} alt="" />
+                  <strong>{label}</strong>
+                  <span>{description}</span>
+                </button>
+                <button
+                  className="template-preview"
+                  title={'Preview ' + label}
+                  aria-label={'Preview ' + label}
+                  onClick={() => {
+                    restore.current = doc;
+                    inspect(doc);
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
+                    <path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z" />
+                    <circle cx="12" cy="12" r="3.2" />
+                  </svg>
+                </button>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
     </dialog>
   );
 }
