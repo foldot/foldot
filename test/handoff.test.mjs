@@ -788,15 +788,20 @@ test(
     await ms.fill('465');
     await ms.press('Enter');
     await a.getByText('Live', { exact: true }).waitFor();
+    const connected = v.waitForEvent('websocket');
     await v.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    const review = await connected;
     await v.getByText('Live', { exact: true }).waitFor();
     await freezePlayback(v);
     await click(v, 'Present');
     await link(v, /Show boarding pass/);
     assert.equal((await effects(v)).find((e) => e.active).duration, 465);
     await finishMotion(v);
+    // The local input changes before the review receives the updated graph.
+    const updated = review.waitForEvent('framereceived');
     await click(a, 'Undo');
     assert.equal(await ms.inputValue(), '250');
+    await updated;
     await slideText(v, 'West Pier → Gull Island').waitFor();
     await click(v, 'Restart prototype');
     await link(v, /Show boarding pass/);
@@ -2171,13 +2176,24 @@ for (const engine of [chromium, firefox, webkit])
       const copy = await page(await save(editable, 'copy'));
       assert.equal(await wireD(copy), revised);
       const mobile = await page(await save(copy, 'show', 'Presentation'), true);
-      await mobile.locator('.pr-screen').getByText('Approved').waitFor();
+      // A near-zero scale on the first render can collapse the label glyphs
+      // permanently in Chromium on Linux even when the path is visible.
+      const captions = mobile.locator('.pr-screen [data-slide-wires] text');
+      for (const caption of ['Approved', 'Revise', 'Submit'])
+        await mobile.locator('.pr-screen').getByText(caption, { exact: true }).waitFor();
+      const bounds = () => captions.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+      const narrow = await bounds();
+      assert.equal(narrow.length, 3);
+      assert.ok(narrow.every((w) => w > 4));
       const shown = await mobile
         .locator('.pr-screen path[marker-end]')
         .evaluateAll((list) => list.map((el) => el.getAttribute('d')));
       assert.ok(shown.includes(revised) && shown.includes(vertical));
       assert.equal(await mobile.locator('[data-bend]').count(), 0);
       if (engine === chromium) await shot(mobile, 'print-desk-phone');
+      await mobile.setViewportSize({ width: 1360, height: 840 });
+      await mobile.waitForFunction(() => document.querySelector('.pr-screen')?.clientWidth > 950);
+      assert.ok((await bounds()).every((w, i) => w > narrow[i] * 2));
     },
   );
 
