@@ -1,4 +1,5 @@
 import { fromGraph, layoutTopics, shape, topic, type DocumentData, type Shape } from '@foldot/react';
+import routeBoard from '../examples/route-map.foldot';
 import deskBoard from '../examples/print-desk.foldot';
 import recordBoard from '../examples/side-a.foldot';
 import posterBoard from '../examples/seed-swap.foldot';
@@ -10,6 +11,7 @@ import route from '../examples/weekend-guide.foldot';
 import jetty from '../examples/print-shop.foldot';
 import cinema from '../examples/tide.foldot';
 
+export const routeMap = () => fromGraph(routeBoard);
 export const printDesk = () => fromGraph(deskBoard);
 export const sideA = () => fromGraph(recordBoard);
 export const seedSwap = () => fromGraph(posterBoard);

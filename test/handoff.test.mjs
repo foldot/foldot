@@ -2493,3 +2493,242 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+async function openRoutes(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/route-map.foldot');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire="online"]').waitFor({ state: 'attached' });
+}
+const routeLabel = (p) => p.locator('[data-wire-label=online]');
+const routePoint = (p, i) => p.locator('[data-waypoint="' + i + '"]');
+const middleOf = async (loc) =>
+  loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  });
+async function routeGesture(p, loc, x, y, release = true) {
+  const [cx, cy] = await middleOf(loc);
+  await p.mouse.move(cx, cy);
+  await p.mouse.down();
+  await p.mouse.move(cx + x, cy + y, { steps: 8 });
+  if (release) await p.mouse.up();
+}
+const pickRoute = async (p) => {
+  await p.mouse.click(...(await middleOf(routeLabel(p))));
+  await routePoint(p, 0).waitFor();
+};
+const captionPos = async (p) =>
+  routeLabel(p).evaluate((el) => [+el.getAttribute('x'), +el.getAttribute('y')]);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' Bézier waypoints insert, drag, reverse, cancel and persist through offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openRoutes(p);
+      await pickRoute(p);
+      const count = () => p.locator('[data-waypoint]').count();
+      const d = () => wireD(p, 'online');
+      const orig = await d();
+      assert.equal(await count(), 4);
+      assert.equal(orig.match(/ C /g).length, 5);
+      await routeGesture(p, routePoint(p, 1), 50, 50, false);
+      assert.notEqual(await d(), orig);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.equal(await d(), orig);
+      await pickRoute(p);
+      const grip = p.locator('[data-add-point="2"]');
+      await routeGesture(p, grip, 11, -54);
+      assert.equal(await count(), 5);
+      const added = await d();
+      assert.notEqual(added, orig);
+      await click(p, 'Undo');
+      assert.equal(await d(), orig);
+      await click(p, 'Redo');
+      assert.equal(await d(), added);
+      await pickRoute(p);
+      await p.mouse.dblclick(...(await middleOf(routePoint(p, 2))));
+      assert.equal(await count(), 4);
+      assert.equal(await d(), orig);
+      await routeGesture(p, routePoint(p, 2), -7, 25);
+      const changed = await d();
+      assert.notEqual(changed, orig);
+      const firstLabel = await captionPos(p);
+      await routeGesture(p, routeLabel(p), 235, 62);
+      const after = await captionPos(p);
+      assert.ok(after[0] > firstLabel[0] + 98);
+      assert.equal(await d(), changed);
+      await click(p, 'Reverse connector');
+      const flipped = await captionPos(p);
+      assert.ok(Math.hypot(flipped[0] - after[0], flipped[1] - after[1]) < 0.001);
+      await click(p, 'Reverse connector');
+      assert.equal(await d(), changed);
+      await click(p, 'straight');
+      assert.equal((await d()).match(/ L /g).length, 5);
+      await click(p, 'elbow');
+      assert.match(await d(), / H .* V /);
+      await click(p, 'curve');
+      assert.equal(await d(), changed);
+      await click(p, 'Reset connector path');
+      assert.equal((await d()).match(/ C /g).length, 1);
+      await click(p, 'Undo');
+      assert.equal(await d(), changed);
+      await p.keyboard.press('Escape');
+      await p.getByText('Saved', { exact: true }).waitFor();
+      await p.reload();
+      assert.equal(await d(), changed);
+      assert.deepEqual(await captionPos(p), after);
+      const svg = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Export SVG');
+      const raw = readFileSync(await (await svg).path(), 'utf8');
+      assert.ok(
+        raw.includes('d="' + changed + '"') && raw.includes('x="' + after[0] + '" y="' + after[1] + '"'),
+      );
+      await p.keyboard.press('Escape');
+      const editor = await page(await save(p, 'routes', 'Editable'));
+      assert.equal(await wireD(editor, 'online'), changed);
+      await pickRoute(editor);
+      await editor.keyboard.press('Shift+w');
+      assert.equal(await editor.locator('[data-waypoint]').count(), 5);
+      await editor.keyboard.press('w');
+      assert.equal(await editor.getByLabel('Selected waypoint').inputValue(), '2');
+      await editor.keyboard.press('Shift+ArrowUp');
+      await editor.keyboard.press('Shift+x');
+      assert.equal(await editor.locator('[data-waypoint]').count(), 4);
+      await editor.keyboard.press('Shift+Period');
+      const edited = await wireD(editor, 'online'),
+        moved = await captionPos(editor);
+      assert.notEqual(edited, changed);
+      const copy = await page(await save(editor, 'routes-copy'));
+      assert.equal(await wireD(copy, 'online'), edited);
+      const viewer = await page(await save(copy, 'routes-demo', 'Presentation'), true);
+      const text = viewer.locator('.pr-screen').getByText('Web edition', { exact: true });
+      await text.waitFor();
+      assert.deepEqual(await text.evaluate((el) => [+el.getAttribute('x'), +el.getAttribute('y')]), moved);
+      assert.ok(
+        await viewer
+          .locator('[data-slide-wires] path[marker-end]')
+          .evaluateAll((els, d) => els.some((v) => v.getAttribute('d') === d), edited),
+      );
+      assert.equal(await viewer.locator('[data-waypoint]').count(), 0);
+      if (engine === chromium) await shot(viewer, 'via-phone');
+    },
+  );
+
+test(
+  'Bézier route edits sync, ignore stale drags, and undo only their author',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openRoutes(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await pickRoute(p);
+    }
+    const original = await wireD(a, 'online');
+    await routeGesture(a, routePoint(a, 1), 22, -25, false);
+    assert.equal(await wireD(b, 'online'), original);
+    await routeGesture(b, routePoint(b, 1), -33, 35);
+    const other = await wireD(b, 'online');
+    assert.notEqual(other, original);
+    await b.getByLabel('Connector label').fill('Revised');
+    await b.getByLabel('Connector label').press('Enter');
+    await a.locator('.pr-wires').getByText('Revised', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.equal(await wireD(a, 'online'), other);
+    const see = async (p, d) =>
+      p.waitForFunction(
+        (value) => document.querySelector('[data-wire=online]')?.getAttribute('d') === value,
+        d,
+      );
+    await routeGesture(a, routePoint(a, 1), 5, -55);
+    await see(b, await wireD(a, 'online'));
+    await click(a, 'Undo');
+    await see(b, other);
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    assert.equal(await wireD(b, 'online'), other);
+    await b.locator('.pr-wires').getByText('Revised', { exact: true }).waitFor();
+    await click(owner, 'Revoke view link');
+  },
+);
+
+test('Bézier creation tools set the first route and keyboard waypoints are reversible', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Preview Release routes');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  const wires = p.locator('[data-wire]');
+  await wires.nth(1).waitFor({ state: 'attached' });
+  for (const [route, pattern] of [
+    ['straight', / L /],
+    ['elbow', / V /],
+    ['curve', / C /],
+  ]) {
+    await click(p, 'Shapes and lines');
+    await click(p, 'Draw ' + route + ' connector');
+    for (const id of ['design', 'submit']) await p.locator('[data-shape=' + id + ']').click();
+    assert.equal(await wires.count(), 3);
+    const id = await wires.last().getAttribute('data-wire');
+    assert.match(await wireD(p, id), pattern);
+    await click(p, 'Add waypoint');
+    await routePoint(p, 0).waitFor();
+    await p.keyboard.press('Shift+ArrowRight');
+    assert.equal(await p.locator('[data-waypoint]').count(), 1);
+    await click(p, 'Remove waypoint');
+    assert.equal(await p.locator('[data-waypoint]').count(), 0);
+    await click(p, 'Delete connector');
+    assert.equal(await wires.count(), 2);
+  }
+  await pickRoute(p);
+  await p.keyboard.press('Shift+0');
+  assert.equal(await p.locator('[data-waypoint]').count(), 0);
+  await click(p, 'Undo');
+  await pickRoute(p);
+  assert.equal(await p.locator('[data-waypoint]').count(), 4);
+});
+
+test('Bézier controls on a phone keep route editing, labels and reset inside the viewport', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openRoutes(p);
+  for (const width of [320, 390, 540]) {
+    await p.setViewportSize({ width, height: 780 });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await p.keyboard.press('Shift+1');
+    await p.waitForFunction(
+      () => document.querySelector('[data-shape=handoff]')?.getBoundingClientRect().width < innerWidth,
+    );
+    await p.touchscreen.tap(...(await middleOf(routeLabel(p))));
+    const bar = p.getByRole('toolbar', { name: 'Connector', exact: true });
+    await bar.waitFor();
+    assert.ok(
+      await bar.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth,
+      ),
+    );
+    const drop = p.getByLabel('Selected waypoint');
+    await drop.selectOption('1');
+    await action(p, 'Add waypoint').tap();
+    assert.equal(await drop.inputValue(), '2');
+    assert.equal(await p.locator('[data-waypoint]').count(), 5);
+    await action(p, 'Remove waypoint').tap();
+    assert.equal(await p.locator('[data-waypoint]').count(), 4);
+    if (width === 390) await shot(p, 'waypoints-touch');
+    await p.keyboard.press('Escape');
+  }
+});

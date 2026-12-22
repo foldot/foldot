@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  routeMap,
   printDesk,
   sideA,
   seedSwap,
@@ -146,6 +147,12 @@ const templates = [
     label: 'Project board',
     description: 'Plan the next release',
     build: () => columns(false),
+  },
+  {
+    category: 'Diagram',
+    label: 'Release routes',
+    description: 'Route links through points and drag labels',
+    build: routeMap,
   },
   {
     category: 'Diagram',

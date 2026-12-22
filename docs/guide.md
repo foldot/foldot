@@ -142,6 +142,26 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Waypoints and labels
+
+Build main to use these controls. The alpha.80 release predates multi-point routes. With **Shapes and lines** open, the first row starts a curved, straight or elbow connector. Click the source and destination. Press L to start with a curve.
+
+1. Open **Templates → Diagram → Release routes**. Click the purple path and drag a blue point to reroute it. Drag a hollow plus between two points to insert one. Double-click a solid point to remove it. On a short span, select the preceding point and use **Add waypoint** in the toolbar.
+2. Drag the Web edition label along the path. It stays between 5% and 95% of the path length. Double-click to edit the text. Reversing the connector keeps the label in place.
+3. Switch between Curve, Straight and Elbow. Each passes through the same points. Moving both ends together carries the route. Moving just one end shifts the intermediate points by half of the change in attachment positions.
+4. Esc cancels an active drag. Each completed drag is one undo step. Removing the last point brings back the earlier bend. **Reset connector path** clears all points, bend and label position but keeps the text, stroke, routing mode and endpoints.
+
+| With a connector selected | Keys |
+| --- | --- |
+| Insert a waypoint after the current point | Shift W |
+| Select the next point | W |
+| Move the selected point by 1 or 10 units | Arrow keys or Shift + arrow keys |
+| Remove the selected point | Shift X |
+| Move a label toward the source or destination by 5% | Shift + comma or Shift + period |
+| Reset the route | Shift 0 |
+
+The limit is 32 waypoints and one text label per wire. The editor does not route around obstacles automatically. When working together, simultaneous changes to the same point list resolve as a single property. A later drop based on a route that already changed during the drag is discarded. Coordinate changes to the same wire when working offline.
+
 ### Diagram connectors
 
 Open **Templates → Diagram → Print desk** and select **Approved**. Drag the blue dot above the label to bend the link. Drag up or down for a horizontal link, left or right for a vertical one. Press Escape before releasing to cancel. A completed drag is one undo step. Double-click a label to rename it in the toolbar.

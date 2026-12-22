@@ -38,6 +38,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 让一条线经过多个位置
+
+在 main 版打开 **Templates → Diagram → [Release routes](examples/route-map.foldot)**。选中紫色连线，拖动蓝点改变路线。拖动空心点插入新的途经点，双击实心点删除。拖动 Web edition 标签，把文字放在线上容易阅读的位置。
+
+![带有多个途经点和可拖动标签的发布流程图](docs/route-map.png)
+
+- 在 Shapes and lines 面板顶部选择曲线、直线或折线，再点起点和终点。L 默认绘制曲线。
+- 选中连线，按 **Shift W** 新增途经点。用 **W** 切换点，方向键微调，按住 Shift 每次移动 10 个单位。**Shift X** 删除当前点。**Shift 0** 清除手动路线并让文字回到中央。
+- 新版支持最多 32 个途经点，每条线有一个可移动标签。绕行位置由你指定。协作时请将三端一起升级至 main。alpha.80 只支持单一弯曲度。给旧版用户交接时，建议从 main 导出可编辑 HTML。
+
 ## 用多步操作和复合条件搭建原型
 
 在 Templates → Prototype 中打开 [Side A 唱片店](examples/side-a.foldot)。以会员身份进入，点 Add a record，同时更新张数和金额。点 Check shipping 查看运费。换访客重试，可以对照两条路径。示例不会下单或收费。
@@ -103,7 +113,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 16 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 17 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 

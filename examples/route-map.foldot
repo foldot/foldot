@@ -1,0 +1,619 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Release routes",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:handoff",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Press room   /   Production routes",
+        "z": 0,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 638,
+        "width": 1080
+      }
+    },
+    {
+      "id": "shape:heading",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fff4d8",
+        "ink": "#1c2537",
+        "letterSpacing": -0.06,
+        "size": 45,
+        "text": "Release routes",
+        "z": 1,
+        "align": "left",
+        "x": 48,
+        "y": 28,
+        "angle": 0,
+        "height": 72,
+        "width": 600
+      }
+    },
+    {
+      "id": "shape:tag",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fff4d8",
+        "ink": "#617285",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "02   /   PRODUCTION",
+        "z": 2,
+        "font": "monospace",
+        "align": "left",
+        "x": 842,
+        "y": 51,
+        "angle": 0,
+        "height": 30,
+        "width": 195
+      }
+    },
+    {
+      "id": "shape:top",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#e0e6ea",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "radius": 0,
+        "align": "center",
+        "x": 48,
+        "y": 112,
+        "angle": 0,
+        "height": 1,
+        "width": 984
+      }
+    },
+    {
+      "id": "shape:fast",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fff4d8",
+        "ink": "#617285",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "01    DIGITAL",
+        "z": 4,
+        "font": "monospace",
+        "align": "left",
+        "x": 48,
+        "y": 123,
+        "angle": 0,
+        "height": 30,
+        "width": 246
+      }
+    },
+    {
+      "id": "shape:proof",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fff4d8",
+        "ink": "#617285",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "02    PRINT",
+        "z": 5,
+        "font": "monospace",
+        "align": "left",
+        "x": 48,
+        "y": 358,
+        "angle": 0,
+        "height": 30,
+        "width": 246
+      }
+    },
+    {
+      "id": "shape:middle",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#e0e6ea",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "",
+        "z": 6,
+        "radius": 0,
+        "align": "center",
+        "x": 48,
+        "y": 345,
+        "angle": 0,
+        "height": 1,
+        "width": 984
+      }
+    },
+    {
+      "id": "shape:bottom",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#e0e6ea",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "",
+        "z": 7,
+        "radius": 0,
+        "align": "center",
+        "x": 48,
+        "y": 580,
+        "angle": 0,
+        "height": 1,
+        "width": 984
+      }
+    },
+    {
+      "id": "shape:legend",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#fff4d8",
+        "ink": "#576579",
+        "size": 15,
+        "text": "Select a link, drag a blue point or move a label along the path.",
+        "z": 8,
+        "align": "left",
+        "x": 48,
+        "y": 589,
+        "angle": 0,
+        "height": 33,
+        "width": 963
+      }
+    },
+    {
+      "id": "shape:design",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#d9d4ff",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "Design",
+        "z": 9,
+        "radius": 18,
+        "align": "center",
+        "x": 48,
+        "y": 209,
+        "angle": 0,
+        "height": 74,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:publish",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#d9d4ff",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "Publish",
+        "z": 10,
+        "radius": 18,
+        "align": "center",
+        "x": 884,
+        "y": 209,
+        "angle": 0,
+        "height": 74,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:submit",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#bfecdf",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "Submit",
+        "z": 11,
+        "radius": 18,
+        "align": "center",
+        "x": 48,
+        "y": 428,
+        "angle": 0,
+        "height": 74,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:send",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#bfecdf",
+        "ink": "#1c2537",
+        "size": 17,
+        "text": "Dispatch",
+        "z": 12,
+        "radius": 18,
+        "align": "center",
+        "x": 884,
+        "y": 428,
+        "angle": 0,
+        "height": 74,
+        "width": 148
+      }
+    },
+    {
+      "id": "shape:rights",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f0f3f6",
+        "ink": "#536579",
+        "size": 16,
+        "text": "Rights check",
+        "z": 13,
+        "radius": 12,
+        "align": "center",
+        "x": 319,
+        "y": 213,
+        "angle": 0,
+        "height": 103,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:hold",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f0f3f6",
+        "ink": "#536579",
+        "size": 16,
+        "text": "Embargo",
+        "z": 14,
+        "radius": 12,
+        "align": "center",
+        "x": 605,
+        "y": 158,
+        "angle": 0,
+        "height": 106,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:ink",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f0f3f6",
+        "ink": "#536579",
+        "size": 16,
+        "text": "Ink test",
+        "z": 15,
+        "radius": 12,
+        "align": "center",
+        "x": 325,
+        "y": 430,
+        "angle": 0,
+        "height": 105,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:sample",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f0f3f6",
+        "ink": "#536579",
+        "size": 16,
+        "text": "Paper stock",
+        "z": 16,
+        "radius": 12,
+        "align": "center",
+        "x": 610,
+        "y": 397,
+        "angle": 0,
+        "height": 88,
+        "width": 136
+      }
+    },
+    {
+      "id": "shape:online",
+      "type": "wire",
+      "properties": {
+        "labelPercent": 31,
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#6757ce",
+        "z": 17,
+        "ink": "#252432",
+        "text": "Web edition",
+        "size": 17,
+        "weight": 2.5,
+        "waypoints": [
+          [
+            -200,
+            -65
+          ],
+          [
+            -75,
+            -62
+          ],
+          [
+            75,
+            62
+          ],
+          [
+            207,
+            62
+          ]
+        ],
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:print",
+      "type": "wire",
+      "properties": {
+        "weight": 2.5,
+        "fill": "#dcd9ff",
+        "routing": "elbow",
+        "stroke": "#08766b",
+        "z": 18,
+        "dash": "dashed",
+        "ink": "#252432",
+        "text": "Printed copies",
+        "size": 17,
+        "waypoints": [
+          [
+            -180,
+            -59
+          ],
+          [
+            8,
+            -59
+          ],
+          [
+            8,
+            72
+          ],
+          [
+            205,
+            72
+          ]
+        ],
+        "labelPercent": 74,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:handoff",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:top",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:top",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:fast",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:fast",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:proof",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:proof",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:middle",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:middle",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:design",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:design",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:submit",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:submit",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:send",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:send",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:rights",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:rights",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:hold",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hold",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:ink",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ink",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:sample",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sample",
+      "kind": "parent",
+      "target": "shape:handoff"
+    },
+    {
+      "from": "shape:online",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:online",
+      "kind": "from",
+      "target": "shape:design"
+    },
+    {
+      "from": "shape:online",
+      "kind": "to",
+      "target": "shape:publish"
+    },
+    {
+      "from": "shape:print",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:print",
+      "kind": "from",
+      "target": "shape:submit"
+    },
+    {
+      "from": "shape:print",
+      "kind": "to",
+      "target": "shape:send"
+    }
+  ]
+}
