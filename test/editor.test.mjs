@@ -2591,3 +2591,108 @@ test('template gallery filters, plays overlays, returns to search and inserts a 
   await button(viewer, 'Present').click();
   await viewer.locator('.pr-play').getByText('查看场次', { exact: false }).waitFor();
 });
+test(
+  'named text styles sync, retain content and survive file export, detachment and removal',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      original = await page();
+    await button(original, 'Share').click();
+    const url = await original.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    const field = (p, name) => p.getByLabel(name, { exact: true });
+    const inspect = async (p, name) => {
+      await content(p, name).locator('..').click();
+      await button(p, 'Properties').click();
+    };
+    const close = async (p) => {
+      await button(p, 'Close properties').click();
+      await p.keyboard.press('Escape');
+    };
+    const size = async (p, n) => {
+      const box = p.getByRole('spinbutton', { name: 'Font size' });
+      await box.fill(String(n));
+      await box.press('Enter');
+    };
+    const matches = async (p, text, px) =>
+      p.waitForFunction(
+        ({ text, px }) =>
+          [...document.querySelectorAll('.pr-stage .pr-text')].some(
+            (el) =>
+              el.textContent === text && el.style.fontSize === px + 'px' && el.style.fontFamily === 'Georgia',
+          ),
+        { text, px },
+      );
+    await inspect(a, 'Lake Solana');
+    await field(a, 'Typeface').selectOption('Georgia');
+    await field(a, 'Text style name').fill('Heading');
+    await button(a, 'Save text style').click();
+    const id = await field(a, 'Text style').inputValue();
+    assert.ok(id);
+    await inspect(b, 'A day in the Alps');
+    await field(b, 'Text style').selectOption(id);
+    await a.getByText('Typography changes update 2 linked objects across pages.').waitFor();
+    await size(a, 25);
+    await matches(b, 'A day in the Alps', 25);
+    for (const p of [a, b]) {
+      assert.equal(await field(p, 'Color style name').count(), 1);
+      assert.equal(await field(p, 'Text style name').count(), 1);
+    }
+    if (process.env.SHOTS) {
+      await field(a, 'Text style').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await a.screenshot({ path: join(process.env.SHOTS, 'text-styles.png') });
+    }
+    await close(a);
+    const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+    t.after(() => rmSync(dir, { recursive: true }));
+    await download(a, 'Editable HTML', join(dir, 'styles.html'));
+    const q = await page(pathToFileURL(join(dir, 'styles.html')).href, { offline: true });
+    await matches(q, 'A day in the Alps', 25);
+    await inspect(q, 'Lake Solana');
+    await size(q, 29);
+    await matches(q, 'A day in the Alps', 29);
+    await button(b, 'Detach text style').click();
+    await inspect(a, 'Lake Solana');
+    await a.getByText('Typography changes update 1 linked object across pages.').waitFor();
+    await size(a, 32);
+    await matches(b, 'Lake Solana', 32);
+    await matches(b, 'A day in the Alps', 25);
+    await button(a, 'Remove text style').click();
+    await button(a, 'Remove style').click();
+    await field(a, 'Text style').waitFor({ state: 'hidden' });
+    await matches(a, 'Lake Solana', 32);
+    await button(a, 'Undo').click();
+    await field(a, 'Text style').waitFor();
+    assert.equal(await field(a, 'Text style').inputValue(), id);
+  },
+);
+test('mixed text styles can be named and assigned in one multi-selection operation', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const title = content(p, 'Lake Solana').locator('..');
+  const other = content(p, 'A day in the Alps').locator('..');
+  const style = p.getByLabel('Text style', { exact: true });
+  await title.click();
+  await button(p, 'Properties').click();
+  await p.getByLabel('Typeface').selectOption('Georgia');
+  await p.getByLabel('Text style name').fill('Test style');
+  await button(p, 'Save text style').click();
+  const id = await style.inputValue();
+  await button(p, 'Rename text style').click();
+  await p.getByLabel('New style name').fill('Headline');
+  await button(p, 'Rename').click();
+  await button(p, 'Close properties').click();
+  assert.equal(await button(p, 'Linked text style').textContent(), 'Headline');
+  await p.keyboard.down('Shift');
+  await other.click();
+  await p.keyboard.up('Shift');
+  await button(p, 'Properties').click();
+  assert.equal(await style.inputValue(), '/mixed');
+  await style.selectOption(id);
+  assert.equal(await other.evaluate((el) => el.style.fontFamily), 'Georgia');
+  await button(p, 'Undo').click();
+  assert.equal(await other.evaluate((el) => el.style.fontFamily), '');
+  assert.equal(await title.evaluate((el) => el.style.fontFamily), 'Georgia');
+});

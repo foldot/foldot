@@ -230,3 +230,11 @@ Fill compares colors and gradients. Text style compares base size, font, weight,
 Paste one idea per line. Add a space and a hashtag such as `#research` or `#设计` to each idea. Select the notes and open **Properties → Cluster notes → By #tag**. Pinraft puts each first tag in a separate column, ignores case and keeps untagged notes in the last column. **By color** uses each note's base fill instead. The view fits the result. Undo restores all note positions together.
 
 Select ungrouped, unlocked sticky notes on the same page, either on the canvas or in a single free-layout frame. A disabled action means there is only one category or the notes are already arranged. Clustering moves notes without renaming them or creating permanent groups.
+
+### Named text styles
+
+Select a heading and open **Properties → Text styles**. Enter a name and choose **Save text style**. Select one or more other labels and choose the style from the menu. The toolbar displays the linked name. Change the font, size, bold weight, line height or letter spacing to update linked objects on every page. Check the linked count before making a change. Text content, alignment, ink and emphasis on individual words stay local.
+
+**Detach text style** keeps the current appearance on the selected object. **Remove text style** asks for confirmation and detaches all its users. Undo restores the definition and its links. Fixed-size text boxes may need resizing for larger type.
+
+![Two headings linked to one text style](text-styles.png)

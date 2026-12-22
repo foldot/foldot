@@ -24,6 +24,8 @@
 
 选中几个同层对象，按 **Shift+A** 创建自动布局画框。在 Properties 里分别设置宽高。Hug contents 会随子项变化调整画框，Fill container 会分配剩余空间，Fixed 会固定当前尺寸。点 Separate padding 可单独设置四条边的内边距。进协作房间前请确保编辑器和服务端都支持这些设置。
 
+在 Properties → Text styles 里保存文字样式，可将它应用到多页标题。修改字号、字体、粗体、行高和字距会更新所有关联对象。需要单独修改时，先点击 Detach text style。文字内容、颜色、对齐和局部强调各自保留。
+
 ## 单机使用
 
 安装 Node.js 22.18+ 或 24，在本仓库运行以下命令。
