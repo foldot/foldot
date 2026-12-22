@@ -1642,13 +1642,11 @@ test('layer picker finds covered group members, skips hidden items and respects 
       rect('Cover', 85, 5, { fill: '#abddd4' }),
     ],
   };
-  await p
-    .locator('input[accept*=".pinraft"]')
-    .setInputFiles({
-      name: 'layers.pinraft',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(data)),
-    });
+  await p.locator('input[accept*=".pinraft"]').setInputFiles({
+    name: 'layers.pinraft',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
   await p.locator('[data-shape="Cover"]').waitFor();
   const cover = p.locator('[data-shape="Cover"]');
   const pick = async () => {
@@ -1681,4 +1679,128 @@ test('layer picker finds covered group members, skips hidden items and respects 
   await list.getByRole('option').filter({ hasText: 'Locked' }).click();
   await p.keyboard.press('Delete');
   await p.locator('[data-shape="Locked"]').waitFor();
+});
+test('desktop tool rail uses forty pixel controls without covering the sticky palette', async (t) => {
+  const p = await fresh(t);
+  const rail = p.locator('.pr-tools');
+  const size = () =>
+    rail.locator('button').evaluateAll((items) => items.map((el) => [el.offsetWidth, el.offsetHeight]));
+  assert.equal((await rail.boundingBox()).width, 48);
+  assert.ok((await size()).every(([w, h]) => w === 40 && h === 40));
+  await btn(p, 'Sticky note (N)').click();
+  const overlay = await p.locator('.pr-fly-note').boundingBox(),
+    left = await rail.boundingBox();
+  assert.ok(overlay.x >= left.x + left.width + 6);
+  assert.ok(Math.abs(overlay.y - (await btn(p, 'Sticky note (N)').boundingBox()).y) < 2);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/rail-desktop.png' });
+  await p.setViewportSize({ width: 980, height: 480 });
+  await p.waitForFunction(() => {
+    const r = document.querySelector('.pr-fly-note')?.getBoundingClientRect();
+    return r && r.top > 45 && r.bottom <= window.innerHeight - 45;
+  });
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForFunction(() => document.querySelector('.pr-tools button').offsetHeight === 44);
+  assert.ok((await size()).every(([w, h]) => w === 44 && h === 44));
+});
+test('keyboard layer navigation expands and collapses parents and returns focus without moving the selection', async (t) => {
+  const p = await fresh(t);
+  const rect = (id, x, z, options = {}) => ({
+    id,
+    kind: 'rect',
+    x,
+    y: 30,
+    width: 100,
+    height: 80,
+    z,
+    angle: 0,
+    fill: '#ffdd99',
+    ink: '#223344',
+    text: id,
+    size: 16,
+    ...options,
+  });
+  const data = {
+    version: 1,
+    title: 'Layer access',
+    shapes: [
+      rect('frame', 200, 0, { kind: 'frame', width: 450, height: 320 }),
+      rect('Title', 130, 1, { parent: 'frame' }),
+      rect('Subtitle', 20, 2, { parent: 'frame' }),
+      rect('Hidden', 30, 3, { parent: 'frame', hidden: true }),
+    ],
+  };
+  await p.locator('input[accept*=".pinraft"]').setInputFiles({
+    name: 'layers.pinraft',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  const title = p.locator('[data-shape="Title"]');
+  await title.click();
+  const before = await title.evaluate((el) => [el.style.left, el.style.top]);
+  const press = (key) => p.keyboard.press(key);
+  await press('Alt+o');
+  const input = p.getByLabel('Search layers');
+  await input.waitFor();
+  const active = () => p.evaluate(() => document.activeElement?.getAttribute('data-layer-key'));
+  await press('ArrowDown');
+  assert.equal(await active(), 'frame');
+  await press('ArrowLeft');
+  assert.equal(await p.locator('.pr-layer-name').count(), 1);
+  await press('ArrowRight');
+  await press('ArrowRight');
+  assert.equal(await active(), 'Subtitle');
+  await press('ArrowDown');
+  assert.equal(await active(), 'Title');
+  assert.deepEqual(await title.evaluate((el) => [el.style.left, el.style.top]), before);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/keyboard-layers.png' });
+  await press('ArrowLeft');
+  assert.equal(await active(), 'frame');
+  await press('Home');
+  await press('ArrowUp');
+  assert.ok(await input.evaluate((el) => el === document.activeElement));
+  await input.fill('Subtit');
+  await press('Enter');
+  await p.locator('.pr-picked[data-shape="Subtitle"]').waitFor();
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await press('Alt+o');
+  await input.waitFor();
+  await press('Escape');
+  await input.waitFor({ state: 'hidden' });
+  assert.equal(await btn(p, 'Undo').isDisabled(), true);
+});
+test('keyboard layer navigation reaches the end of a large board without mounting every row', async (t) => {
+  const p = await fresh(t);
+  const shapes = Array.from({ length: 305 }, (_, i) => ({
+    id: 'card-' + i,
+    kind: 'note',
+    x: (i % 20) * 210,
+    y: Math.floor(i / 20) * 200,
+    width: 190,
+    height: 165,
+    z: i,
+    angle: 0,
+    fill: '#ffefa8',
+    ink: '#182035',
+    text: 'Card ' + i,
+    size: 18,
+  }));
+  await p
+    .locator('input[accept*=".pinraft"]')
+    .setInputFiles({
+      name: 'cards.pinraft',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Many layers', shapes })),
+    });
+  await p.locator('[data-shape="card-0"]').waitFor({ state: 'attached' });
+  await p.keyboard.press('Alt+o');
+  await p.getByLabel('Search layers').waitFor();
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('End');
+  await p.waitForFunction(() => document.activeElement?.dataset.layerKey === 'card-0');
+  assert.ok((await p.locator('.pr-layer-name').count()) <= 100);
+  await p.keyboard.press('Home');
+  await p.waitForFunction(() => document.activeElement?.dataset.layerKey === 'card-304');
+  await p.keyboard.press('Enter');
+  await p.locator('[data-shape="card-304"].pr-picked').waitFor();
 });

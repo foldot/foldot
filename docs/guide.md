@@ -258,3 +258,9 @@ Right-click a stack of objects and choose **Select layer**. The menu lists the v
 ### Hide the interface
 
 Choose **Zoom and navigation → Hide interface** or press Ctrl/⌘ + backslash. The current camera and selection stay in place. Canvas gestures, keyboard shortcuts and quick actions remain available. Use the upper-right **Show interface** button or repeat the shortcut. Escape also restores the controls from Hand or Select after dismissing open panels. Each editor has its own setting and reloading restores the standard interface.
+
+### Browse the board by keyboard
+
+Press **Alt/Option+O** on the canvas to open Layers, then type a layer name or part of its text. Press Enter to select the first visible match or use the up and down arrows to browse. Right expands a frame or enters it. Left collapses a frame or moves to its parent. Home and End reach the first and last visible rows. Enter centers the selected layer and returns keyboard focus to the canvas. Escape closes the panel. Locked layers are available for inspection. Hidden layers are skipped when moving with the arrow keys.
+
+The standard desktop rail uses 40 px buttons. On a short screen the rail can scroll and its popovers stay within the board. Mobile controls use 44 px targets. Embedded applications can request the compact desktop density.
