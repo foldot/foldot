@@ -285,3 +285,16 @@ If two offline editors create the same combination, both originals remain availa
 ### Editing the same component offline
 
 In a shared Little Kiln board, two editors can select the same time slot. If one changes State and the other changes Glaze offline, reconnecting applies both changes when the combination exists. Each editor can undo their own change. Two changes to the same property resolve to one value. If no single component matches, Properties shows a warning. Choose a valid combination or keep the displayed original. Resolve the warning before exporting a portable file, since only the displayed result travels with it.
+
+### Frame color modes
+
+On **main**, choose **Templates → Design → Solstice** to compare day and night. Select the Midnight frame and open Properties. Change Heading in the Color mode panel. The day frame keeps its base text color. Use Reset to follow the base value again.
+
+![Solstice color mode controls and two frames](observatory.png)
+
+1. Select a shape or text layer and save a named color in Properties. Apply it to other objects using Color style.
+2. Select one or more frames. Enter a mode name and click **New mode**. Change an individual swatch or recolor a linked layer. Other frames using that mode update together.
+3. Choose **Inherit** inside a nested frame or **Base colors** on a root frame to stop applying a mode. Duplicate copies the values to an independent mode. Removing a mode affects all frames assigned to it.
+4. Insert an entire page with modes to carry its visible palette under fresh IDs. Existing names receive a numeric suffix. Portable selection exports keep the resolved colors without the mode library.
+
+Older releases cannot read the new mode data. Self-host from compatible main commits before sharing a document with color modes.

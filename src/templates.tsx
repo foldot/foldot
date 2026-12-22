@@ -8,7 +8,7 @@ import {
   type Shape,
   type DocumentData,
 } from '@pinraft/react';
-import { variants, northline, printShop, tide, schedule, launchMap } from './gallery';
+import { observatory, variants, northline, printShop, tide, schedule, launchMap } from './gallery';
 import { demo } from './demo';
 
 function columns(retro: boolean): DocumentData {
@@ -103,6 +103,12 @@ function flow(): DocumentData {
   return { version: 1, title: 'Decision flow', shapes };
 }
 const templates = [
+  {
+    label: 'Solstice',
+    category: 'Design',
+    description: 'Compare day and night color modes',
+    build: observatory,
+  },
   { label: 'Little Kiln', description: 'Switch component variants', build: variants, category: 'Design' },
   { label: 'Northline', description: 'Scroll a walking guide', build: northline, category: 'Prototype' },
   {

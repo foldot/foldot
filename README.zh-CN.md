@@ -10,7 +10,7 @@
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Pinraft → New board** 创建空白画板，或打开 **Templates**，搜索 10 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Pinraft → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 11 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -22,7 +22,7 @@
 
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Pinraft 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
-![十种画板模板](docs/templates.png)
+![十一种画板模板](docs/templates.png)
 
 ## 组件变体
 
@@ -170,3 +170,8 @@ docker compose up -d --build --wait
 在 **Pinraft → Compact toolbars** 切换标准和紧凑工具栏。同一浏览器中的同站点标签页会同步设置，协作者和导出文件不受影响。打开本地 HTML 时默认使用标准布局。
 
 两人对同一个实例分别修改 State 和 Glaze，重连后会组合两项修改。若没有唯一匹配的原件，属性面板会显示提示。选择有效组合后再导出文件。协作编辑变体时请将前端、SDK 和服务端一起升级到 alpha.79 或更高版本。
+
+
+### 画框颜色模式
+
+main 源码版已加入 [Solstice 天文台示例](examples/observatory.pinraft)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。alpha.79 发布包还没有这项功能，使用前请同步更新前端与服务端源码。

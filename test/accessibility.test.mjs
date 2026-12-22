@@ -82,4 +82,11 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Properties');
   await p.getByLabel('Variant Glaze').selectOption('Cobalt');
   await audit('Component variant controls');
+  await click('Close properties');
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.locator('[data-shape="screen-1"]').click({ position: { x: 8, y: 12 } });
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Properties');
+  await p.getByLabel('Mode color Heading').waitFor();
+  await audit('Frame color modes');
 });

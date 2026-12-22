@@ -10,7 +10,7 @@ An open-source infinite canvas for workshops, diagrams and clickable prototypes.
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Pinraft** menu for a blank board or choose **Templates**. Search ten templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Pinraft** menu for a blank board or choose **Templates**. On main, search eleven templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -35,6 +35,8 @@ Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and c
 
 ![Little Kiln component set and linked booking buttons](docs/ceramics.png)
 
+**On main** · Try [Solstice](examples/observatory.pinraft) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. Use the current source for this example. The alpha.79 release predates color modes.
+
 ## Choose a workflow
 
 | Goal | Starting point |
@@ -46,7 +48,7 @@ Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and c
 | Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.72) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
-![Ten editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)
+![Eleven editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)
 
 ## Try it locally
 

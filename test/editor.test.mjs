@@ -2540,7 +2540,7 @@ test('template gallery filters, plays overlays, returns to search and inserts a 
   };
   const search = p.getByLabel('Search templates');
   await show();
-  assert.equal(await p.locator('.template-grid article').count(), 10);
+  assert.equal(await p.locator('.template-grid article').count(), 11);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-eight.png') });
   await search.fill('none found');
   await button(p, 'Clear search').click();
@@ -3156,7 +3156,7 @@ test('component variants in the Little Kiln template stay independent when inser
       .getByRole('navigation', { name: 'Template categories' })
       .getByRole('button', { name: 'Design' })
       .click();
-    assert.equal(await p.locator('.template-grid article').count(), 2);
+    assert.equal(await p.locator('.template-grid article').count(), 3);
   };
   await gallery();
   await button(p, 'Preview Little Kiln').click();
@@ -3261,3 +3261,195 @@ test(
     );
   },
 );
+async function openModes(p) {
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.waitForURL(/#local=/);
+  await content(p, 'A sky full of stars').nth(1).waitFor();
+}
+test('color modes keep the base palette intact after editing, resetting, duplicating, undo and offline export', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await openModes(p);
+  const titles = (q) => content(q, 'A sky full of stars').locator('..');
+  const colors = (q) => titles(q).evaluateAll((els) => els.map((el) => el.style.color));
+  const expected = ['rgb(23, 45, 72)', 'rgb(255, 242, 200)'];
+  assert.deepEqual(await colors(p), expected);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'day-night.png') });
+  const frame = p.locator('[data-shape="screen-1"]');
+  await frame.click({ position: { x: 10, y: 14 } });
+  await button(p, 'Properties').click();
+  const mode = p.getByLabel('Color mode', { exact: true });
+  const title = p.getByLabel('Mode color Heading', { exact: true });
+  assert.equal(await mode.inputValue(), 'night');
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'palette.png') });
+  await title.fill('#fa9bc2');
+  assert.deepEqual(await colors(p), [expected[0], 'rgb(250, 155, 194)']);
+  await button(p, 'Reset Heading').click();
+  assert.deepEqual(await colors(p), [expected[0], expected[0]]);
+  await button(p, 'Undo').click();
+  assert.deepEqual(await colors(p), [expected[0], 'rgb(250, 155, 194)']);
+  await p.getByLabel('Mode name').fill('Evening');
+  await p.locator('.pr-modes').getByRole('button', { name: 'Duplicate' }).click();
+  const evening = await mode.inputValue();
+  assert.ok(evening && evening !== 'night');
+  await title.fill('#88ccaa');
+  await mode.selectOption('night');
+  assert.deepEqual(await colors(p), [expected[0], 'rgb(250, 155, 194)']);
+  await mode.selectOption(evening);
+  await button(p, 'Delete mode').click();
+  await p.locator('.pr-modes').getByRole('button', { name: 'Remove', exact: true }).click();
+  assert.deepEqual(await colors(p), [expected[0], expected[0]]);
+  await button(p, 'Undo').click();
+  assert.deepEqual(await colors(p), [expected[0], 'rgb(136, 204, 170)']);
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await download(p, 'Editable HTML', join(dir, 'modes.html'));
+  const offline = await page(pathToFileURL(join(dir, 'modes.html')).href, { offline: true });
+  assert.deepEqual(await colors(offline), await colors(p));
+  await button(offline, 'Present').click();
+  await offline
+    .locator('.pr-play')
+    .getByText(/View midnight/)
+    .click();
+  assert.equal(
+    await offline
+      .locator('.pr-play')
+      .getByText('A sky full of stars')
+      .locator('..')
+      .evaluate((el) => el.style.color),
+    'rgb(136, 204, 170)',
+  );
+});
+test(
+  'color modes can be created on an existing board and are resolved for a live reviewer',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await p.locator('.pr-stage .pr-button').first().click();
+    await button(p, 'Properties').click();
+    await p.getByLabel('Color style name').fill('Action green');
+    await button(p, 'Save color').click();
+    await button(p, 'Close properties').click();
+    await p.keyboard.press('Escape');
+    await p
+      .locator('.pr-frame')
+      .first()
+      .click({ position: { x: 6, y: 12 } });
+    await button(p, 'Properties').click();
+    await p.getByLabel('Mode name').fill('Demo');
+    await button(p, 'New mode').click();
+    await p.getByLabel('Mode color Action green').fill('#812567');
+    await button(p, 'Close properties').click();
+    await button(p, 'Share').click();
+    await button(p, 'Get view link').click();
+    const url = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(url);
+    await a.getByText('Live', { exact: true }).waitFor();
+    const v = await p.context().browser().newPage();
+    v.setDefaultTimeout(7500);
+    await v.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    const image = v.locator('.pr-viewer img');
+    await image.waitFor();
+    const matches = (hex) =>
+      v.waitForFunction(
+        (value) => decodeURIComponent(document.querySelector('.pr-viewer img').src).includes(value),
+        hex,
+      );
+    await matches('#812567');
+    await a
+      .locator('.pr-frame')
+      .first()
+      .click({ position: { x: 6, y: 12 } });
+    await button(a, 'Properties').click();
+    await a.getByLabel('Mode color Action green').fill('#be4400');
+    await matches('#be4400');
+    await a.reload();
+    await a.getByText('Live', { exact: true }).waitFor();
+    assert.equal(
+      await a
+        .locator('.pr-stage .pr-button')
+        .first()
+        .evaluate((el) => el.style.backgroundColor),
+      'rgb(190, 68, 0)',
+    );
+  },
+);
+test('color modes in a template keep mode edits scoped when applying paint or switching frames', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await button(p, 'Board menu').click();
+  await button(p, 'Templates').click();
+  await p.getByRole('button', { name: /^Solstice / }).click();
+  await p.waitForURL(/#local=/);
+  const titles = content(p, 'A sky full of stars').locator('..');
+  await titles.nth(1).click();
+  await button(p, 'Color').click();
+  await button(p, 'Color #5346df').click();
+  assert.deepEqual(await titles.evaluateAll((els) => els.map((el) => el.style.color)), [
+    'rgb(23, 45, 72)',
+    'rgb(83, 70, 223)',
+  ]);
+  await button(p, 'Undo').click();
+  await p.keyboard.press('Escape');
+  await p.locator('[data-shape="screen-0"]').click({ position: { x: 12, y: 12 } });
+  await button(p, 'Properties').click();
+  await p.getByLabel('Color mode', { exact: true }).selectOption('night');
+  assert.deepEqual(await titles.evaluateAll((els) => els.map((el) => el.style.color)), [
+    'rgb(255, 242, 200)',
+    'rgb(255, 242, 200)',
+  ]);
+  await button(p, 'Rename mode').click();
+  await p.getByLabel('Mode name').fill('Evening sky');
+  await p.locator('.pr-modes').getByRole('button', { name: 'Rename', exact: true }).click();
+  await p.getByLabel('Filter mode colors').fill('Heading');
+  assert.equal(await p.locator('.pr-mode-row').count(), 1);
+  await p.getByLabel('Mode color Heading').fill('#f5f4aa');
+  const final = ['rgb(245, 244, 170)', 'rgb(245, 244, 170)'];
+  assert.deepEqual(await titles.evaluateAll((els) => els.map((el) => el.style.color)), final);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await titles.nth(1).waitFor();
+  assert.deepEqual(await titles.evaluateAll((els) => els.map((el) => el.style.color)), final);
+});
+test('inserting a template with color modes preserves its palette and undoes the entire import', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await openModes(p);
+  await button(p, 'Board menu').click();
+  await button(p, 'Templates').click();
+  await button(p, 'Insert on this page').click();
+  await p.getByRole('button', { name: /^Solstice / }).click();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  const frames = p.locator('.pr-stage .pr-frame');
+  const titles = content(p, 'A sky full of stars').locator('..');
+  await titles.nth(3).waitFor();
+  await frames.nth(3).click({ position: { x: 12, y: 12 } });
+  await button(p, 'Properties').click();
+  assert.notEqual(await p.getByLabel('Color mode', { exact: true }).inputValue(), 'night');
+  assert.equal(
+    await p.getByLabel('Color mode', { exact: true }).evaluate((el) => el.selectedOptions[0].textContent),
+    'Midnight (2)',
+  );
+  await p.getByLabel('Mode color Heading (2)', { exact: true }).fill('#cc33cc');
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Shift+1');
+  const inks = () => titles.evaluateAll((els) => els.map((el) => el.style.color));
+  assert.deepEqual(await inks(), [
+    'rgb(23, 45, 72)',
+    'rgb(255, 242, 200)',
+    'rgb(23, 45, 72)',
+    'rgb(204, 51, 204)',
+  ]);
+  await button(p, 'Undo').click();
+  await button(p, 'Undo').click();
+  await p.keyboard.press('Shift+1');
+  assert.deepEqual(await inks(), ['rgb(23, 45, 72)', 'rgb(255, 242, 200)']);
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await titles.nth(1).waitFor();
+  assert.equal(await frames.count(), 2);
+});
