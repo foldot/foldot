@@ -36,6 +36,14 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 返回保留选择，重新开始或切换流程恢复初值。每位访客独立操作。仅演示 HTML 包含两条可达路径和播放所需的初值、赋值、比较内容，请避免放入敏感信息。接手人需要修改规则时，请交付带全部源数据的 Editable HTML。
 
+## 导入和编辑表格
+
+在 main 把[开放日课程表](examples/field-day.csv)拖到画布，或点 **Foldot → Insert CSV or TSV**。首行作为列名。双击数据格直接修改，双击表头或点 Focus table 可筛选、排序和改列名。Download CSV 会按存储顺序导出全部行。一次撤销可以移除刚导入的表格。
+
+![从 CSV 导入后可以直接在画布编辑的课程表](docs/field-day.png)
+
+使用 UTF-8 的 .csv 或 .tsv 文件，每次一份，大小不超过 2 MiB。首行之后可有 1 至 1,000 行数据，最多 100 列。列名单行不超过 100 个字符，每格不超过 10,000 个字符。带逗号、制表符或换行的字段请用双引号包裹。导出时看起来像公式的内容会加单引号前缀。自定义格式可参考 [React 读取器示例](https://github.com/pinraft/pinraft-sdk#custom-file-importers)。
+
 ## 让对象在画框间移动
 
 打开 **Templates → Design → Solstice**，点 **Present → View midnight edition**。行星会移向右上方并缩小，望远镜会转向，星光和山体切换为夜间配色。图中的每个元素都可以继续编辑。

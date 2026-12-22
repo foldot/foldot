@@ -119,4 +119,12 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await audit('Prototype condition');
   await click('New variable');
   await audit('New variable');
+  await click('Close properties');
+  await p.keyboard.press('Escape');
+  await click('Board menu');
+  const pending = p.waitForEvent('filechooser');
+  await click('Insert CSV or TSV');
+  await (await pending).setFiles('examples/field-day.csv');
+  await p.locator('.pr-table .pr-cells b').first().waitFor();
+  await audit('Table with column names');
 });

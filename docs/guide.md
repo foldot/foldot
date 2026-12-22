@@ -120,6 +120,12 @@ Select part of a label, note or text block while editing. Use the formatting but
 
 ### Working with tables
 
+Use **Foldot → Insert CSV or TSV** on main, or drop one UTF-8 file onto the canvas. Try [Field day](../examples/field-day.csv). Row one supplies the column names. The remaining records become editable cells. To keep every line as data, paste tab-separated text instead. A header appears above the data when any column has a name. Double-click the header to open the full table view.
+
+CSV uses commas and TSV uses tabs. Quote fields that contain delimiters or newlines. Write two consecutive double quotes for a literal double quote inside a quoted field. A UTF-8 byte order mark is accepted. Missing cells are left blank. Each file may contain up to 2 MiB, 100 columns and 1 to 1,000 data rows. Limit single-line column names to 100 UTF-16 code units and cells to 10,000. Oversized files and unclosed quotes are rejected before insertion.
+
+**Download CSV** includes column names. It prefixes values beginning with =, +, - or @ after optional whitespace with a single quote to reduce the chance of spreadsheet formula evaluation. A subsequent import retains that quote. Editable HTML preserves original values.
+
 Select a table and use **Focus table** to work on a larger grid. Filter all columns or just one, sort, rename columns, wrap text, edit cells and manage rows and columns. Sorting and filtering affect your view only. Tab and Shift+Tab move horizontally, including across pages. Enter moves down in display order. Shift+Enter inserts a line break. Paste a block of spreadsheet cells to update the visible rows in one step. If the block does not fit a sorted or filtered view, clear the view or use a smaller block. Copy any unsaved cell text shown in the recovery banner before closing. CSV always includes the entire table in stored order. The undo and redo buttons apply to the board history.
 
 ### Mind maps

@@ -1,3 +1,4 @@
+import { importTable } from './spreadsheet';
 import { Boards } from './boards';
 import { Review, ReviewLinks } from './review';
 import { Templates } from './templates';
@@ -120,6 +121,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   }, [menu, db]);
   const [saved, save] = useState(standalone ? 'File' : db ? 'Saved' : 'In memory');
   const file = useRef<HTMLInputElement>(null);
+  const tableFile = useRef<HTMLInputElement>(null);
   function saveCopy() {
     saveHTML(board.get());
     if (standalone) save('Copy requested');
@@ -265,6 +267,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         workshop={timer}
         votes={votes}
         exporters={[pdfExport]}
+        importers={{ csv: importTable, tsv: importTable }}
         onExportHTML={saveCopy}
         onExportPresentation={savePresentation}
         start={
@@ -392,6 +395,9 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             >
               Insert .pinraft
             </button>
+            <button onClick={() => tableFile.current?.click()} title="First row contains column names">
+              Insert CSV or TSV
+            </button>
             {db && board.isReady() && (
               <>
                 <button onClick={() => create({ ...board.get(), title: board.get().title + ' · Copy' })}>
@@ -450,6 +456,19 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           </div>
         </>
       )}
+      <input
+        ref={tableFile}
+        hidden
+        type="file"
+        accept=".csv,.tsv"
+        onChange={async (e) => {
+          const f = e.currentTarget.files?.[0];
+          e.currentTarget.value = '';
+          if (!f) return;
+          toggle(false);
+          await editor.current?.insertFile(f);
+        }}
+      />
       <input
         ref={file}
         type="file"

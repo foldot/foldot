@@ -34,6 +34,14 @@ Drag the dashed endpoint to change the alternative destination. Both paths appea
 
 ![Pulp juice bar with a shared order screen and two pickup counters](docs/pulp.png)
 
+## Bring in a spreadsheet
+
+On main, drop [field-day.csv](examples/field-day.csv) onto the canvas or use **Foldot → Insert CSV or TSV**. The first row supplies column names. Edit cells directly, double-click the header for the table view and use **Download CSV** to get all the rows in their original order. Undo removes a fresh import in one step.
+
+![Workshop schedule imported from CSV as a native Foldot table](docs/field-day.png)
+
+[File limits and quoting](docs/guide.md#working-with-tables) · [Register your own reader in React](https://github.com/pinraft/pinraft-sdk#custom-file-importers)
+
 ## Animate objects between frames
 
 Open **Templates → Design → Solstice**, press **Present** and click **View midnight edition**. Watch the planet move and shrink, the telescope turn and the sky change color. All of these are editable canvas objects.

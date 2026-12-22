@@ -13,7 +13,7 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 - [Remember choices across screens](guide.md#prototype-variables). Set text, change counts, toggle a Boolean and branch to two destinations in live and offline playback.
 - Edit locally, exchange .pinraft files, or export editable HTML that works offline. A recipient can make changes and save another copy. [Configurable transitions](guide.md#prototype-transitions) and [Smart animate](guide.md#smart-animate) travel with both HTML formats. Editable exports include source data, including comments and hidden layers. Only run HTML from a trusted source.
 - Self-host collaboration with Docker. Editors can share a separate view link. It omits comments, hidden layers and editing history. It still sends visible content and original images, including cropped pixels.
-- Embed the React editor, define typed widgets, supply a properties panel, register commands and add exporters. See the [working host](https://github.com/pinraft/pinraft-sdk/tree/main/examples).
+- Embed the React editor, define typed widgets, supply a properties panel, register commands, [file readers](https://github.com/pinraft/pinraft-sdk#custom-file-importers) and exporters. See the [working host](https://github.com/pinraft/pinraft-sdk/tree/main/examples).
 
 ## What comes next
 
