@@ -2998,6 +2998,17 @@ async function dragTo(p, from, end, release = true) {
   await p.mouse.move(...end, { steps: 10 });
   if (release) await p.mouse.up();
 }
+// WebKit can deliver the final pointer move after Playwright resolves mouse.move.
+// Wait for the snapped preview itself before comparing it to the committed path.
+async function previewAt(p, target) {
+  const path = await p.waitForFunction(([x, y]) => {
+    const preview = document.querySelector('[data-connection-preview]');
+    if (!preview || preview.hasAttribute('stroke-dasharray')) return;
+    const end = preview.getPointAtLength(preview.getTotalLength()).matrixTransform(preview.getScreenCTM());
+    if (Math.hypot(end.x - x, end.y - y) < 1.5) return preview.getAttribute('d');
+  }, target);
+  return path.jsonValue();
+}
 const edgeOf = (p, id, side) =>
   card(p, id).evaluate((el, side) => {
     const r = el.getBoundingClientRect();
@@ -3033,9 +3044,7 @@ for (const engine of [chromium, webkit, firefox])
       assert.equal(await p.locator('[data-port]').count(), 4);
       const target = await edgeOf(p, 'rework', 'left');
       await dragTo(p, startHandle(p, 'bottom'), target, false);
-      const preview = p.locator('[data-connection-preview]');
-      await preview.waitFor({ state: 'attached' });
-      const planned = await preview.getAttribute('d');
+      const planned = await previewAt(p, target);
       assert.equal(await wires.count(), 5);
       await p.keyboard.press('Escape');
       await p.mouse.up();
@@ -3242,7 +3251,7 @@ for (const engine of [chromium, webkit, firefox])
       await p.locator('[data-edge-preview]').first().waitFor({ state: 'attached' });
       await p.mouse.down();
       await p.mouse.move(...output, { steps: 10 });
-      const preview = await p.locator('[data-connection-preview]').getAttribute('d');
+      const preview = await previewAt(p, output);
       await p.mouse.up();
       const added = p.locator('[data-wire]').nth(5);
       await added.waitFor({ state: 'attached' });
