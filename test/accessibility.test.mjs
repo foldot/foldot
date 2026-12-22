@@ -26,6 +26,9 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   };
   const click = (label) => action(p, label).click();
   await audit('Canvas');
+  await click('Help');
+  await audit('Shortcut guide');
+  await click('Close help');
   await p.keyboard.press('Control+Backslash');
   await action(p, 'Show interface').waitFor();
   await audit('Focus mode');
@@ -71,6 +74,9 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.getByLabel('Connector bend', { exact: true }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await audit('Diagram bend controls');
+  await click('Line style');
+  await audit('Connector line style');
+  await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
   await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.locator('.pr-stage').getByText('Choose a size', { exact: false }).waitFor();

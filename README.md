@@ -34,6 +34,10 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 ![Print desk with two-way review links and an editable approval curve](docs/print-desk.png)
 
+**Line style** controls the pattern, weight, color and arrowheads independently of the route. Try a short dash on a straight link, then drag the midpoint to turn it into a curve. Undo returns to the straight path.
+
+**Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
+
 ## Test a prototype with multiple actions
 
 Try [Side A records](examples/side-a.foldot). Select **Shop as member** and add a record. The quantity and subtotal change together. Check shipping, then repeat as a guest. The shipping rule checks both the account type and quantity. Use **Present → Test variables** to try values without editing the board. [Build the rule](docs/guide.md#ordered-actions-and-compound-conditions) · [SDK example](https://github.com/foldot/foldot-sdk#ordered-actions-and-compound-conditions)

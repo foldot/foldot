@@ -134,6 +134,14 @@ Select a table and use **Focus table** to work on a larger grid. Filter all colu
 
 Choose Formats → Mind map and click to place a topic. Press Enter to finish its label, then Tab for a child or Enter on a branch for a sibling. Drag a parent to move its branch. Use the selection controls to tidy the layout, fold or expand. Deleting or duplicating a topic includes its descendants. Maps are page-level trees.
 
+### Style a line
+
+Select a connector and choose **Line style** in the floating toolbar. Pick a solid line, dots, short dashes, standard dashes, long dashes or a dash-dot pattern. Choose the weight, a color and whether to show an arrow at the end, both ends or neither. Changing the route keeps these settings.
+
+With a wire selected, press **1** for straight, **2** for curve or **3** for elbow. Drag the blue dot on a straight wire to bend it. Press **[** or **]** to adjust the bend by ten board units, **Shift 0** to reset it, **Shift D** to cycle patterns, **Shift E** for arrowheads and **Shift R** to reverse. Press **Enter** to edit the label when the board has focus. Press **Esc** to close the style menu before clearing the selection.
+
+![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
+
 ### Diagram connectors
 
 Open **Templates → Diagram → Print desk** and select **Approved**. Drag the blue dot above the label to bend the link. Drag up or down for a horizontal link, left or right for a vertical one. Press Escape before releasing to cancel. A completed drag is one undo step. Double-click a label to rename it in the toolbar.
@@ -359,6 +367,14 @@ Offline edits to a page deleted by another editor can appear under **Recovered p
 For a React host, start with the [typed widget example](https://github.com/foldot/foldot-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
 
 ### Keyboard menus
+
+Click the question mark in the bottom-right toolbar or press **F1** on the canvas. Search by action or key, or browse by category. The footer links to Foldot on GitHub. Help itself works offline.
+
+- Press **F2** to display temporary letter codes on visible controls. Type the code to activate a button or focus a field. Press **Esc** to dismiss the hints. Open another panel and use F2 again for the controls inside it. Use Tab in dialogs and standard editing keys in text fields.
+- Press **Ctrl/⌘ K** to search tools, board commands and host extensions. Use the arrow keys to choose a result and press Enter to run it. Some commands require an active selection or a shared board.
+- **S** opens shapes, **L** connects objects, **G** cycles grids, **M** toggles the minimap, **Shift Enter** presents a frame. While editing text, Shift Enter adds a line. If your system uses function keys for hardware controls, try Fn with the key.
+
+![Searchable keyboard shortcuts with tool and navigation groups](shortcuts.png)
 
 Press Shift+F10 to open actions for the selection or canvas. Use arrow keys, Home or End to choose an action, Enter to activate it and Escape to dismiss. Shortcut hints use platform-specific modifiers. The test suite runs automated accessibility checks against the initial canvas, menu, layers, presentation, properties, quick actions, template gallery and local boards. These checks cover selected rules and sample states.
 

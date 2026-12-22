@@ -2271,3 +2271,225 @@ test('Print desk template supports label editing and touch-sized Bézier control
   await label.tap();
   assert.equal(await bendField(p).inputValue(), '17');
 });
+
+for (const engine of [chromium, firefox, webkit])
+  test(
+    engine.name() +
+      ' Bézier line styles, straight-to-curve drag and keyboard actions travel through the handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openDesk(p);
+      await pickWire(p);
+      const label = p.locator('[data-wire-label=approve]');
+      const selected = p.locator('[data-wire=approve]');
+      const paint = () =>
+        selected.evaluate((e) => {
+          const v = e.previousElementSibling;
+          const attr = (k) => v.getAttribute(k);
+          const id = attr('marker-end')?.slice(5, -1);
+          const marker = id && document.getElementById(id);
+          return {
+            d: attr('d'),
+            dash: attr('stroke-dasharray'),
+            stroke: attr('stroke'),
+            start: attr('marker-start'),
+            end: attr('marker-end'),
+            orientation: marker?.getAttribute('orient'),
+            tip: marker?.querySelector('path').getAttribute('stroke'),
+            length: Number(attr('pathLength')),
+          };
+        });
+      await click(p, 'straight');
+      const straight = await wireD(p);
+      await dragBend(p, 0, -58);
+      assert.match(await wireD(p), / C /);
+      await p.mouse.up();
+      assert.equal(await action(p, 'curve').getAttribute('aria-pressed'), 'true');
+      await click(p, 'Undo');
+      assert.equal(await wireD(p), straight);
+      await pickWire(p);
+      await click(p, 'Line style');
+      const patterns = [];
+      for (const name of ['Solid', 'Dotted', 'Short dash', 'Dashed', 'Long dash', 'Dash dot']) {
+        await click(p, name);
+        const a = await paint();
+        assert.equal(a.d, straight);
+        patterns.push(a.dash);
+        if (name !== 'Solid') {
+          const period = a.dash
+            .split(' ')
+            .map(Number)
+            .reduce((a, b) => a + b, 0);
+          assert.ok(Math.abs(a.length / period - Math.round(a.length / period)) < 1e-6);
+        }
+      }
+      assert.equal(new Set(patterns).size, 6);
+      await click(p, 'Line weight 3');
+      await click(p, 'Line color #008575');
+      await click(p, 'Arrowheads None');
+      assert.equal((await paint()).end, null);
+      await click(p, 'Arrowheads Both');
+      const both = await paint();
+      assert.equal(both.tip, '#008575');
+      assert.equal(both.stroke, both.tip);
+      assert.equal(both.start, both.end);
+      assert.equal(both.orientation, 'auto-start-reverse');
+      if (engine === chromium) await shot(p, 'line-options');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press(']');
+      assert.equal(await bendField(p).inputValue(), '10');
+      assert.equal(Number(await label.getAttribute('y')), 271);
+      await p.keyboard.press('3');
+      assert.match(await wireD(p), / H /);
+      await p.keyboard.press('1');
+      assert.equal(await wireD(p), straight);
+      await p.keyboard.press('2');
+      assert.match(await wireD(p), / C /);
+      assert.equal((await paint()).dash, both.dash);
+      await p.keyboard.press('Shift+d');
+      assert.equal((await paint()).dash, null);
+      await click(p, 'Undo');
+      assert.equal((await paint()).dash, both.dash);
+      await pickWire(p);
+      await p.keyboard.press('Shift+e');
+      assert.equal((await paint()).end, null);
+      await click(p, 'Undo');
+      await pickWire(p);
+      const done = await wireD(p);
+      await p.keyboard.press('Shift+r');
+      assert.notEqual(await wireD(p), done);
+      await p.keyboard.press('Shift+r');
+      assert.equal(await wireD(p), done);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Control+0');
+      const result = await paint();
+      const dl = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Export SVG');
+      const svg = readFileSync(await (await dl).path(), 'utf8');
+      assert.ok(
+        svg.includes('d="' + result.d + '"') &&
+          svg.includes('stroke-dasharray="' + result.dash + '"') &&
+          svg.includes('orient="auto-start-reverse"'),
+      );
+      await p.keyboard.press('Escape');
+      const q = await page(await save(p, 'styled', 'Editable'));
+      assert.equal(await wireD(q), done);
+      const show = await page(await save(q, 'demo', 'Presentation'));
+      const line = show.locator('[data-slide-wires] path[marker-start]');
+      await line.waitFor({ state: 'attached' });
+      assert.equal(await line.getAttribute('stroke'), '#008575');
+      assert.equal(await line.getAttribute('stroke-width'), '3');
+      assert.equal(await line.getAttribute('stroke-dasharray'), result.dash);
+      assert.equal(await line.getAttribute('d'), done);
+    },
+  );
+
+test('Help finds shortcuts, F2 reaches the visible controls and typing stays in the field', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openDesk(p);
+  const modal = p.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  const search = modal.getByLabel('Search shortcuts');
+  await click(p, 'Help');
+  await search.waitFor();
+  await modal.getByText('Powered by Foldot', { exact: true }).waitFor();
+  const url = modal.getByRole('link', { name: 'GitHub' });
+  assert.equal(await url.getAttribute('href'), 'https://github.com/foldot/foldot');
+  assert.match(await url.getAttribute('rel'), /noopener/);
+  await search.fill('cmd + k');
+  await modal.locator('section').getByText('Quick actions').waitFor();
+  await search.fill('missing feature');
+  await modal.getByRole('status').waitFor();
+  await click(p, 'Clear shortcut search');
+  await modal.getByRole('button', { name: 'Connectors', exact: true }).click();
+  await modal.getByText('Bézier curve', { exact: true }).waitFor();
+  await shot(p, 'shortcut-guide');
+  await p.keyboard.press('Escape');
+  await modal.waitFor({ state: 'hidden' });
+  await p.keyboard.press('F1');
+  await modal.waitFor();
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('templates');
+  await query.press('Enter');
+  await click(p, 'Close templates');
+  await p.mouse.click(98, 243);
+  await p.keyboard.press('F2');
+  const keys = p.locator('.pr-key-tips kbd');
+  await keys.first().waitFor();
+  const help = await action(p, 'Help').boundingBox();
+  const key = await keys.evaluateAll((els, h) => {
+    const x = h.x + h.width - 7,
+      y = h.y + 3;
+    return els.find((el) => {
+      const r = el.getBoundingClientRect();
+      return Math.abs(r.left + r.width / 2 - x) < 3 && Math.abs(r.top + r.height / 2 - y) < 3;
+    })?.textContent;
+  }, help);
+  assert.ok(key);
+  await p.keyboard.type(key.toLowerCase());
+  await modal.waitFor();
+  await click(p, 'Close help');
+  await p.keyboard.press('s');
+  await p.locator('.pr-fly-shapes').waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+t');
+  await p.mouse.click(743, 279);
+  await p.locator('.pr-triangle').waitFor();
+  await p.keyboard.press('Escape');
+  await p.getByLabel('Board name').fill('Review');
+  await p.keyboard.type('sgl/');
+  assert.equal(await p.getByLabel('Board name').inputValue(), 'Reviewsgl/');
+  assert.equal(await modal.count(), 0);
+  await p.keyboard.press('Enter');
+  await p.setViewportSize({ width: 320, height: 780 });
+  await click(p, 'Help');
+  await search.waitFor();
+  assert.ok(
+    await modal.evaluate(
+      (e) => e.getBoundingClientRect().right <= innerWidth && e.scrollWidth <= e.clientWidth,
+    ),
+  );
+  await shot(p, 'keys-small');
+});
+
+test(
+  'Bézier pattern and arrowheads sync with a peer label, undo one change and survive reloading',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openDesk(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await pickWire(p);
+    }
+    await click(a, 'Line style');
+    await Promise.all([click(a, 'Dash dot'), b.getByLabel('Connector label').fill('Revisit')]);
+    await b.getByLabel('Connector label').press('Enter');
+    await a.locator('.pr-wires').getByText('Revisit').waitFor();
+    await click(a, 'Arrowheads Both');
+    const two = b.locator('.pr-wires path[marker-start][stroke-dasharray]');
+    await two.waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await two.waitFor({ state: 'detached' });
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await b.locator('.pr-wires').getByText('Revisit').waitFor();
+    const d = await b
+      .locator('[data-wire=approve]')
+      .evaluate((e) => e.previousElementSibling.getAttribute('stroke-dasharray'));
+    assert.equal(d.split(' ').length, 4);
+    assert.equal(await two.count(), 0);
+    await click(owner, 'Revoke view link');
+  },
+);

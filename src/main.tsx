@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   type EditorHandle,
+  type EditorContext,
   Presence,
   WorkshopTimer,
   Voting,
@@ -34,7 +35,9 @@ function readCompact() {
     return false;
   }
 }
-const root = createRoot(document.querySelector('main')!);
+const workspace = document.querySelector('main')!;
+workspace.setAttribute('data-foldot-workspace', '');
+const root = createRoot(workspace);
 const embedded = document.getElementById('board')!.textContent || '';
 const template = '<!doctype html>' + document.documentElement.outerHTML;
 const standalone = !!embedded || location.protocol === 'file:';
@@ -243,15 +246,62 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         board={board}
         editorRef={editor}
         maxImportSnapshotBytes={room ? 16 * 1024 * 1024 - 4096 : undefined}
-        commands={
-          room
+        commands={[
+          { id: 'board.templates', label: 'Templates', paletteOnly: true, run: () => showTemplates(true) },
+          {
+            id: 'board.open',
+            label: 'Open .foldot',
+            paletteOnly: true,
+            run: () => {
+              inserting.current = false;
+              file.current?.click();
+            },
+          },
+          {
+            id: 'board.insert',
+            label: 'Insert .foldot',
+            paletteOnly: true,
+            run: () => {
+              inserting.current = true;
+              file.current?.click();
+            },
+          },
+          {
+            id: 'board.csv',
+            label: 'Insert CSV or TSV',
+            paletteOnly: true,
+            run: () => tableFile.current?.click(),
+          },
+          { id: 'board.save', label: 'Save editable HTML', paletteOnly: true, run: saveCopy },
+          {
+            id: 'board.new',
+            label: 'New board',
+            paletteOnly: true,
+            run: () => {
+              void create();
+            },
+          },
+          { id: 'board.density', label: 'Compact toolbars', paletteOnly: true, run: changeDensity },
+          ...(db
+            ? [
+                { id: 'board.list', label: 'My boards', paletteOnly: true, run: () => showBoards(true) },
+                {
+                  id: 'board.versions',
+                  label: 'Version history',
+                  paletteOnly: true,
+                  run: () => showVersions(true),
+                },
+              ]
+            : []),
+          ...(!standalone ? [{ id: 'board.share', label: 'Share', paletteOnly: true, run: shareCopy }] : []),
+          ...(room
             ? [
                 {
                   id: 'share.selection',
                   label: 'Link to selection',
                   contextMenu: true,
-                  enabled: (ctx) => ctx.selection.length === 1,
-                  run: (ctx) =>
+                  enabled: (ctx: EditorContext) => ctx.selection.length === 1,
+                  run: (ctx: EditorContext) =>
                     share(
                       location.origin +
                         location.pathname +
@@ -262,8 +312,8 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                     ),
                 },
               ]
-            : undefined
-        }
+            : []),
+        ]}
         presence={presence}
         workshop={timer}
         votes={votes}
