@@ -2547,7 +2547,7 @@ test('template gallery filters, plays overlays, returns to search and inserts a 
   };
   const search = p.getByLabel('Search templates');
   await show();
-  assert.equal(await p.locator('.template-grid article').count(), 13);
+  assert.equal(await p.locator('.template-grid article').count(), 14);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-eight.png') });
   await search.fill('none found');
   await button(p, 'Clear search').click();
@@ -3163,7 +3163,7 @@ test('component variants in the Little Kiln template stay independent when inser
       .getByRole('navigation', { name: 'Template categories' })
       .getByRole('button', { name: 'Design' })
       .click();
-    assert.equal(await p.locator('.template-grid article').count(), 3);
+    assert.equal(await p.locator('.template-grid article').count(), 4);
   };
   await gallery();
   await button(p, 'Preview Little Kiln').click();

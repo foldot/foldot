@@ -89,6 +89,12 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Properties');
   await p.getByLabel('Mode color Heading').waitFor();
   await audit('Frame color modes');
+  const colors = p.locator('.pr-selection-colors');
+  await colors.locator('summary').click();
+  await colors.getByLabel('Filter selection colors').fill('fff2');
+  await colors.getByLabel('Replace color #FFF2C8').fill('#f7b3ff');
+  await audit('Selection colors preview');
+  await click('Cancel');
   await click('Close properties');
   await p.keyboard.press('Escape');
   await p.locator('.pr-stage .pr-button').first().click();
@@ -127,4 +133,11 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await (await pending).setFiles('examples/field-day.csv');
   await p.locator('.pr-table .pr-cells b').first().waitFor();
   await audit('Table with column names');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Escape');
+  await p.locator('[data-shape="menu"]').click({ position: { x: 10, y: 15 } });
+  await click('Properties');
+  await colors.locator('summary').click();
+  await click('Create style from #922453');
+  await audit('Selection color style name');
 });

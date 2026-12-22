@@ -36,6 +36,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 返回保留选择，重新开始或切换流程恢复初值。每位访客独立操作。仅演示 HTML 包含两条可达路径和播放所需的初值、赋值、比较内容，请避免放入敏感信息。接手人需要修改规则时，请交付带全部源数据的 Editable HTML。
 
+## 一次调整整组选区的颜色
+
+在 main 打开 **Templates → Design → Seed swap** 或导入[海报源文件](examples/seed-swap.pinraft)。点击左侧画框的空白边缘，打开 **Properties → Selection colors**。把 `#EB5732` 换成 `#B11F5B`，十片花瓣会一起变色。右侧海报保持原样。
+
+![左侧预览三种新配色，右侧保留原稿](docs/selection-colors.png)
+
+点图层数可以选中同色图层。点加号能把同色且尚未绑定样式的主填充或独立文字颜色保存成共享样式。输入三位或六位十六进制颜色，点眼睛比较原色，点箭头恢复单色，点 Cancel 放弃预览。可同时互换两种颜色，点 Apply colors 一次提交，撤销一次全部恢复。手机竖屏上，调色面板显示在作品下方。
+
+预览只在本机展示。局部替换会解除受影响的颜色样式关联，色板保持原样。组件实例仅覆盖修改的属性。已被实例引用的原件、锁定或隐藏的图层、折叠的子主题、图片、表格、评论、连接线和扩展组件会跳过。详见[选区颜色 SDK](https://github.com/pinraft/pinraft-sdk#selection-colors)。
+
 ## 导入和编辑表格
 
 在 main 把[开放日课程表](examples/field-day.csv)拖到画布，或点 **Foldot → Insert CSV or TSV**。首行作为列名。双击数据格直接修改，双击表头或点 Focus table 可筛选、排序和改列名。Download CSV 会按存储顺序导出全部行。一次撤销可以移除刚导入的表格。
@@ -69,7 +79,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 13 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 14 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -81,7 +91,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Foldot 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
-![模板库中的果汁店、夜航渡轮和天文台](docs/templates.png)
+![模板库中的种子交换海报、果汁店和夜航渡轮](docs/templates.png)
 
 ## 组件变体
 

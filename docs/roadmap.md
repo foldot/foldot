@@ -10,6 +10,7 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 - Collect sticky notes, connect shapes, arrange frames, use shared styles and component variants, then play a prototype.
 - [Generate editable screens from sticky notes](guide.md#offline-handoff), respecting connections and branches. Export a playback-only HTML with one [named flow](guide.md#prototype-flows) or all visible frames on this page. Its contents and original images are readable.
+- [Recolor a selection](guide.md#selection-colors), preview multiple changes together and link repeating fills to a named style.
 - [Remember choices across screens](guide.md#prototype-variables). Set text, change counts, toggle a Boolean and branch to two destinations in live and offline playback.
 - Edit locally, exchange .pinraft files, or export editable HTML that works offline. A recipient can make changes and save another copy. [Configurable transitions](guide.md#prototype-transitions) and [Smart animate](guide.md#smart-animate) travel with both HTML formats. Editable exports include source data, including comments and hidden layers. Only run HTML from a trusted source.
 - Self-host collaboration with Docker. Editors can share a separate view link. It omits comments, hidden layers and editing history. It still sends visible content and original images, including cropped pixels.

@@ -34,6 +34,14 @@ Drag the dashed endpoint to change the alternative destination. Both paths appea
 
 ![Pulp juice bar with a shared order screen and two pickup counters](docs/pulp.png)
 
+## Recolor a selection
+
+Open **Templates → Design → Seed swap** on main. Select the left frame, open **Properties → Selection colors** and replace `#EB5732` with `#B11F5B`. Compare the ten petals with the original, apply the new colors and undo in one step. The poster on the right keeps its own palette.
+
+![Previewing a new palette on the left poster while keeping the other poster unchanged](docs/selection-colors.png)
+
+[Editable posters](examples/seed-swap.pinraft) · [Link a color style](docs/guide.md#selection-colors) · [React SDK](https://github.com/pinraft/pinraft-sdk#selection-colors)
+
 ## Bring in a spreadsheet
 
 On main, drop [field-day.csv](examples/field-day.csv) onto the canvas or use **Foldot → Insert CSV or TSV**. The first row supplies column names. Edit cells directly, double-click the header for the table view and use **Download CSV** to get all the rows in their original order. Undo removes a fresh import in one step.
@@ -62,7 +70,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search thirteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search fourteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -100,7 +108,7 @@ Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and c
 | Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.79) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
-![Template gallery with Pulp, Night ferry and Solstice](docs/templates.png)
+![Template gallery with Seed swap, Pulp and Night ferry](docs/templates.png)
 
 ## Try it locally
 

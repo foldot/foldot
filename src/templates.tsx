@@ -9,6 +9,7 @@ import {
   type DocumentData,
 } from '@pinraft/react';
 import {
+  seedSwap,
   pulp,
   nightFerry,
   observatory,
@@ -113,6 +114,12 @@ function flow(): DocumentData {
   return { version: 1, title: 'Decision flow', shapes };
 }
 const templates = [
+  {
+    label: 'Seed swap',
+    description: 'Recolor a pair of garden posters',
+    build: seedSwap,
+    category: 'Design',
+  },
   {
     label: 'Pulp juice bar',
     description: 'Use variables and branch on a choice',

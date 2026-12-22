@@ -142,6 +142,22 @@ Press L, then click a source and a destination to draw a connector. Repeat from 
 
 Select an object and open Properties to edit coordinates, dimensions, fill, type size and opacity. Use frame properties to tune auto layout padding and spacing. Create an instance to share presentation properties, edit a field on the instance to override it, then reset overrides or detach it. Layer visibility is controlled by the eye icon. Hidden layers are included in editable files.
 
+### Selection colors
+
+Open **Templates → Design → Seed swap** on main. Select the left poster by clicking the frame margin. Open **Properties → Selection colors**. Each row represents one displayed color. The number on the right selects all matching editable layers within the selection. A layer counts once per color even if both its fill and stroke match.
+
+1. Replace `#EB5732` with `#B11F5B` to recolor the ten petals. Try `#FFA78B` for the yellow background and centers, and `#19726D` for the green leaves. The right poster keeps its own palette.
+2. While previewing, the small square shows the original color. Use the eye to compare, the arrow to restore one swatch, or **Cancel** to discard all changes. The preview stays on your device. Closing Properties also cancels it. Only committed changes reach exports, saved files, collaborators and reviews.
+3. Choose **Apply colors** or press Enter in a valid color field. All replacements use the original colors. You can swap two colors in one action. One undo restores every affected layer. If a collaborator changes the palette while you are editing, cancel the stale preview before trying again.
+
+On a portrait phone the palette opens below the artwork. Closing it restores the prior viewport unless you moved the canvas yourself.
+
+<img src="selection-phone.png" alt="The artwork and color preview controls on a narrow phone screen" width="285">
+
+To link matching fills, choose **+** beside the original swatch and name the style. Only unstyled primary fills and standalone text colors that support named styles are linked. The style picker on an individual layer lets you edit that shared color later. A local color replacement detaches only the affected named paints. The shared definitions and other frames keep their colors.
+
+The list covers standard fills, text, painted outlines, both gradient stops, line and arrow colors, and closed path interiors. Selecting a frame includes its editable contents. Locked or hidden layers, collapsed topic descendants, images, tables, comments, diagram wires and custom widgets are excluded. Originals that already have instances stay protected here. Edit the original directly for a global update. Recoloring an instance keeps its connection and overrides the changed paint.
+
 ### Exact spacing and grids
 
 Select two or more objects in a free layout and open Properties. Set Horizontal gap or Vertical gap to keep the first edge fixed and move the other objects in order. For a grid, enter the column count and gap, then choose Apply grid. Rotation and layer order are preserved. Undo restores the previous arrangement.

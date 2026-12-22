@@ -1343,3 +1343,339 @@ test('drag the dashed branch to a different frame, undo and export both destinat
   assert.equal(await path.getAttribute('d'), before);
   assert.equal(await variableField(p, 'Otherwise').inputValue(), 'pink');
 });
+
+const palette = (p) => p.locator('.pr-selection-colors');
+const paintInput = (p, hex) => palette(p).getByLabel('Replace color ' + hex, { exact: true });
+const paintFrame = (p, id = 'menu') => p.locator('[data-shape="' + id + '"]');
+const background = (layer) => layer.evaluate((el) => el.style.backgroundColor);
+async function openPalette(p, id = 'menu') {
+  await paintFrame(p, id).click({ position: { x: 8, y: 12 } });
+  await click(p, 'Properties');
+  await palette(p).locator('summary').click();
+  await palette(p).locator('.pr-palette-row').first().waitFor();
+}
+for (const engine of [chromium, firefox, webkit]) {
+  test(
+    engine.name() +
+      ' selection colors preview, cancel, apply in one step and survive editable and presentation HTML',
+    { skip: engine !== chromium && !process.env.COMPAT },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openPulp(p);
+      await openPalette(p);
+      const original = 'rgb(146, 36, 83)',
+        revised = 'rgb(88, 52, 164)';
+      const flavor = paintFrame(p, 'juice-24');
+      const filter = palette(p).getByLabel('Filter selection colors');
+      if (await filter.count()) await filter.fill('922');
+      const berry = paintInput(p, '#922453');
+      await berry.fill('nothex');
+      assert.equal(await action(p, 'Apply colors').isDisabled(), true);
+      assert.equal(await background(flavor), original);
+      await berry.fill('#5834A4');
+      assert.equal(await background(flavor), revised);
+      assert.equal(await action(p, 'Undo').isDisabled(), true);
+      await click(p, 'Cancel');
+      assert.equal(await background(flavor), original);
+      await berry.fill('5834a4');
+      await berry.press('Escape');
+      assert.equal(await background(flavor), original);
+      assert.equal(await palette(p).getAttribute('open'), '');
+      await berry.fill('5834a4');
+      if (await filter.count()) await filter.fill('');
+      await palette(p).getByLabel('Pick color #FFB741', { exact: true }).fill('#82dfab');
+      await click(p, 'Show original colors');
+      assert.equal(await background(flavor), original);
+      await palette(p).getByText('Showing original colors').waitFor();
+      await click(p, 'Show original colors');
+      assert.equal(await background(flavor), revised);
+      await action(p, 'Apply colors').scrollIntoViewIfNeeded();
+      if (engine === chromium) await shot(p, 'pulp-palette');
+      assert.equal(await background(paintFrame(p, 'juice-23')), 'rgb(130, 223, 171)');
+      assert.equal(await background(paintFrame(p, 'orange')), 'rgb(255, 183, 65)');
+      await click(p, 'Apply colors');
+      assert.equal(await background(flavor), revised);
+      await click(p, 'Undo');
+      assert.equal(await background(flavor), original);
+      assert.equal(await background(paintFrame(p, 'juice-23')), 'rgb(255, 183, 65)');
+      await click(p, 'Redo');
+      assert.equal(await background(flavor), revised);
+      await click(p, 'Close properties');
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'colors', 'Editable'));
+      assert.equal(await background(paintFrame(copy, 'juice-24')), revised);
+      const view = await page(await save(copy, 'colors-review', 'Presentation'), true);
+      const button = view.locator('.pr-play').getByRole('button', { name: 'Berry', exact: true });
+      assert.equal(await background(button), revised);
+      await button.tap();
+      await link(view, /Find my counter/);
+      await slideText(view, 'Counter B').waitFor();
+    },
+  );
+}
+
+test('selection colors respect the active mode and let the user target matching layers', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/observatory.pinraft');
+  await p.waitForURL(/#local=/);
+  await openPalette(p, 'screen-1');
+  const panel = palette(p);
+  await panel.getByLabel('Filter selection colors').fill('fff2');
+  const field = paintInput(p, '#FFF2C8');
+  await field.fill('#f7b3ff');
+  await panel.getByText('Changed colors detach from shared styles.').waitFor();
+  await shot(p, 'mode-replace');
+  await click(p, 'Apply colors');
+  const mode = p.getByLabel('Mode color Heading', { exact: true });
+  assert.equal(await mode.inputValue(), '#fff2c8');
+  const colors = async () =>
+    text(p, 'A sky full of stars')
+      .locator('..')
+      .evaluateAll((nodes) => nodes.map((el) => el.style.color));
+  assert.deepEqual(await colors(), ['rgb(23, 45, 72)', 'rgb(247, 179, 255)']);
+  await click(p, 'Undo');
+  assert.deepEqual(await colors(), ['rgb(23, 45, 72)', 'rgb(255, 242, 200)']);
+  await panel.getByLabel('Filter selection colors').fill('B0C9');
+  await click(p, 'Select 2 layers using #B0C9DB');
+  assert.equal(await p.locator('.pr-picked.pr-text').count(), 2);
+});
+
+test(
+  'selection colors keep drafts local and reject a conflicting paint while both clients are live',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await openPulp(p);
+    await click(p, 'Share');
+    const url = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const q of [a, b]) {
+      await q.goto(url);
+      await q.getByText('Live', { exact: true }).waitFor();
+      await openPalette(q);
+    }
+    const input = (q) => paintInput(q, '#922453');
+    await input(a).fill('113355');
+    assert.equal(await background(paintFrame(b, 'juice-24')), 'rgb(146, 36, 83)');
+    await input(b).fill('6655bb');
+    await click(b, 'Apply colors');
+    await palette(a)
+      .getByText(/Colors changed/)
+      .waitFor();
+    assert.equal(await action(a, 'Apply colors').isDisabled(), true);
+    await click(a, 'Cancel');
+    assert.equal(await background(paintFrame(a, 'juice-24')), 'rgb(102, 85, 187)');
+    await click(b, 'Undo');
+    await input(a).waitFor();
+    await input(a).fill('113355');
+    await click(a, 'Apply colors');
+    await paintInput(b, '#113355').waitFor();
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    assert.equal(await background(paintFrame(b, 'juice-24')), 'rgb(17, 51, 85)');
+  },
+);
+
+test('selection colors create a named style across matching layers without touching the rest of the board', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await openPulp(p);
+  await openPalette(p);
+  await click(p, 'Create style from #922453');
+  const field = p.getByLabel('New selection color name');
+  await field.fill('Blackberries');
+  await shot(p, 'color-name');
+  await field.press('Enter');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  await paintFrame(p, 'juice-24').click();
+  await click(p, 'Properties');
+  const color = p.getByLabel('Color style', { exact: true });
+  assert.equal(await color.evaluate((e) => e.selectedOptions[0].textContent), 'Blackberries');
+  await p.getByLabel('Fill', { exact: true }).fill('#273889');
+  assert.equal(await background(paintFrame(p, 'juice-13')), 'rgb(39, 56, 137)');
+  assert.equal(await background(paintFrame(p, 'juice-64')), 'rgb(146, 36, 83)');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const q = await page(await save(p, 'color-style', 'Editable'));
+  await paintFrame(q, 'juice-24').click();
+  await click(q, 'Properties');
+  assert.equal(
+    await q.getByLabel('Color style', { exact: true }).evaluate((e) => e.selectedOptions[0].textContent),
+    'Blackberries',
+  );
+});
+
+test('selection colors preview stays out of saved files and closing the panel discards it', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await openPulp(p);
+  const copy = await page(await save(p, 'color-draft', 'Editable'));
+  await openPalette(copy);
+  const field = paintInput(copy, '#922453');
+  await field.fill('#1155AA');
+  assert.equal(await background(paintFrame(copy, 'juice-24')), 'rgb(17, 85, 170)');
+  const file = await save(copy, 'color-uncommitted');
+  const before = await page(file);
+  assert.equal(await background(paintFrame(before, 'juice-24')), 'rgb(146, 36, 83)');
+  await click(copy, 'Close properties');
+  assert.equal(await background(paintFrame(copy, 'juice-24')), 'rgb(146, 36, 83)');
+});
+
+test('selection colors include only the selected siblings even when their frame shares the same swatch', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openPulp(p);
+  const item = (id) => paintFrame(p, id);
+  await item('juice-23').click();
+  await item('juice-24').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await palette(p).locator('summary').click();
+  await paintInput(p, '#FFB741').fill('922453');
+  await paintInput(p, '#922453').fill('ffb741');
+  await click(p, 'Apply colors');
+  assert.equal(await background(item('juice-23')), 'rgb(146, 36, 83)');
+  assert.equal(await background(item('juice-24')), 'rgb(255, 183, 65)');
+  assert.equal(await background(item('juice-13')), 'rgb(146, 36, 83)');
+  await click(p, 'Undo');
+  assert.equal(await background(item('juice-23')), 'rgb(255, 183, 65)');
+  assert.equal(await background(item('juice-24')), 'rgb(146, 36, 83)');
+});
+
+test('selection colors on a phone keep the artwork above the sheet and restore the viewport', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openPulp(p);
+  const menu = paintFrame(p, 'menu');
+  const before = await menu.boundingBox();
+  await menu.tap({ position: { x: 7, y: 10 } });
+  await action(p, 'Properties').tap();
+  await palette(p).locator('summary').tap();
+  await p.locator('[data-palette-dock]').waitFor();
+  const input = paintInput(p, '#922453');
+  await input.fill('452297');
+  await action(p, 'Apply colors').scrollIntoViewIfNeeded();
+  const art = await menu.boundingBox(),
+    sheet = await p.locator('.pr-inspector').boundingBox();
+  assert.ok(art.y + art.height < sheet.y);
+  assert.ok(art.x >= 0 && art.x + art.width < 390);
+  await shot(p, 'color-dock');
+  await action(p, 'Show original colors').tap();
+  assert.equal(await background(paintFrame(p, 'juice-24')), 'rgb(146, 36, 83)');
+  await action(p, 'Apply colors').tap();
+  await action(p, 'Close properties').tap();
+  await p.locator('[data-palette-dock]').waitFor({ state: 'detached' });
+  assert.equal(await background(paintFrame(p, 'juice-24')), 'rgb(69, 34, 151)');
+  assert.deepEqual(await menu.boundingBox(), before);
+});
+
+test(
+  'selection colors create a single live style, sync its linked fills, and undo only that writer’s update',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await openPulp(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    const edit = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      viewer = await page();
+    await a.goto(edit);
+    await b.goto(edit);
+    for (const q of [a, b]) await q.getByText('Live', { exact: true }).waitFor();
+    await viewer.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    await viewer.locator('.pr-viewer img').waitFor();
+    await openPalette(a);
+    await click(a, 'Create style from #922453');
+    await a.getByLabel('New selection color name').fill('Berry group');
+    await click(a, 'Create style');
+    await paintFrame(b, 'juice-24').click();
+    await click(b, 'Properties');
+    await b.waitForFunction(
+      () =>
+        document.querySelector('[aria-label="Color style"]')?.selectedOptions[0]?.textContent ===
+        'Berry group',
+    );
+    await b.getByLabel('Fill', { exact: true }).fill('#443388');
+    const wait = async (color) =>
+      viewer.waitForFunction(
+        (c) =>
+          decodeURIComponent(document.querySelector('.pr-viewer img').src).split('fill="' + c + '"')
+            .length === 3,
+        color,
+      );
+    await wait('#443388');
+    assert.equal(await background(paintFrame(a, 'juice-13')), 'rgb(68, 51, 136)');
+    await click(b, 'Undo');
+    await viewer.waitForFunction(
+      () => !decodeURIComponent(document.querySelector('.pr-viewer img').src).includes('#443388'),
+    );
+    assert.equal(
+      await b.getByLabel('Color style', { exact: true }).evaluate((el) => el.selectedOptions[0].textContent),
+      'Berry group',
+    );
+    await click(a, 'Undo');
+    // The second writer has edited the palette entry. Undo the initial link
+    // without deleting their style from the board.
+    await b.waitForFunction(
+      () =>
+        document.querySelector('[aria-label="Color style"]')?.selectedOptions[0]?.textContent ===
+        'Independent',
+    );
+    assert.equal(
+      await b.locator('[aria-label="Color style"] option').filter({ hasText: 'Berry group' }).count(),
+      1,
+    );
+    assert.equal(await background(paintFrame(b, 'juice-24')), 'rgb(146, 36, 83)');
+    await click(p, 'Revoke view link');
+    await viewer.getByText('View link unavailable').waitFor();
+  },
+);
+
+test('selection colors in Seed swap preview both posters and keep the original through undo', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Preview Seed swap');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Seed Swap').nth(1).waitFor();
+  await shot(p, 'seed-swap');
+  await openPalette(p, 'day');
+  const group = palette(p);
+  assert.equal(await group.locator('.pr-palette-row').count(), 5);
+  await paintInput(p, '#EB5732').fill('b11f5b');
+  await paintInput(p, '#FFCB36').fill('ffa78b');
+  await paintInput(p, '#237752').fill('19726d');
+  await group.getByText('Previewing 15 layers').waitFor();
+  const right = await paintFrame(p, 'dusk').boundingBox();
+  assert.ok(right.x + right.width < (await p.locator('.pr-inspector').boundingBox()).x);
+  await shot(p, 'poster-colors');
+  await click(p, 'Apply colors');
+  const count = async (color) =>
+    p
+      .locator('.pr-stage .pr-ellipse')
+      .evaluateAll((els, c) => els.filter((e) => e.style.backgroundColor === c).length, color);
+  assert.equal(await count('rgb(177, 31, 91)'), 10);
+  assert.equal(await count('rgb(251, 145, 174)'), 10);
+  await click(p, 'Undo');
+  assert.equal(await count('rgb(235, 87, 50)'), 10);
+  await click(p, 'Redo');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const replay = await page(await save(p, 'posters', 'Presentation'), true);
+  await slideText(replay, 'Seed Swap').waitFor();
+  for (const label of ['Seed Swap', 'BRING A PACKET    /    TAKE A PACKET', 'June 14']) {
+    const box = slideText(replay, label).locator('..');
+    assert.ok(await box.evaluate((e) => e.scrollHeight <= e.clientHeight + 1));
+  }
+  await click(replay, 'Next');
+  await slideText(replay, 'Seed Swap').waitFor();
+});
