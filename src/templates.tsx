@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  islandPass,
   railServices,
   signalFlow,
   reviewLoop,
@@ -130,6 +131,12 @@ const templates = [
     description: 'Use variables and branch on a choice',
     build: pulp,
     category: 'Prototype',
+  },
+  {
+    category: 'Prototype',
+    label: 'Island pass',
+    description: 'Update designed screens from workshop notes',
+    build: islandPass,
   },
   { label: 'Night ferry', description: 'Play and share two flows', build: nightFerry, category: 'Prototype' },
   {

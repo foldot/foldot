@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## What works on main
 
+- [Review changes from workshop notes](guide.md#update-from-notes) before applying them to existing screens. Keep hand-written titles, add a note as a screen and undo the batch.
+
 - Collect sticky notes, connect shapes, arrange frames, use shared styles and component variants, then play a prototype.
 - [Bend diagram links](guide.md#diagram-connectors) and separate two-way connections. Manual bends travel with the board through collaboration and offline handoffs.
 - [Choose line patterns, weights and arrowheads](guide.md#style-a-line) and [search shortcuts](guide.md#keyboard-menus). Use F2 for key hints on visible controls.

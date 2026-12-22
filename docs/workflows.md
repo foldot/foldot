@@ -4,7 +4,7 @@ Run the [local board](../README.md) with collaboration enabled. Use two separate
 
 | Workflow | Try it | Expected result | Remaining work |
 | --- | --- | --- | --- |
-| Hand off a flow | [Create a prototype](guide.md#offline-handoff) from three notes. Export both HTML files and disconnect. | The presentation plays without editor controls. Edit the source and save a new copy. The original stays unchanged. | Incremental regeneration from a changed note flow and user-defined screen templates |
+| Hand off a flow | [Create a prototype](guide.md#offline-handoff) from three notes. Export both HTML files and disconnect. | The presentation plays without editor controls. Edit the source and save a new copy. The original stays unchanged. | User-defined screen templates and reconciling customized navigation |
 | Share one flow | Open [Night ferry](guide.md#prototype-flows). Export Passenger, disconnect and try the boarding pass. | The gate opens over the ticket. Crew data stays out of that presentation file. A live review shortcut still permits viewing all visible pages. | Reusable interaction presets |
 | Remember an order | Play [Pulp](guide.md#prototype-variables). Pick Berry, add a bottle and find the counter. Restart and try Citrus. | The order form sends Berry to B and Citrus to A. Going back preserves choices. Restart and other viewers have fresh values. | Nested condition groups and calculations between variables |
 | Check a compound rule | Open [Side A](guide.md#ordered-actions-and-compound-conditions). Test a member with one and two records and a guest with two records. | A member with two records gets free shipping. Other combinations pay the standard rate. | Conditional subroutines and nested expressions |

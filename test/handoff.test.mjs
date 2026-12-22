@@ -4344,3 +4344,214 @@ test('Bézier matching line by color, weight, pattern, tips and path type works 
     await p.keyboard.press('Escape');
   }
 });
+
+async function openIsland(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/island-pass.foldot');
+  await p.waitForURL(/#local=/);
+  await card(p, 'idea-1').waitFor();
+}
+const storyReview = (p) => p.getByRole('dialog', { name: 'Update from notes', exact: true });
+async function openUpdate(p) {
+  await p.keyboard.press('v');
+  await card(p, 'idea-1').click();
+  await p.keyboard.press('Shift+f');
+  await storyReview(p).waitFor();
+}
+async function includeTides(p) {
+  const modal = storyReview(p);
+  await modal.locator('summary').click();
+  await modal.getByLabel('View tide times').check();
+  await modal.getByText('7 changes', { exact: true }).waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' update from notes previews changes, adds a screen and preserves custom edits in offline copies',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openIsland(p);
+      await openUpdate(p);
+      const review = storyReview(p);
+      await review.getByText('4 changes', { exact: true }).waitFor();
+      await review.getByText('Your boarding pass', { exact: true }).waitFor();
+      await review.getByText('Edited manually', { exact: true }).waitFor();
+      await includeTides(p);
+      await review.getByRole('button', { name: 'Cancel' }).click();
+      assert.equal(await p.locator('.pr-stage .pr-frame').count(), 3);
+      assert.equal(await text(p, 'Pick a time').count(), 1);
+      await p.keyboard.press('Shift+f');
+      await includeTides(p);
+      await click(p, 'Apply changes');
+      await review.waitFor({ state: 'hidden' });
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await text(p, 'Your boarding pass').waitFor();
+      await text(p, 'GATE  04     ·     2 ADULTS').waitFor();
+      assert.equal(await text(p, 'Choose a sailing').count(), 2);
+      assert.equal(await text(p, 'Pick a time').count(), 0);
+      await click(p, 'Undo');
+      await text(p, 'Pick a time').waitFor();
+      assert.equal(await p.locator('.pr-stage .pr-frame').count(), 3);
+      await click(p, 'Redo');
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      await p.getByText('Saved', { exact: true }).waitFor();
+      await p.reload();
+      await openUpdate(p);
+      await review.getByText('No changes to apply', { exact: true }).waitFor();
+      assert.ok(await action(p, 'Apply changes').isDisabled());
+      await p.keyboard.press('Escape');
+      await review.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      await click(p, 'Present');
+      await link(p, /Check departures/);
+      await link(p, /Show ticket/);
+      await slideText(p, 'Your boarding pass').waitFor();
+      await link(p, /Plan return/);
+      await link(p, /Restart$/);
+      await click(p, 'Exit presentation');
+      await p.keyboard.press('Escape');
+      const source = await page(await save(p, 'island-source', 'Editable'));
+      await source.keyboard.press('v');
+      await card(source, 'idea-1').dblclick();
+      await editContent(source).fill('Next sailing');
+      await editContent(source).press('Enter');
+      await source.keyboard.press('Shift+f');
+      await storyReview(source).getByText('Next sailing', { exact: true }).waitFor();
+      await click(source, 'Apply changes');
+      await storyReview(source).waitFor({ state: 'hidden' });
+      const next = source.waitForEvent('download');
+      await click(source, 'Save a copy');
+      const revised = join(dir, 'ferry-revision.html');
+      await (await next).saveAs(revised);
+      const editor = await page(revised);
+      await editor.locator('.pr-stage .pr-text').getByText('Next sailing', { exact: true }).waitFor();
+      await click(editor, 'Export');
+      const { payload, file } = await presentation(editor, dir, 'island-player');
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storySlot|storyRoot|idea-1|Pick a time|Get a ticket/,
+      );
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      const player = await page(file, true);
+      await link(player, /Check departures/);
+      await slideText(player, 'Next sailing').waitFor();
+      await link(player, /Show ticket/);
+      await link(player, /Plan return/);
+      await link(player, /Restart$/);
+      assert.equal(await player.locator('.pr-stage').count(), 0);
+    },
+  );
+test('update from notes works on a newly generated flow, including returning to its sources', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await startFromNotes(p);
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await click(p, 'Properties');
+  await click(p, 'Select source notes');
+  await p.locator('.pr-note.pr-picked').nth(2).waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('v');
+  await p.locator('.pr-note').filter({ hasText: 'Choose a guide' }).dblclick();
+  await editContent(p).fill('Meet a guide');
+  await editContent(p).press('Enter');
+  await click(p, 'Properties');
+  await click(p, 'Update from notes');
+  await storyReview(p).getByText('2 changes', { exact: true }).waitFor();
+  await click(p, 'Apply changes');
+  await p.keyboard.press('Escape');
+  await click(p, 'Present');
+  await link(p, /Meet a guide/);
+  await link(p, /Get a ticket/);
+  await link(p, /Restart$/);
+});
+test(
+  'update from notes protects an open preview when a peer writes and keeps review in sync through undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openIsland(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      viewer = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await viewer.goto(await owner.getByLabel('View link', { exact: true }).inputValue());
+    await viewer.getByText('Live', { exact: true }).waitFor();
+    await click(viewer, 'Present');
+    await openUpdate(a);
+    await includeTides(a);
+    await b.keyboard.press('v');
+    await card(b, 'idea-1').dblclick();
+    await editContent(b).fill('Pick a morning');
+    await editContent(b).press('Enter');
+    await action(a, 'Refresh preview').waitFor();
+    assert.equal(await action(a, 'Apply changes').count(), 0);
+    await click(a, 'Refresh preview');
+    await storyReview(a).getByText('Pick a morning', { exact: true }).waitFor();
+    await click(a, 'Apply changes');
+    await b.locator('.pr-stage .pr-text').getByText('Pick a morning', { exact: true }).waitFor();
+    await viewer
+      .locator('.pr-play')
+      .getByRole('button', { name: /Check departures/ })
+      .waitFor();
+    await link(viewer, /Check departures/);
+    await slideText(viewer, 'Pick a morning').waitFor();
+    await click(a, 'Undo');
+    await text(b, 'Pick a time').waitFor();
+    await slideText(viewer, 'Pick a time').waitFor();
+    assert.equal(await card(b, 'idea-1').innerText(), 'Pick a morning');
+    await click(owner, 'Revoke view link');
+  },
+);
+test('update from notes supports a narrow phone and cancels without adding frames', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openIsland(p);
+  await p.keyboard.press('Shift+1');
+  await p.waitForFunction(
+    () => document.querySelector('[data-shape=idea-1]').getBoundingClientRect().width < 120,
+  );
+  await p.keyboard.press('v');
+  await card(p, 'idea-1').tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Update from notes').tap();
+  await includeTides(p);
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const el of [storyReview(p), action(p, 'Apply changes'), action(p, 'Cancel')]) {
+      assert.ok(
+        await el.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.top >= -1 &&
+            r.bottom <= innerHeight + 1 &&
+            r.left >= -1 &&
+            r.right <= innerWidth + 1 &&
+            e.clientWidth + 1 >= e.scrollWidth
+          );
+        }),
+      );
+    }
+  }
+  await action(p, 'Cancel').tap();
+  await p.keyboard.press('Shift+1');
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  assert.equal(await p.locator('.pr-stage .pr-frame').count(), 3);
+});

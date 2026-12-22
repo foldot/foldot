@@ -24,6 +24,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
 
+## 从便签更新原型
+
+在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。
+
+![将第四张便签加入已有原型](docs/island-pass.png)
+
+[操作指南](docs/guide.md#update-from-notes) · [SDK 示例](https://github.com/foldot/foldot-sdk#update-from-notes) · [存储说明](https://github.com/foldot/foldot-server#update-from-notes)
+
+新生成的原型会保存来源关系。协作请使用配套的 main 版本，alpha.80 早于这些改动。旧画框继续独立编辑，不会根据标题猜测来源。
+
 ## 绘制贝塞尔连接线
 
 打开 Templates → Decision flow，或按 L 依次点击两个对象。默认连线使用三次贝塞尔曲线，开放式箭头与线条等粗，沿曲线末端的切线收口。多条线连到同一张画框时会分开落点。选中连接线仍可切换直线和折线。
@@ -177,7 +187,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 21 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 22 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 

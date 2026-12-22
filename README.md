@@ -26,6 +26,16 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ![Three sticky notes and the editable linked screens they generated](docs/notes-flow.png)
 
+## Update from notes
+
+On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
+
+![Island pass after the fourth note becomes a linked screen](docs/island-pass.png)
+
+[Review changes](docs/guide.md#update-from-notes) · [SDK example](https://github.com/foldot/foldot-sdk#update-from-notes) · [Storage](https://github.com/foldot/foldot-server#update-from-notes)
+
+New prototypes keep authoring links in the editable board. Use matching main builds for collaboration. Alpha.80 predates these links. Older screens remain editable without a source association.
+
 ## Draw connected flows
 
 Open **Templates → Decision flow** or press **L** and choose two objects. The default connector is a cubic Bézier curve. Its open arrowhead follows the tangent at the endpoint. Two-way links have separate paths. Straight and elbow routes remain available.
@@ -160,7 +170,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty-one templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty-two templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.

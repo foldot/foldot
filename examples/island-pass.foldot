@@ -1,0 +1,1098 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Island pass",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:idea-0",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#bcebe2",
+        "ink": "#102f44",
+        "size": 18,
+        "text": "Find a ferry",
+        "z": 0,
+        "x": 86,
+        "y": 130,
+        "angle": 0,
+        "height": 132,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:idea-1",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#fee69a",
+        "ink": "#102f44",
+        "size": 18,
+        "text": "Choose a sailing",
+        "z": 1,
+        "x": 494,
+        "y": 130,
+        "angle": 0,
+        "height": 132,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:idea-2",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#ffd7b7",
+        "ink": "#102f44",
+        "size": 18,
+        "text": "Show ticket",
+        "z": 2,
+        "x": 902,
+        "y": 130,
+        "angle": 0,
+        "height": 132,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:idea-3",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#e8dbff",
+        "ink": "#102f44",
+        "size": 18,
+        "text": "View tide times",
+        "z": 3,
+        "x": 1310,
+        "y": 130,
+        "angle": 0,
+        "height": 132,
+        "width": 150
+      }
+    },
+    {
+      "id": "shape:book",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#076c68",
+        "text": "Check departures",
+        "z": 5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:travel",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#076c68",
+        "text": "",
+        "z": 6,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:forecast",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#076c68",
+        "text": "Plan return",
+        "z": 9,
+        "dash": "dashed",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:screen-0",
+      "type": "frame",
+      "properties": {
+        "fill": "#fffefa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Screen 01",
+        "z": 20,
+        "radius": 16,
+        "flowName": "Island pass",
+        "x": 0,
+        "y": 362,
+        "angle": 0,
+        "height": 432,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:screen-1",
+      "type": "frame",
+      "properties": {
+        "fill": "#fffefa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Screen 02",
+        "z": 21,
+        "radius": 16,
+        "x": 408,
+        "y": 362,
+        "angle": 0,
+        "height": 432,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:screen-2",
+      "type": "frame",
+      "properties": {
+        "fill": "#fffefa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Screen 03",
+        "z": 22,
+        "radius": 16,
+        "x": 816,
+        "y": 362,
+        "angle": 0,
+        "height": 432,
+        "width": 320
+      }
+    },
+    {
+      "id": "shape:screen-3",
+      "type": "rect",
+      "properties": {
+        "fill": "#bcebe2",
+        "ink": "#252432",
+        "size": 17,
+        "storySlot": {
+          "value": "#bcebe2",
+          "role": "accent"
+        },
+        "text": "",
+        "z": 23,
+        "radius": 14,
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 112,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-4",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102f44",
+        "size": 58,
+        "storySlot": {
+          "value": "01",
+          "role": "index",
+          "ink": "#102f44"
+        },
+        "text": "01",
+        "z": 24,
+        "align": "left",
+        "x": 40,
+        "y": 36,
+        "angle": 0,
+        "height": 88,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:screen-5",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172f39",
+        "size": 26,
+        "storySlot": {
+          "value": "Find a ferry",
+          "role": "title"
+        },
+        "text": "Find a ferry",
+        "z": 25,
+        "align": "left",
+        "x": 24,
+        "y": 154,
+        "angle": 0,
+        "height": 114,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-6",
+      "type": "button",
+      "properties": {
+        "fill": "#104b48",
+        "ink": "#ffffff",
+        "size": 15,
+        "storySlot": {
+          "value": "See times",
+          "role": "action"
+        },
+        "text": "See times",
+        "z": 26,
+        "x": 24,
+        "y": 358,
+        "angle": 0,
+        "height": 50,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-7",
+      "type": "rect",
+      "properties": {
+        "fill": "#cbdcf9",
+        "ink": "#252432",
+        "size": 17,
+        "storySlot": {
+          "value": "#cbdcf9",
+          "role": "accent"
+        },
+        "text": "",
+        "z": 27,
+        "radius": 14,
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 112,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-8",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102f44",
+        "size": 58,
+        "storySlot": {
+          "value": "02",
+          "role": "index",
+          "ink": "#102f44"
+        },
+        "text": "02",
+        "z": 28,
+        "align": "left",
+        "x": 40,
+        "y": 36,
+        "angle": 0,
+        "height": 88,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:screen-9",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172f39",
+        "size": 26,
+        "storySlot": {
+          "value": "Pick a time",
+          "role": "title"
+        },
+        "text": "Pick a time",
+        "z": 29,
+        "align": "left",
+        "x": 24,
+        "y": 154,
+        "angle": 0,
+        "height": 114,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-10",
+      "type": "button",
+      "properties": {
+        "fill": "#104b48",
+        "ink": "#ffffff",
+        "size": 15,
+        "storySlot": {
+          "value": "Get a ticket",
+          "role": "action"
+        },
+        "text": "Get a ticket",
+        "z": 30,
+        "x": 24,
+        "y": 358,
+        "angle": 0,
+        "height": 50,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-11",
+      "type": "rect",
+      "properties": {
+        "fill": "#ffd7b7",
+        "ink": "#252432",
+        "size": 17,
+        "storySlot": {
+          "value": "#ffd7b7",
+          "role": "accent"
+        },
+        "text": "",
+        "z": 31,
+        "radius": 14,
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 112,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-12",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102f44",
+        "size": 58,
+        "storySlot": {
+          "value": "03",
+          "role": "index",
+          "ink": "#102f44"
+        },
+        "text": "03",
+        "z": 32,
+        "align": "left",
+        "x": 40,
+        "y": 36,
+        "angle": 0,
+        "height": 88,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:screen-13",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172f39",
+        "size": 26,
+        "storySlot": {
+          "value": "Get a ticket",
+          "role": "title"
+        },
+        "text": "Your boarding pass",
+        "z": 33,
+        "align": "left",
+        "x": 24,
+        "y": 154,
+        "angle": 0,
+        "height": 114,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:screen-14",
+      "type": "button",
+      "properties": {
+        "fill": "#104b48",
+        "ink": "#ffffff",
+        "size": 15,
+        "storySlot": {
+          "value": "Restart",
+          "role": "action"
+        },
+        "text": "Restart",
+        "z": 34,
+        "x": 24,
+        "y": 358,
+        "angle": 0,
+        "height": 50,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:sun-0",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fffefa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 80,
+        "x": 203,
+        "y": 46,
+        "angle": 0,
+        "height": 51,
+        "width": 51
+      }
+    },
+    {
+      "id": "shape:sun-1",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fffefa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 80,
+        "x": 203,
+        "y": 46,
+        "angle": 0,
+        "height": 51,
+        "width": 51
+      }
+    },
+    {
+      "id": "shape:sun-2",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fffefa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 80,
+        "x": 203,
+        "y": 46,
+        "angle": 0,
+        "height": 51,
+        "width": 51
+      }
+    },
+    {
+      "id": "shape:sea-0",
+      "type": "rect",
+      "properties": {
+        "fill": "#102f44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 81,
+        "radius": 3,
+        "x": 176,
+        "y": 97,
+        "angle": 0,
+        "height": 6,
+        "width": 100
+      }
+    },
+    {
+      "id": "shape:sea-1",
+      "type": "rect",
+      "properties": {
+        "fill": "#102f44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 81,
+        "radius": 3,
+        "x": 176,
+        "y": 97,
+        "angle": 0,
+        "height": 6,
+        "width": 100
+      }
+    },
+    {
+      "id": "shape:sea-2",
+      "type": "rect",
+      "properties": {
+        "fill": "#102f44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 81,
+        "radius": 3,
+        "x": 176,
+        "y": 97,
+        "angle": 0,
+        "height": 6,
+        "width": 100
+      }
+    },
+    {
+      "id": "shape:sea2-0",
+      "type": "rect",
+      "properties": {
+        "fill": "#102f44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 82,
+        "radius": 2,
+        "x": 198,
+        "y": 112,
+        "angle": 0,
+        "height": 4,
+        "width": 55
+      }
+    },
+    {
+      "id": "shape:sea2-1",
+      "type": "rect",
+      "properties": {
+        "fill": "#102f44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 82,
+        "radius": 2,
+        "x": 198,
+        "y": 112,
+        "angle": 0,
+        "height": 4,
+        "width": 55
+      }
+    },
+    {
+      "id": "shape:sea2-2",
+      "type": "rect",
+      "properties": {
+        "fill": "#102f44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 82,
+        "radius": 2,
+        "x": 198,
+        "y": 112,
+        "angle": 0,
+        "height": 4,
+        "width": 55
+      }
+    },
+    {
+      "id": "shape:lead",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#425976",
+        "size": 19,
+        "text": "Select a linked note or screen and press Shift F to review changes.",
+        "z": 104,
+        "align": "left",
+        "x": 0,
+        "y": 74,
+        "angle": 0,
+        "height": 32,
+        "width": 1128
+      }
+    },
+    {
+      "id": "shape:stamp",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#076c68",
+        "letterSpacing": 0.06,
+        "size": 15,
+        "text": "WORKSHOP   /   FERRY BOOKING",
+        "z": 105,
+        "font": "monospace",
+        "align": "right",
+        "x": 735,
+        "y": 14,
+        "angle": 0,
+        "height": 42,
+        "width": 401
+      }
+    },
+    {
+      "id": "shape:header",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102f44",
+        "letterSpacing": -0.06,
+        "size": 48,
+        "text": "Island pass",
+        "z": 106,
+        "align": "left",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 70,
+        "width": 550
+      }
+    },
+    {
+      "id": "shape:line-0",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#425976",
+        "letterSpacing": 0.055,
+        "size": 13,
+        "text": "BAY PIER   /   NORTH QUAY",
+        "z": 106,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 263,
+        "angle": 0,
+        "height": 32,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:line-1",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#425976",
+        "letterSpacing": 0.055,
+        "size": 13,
+        "text": "NEXT SAILING    09:20",
+        "z": 106,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 263,
+        "angle": 0,
+        "height": 32,
+        "width": 272
+      }
+    },
+    {
+      "id": "shape:line-2",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#425976",
+        "letterSpacing": 0.055,
+        "size": 13,
+        "text": "GATE  04     ·     2 ADULTS",
+        "z": 106,
+        "font": "monospace",
+        "align": "left",
+        "x": 24,
+        "y": 263,
+        "angle": 0,
+        "height": 32,
+        "width": 272
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:idea-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:idea-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:idea-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:idea-3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:book",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:book",
+      "kind": "from",
+      "target": "shape:idea-0"
+    },
+    {
+      "from": "shape:book",
+      "kind": "to",
+      "target": "shape:idea-1"
+    },
+    {
+      "from": "shape:travel",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:travel",
+      "kind": "from",
+      "target": "shape:idea-1"
+    },
+    {
+      "from": "shape:travel",
+      "kind": "to",
+      "target": "shape:idea-2"
+    },
+    {
+      "from": "shape:forecast",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:forecast",
+      "kind": "from",
+      "target": "shape:idea-2"
+    },
+    {
+      "from": "shape:forecast",
+      "kind": "to",
+      "target": "shape:idea-3"
+    },
+    {
+      "from": "shape:screen-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-0",
+      "kind": "sourceNote",
+      "target": "shape:idea-0"
+    },
+    {
+      "from": "shape:screen-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-1",
+      "kind": "sourceNote",
+      "target": "shape:idea-1"
+    },
+    {
+      "from": "shape:screen-1",
+      "kind": "storyRoot",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:screen-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-2",
+      "kind": "sourceNote",
+      "target": "shape:idea-2"
+    },
+    {
+      "from": "shape:screen-2",
+      "kind": "storyRoot",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:screen-3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-3",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:screen-4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-4",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:screen-5",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-5",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:screen-6",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-6",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:screen-6",
+      "kind": "to",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:screen-7",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-7",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:screen-8",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-8",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:screen-9",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-9",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:screen-10",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-10",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:screen-10",
+      "kind": "to",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:screen-11",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-11",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:screen-12",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-12",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:screen-13",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-13",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:screen-14",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:screen-14",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:screen-14",
+      "kind": "to",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:sun-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sun-0",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:sun-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sun-1",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:sun-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sun-2",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:sea-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sea-0",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:sea-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sea-1",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:sea-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sea-2",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:sea2-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sea2-0",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:sea2-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sea2-1",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:sea2-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sea2-2",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    },
+    {
+      "from": "shape:lead",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:stamp",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:header",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-0",
+      "kind": "parent",
+      "target": "shape:screen-0"
+    },
+    {
+      "from": "shape:line-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-1",
+      "kind": "parent",
+      "target": "shape:screen-1"
+    },
+    {
+      "from": "shape:line-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-2",
+      "kind": "parent",
+      "target": "shape:screen-2"
+    }
+  ]
+}

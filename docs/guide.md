@@ -14,7 +14,7 @@ Get a ticket
 
 Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use 2–12 unlocked, ungrouped notes outside frames on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
 
-Click **Present** and follow a button. Press Escape, double-click a title to edit it, then use **Export**. Creating a prototype leaves the notes intact. One undo removes the generated objects together. The screens are independent copies and edits do not rewrite the notes.
+Click **Present** and follow a button. Press Escape, double-click a title to edit it, then use **Export**. Creating a prototype leaves the notes intact. One undo removes the generated objects together. The screens remain editable. Edits do not rewrite the notes. Use [Update from notes](#update-from-notes) to review later changes.
 
 ![Handoff choices in the editable offline file](notes-options.png)
 
@@ -23,6 +23,26 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 - **Save .foldot** exports plain data. Use it when the next editor already has a compatible installation. Open executable HTML only from trusted sources.
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
+
+## Update from notes
+
+In a board built from main, change a source note or the label on a connector. Select a linked note, a generated screen or one of its direct children. Press **Shift F** or choose **Properties → Update from notes**. When the same notes feed several prototypes, choose a screen from the one you want. **Select source notes** takes you back to its notes.
+
+![Preview of a color, two labels, a heading and one preserved edit](update-notes.png)
+
+The preview compares each layer with its last generated value. **Update** shows the old and new values. **Keep** marks custom or protected content. For example, changing a note can update a button that points to its screen while leaving a hand-written screen heading alone. **Add** and **Remove** show changes to generated navigation. **Apply changes** commits once. Cancel leaves the board untouched. If another editor changes the board, refresh the preview before applying.
+
+### Try a fourth screen
+
+1. Open **Templates → Prototype → Island pass**. Select the yellow note and press Shift F. Four changes are ready. The title **Your boarding pass** was edited by hand and will stay.
+2. Expand **Include more notes**. Choose **View tide times**. A new screen, a new destination and removal of the old Restart button bring the total to seven. Apply.
+3. Choose **Present**, then **Check departures**, **Show ticket**, **Plan return** and **Restart**. Choose **Export → Editable HTML** to send an editable copy. A recipient can change a note, review it and save another copy without a server.
+
+Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes outside frames. Connections to notes outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
+
+A generated button stack can be rearranged when unchanged and clear of other content. Custom interactions, protected layers, missing buttons and crowded frames may require manual navigation edits. A new screen uses the default layout. Existing screens retain their positions. The editor does not infer links for earlier boards. Editing the screens never writes back to notes.
+
+The full board and editable HTML contain authoring links and the last generated text or color, even if a layer was later customized. Presentation HTML omits these fields and unframed notes. A live board review still shows visible notes. Only open editable HTML from a trusted source.
 
 ## Prototype flows
 

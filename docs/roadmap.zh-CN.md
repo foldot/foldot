@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## main 已支持
 
+- [从便签更新已有原型](guide.md#update-from-notes)。预览差异、保留手改标题、追加新画框，一次撤销整批更新。
+
 - 在画布上收集便签、连接图形、排列画框，使用共享样式、组件变体和原型演示。
 - [按外观或指定属性选中多条连线](guide.md#select-matching-connectors)，精确调整带小数的线宽。
 
