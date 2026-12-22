@@ -3196,3 +3196,68 @@ test('component variants in the Little Kiln template stay independent when inser
   await button(p, 'Properties').click();
   assert.equal(await p.getByLabel('Variant Glaze').inputValue(), 'Cobalt');
 });
+test(
+  'offline variant switches combine independent properties, survive reconnect and undo one editor at a time',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await local.locator('input[accept*=".pinraft"]').setInputFiles('examples/ceramics.pinraft');
+    await local.waitForURL(/#local=/);
+    await content(local, 'Glaze workshop').waitFor();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url);
+    let socket,
+      hold = false;
+    const b = await page(url, {}, (p) =>
+      p.routeWebSocket('**/sync', (ws) => {
+        if (hold) {
+          ws.close({ code: 1012 });
+          return;
+        }
+        socket = ws;
+        ws.connectToServer();
+      }),
+    );
+    for (const q of [a, b]) {
+      await q.getByText('Live', { exact: true }).waitFor();
+      await content(q, '10:00').locator('..').click();
+      await button(q, 'Properties').click();
+    }
+    hold = true;
+    await socket.close({ code: 1012, reason: 'Temporary disconnect' });
+    await b.getByText('Offline', { exact: true }).waitFor();
+    await a.getByLabel('Variant State').selectOption('Chosen');
+    await b.getByLabel('Variant Glaze').selectOption('Cobalt');
+    assert.equal(await a.getByLabel('Variant Glaze').inputValue(), 'Pine');
+    assert.equal(await b.getByLabel('Variant State').inputValue(), 'Available');
+    hold = false;
+    await b.getByText('Live', { exact: true }).waitFor({ timeout: 12000 });
+    const verify = async (state, glaze) => {
+      for (const q of [a, b])
+        await q.waitForFunction(
+          ([s, g]) =>
+            document.querySelector('[aria-label="Variant State"]')?.value === s &&
+            document.querySelector('[aria-label="Variant Glaze"]')?.value === g,
+          [state, glaze],
+        );
+    };
+    await verify('Chosen', 'Cobalt');
+    if (process.env.SHOTS) await b.screenshot({ path: join(process.env.SHOTS, 'variant-merged.png') });
+    await button(a, 'Undo').click();
+    await verify('Available', 'Cobalt');
+    await button(a, 'Redo').click();
+    await verify('Chosen', 'Cobalt');
+    await button(b, 'Undo').click();
+    await verify('Chosen', 'Pine');
+    await a.reload();
+    await a.getByText('Live', { exact: true }).waitFor();
+    assert.equal(
+      await content(a, '10:00')
+        .locator('..')
+        .evaluate((el) => el.style.backgroundColor),
+      'rgb(7, 95, 83)',
+    );
+  },
+);

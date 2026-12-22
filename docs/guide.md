@@ -281,3 +281,7 @@ Open **Templates → Design → Little Kiln**. Select **10:00** on the right, op
 4. Select an original to add a variant, edit property values, rename the set or remove a member. **Dissolve set** keeps the components and their existing instances. All these operations support Undo.
 
 If two offline editors create the same combination, both originals remain available. Edit one combination or use Swap component to choose an original explicitly. A stale values form preserves your draft and asks you to review the latest values. Set properties control appearance and content. Instance dimensions and prototype links stay local. An editable file preserves definitions. Inserting a complete set creates an independent set with new IDs. A partial selection carries its displayed artwork. Review links omit definitions.
+
+### Editing the same component offline
+
+In a shared Little Kiln board, two editors can select the same time slot. If one changes State and the other changes Glaze offline, reconnecting applies both changes when the combination exists. Each editor can undo their own change. Two changes to the same property resolve to one value. If no single component matches, Properties shows a warning. Choose a valid combination or keep the displayed original. Resolve the warning before exporting a portable file, since only the displayed result travels with it.
