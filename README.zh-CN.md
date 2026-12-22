@@ -38,6 +38,14 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 批量编辑连线
+
+在 main 版按住 Shift 点选连线或标签，再次点选即可移出选区。触屏上先点一条线，开启工具栏里的 **Select multiple connectors**，然后依次点选其他线。按 **Shift K** 可选中本页全部可见且未锁定的图表连线。
+
+![选中三条颜色和线型不同的线路](docs/connector-selection.png)
+
+打开 **Line style** 查看不同属性、粘贴外观或输入十六进制颜色。每次批量修改只需一次撤销。[试用线路图](docs/guide.md#edit-multiple-connectors) · [React SDK](https://github.com/foldot/foldot-sdk#edit-multiple-connectors)
+
 ### 单独设置连线两端的样式
 
 在 main 版打开 **Templates → Diagram → [Rail services](examples/rail-services.foldot)**。选中 Express 连线，打开 **Line style**。起点和终点各有七种选择，试试圆点配实心箭头。**Shift Y** 只交换标记，**Shift R** 会反转连接关系。

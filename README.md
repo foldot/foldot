@@ -38,6 +38,14 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
+### Edit multiple connectors
+
+On main, Shift-click lines or their labels to add or remove a connector. On touch screens, tap a line, turn on **Select multiple connectors** in its toolbar and tap the other lines. **Shift K** selects all visible, unlocked diagram connectors on the current page.
+
+![Three selected rail services with different colors and stroke patterns](docs/connector-selection.png)
+
+Choose **Line style** to see mixed values, paste an appearance or enter a hex color. Each change applies to the whole selection in one undo step. [Try it with Rail services](docs/guide.md#edit-multiple-connectors) · [React SDK](https://github.com/foldot/foldot-sdk#edit-multiple-connectors)
+
 ### Style each end of a connector
 
 Open **Templates → Diagram → [Rail services](examples/rail-services.foldot)** on main. Select the Express line and open **Line style**. Try a circle at the start and a solid arrow at the end. **Shift Y** swaps just the tips. **Shift R** reverses the underlying connection.

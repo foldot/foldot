@@ -3927,3 +3927,271 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+const wireHalo = (p) => p.locator('[data-wire-selected]');
+async function extendWire(p, id, label = false) {
+  const point = await p.locator('[data-wire="' + id + '"]').evaluate((el) => {
+    const v = el.getPointAtLength(el.getTotalLength() * 0.25).matrixTransform(el.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.keyboard.down('Shift');
+  await p.mouse.click(...(label ? await middleOf(p.locator('[data-wire-label="' + id + '"]')) : point));
+  await p.keyboard.up('Shift');
+}
+async function paintedWires(p) {
+  return p.locator('[data-wire]').evaluateAll((lines) =>
+    Object.fromEntries(
+      lines.map((hit) => {
+        const line = hit.previousElementSibling;
+        const tip = (pos) => {
+          const ref = line.getAttribute('marker-' + pos);
+          return ref && document.getElementById(ref.slice(5, -1)).querySelector('path').getAttribute('d');
+        };
+        return [
+          hit.getAttribute('data-wire'),
+          {
+            d: line.getAttribute('d'),
+            dash: line.getAttribute('stroke-dasharray'),
+            stroke: line.getAttribute('stroke'),
+            weight: line.getAttribute('stroke-width'),
+            start: tip('start'),
+            end: tip('end'),
+          },
+        ];
+      }),
+    ),
+  );
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' Bézier multi-select edits one channel, swaps individual tips and preserves offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openRail(p);
+      const initial = await paintedWires(p);
+      await pickWire(p, 'express');
+      await extendWire(p, 'local');
+      await extendWire(p, 'night', true);
+      assert.equal(await wireHalo(p).count(), 3);
+      assert.equal(await p.locator('[data-anchor]').count(), 0);
+      assert.equal(await p.getByLabel('Connector label').count(), 0);
+      await click(p, 'Line style');
+      assert.equal(
+        await p.getByRole('group', { name: 'Line appearance' }).getByText('Mixed', { exact: true }).count(),
+        4,
+      );
+      assert.equal(await action(p, 'Line weight 4').getAttribute('aria-pressed'), 'true');
+      assert.equal(await p.getByLabel('Line hex color').inputValue(), '');
+      assert.equal(await p.getByLabel('Start side', { exact: true }).count(), 0);
+      await click(p, 'Swap tips');
+      const swapped = await paintedWires(p);
+      for (const id of ['express', 'local', 'night']) {
+        assert.deepEqual(swapped[id], { ...initial[id], start: initial[id].end, end: initial[id].start });
+      }
+      assert.deepEqual(swapped.shuttle, initial.shuttle);
+      await p.keyboard.press('Escape');
+      await click(p, 'Undo');
+      assert.deepEqual(await paintedWires(p), initial);
+      await click(p, 'Line style');
+      const color = p.getByLabel('Line hex color');
+      await color.fill('bad-value');
+      await color.press('Enter');
+      assert.equal(await color.inputValue(), '');
+      await color.fill('#203040');
+      await color.press('Escape');
+      assert.equal(await color.inputValue(), '');
+      await color.fill('059');
+      await color.press('Enter');
+      assert.equal(await color.inputValue(), '#005599');
+      await p.keyboard.press('Escape');
+      const changed = await paintedWires(p);
+      for (const id of ['express', 'local', 'night'])
+        assert.deepEqual(changed[id], { ...initial[id], stroke: '#005599' });
+      assert.deepEqual(changed.shuttle, initial.shuttle);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await paintedWires(p), initial);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await paintedWires(p), changed);
+      await p.keyboard.press('Escape');
+      assert.equal(await wireHalo(p).count(), 0);
+      const copy = await page(await save(p, 'routes-edited', 'Editable'));
+      await copy.locator('[data-wire=express]').waitFor({ state: 'attached' });
+      assert.deepEqual(await paintedWires(copy), changed);
+      const player = await page(await save(copy, 'routes-preview', 'Presentation'), true);
+      await player.locator('[data-slide-wires] path[marker-end]').first().waitFor({ state: 'attached' });
+      assert.equal(await player.locator('[data-slide-wires] path[marker-end][stroke="#005599"]').count(), 3);
+      assert.equal(await player.locator('[data-wire-selected]').count(), 0);
+    },
+  );
+test('Bézier multi-select copies appearance without changing labels or routes, deletes together and restores the graph', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openRail(p);
+  const before = await paintedWires(p),
+    cardCount = await p.locator('[data-shape]').count();
+  await pickWire(p, 'local');
+  await p.keyboard.press('Control+Alt+c');
+  await pickWire(p, 'express');
+  await extendWire(p, 'shuttle', true);
+  await p.keyboard.press('Control+Alt+v');
+  const after = await paintedWires(p);
+  for (const id of ['express', 'shuttle']) assert.deepEqual(after[id], { ...before.local, d: before[id].d });
+  assert.deepEqual(after.night, before.night);
+  await click(p, 'Undo');
+  assert.deepEqual(await paintedWires(p), before);
+  await extendWire(p, 'express');
+  assert.equal(await wireHalo(p).count(), 0);
+  assert.equal(await p.getByLabel('Connector label').inputValue(), 'Shuttle');
+  await extendWire(p, 'express', true);
+  await click(p, 'Delete selected connectors');
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+  assert.equal(await p.locator('[data-shape]').count(), cardCount);
+  await click(p, 'Undo');
+  assert.deepEqual(await paintedWires(p), before);
+  await p.keyboard.press('Shift+k');
+  assert.equal(await wireHalo(p).count(), 4);
+  await p.keyboard.press('2');
+  assert.equal(await action(p, 'curve').getAttribute('aria-pressed'), 'true');
+  await p.keyboard.press('Shift+q');
+  assert.equal(await action(p, 'Auto route').getAttribute('aria-pressed'), 'true');
+  await p.keyboard.press('Backspace');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+});
+test('Bézier multi-select supports touch toggling and style paste at narrow widths', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openRail(p);
+  const tap = async (id) =>
+    p.touchscreen.tap(...(await middleOf(p.locator('[data-wire-label="' + id + '"]'))));
+  await p.keyboard.press('Shift+1');
+  await tap('local');
+  await action(p, 'Line style').tap();
+  await action(p, 'Copy style').tap();
+  await p.keyboard.press('Escape');
+  await tap('express');
+  await action(p, 'Select multiple connectors').tap();
+  await tap('night');
+  await tap('shuttle');
+  assert.equal(await wireHalo(p).count(), 3);
+  await tap('shuttle');
+  assert.equal(await wireHalo(p).count(), 2);
+  await action(p, 'Line style').tap();
+  assert.ok(await action(p, 'Paste style').isEnabled());
+  const toolbar = p.getByRole('toolbar', { name: 'Connector', exact: true });
+  const menu = p.getByRole('group', { name: 'Line appearance' });
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const el of [toolbar, menu])
+      assert.ok(
+        await el.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.x >= 0 &&
+            r.right <= innerWidth + 1 &&
+            r.bottom <= innerHeight + 1 &&
+            e.scrollWidth <= e.clientWidth + 1
+          );
+        }),
+      );
+  }
+  await action(p, 'Paste style').tap();
+  await p.keyboard.press('Escape');
+  const after = await paintedWires(p);
+  assert.equal(after.express.stroke, after.local.stroke);
+  assert.equal(after.night.end, after.local.end);
+  await action(p, 'Select all connectors').tap();
+  assert.equal(await wireHalo(p).count(), 4);
+  await p.keyboard.press('Escape');
+  assert.equal(await wireHalo(p).count(), 0);
+});
+test('Bézier multi-select filters locked and hidden wires and clears at page changes', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const graph = JSON.parse(readFileSync('examples/rail-services.foldot', 'utf8'));
+  graph.entities.find((e) => e.id === 'shape:night').properties.locked = true;
+  graph.entities.find((e) => e.id === 'shape:local-from').properties.hidden = true;
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'locked.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire=express]').waitFor({ state: 'attached' });
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('select all connectors');
+  await search.press('Enter');
+  assert.equal(await wireHalo(p).count(), 2);
+  await extendWire(p, 'night');
+  assert.equal(await wireHalo(p).count(), 2);
+  await p.keyboard.press('Control+k');
+  await search.fill('line weight 8');
+  await search.press('Enter');
+  await p.keyboard.press('Shift+2');
+  await click(p, 'Export');
+  const [dl] = await Promise.all([p.waitForEvent('download'), click(p, 'Save .foldot')]);
+  const result = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+  const weights = Object.fromEntries(
+    result.entities.filter((e) => e.type === 'wire').map((e) => [e.id, e.properties.weight]),
+  );
+  assert.deepEqual(weights, { 'shape:express': 8, 'shape:local': 4, 'shape:night': 4, 'shape:shuttle': 8 });
+  await p.keyboard.press('Escape');
+  await click(p, 'Pages');
+  await click(p, 'Add page');
+  assert.equal(await wireHalo(p).count(), 0);
+  assert.equal(await action(p, 'Line style').count(), 0);
+});
+test(
+  'Bézier multi-select syncs to a viewer and preserves remote color and label through undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openRail(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      view = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await pickWire(p, 'express');
+    }
+    await view.goto(await owner.getByLabel('View link', { exact: true }).inputValue());
+    await view.getByText('Live', { exact: true }).waitFor();
+    await click(view, 'Present');
+    await extendWire(a, 'night');
+    assert.equal(await wireHalo(a).count(), 2);
+    assert.equal(await wireHalo(b).count(), 0);
+    await click(a, 'Line style');
+    await click(b, 'Line style');
+    await Promise.all([click(a, 'Line weight 8'), click(b, 'Line color #dc4249')]);
+    await b.keyboard.press('Escape');
+    await b.getByLabel('Connector label').fill('Direct');
+    await b.getByLabel('Connector label').press('Enter');
+    const review = view.locator('[data-slide-wires] path[marker-end][stroke-width="8"]');
+    await review.nth(1).waitFor({ state: 'attached' });
+    await view.locator('.pr-play').getByText('Direct', { exact: true }).waitFor();
+    await a.keyboard.press('Escape');
+    await click(a, 'Undo');
+    await review.first().waitFor({ state: 'detached' });
+    assert.equal(await view.locator('[data-slide-wires] path[marker-end][stroke="#dc4249"]').count(), 1);
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await b.locator('[data-wire-label=express]').filter({ hasText: 'Direct' }).waitFor();
+    assert.equal((await paintedWires(b)).express.stroke, '#dc4249');
+    await click(owner, 'Revoke view link');
+  },
+);

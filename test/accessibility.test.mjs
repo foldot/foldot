@@ -91,6 +91,11 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Swap tips');
   await audit('Swapped connector tips');
   await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+k');
+  await p.locator('[data-wire-selected]').first().waitFor({ state: 'attached' });
+  await click('Line style');
+  await audit('Batch connector style and mixed values');
+  await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
   await p.keyboard.press('v');
   await p.locator('[data-shape=brief]').click();

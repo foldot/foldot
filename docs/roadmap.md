@@ -12,6 +12,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 - [Bend diagram links](guide.md#diagram-connectors) and separate two-way connections. Manual bends travel with the board through collaboration and offline handoffs.
 - [Choose line patterns, weights and arrowheads](guide.md#style-a-line) and [search shortcuts](guide.md#keyboard-menus). Use F2 for key hints on visible controls.
 
+- [Edit multiple connectors](guide.md#edit-multiple-connectors), inspect mixed values, enter a hex color and copy one line’s appearance to others. Undo each batch in one step.
+
 - [Choose either connector tip](guide.md#style-each-end-of-a-connector), swap the decorations or reverse the relationship. Offline playback and SVG carry the same markers.
 
 - [Keep typing](guide.md#keep-typing) with ⌘ / Ctrl Enter. Capture separate notes or draw a connected row of shapes without returning to the toolbar.

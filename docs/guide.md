@@ -142,6 +142,20 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Edit multiple connectors
+
+1. Open **Templates → Diagram → Rail services** on main. Select **Local**. Hold Shift and click **Shuttle** and **Night train**. Shift-click again to remove a line. You can click the label or the stroke. On touch screens, tap one line and turn on **Select multiple connectors** in the floating toolbar. Tap other lines to toggle them. Turn the button off to return to single selection.
+2. Open **Line style**. The weight is 4. Pattern, tips and color show **Mixed**. Enter `#285fb8` or `285fb8` in the hex field and press Enter. Three-digit shorthand works too. Escape discards the draft. Changing only color keeps each line’s weight, route, tips and text. The Express service stays untouched.
+3. Press Escape to close the panel. **Shift Y** swaps each line’s own tips. One undo restores every pair. **Shift 2** fits the selected routes and their objects. **Shift K** selects all editable diagram connectors on this page. Escape clears the selection.
+
+![Mixed line patterns and colors, a shared weight and separate start and end choices](mixed-connectors.png)
+
+To reuse a style, select one line and choose **Copy style** in Line style. Select the destination lines and choose **Paste style**. You can also use **Ctrl / ⌘ + Alt / Option + C** and **Ctrl / ⌘ + Alt / Option + V**. The editor keeps this style locally. Pasting changes the color, weight, pattern and tips. It preserves text, routes, bends, pinned positions, waypoints and relationships.
+
+Use **1**, **2** or **3** to switch every selected route to straight, curve or elbow. Auto route is available when the selection has no straight lines. Edit a single connector to change its label, waypoints, attachment, bend or direction. Delete removes only the selected lines. Undo restores them together. Hidden and locked wires and links to hidden objects are excluded. The selection stays local, including during live review, and is omitted from exported files.
+
+[SDK API and host example](https://github.com/foldot/foldot-sdk#edit-multiple-connectors)
+
 ### Style each end of a connector
 
 Open **Templates → Diagram → Rail services** on main. Click the **Express** label, open **Line style**, then choose one icon in each of the **Start** and **End** rows. The small preview above the panel shows both choices. On a short screen, scroll the style panel to reach the lower rows.
