@@ -319,4 +319,6 @@ On **main**, choose **Templates → Design → Solstice** to compare day and nig
 3. Choose **Inherit** inside a nested frame or **Base colors** on a root frame to stop applying a mode. Duplicate copies the values to an independent mode. Removing a mode affects all frames assigned to it.
 4. Insert an entire page with modes to carry its visible palette under fresh IDs. Existing names receive a numeric suffix. Portable selection exports keep the resolved colors without the mode library.
 
+A linked instance resolves named colors in its own frame. If the original is in Midnight and the instance is on the plain canvas, it uses the base paint. Removing a named style preserves each displayed color. An instance that looks different from its original gets a local paint override. Other fields keep following the original. Clipboard copies retain displayed paints without joining an unrelated palette. Use **Duplicate** to keep bindings on the same board.
+
 Older releases cannot read the new mode data. Self-host from compatible main commits before sharing a document with color modes.

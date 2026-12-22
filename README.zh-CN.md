@@ -193,3 +193,5 @@ docker compose up -d --build --wait
 ### 画框颜色模式
 
 main 源码版已加入 [Solstice 天文台示例](examples/observatory.pinraft)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。alpha.79 发布包还没有这项功能，使用前请同步更新前端与服务端源码。
+
+组件实例使用所在画框的配色。原件位于深色模式画框时，画框外的实例仍用基础色。删除共享颜色或复制到另一张画板，实例保留当前外观，其他字段继续跟随原件。在同一张画板上想保留色板关联时请使用 Duplicate。

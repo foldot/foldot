@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@pinraft/react": "https://codeload.github.com/pinraft/pinraft-sdk/tar.gz/1ad765f04b1efa2326e1aecb4b2d52a132dbbb95",
+    "@pinraft/react": "https://codeload.github.com/pinraft/pinraft-sdk/tar.gz/aa70dd1f56f254bd96ff3aac27172aa47f6e1bf3",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

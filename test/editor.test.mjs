@@ -3460,3 +3460,94 @@ test('inserting a template with color modes preserves its palette and undoes the
   await titles.nth(1).waitFor();
   assert.equal(await frames.count(), 2);
 });
+test('a base frame keeps its local component colors on palette removal, reload, undo and HTML playback', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const base = {
+    x: 0,
+    y: 0,
+    width: 300,
+    height: 375,
+    angle: 0,
+    z: 1,
+    fill: '#fffafa',
+    ink: '#000000',
+    text: 'Original',
+    size: 20,
+  };
+  const item = {
+    ...base,
+    kind: 'button',
+    parent: 'dark',
+    width: 200,
+    height: 45,
+    x: 50,
+    y: 105,
+    z: 3,
+    text: 'Open',
+    style: 'accent',
+    id: 'master',
+    library: true,
+    to: 'base',
+  };
+  const data = {
+    version: 1,
+    title: 'Color inheritance',
+    styles: [{ id: 'accent', name: 'Primary', fill: '#134646' }],
+    colorModes: [{ id: 'night', name: 'Night', values: { accent: '#df5517' } }],
+    shapes: [
+      { ...base, kind: 'frame', id: 'dark', fill: '#102c3b', colorMode: 'night' },
+      { ...base, kind: 'frame', text: 'Base', id: 'base', x: 382, z: 2 },
+      item,
+      {
+        ...item,
+        id: 'copy',
+        parent: 'base',
+        library: undefined,
+        style: undefined,
+        overrides: [],
+        instanceOf: 'master',
+        to: 'dark',
+        z: 4,
+      },
+    ],
+  };
+  await p
+    .locator('input[accept*=".pinraft"]')
+    .setInputFiles({
+      name: 'colors.pinraft',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await p.waitForURL(/#local=/);
+  const buttons = p.locator('.pr-stage .pr-button');
+  const expected = ['rgb(223, 85, 23)', 'rgb(19, 70, 70)'];
+  async function check() {
+    await buttons.nth(1).waitFor();
+    assert.deepEqual(await buttons.evaluateAll((els) => els.map((el) => el.style.backgroundColor)), expected);
+  }
+  await check();
+  await buttons.first().click();
+  await button(p, 'Properties').click();
+  await button(p, 'Remove style from board').click();
+  await check();
+  await button(p, 'Undo').click();
+  await button(p, 'Remove style from board').waitFor();
+  await check();
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await check();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'instance-colors.png') });
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const file = join(dir, 'play.html');
+  await download(p, 'Presentation HTML', file);
+  const q = await page(pathToFileURL(file).href, { offline: true });
+  await q.locator('.pr-play .pr-button').click();
+  assert.equal(
+    await q.locator('.pr-play .pr-button').evaluate((el) => el.style.backgroundColor),
+    expected[1],
+  );
+});
