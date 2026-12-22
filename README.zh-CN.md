@@ -30,6 +30,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![乘客和船员两条独立流程](docs/ferry.png)
 
+- **设置过渡**　选中 Show boarding pass，在 **Properties → Prototype → Transition** 选择淡入、缩放或四个方向的移动，可设 50 至 2,000 毫秒的时长和三种缓动。选 Instant 恢复即时切换。键盘导航和减少动态效果模式直接到达目标。导出文件和在线评审都保留设置。[查看界面](docs/motion-settings.png)
 - **设置起点**　选中一个顶层画框，在 **Properties → Prototype → Flow starting point** 输入名称。新建便签原型时，首屏会自动成为命名起点。名称随画板保存，可以撤销。
 - **导出一条流程**　在 **Export → Include** 选择 Passenger。展开清单可见五个画框中的三个。点旁边的播放按钮预览，再点 **Presentation HTML**。原型链接会带入目标画框和弹层，普通连线不会。所有包含的画框仍保留原始图片。
 - **在线评审**　选择 **Share → Get view link → Open view at**，可以让对方直接从指定流程开始。查看者退出演示后仍能看到各页的可见内容。只想交付一个流程时，请发送该流程的演示 HTML。

@@ -42,6 +42,16 @@ For a single flow, Foldot follows directed prototype links from visible child ob
 
 Use compatible main builds of the editor and server for documents with flow names. Older clients may reject those boards.
 
+## Prototype transitions
+
+In [Night ferry](../examples/night-ferry.pinraft), select the **Show boarding pass** button and open **Properties → Prototype → Transition**. Try **Move left** for a forward step, **Move right** for returning, **Fade** for a scene change or **Zoom** for gate details. Move up and Move down work for vertical layouts. Set the duration in milliseconds (50–2,000) and choose Ease out, Ease in out or Linear. Use **Instant** to remove the effect without removing the link.
+
+![The selected boarding pass button has a 350 ms fade and linear easing](motion-settings.png)
+
+Effects belong to the triggering object. They run when a pointer activates a link to another screen or opens or swaps an overlay. A tap follows the same route. Keyboard navigation, restart, Back and scroll-to-layer jumps are immediate. Reduced motion skips the effect and stops an active transition. Previous screens cannot receive input while leaving. The latest destination stays active if you navigate again.
+
+These settings travel with editable documents, presentations and live views. Use compatible main builds on both ends. Older apps may reject saved documents containing transitions.
+
 ## Try a template
 
 From the Foldot menu, choose Templates and search by title or description. Use the eye icon to preview the template. Boards with frames also support Present from the preview. Escape closes one overlay at a time, then returns to preview and finally the gallery. Choose **New board** to work on a copy or **Insert on this page** to add the objects in one undoable edit. In a room, inserted objects are shared with all editors. Save your work before replacing a board in standalone file mode.

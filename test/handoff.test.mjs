@@ -617,3 +617,223 @@ test('an unnamed screen can be exported on its own and full-page playback can st
   await slideText(q, 'Gate 03').waitFor();
   assert.equal(await q.getByRole('button', { name: 'Return to pass' }).count(), 0);
 });
+
+async function freezePlayback(p) {
+  // Pause only the real player animations, including both sides of a slide.
+  await p.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args);
+      if (this.matches('.pr-screen')) {
+        animation.pause();
+        animation.currentTime = animation.effect.getTiming().duration / 2;
+      }
+      return animation;
+    };
+  });
+}
+const effects = (p) =>
+  p.locator('.pr-play .pr-screen').evaluateAll((nodes) =>
+    nodes.flatMap((node) =>
+      node.getAnimations().map((anim) => ({
+        duration: anim.effect.getTiming().duration,
+        easing: anim.effect.getTiming().easing,
+        first: anim.effect.getKeyframes()[0].transform,
+        active: node.hasAttribute('data-active-screen'),
+        leaving: node.hasAttribute('data-leaving'),
+        opacity: getComputedStyle(node).opacity,
+      })),
+    ),
+  );
+async function finishMotion(p) {
+  await p
+    .locator('.pr-play .pr-screen')
+    .evaluateAll((nodes) => nodes.forEach((node) => node.getAnimations().forEach((a) => a.finish())));
+  await p.locator('.pr-play [data-leaving]').waitFor({ state: 'detached' });
+}
+for (const engine of [chromium, firefox, webkit]) {
+  test(
+    engine.name() +
+      ' transitions animate only pointer navigation and cancel cleanly on back, overlay dismissal and reduced motion',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openFerry(p);
+      const demo = await save(p, 'animated', 'Presentation');
+      const q = await page(demo);
+      await freezePlayback(q);
+      await q.emulateMedia({ reducedMotion: 'no-preference' });
+      await link(q, /Show boarding pass/);
+      const first = await effects(q);
+      assert.equal(first.length, 2);
+      assert.equal(first.find((e) => e.active).duration, 250);
+      assert.ok(first.some((e) => e.leaving));
+      assert.equal(await q.locator('[data-leaving]').getAttribute('aria-hidden'), 'true');
+      assert.equal(await q.locator('[data-leaving]').evaluate((s) => s.inert), true);
+      assert.equal(await q.locator('[data-leaving] [data-hotspot]').count(), 0);
+      if (engine === chromium && process.env.SHOTS) {
+        for (const [name, point] of [
+          ['start', 0.05],
+          ['moving', 0.19],
+          ['end', 0.9],
+        ]) {
+          await q
+            .locator('.pr-screen')
+            .evaluateAll(
+              (nodes, point) =>
+                nodes.forEach((n) => n.getAnimations().forEach((a) => (a.currentTime = 250 * point))),
+              point,
+            );
+          await q.screenshot({ path: join(process.env.SHOTS, 'motion-' + name + '.png') });
+        }
+      }
+      await click(q, 'Back');
+      await slideText(q, 'The last crossing').waitFor();
+      assert.equal((await effects(q)).length, 0);
+      await q.locator('.pr-play').getByRole('button', { name: 'Show boarding pass' }).press('Enter');
+      await slideText(q, 'West Pier → Gull Island').waitFor();
+      assert.equal((await effects(q)).length, 0);
+      await link(q, /Find the gate/);
+      const overlay = await effects(q);
+      assert.equal(overlay.length, 1);
+      assert.equal(overlay[0].duration, 220);
+      assert.ok(Number(overlay[0].opacity) < 1);
+      await q.keyboard.press('Escape');
+      assert.equal((await effects(q)).length, 0);
+      await link(q, /Back to sailings/);
+      assert.equal((await effects(q)).length, 2);
+      await q.emulateMedia({ reducedMotion: 'reduce' });
+      await q.locator('[data-leaving]').waitFor({ state: 'detached' });
+      await link(q, /Show boarding pass/);
+      await slideText(q, 'West Pier → Gull Island').waitFor();
+      assert.equal((await effects(q)).length, 0);
+      await link(q, /Find the gate/);
+      assert.equal((await effects(q)).length, 0);
+      await link(q, /Return to pass/);
+      await q.keyboard.press('Home');
+      await q.emulateMedia({ reducedMotion: 'no-preference' });
+      await link(q, /Show boarding pass/);
+      await finishMotion(q);
+      await slideText(q, 'West Pier → Gull Island').waitFor();
+      assert.equal(await q.locator('.pr-screen').count(), 1);
+    },
+  );
+}
+
+test('transition inspector persists duration and easing, supports undo and includes settings in the editable handoff', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await openFerry(p);
+  const open = async () => {
+    await text(p, 'Show boarding pass').locator('..').click();
+    await click(p, 'Properties');
+  };
+  await open();
+  const select = p.getByLabel('Transition', { exact: true }),
+    ms = p.getByLabel('Duration (ms)'),
+    easing = p.getByLabel('Easing');
+  assert.equal(await select.inputValue(), 'move-left');
+  await select.selectOption('fade');
+  await easing.selectOption('linear');
+  await ms.fill('350');
+  await ms.press('Enter');
+  await ms.fill('3000');
+  await ms.press('Enter');
+  assert.equal(await ms.inputValue(), '350');
+  await select.selectOption('instant');
+  assert.equal(await ms.count(), 0);
+  await click(p, 'Undo');
+  assert.equal(await select.inputValue(), 'fade');
+  assert.equal(await easing.inputValue(), 'linear');
+  assert.equal(await ms.inputValue(), '350');
+  await p.getByText('Saved', { exact: true }).waitFor();
+  await p.reload();
+  await open();
+  assert.equal(await ms.inputValue(), '350');
+  await ms.scrollIntoViewIfNeeded();
+  await shot(p, 'motion-settings');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const q = await page(await save(p, 'animated-source', 'Editable'));
+  await freezePlayback(q);
+  await click(q, 'Present');
+  await link(q, /Show boarding pass/);
+  const [cut] = await effects(q);
+  assert.equal(cut.duration, 350);
+  assert.equal(cut.easing, 'linear');
+  assert.ok(Math.abs(Number(cut.opacity) - 0.5) < 0.02);
+  await finishMotion(q);
+  await click(q, 'Exit presentation');
+});
+
+test(
+  'motion settings sync to the live review without making playback a board edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const p = await page();
+    await openFerry(p);
+    await click(p, 'Share');
+    await click(p, 'Get view link');
+    const a = await page(),
+      v = await page();
+    await a.goto(await p.getByLabel('Edit link', { exact: true }).inputValue());
+    await a.getByText('Live', { exact: true }).waitFor();
+    await text(a, 'Show boarding pass').locator('..').click();
+    await click(a, 'Properties');
+    const ms = a.getByLabel('Duration (ms)');
+    await ms.fill('465');
+    await ms.press('Enter');
+    await a.getByText('Live', { exact: true }).waitFor();
+    await v.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+    await v.getByText('Live', { exact: true }).waitFor();
+    await freezePlayback(v);
+    await click(v, 'Present');
+    await link(v, /Show boarding pass/);
+    assert.equal((await effects(v)).find((e) => e.active).duration, 465);
+    await finishMotion(v);
+    await click(a, 'Undo');
+    assert.equal(await ms.inputValue(), '250');
+    await slideText(v, 'West Pier → Gull Island').waitFor();
+    await click(v, 'Restart prototype');
+    await link(v, /Show boarding pass/);
+    assert.equal((await effects(v)).find((e) => e.active).duration, 250);
+  },
+);
+
+test('animated overlay swaps preserve one layer and clearing an effect restores instant playback', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/print-shop.pinraft');
+  await p.waitForURL(/#local=/);
+  await p
+    .locator('.pr-stage .pr-button')
+    .filter({ hasText: /A3.*42/ })
+    .click();
+  await click(p, 'Properties');
+  const select = p.getByLabel('Transition', { exact: true });
+  await select.selectOption('move-up');
+  await select.selectOption('instant');
+  assert.equal(await p.getByLabel('Duration (ms)').count(), 0);
+  assert.equal(await p.getByLabel('On click', { exact: true }).inputValue(), 'swap');
+  await click(p, 'Undo');
+  assert.equal(await select.inputValue(), 'move-up');
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const q = await page(await save(p, 'swap-motion', 'Presentation'));
+  await freezePlayback(q);
+  await link(q, /Choose a size/);
+  assert.deepEqual(await effects(q), []);
+  await link(q, /A3/);
+  const active = q.locator('.pr-overlay');
+  assert.equal(await active.count(), 1);
+  assert.equal((await effects(q)).length, 1);
+  await finishMotion(q);
+  await link(q, /Change size/);
+  await q.locator('.pr-play').getByText('Select a size', { exact: true }).waitFor();
+  assert.equal(await active.count(), 1);
+  assert.equal((await effects(q)).length, 0);
+  await q.keyboard.press('Escape');
+  await active.waitFor({ state: 'detached' });
+});

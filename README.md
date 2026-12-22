@@ -30,7 +30,7 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 Open **Templates → Prototype → Night ferry** or [download the board](examples/night-ferry.pinraft). In **Present**, switch between Passenger and Crew. In **Export**, choose Passenger, expand the list of included frames and preview it. The resulting **Presentation HTML** includes the boarding pass and gate overlay. The crew screens stay out of the file.
 
-[How to make a named flow](docs/guide.md#prototype-flows) · [Build the Night ferry sample](https://github.com/pinraft/pinraft-sdk/blob/main/examples/night-ferry.mjs)
+[How to make a named flow](docs/guide.md#prototype-flows) · [Edit prototype transitions](docs/guide.md#prototype-transitions) · [Build the Night ferry sample](https://github.com/pinraft/pinraft-sdk/blob/main/examples/night-ferry.mjs)
 
 ![Passenger and crew journeys on the Night ferry board](docs/ferry.png)
 

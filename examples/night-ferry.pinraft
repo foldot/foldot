@@ -734,6 +734,14 @@
         "ink": "#102345",
         "text": "Show boarding pass",
         "size": 16,
+        "interaction": {
+          "action": "navigate",
+          "transition": {
+            "effect": "move-left",
+            "duration": 250,
+            "easing": "ease-out"
+          }
+        },
         "radius": 24
       }
     },
@@ -2570,6 +2578,14 @@
         "ink": "#102345",
         "text": "Back to sailings",
         "size": 16,
+        "interaction": {
+          "action": "navigate",
+          "transition": {
+            "effect": "move-right",
+            "duration": 250,
+            "easing": "ease-out"
+          }
+        },
         "radius": 24
       }
     },
@@ -2589,7 +2605,12 @@
         "size": 16,
         "interaction": {
           "action": "overlay",
-          "position": "center"
+          "position": "center",
+          "transition": {
+            "effect": "zoom",
+            "duration": 220,
+            "easing": "ease-out"
+          }
         },
         "radius": 24
       }
@@ -3034,6 +3055,14 @@
         "ink": "#fff8e9",
         "text": "Review manifest",
         "size": 16,
+        "interaction": {
+          "action": "navigate",
+          "transition": {
+            "effect": "fade",
+            "duration": 250,
+            "easing": "ease-out"
+          }
+        },
         "radius": 24
       }
     },
