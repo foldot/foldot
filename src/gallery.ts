@@ -1,4 +1,5 @@
 import { fromGraph, layoutTopics, shape, topic, type DocumentData, type Shape } from '@foldot/react';
+import signalBoard from '../examples/signal-flow.foldot';
 import reviewBoard from '../examples/review-loop.foldot';
 import dispatchBoard from '../examples/dispatch.foldot';
 import routeBoard from '../examples/route-map.foldot';
@@ -13,6 +14,7 @@ import route from '../examples/weekend-guide.foldot';
 import jetty from '../examples/print-shop.foldot';
 import cinema from '../examples/tide.foldot';
 
+export const signalFlow = () => fromGraph(signalBoard);
 export const reviewLoop = () => fromGraph(reviewBoard);
 export const dispatch = () => fromGraph(dispatchBoard);
 export const routeMap = () => fromGraph(routeBoard);

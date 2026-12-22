@@ -82,6 +82,9 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Remove waypoint');
   await click('Line style');
   await audit('Connector line style');
+  await p.getByLabel('Start side', { exact: true }).selectOption('custom');
+  await p.getByLabel('End side', { exact: true }).selectOption('custom');
+  await audit('Custom edge percentages');
   await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
   await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');

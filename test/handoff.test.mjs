@@ -3190,3 +3190,216 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+async function openSignal(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/signal-flow.foldot');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire=one]').waitFor({ state: 'attached' });
+}
+const edgeLocation = async (p, id, u, v) =>
+  card(p, id).evaluate(
+    (el, [u, v]) => {
+      const r = el.getBoundingClientRect();
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      const scale = r.width / (el.offsetWidth * Math.abs(m.a) + el.offsetHeight * Math.abs(m.c));
+      const x = (u - 0.5) * el.offsetWidth,
+        y = (v - 0.5) * el.offsetHeight;
+      return [
+        r.left + r.width / 2 + (x * m.a + y * m.c) * scale,
+        r.top + r.height / 2 + (x * m.b + y * m.d) * scale,
+      ];
+    },
+    [u, v],
+  );
+const wireEnd = (p, id, start = false) =>
+  p.locator('[data-wire="' + id + '"]').evaluate((el, first) => {
+    const pt = el.getPointAtLength(first ? 0 : el.getTotalLength()).matrixTransform(el.getScreenCTM());
+    return [pt.x, pt.y];
+  }, start);
+const nearEdge = (actual, expected, epsilon = 1.5) =>
+  assert.ok(
+    Math.hypot(expected[0] - actual[0], expected[1] - actual[1]) < epsilon,
+    JSON.stringify({ actual, expected }),
+  );
+async function pinField(p, which, value) {
+  const field = p.getByLabel(which + ' percent', { exact: true });
+  await field.fill(String(value));
+  await field.press('Enter');
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' Bézier perimeter handles support a precise drag, coordinate input, reversal and offline transfer',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSignal(p);
+      const input = await edgeLocation(p, 'synth', 1, 0.21),
+        output = await edgeLocation(p, 'mixer', 0, 0.335);
+      await p.keyboard.press('l');
+      await p.mouse.move(...input);
+      await p.locator('[data-edge-preview]').first().waitFor({ state: 'attached' });
+      await p.mouse.down();
+      await p.mouse.move(...output, { steps: 10 });
+      const preview = await p.locator('[data-connection-preview]').getAttribute('d');
+      await p.mouse.up();
+      const added = p.locator('[data-wire]').nth(5);
+      await added.waitFor({ state: 'attached' });
+      const id = await added.getAttribute('data-wire');
+      assert.equal(await wireD(p, id), preview);
+      nearEdge(await wireEnd(p, id, true), input);
+      nearEdge(await wireEnd(p, id), output);
+      assert.deepEqual(await getPorts(p), ['custom', 'custom']);
+      await click(p, 'Line style');
+      await pinField(p, 'End Y', 85);
+      nearEdge(await wireEnd(p, id), await edgeLocation(p, 'mixer', 0, 0.85));
+      const exact = await wireD(p, id);
+      await pinField(p, 'End Y', 120);
+      assert.equal(await wireD(p, id), exact);
+      await p.keyboard.press('Escape');
+      await click(p, 'Reverse connector');
+      nearEdge(await wireEnd(p, id, true), await edgeLocation(p, 'mixer', 0, 0.85));
+      await click(p, 'Reverse connector');
+      assert.equal(await wireD(p, id), exact);
+      await p.keyboard.press('Shift+u');
+      assert.deepEqual(await getPorts(p), ['', '']);
+      await click(p, 'Undo');
+      assert.equal(await wireD(p, id), exact);
+      await p.keyboard.press('Escape');
+      await p.getByText('Saved', { exact: true }).waitFor();
+      await p.reload();
+      assert.equal(await wireD(p, id), exact);
+      const source = await page(await save(p, 'signal', 'Editable'));
+      assert.equal(await wireD(source, id), exact);
+      const svg = source.waitForEvent('download');
+      await click(source, 'Export');
+      await click(source, 'Export SVG');
+      assert.ok(readFileSync(await (await svg).path(), 'utf8').includes('d="' + exact + '"'));
+      await source.keyboard.press('Escape');
+      const mobile = await page(await save(source, 'signal-play', 'Presentation'), true);
+      await mobile.locator('.pr-play').getByText('Input 1', { exact: true }).waitFor();
+      const paths = await mobile
+        .locator('.pr-screen [data-slide-wires] path[marker-end]')
+        .evaluateAll((lines) => lines.map((l) => l.getAttribute('d')));
+      assert.ok(paths.includes(exact));
+      assert.equal(await mobile.locator('[data-edge-preview]').count(), 0);
+    },
+  );
+test('Bézier perimeter snapping can bypass a midpoint, return to automatic and slide around rounded corners', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await click(p, 'Preview Signal flow');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  const target = await edgeLocation(p, 'mixer', 0, 0.52);
+  await p.locator('[data-wire-label=one]').click();
+  const end = p.locator('[data-anchor=end]');
+  await dragTo(p, end, target);
+  assert.deepEqual(await getPorts(p), ['right', 'left']);
+  await p.keyboard.down('Alt');
+  await dragTo(p, end, target);
+  await p.keyboard.up('Alt');
+  assert.deepEqual(await getPorts(p), ['right', 'custom']);
+  nearEdge(await wireEnd(p, 'one'), target);
+  await dragTo(p, end, await middleOf(card(p, 'mixer')));
+  assert.deepEqual(await getPorts(p), ['right', '']);
+  const corner = await edgeLocation(p, 'mixer', 0.02, 0.02);
+  await dragTo(p, end, corner);
+  const result = await wireEnd(p, 'one');
+  const center = await edgeLocation(p, 'mixer', 22 / 208, 22 / 300);
+  const box = await card(p, 'mixer').boundingBox();
+  assert.ok(Math.abs(Math.hypot(result[0] - center[0], result[1] - center[1]) - (22 * box.width) / 208) < 1);
+  await dragTo(p, end, await edgeLocation(p, 'mixer', 0, 0.61), false);
+  await p.keyboard.press('Escape');
+  await p.mouse.up();
+  nearEdge(await wireEnd(p, 'one'), result);
+});
+test(
+  'Bézier perimeter coordinates let two editors pin different ends and undo one side in a live review',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSignal(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page(),
+      review = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.mouse.click(...(await middleOf(p.locator('[data-wire-label=main]'))));
+      await click(p, 'Line style');
+    }
+    await review.goto(await owner.getByLabel('View link', { exact: true }).inputValue());
+    await review.getByText('Live', { exact: true }).waitFor();
+    await click(review, 'Present');
+    const first = await wireEnd(a, 'main', true);
+    await Promise.all([pinField(a, 'Start Y', 82), pinField(b, 'End Y', 68)]);
+    const waitForPoint = async (p, start, goal) =>
+      p.waitForFunction(
+        ([start, x, y]) => {
+          const el = document.querySelector('[data-wire=main]');
+          const pt = el.getPointAtLength(start ? 0 : el.getTotalLength()).matrixTransform(el.getScreenCTM());
+          return Math.hypot(pt.x - x, pt.y - y) < 1.5;
+        },
+        [start, ...goal],
+      );
+    const source = await edgeLocation(a, 'mixer', 1, 0.82),
+      target = await edgeLocation(a, 'monitors', 0, 0.68);
+    for (const p of [a, b]) {
+      await waitForPoint(p, true, source);
+      await waitForPoint(p, false, target);
+    }
+    const waitView = (d) =>
+      review.waitForFunction(
+        (path) =>
+          [...document.querySelectorAll('.pr-screen path[marker-end]')].some(
+            (l) => l.getAttribute('d') === path,
+          ),
+        d,
+      );
+    await waitView(await wireD(a, 'main'));
+    await click(a, 'Undo');
+    await waitForPoint(b, true, first);
+    nearEdge(await wireEnd(b, 'main'), target);
+    await waitView(await wireD(b, 'main'));
+    await click(owner, 'Revoke view link');
+  },
+);
+
+test('Bézier perimeter can start and finish with separate touches and dismiss invalid coordinate edits', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openSignal(p);
+  await p.locator('.pr-stage').waitFor();
+  await p.keyboard.press('l');
+  const input = await edgeLocation(p, 'mixer', 1, 0.21),
+    output = await edgeLocation(p, 'synth', 0, 0.78);
+  await p.touchscreen.tap(...input);
+  await p.getByText('Choose a destination', { exact: false }).waitFor();
+  await p.touchscreen.tap(...output);
+  const added = p.locator('[data-wire]').nth(5);
+  await added.waitFor({ state: 'attached' });
+  const id = await added.getAttribute('data-wire');
+  nearEdge(await wireEnd(p, id, true), input, 2);
+  nearEdge(await wireEnd(p, id), output, 2);
+  await action(p, 'Line style').tap();
+  const y = p.getByLabel('Start Y percent');
+  const initial = await y.inputValue(),
+    before = await wireD(p, id);
+  await y.fill('64');
+  await y.press('Escape');
+  assert.equal(await y.inputValue(), initial);
+  assert.equal(await wireD(p, id), before);
+  await pinField(p, 'Start Y', 63);
+  assert.notEqual(await wireD(p, id), before);
+  await p.keyboard.press('Escape');
+  await click(p, 'Undo');
+  assert.equal(await wireD(p, id), before);
+});

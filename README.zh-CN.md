@@ -38,6 +38,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 连接到轮廓上的任意位置
+
+在 main 版打开 **Templates → Diagram → [Signal flow](examples/signal-flow.foldot)**。按 **L**，从 Synth 右边缘拖到 Mix bus 左侧。多条线可以分别接到不同高度。手机也可以依次点按两个边缘。
+
+![从合成器接到混音台上的自定义输入位置](docs/signal-flow.png)
+
+- 拖动已有线端修改落点。靠近中点会吸附，按住 **Alt / Option** 可暂时跳过吸附。
+- 在 **Line style** 中把起点或终点设为 **Custom**，输入 X、Y 百分比。左上角为 0%、0%，右下角为 100%、100%。落点取轮廓上最近的位置。
+- 自动落点和原有四边落点继续可用。请使用配套的 main 版本，alpha.80 尚未支持。可以将可编辑 HTML 交给尚未升级的用户。
+
 ### 从图形边缘拖出连线
 
 在 main 版打开 **Templates → Diagram → [Review loop](examples/review-loop.foldot)**。选中 Brief 卡片，拖动下方蓝点到 Revise 的左边缘。松手前会显示预览。手机上也可以先点蓝点，再点目标。
@@ -133,7 +143,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 19 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 20 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 

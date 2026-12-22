@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  signalFlow,
   reviewLoop,
   dispatch,
   routeMap,
@@ -149,6 +150,12 @@ const templates = [
     label: 'Project board',
     description: 'Plan the next release',
     build: () => columns(false),
+  },
+  {
+    category: 'Diagram',
+    label: 'Signal flow',
+    description: 'Pin links anywhere along a shape',
+    build: signalFlow,
   },
   {
     category: 'Diagram',

@@ -1,0 +1,658 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Signal flow",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:work",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Studio    /    Signal flow",
+        "z": 0,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 670,
+        "width": 1120
+      }
+    },
+    {
+      "id": "shape:heading",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#142538",
+        "letterSpacing": -0.06,
+        "size": 46,
+        "text": "Signal flow",
+        "z": 1,
+        "align": "left",
+        "x": 46,
+        "y": 21,
+        "angle": 0,
+        "height": 68,
+        "width": 530
+      }
+    },
+    {
+      "id": "shape:tag",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#54677a",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "05   /   LIVE SOUND",
+        "z": 2,
+        "font": "monospace",
+        "align": "left",
+        "x": 871,
+        "y": 40,
+        "angle": 0,
+        "height": 25,
+        "width": 208
+      }
+    },
+    {
+      "id": "shape:top",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#142538",
+        "size": 18,
+        "text": "",
+        "z": 3,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 106,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:in",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#54677a",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "01   INPUTS",
+        "z": 4,
+        "font": "monospace",
+        "align": "left",
+        "x": 48,
+        "y": 129,
+        "angle": 0,
+        "height": 25,
+        "width": 205
+      }
+    },
+    {
+      "id": "shape:bus",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#54677a",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "02   MIX",
+        "z": 5,
+        "font": "monospace",
+        "align": "left",
+        "x": 462,
+        "y": 129,
+        "angle": 0,
+        "height": 25,
+        "width": 198
+      }
+    },
+    {
+      "id": "shape:out",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#f1f3f6",
+        "ink": "#54677a",
+        "letterSpacing": 0.075,
+        "size": 13,
+        "text": "03   OUTPUTS",
+        "z": 6,
+        "font": "monospace",
+        "align": "left",
+        "x": 877,
+        "y": 129,
+        "angle": 0,
+        "height": 25,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:bottom",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#dbe3eb",
+        "ink": "#142538",
+        "size": 18,
+        "text": "",
+        "z": 7,
+        "radius": 0,
+        "align": "center",
+        "x": 46,
+        "y": 591,
+        "angle": 0,
+        "height": 1,
+        "width": 1028
+      }
+    },
+    {
+      "id": "shape:legend",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#f1f3f6",
+        "ink": "#54677a",
+        "size": 16,
+        "text": "Press L and drag between any two edges. Hold Alt or Option to skip the center snap.",
+        "z": 8,
+        "align": "left",
+        "x": 46,
+        "y": 607,
+        "angle": 0,
+        "height": 40,
+        "width": 1023
+      }
+    },
+    {
+      "id": "shape:voice",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#e5e0ff",
+        "ink": "#142538",
+        "size": 18,
+        "text": "Lead vocal",
+        "z": 9,
+        "radius": 16,
+        "align": "center",
+        "x": 46,
+        "y": 191,
+        "angle": 0,
+        "height": 80,
+        "width": 191
+      }
+    },
+    {
+      "id": "shape:synth",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#d8ebff",
+        "ink": "#142538",
+        "size": 18,
+        "text": "Synth",
+        "z": 10,
+        "radius": 16,
+        "align": "center",
+        "x": 46,
+        "y": 331,
+        "angle": 0,
+        "height": 80,
+        "width": 191
+      }
+    },
+    {
+      "id": "shape:bass",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#ffead4",
+        "ink": "#142538",
+        "size": 18,
+        "text": "Bass",
+        "z": 11,
+        "radius": 16,
+        "align": "center",
+        "x": 46,
+        "y": 471,
+        "angle": 0,
+        "height": 80,
+        "width": 191
+      }
+    },
+    {
+      "id": "shape:mixer",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#1b3042",
+        "ink": "#ffffff",
+        "letterSpacing": -0.04,
+        "size": 25,
+        "text": "Mix bus",
+        "z": 12,
+        "radius": 22,
+        "align": "center",
+        "x": 456,
+        "y": 221,
+        "angle": 0,
+        "height": 300,
+        "width": 208
+      }
+    },
+    {
+      "id": "shape:phones",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#c6f0e2",
+        "ink": "#142538",
+        "size": 18,
+        "text": "Headphones",
+        "z": 13,
+        "align": "center",
+        "x": 867,
+        "y": 191,
+        "angle": 0,
+        "height": 125,
+        "width": 208
+      }
+    },
+    {
+      "id": "shape:monitors",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#c6f0e2",
+        "ink": "#142538",
+        "size": 18,
+        "text": "Monitors",
+        "z": 14,
+        "radius": 21,
+        "align": "center",
+        "x": 876,
+        "y": 431,
+        "angle": -0.105,
+        "height": 101,
+        "width": 191
+      }
+    },
+    {
+      "id": "shape:one",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#6252ce",
+        "fromPort": "right",
+        "z": 15,
+        "ink": "#252432",
+        "text": "Input 1",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": {
+          "u": 0,
+          "v": 0.18
+        },
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:two",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#166fbd",
+        "fromPort": "right",
+        "z": 16,
+        "ink": "#252432",
+        "text": "Input 2",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:three",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#bb580c",
+        "fromPort": "right",
+        "z": 17,
+        "ink": "#252432",
+        "text": "Input 3",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": {
+          "u": 0,
+          "v": 0.82
+        },
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:cue",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#007c70",
+        "fromPort": {
+          "u": 1,
+          "v": 0.28
+        },
+        "z": 18,
+        "ink": "#252432",
+        "text": "Cue",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": {
+          "u": 0.1,
+          "v": 0.8
+        },
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:main",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#007c70",
+        "fromPort": {
+          "u": 1,
+          "v": 0.72
+        },
+        "z": 19,
+        "ink": "#252432",
+        "text": "Main",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": {
+          "u": 0,
+          "v": 0.27
+        },
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:work",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:heading",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:tag",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:top",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:top",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:in",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:in",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:bus",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bus",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:out",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:out",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bottom",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:legend",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:voice",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:voice",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:synth",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:synth",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:bass",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bass",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:mixer",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:mixer",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:phones",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:phones",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:monitors",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:monitors",
+      "kind": "parent",
+      "target": "shape:work"
+    },
+    {
+      "from": "shape:one",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:one",
+      "kind": "from",
+      "target": "shape:voice"
+    },
+    {
+      "from": "shape:one",
+      "kind": "to",
+      "target": "shape:mixer"
+    },
+    {
+      "from": "shape:two",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:two",
+      "kind": "from",
+      "target": "shape:synth"
+    },
+    {
+      "from": "shape:two",
+      "kind": "to",
+      "target": "shape:mixer"
+    },
+    {
+      "from": "shape:three",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:three",
+      "kind": "from",
+      "target": "shape:bass"
+    },
+    {
+      "from": "shape:three",
+      "kind": "to",
+      "target": "shape:mixer"
+    },
+    {
+      "from": "shape:cue",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cue",
+      "kind": "from",
+      "target": "shape:mixer"
+    },
+    {
+      "from": "shape:cue",
+      "kind": "to",
+      "target": "shape:phones"
+    },
+    {
+      "from": "shape:main",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:main",
+      "kind": "from",
+      "target": "shape:mixer"
+    },
+    {
+      "from": "shape:main",
+      "kind": "to",
+      "target": "shape:monitors"
+    }
+  ]
+}

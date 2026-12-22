@@ -142,6 +142,18 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Connect anywhere on a shape
+
+With the canvas focused, press **L**. Move along a card, ellipse or built-in polygon until a blue dot shows where the connector will attach. Drag to another shape’s edge. On a touch screen, tap the first edge, then the second. Dropping on the body away from its edge leaves that end automatic. Press Escape to cancel.
+
+Try **Templates → Diagram → Signal flow**. The inputs share the Mix bus but land at different heights. Drag an endpoint to slide it along the edge. Hold **Alt** on Windows or **Option** on macOS to bypass the four midpoint magnets. If two links meet at one point, select the link by its label before moving the endpoint.
+
+![Independent start and end coordinates in Line style](edge-position.png)
+
+For keyboard or numeric placement, select the wire, choose **Line style**, then choose **Custom** under Start side or End side. X and Y range from 0 to 100 percent in the shape’s unrotated bounds. For example, X 0 and Y 18 targets the left side, 18% from the top. The editor uses the closest outline point. A rounded corner follows the actual arc. Enter commits a value and Escape discards a draft. Press **Shift U** on the canvas to free both ends.
+
+A connection keeps its relative position through rotation, resizing, duplication and reversal. The closest point can change when a corner radius or polygon changes. Freehand paths, compound paths and standalone arrows or lines have no custom snap targets on their drawn strokes. Controls for unsupported outlines use their bounding boxes. Use matching main builds or hand off editable HTML.
+
 ### Connect from a side
 
 Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a blue dot to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape or a drop on empty space cancels.
