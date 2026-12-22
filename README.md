@@ -10,7 +10,7 @@ An open-source infinite canvas for workshops, diagrams and clickable prototypes.
 
 [Download the standalone HTML from GitHub Releases](https://github.com/pinraft/pinraft/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Pinraft** menu for a blank board or choose **Templates**. Search eight templates or use the eye button to preview a board and play its prototype. Try **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Pinraft** menu for a blank board or choose **Templates**. Search ten templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -31,6 +31,10 @@ Open [Northline](examples/weekend-guide.pinraft) and press **Present → See all
 
 Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Pinraft menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
+Open [Little Kiln](examples/ceramics.pinraft), select the **10:00** button and change State and Glaze in Properties. The instance follows the selected original while keeping its own label. See [component variants](docs/guide.md#component-variants) and [the SDK generator](https://github.com/pinraft/pinraft-sdk/blob/main/examples/ceramics.mjs).
+
+![Little Kiln component set and linked booking buttons](docs/ceramics.png)
+
 ## Choose a workflow
 
 | Goal | Starting point |
@@ -42,7 +46,7 @@ Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open 
 | Build a custom tool | [Offline SDK demo](https://github.com/pinraft/pinraft-sdk/releases/tag/v0.1.0-alpha.72) and [source](https://github.com/pinraft/pinraft-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
-![Eight editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)
+![Ten editable templates including Jetty, a mind map and an auto-layout schedule](docs/templates.png)
 
 ## Try it locally
 

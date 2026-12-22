@@ -2540,7 +2540,7 @@ test('template gallery filters, plays overlays, returns to search and inserts a 
   };
   const search = p.getByLabel('Search templates');
   await show();
-  assert.equal(await p.locator('.template-grid article').count(), 8);
+  assert.equal(await p.locator('.template-grid article').count(), 10);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'gallery-eight.png') });
   await search.fill('none found');
   await button(p, 'Clear search').click();
@@ -2977,4 +2977,222 @@ test('compact toolbars are a device preference that syncs between local tabs wit
   await height(p, 44);
   await p.setViewportSize({ width: 1000, height: 780 });
   await height(p, 29);
+});
+
+async function createVariants(p) {
+  const cards = p.locator('.pr-stage .pr-button');
+  await cards.first().click();
+  await p.keyboard.down('Shift');
+  await cards.nth(1).click();
+  await cards.nth(2).click();
+  await p.keyboard.up('Shift');
+  await button(p, 'Properties').click();
+  await button(p, 'Combine as variants').click();
+  await p.getByLabel('Set name', { exact: true }).fill('Trail button');
+  await button(p, 'Add property').click();
+  await p.getByLabel('Property 2', { exact: true }).fill('Tone');
+  const property = (name, index) => p.getByLabel(name + ' for variant ' + index, { exact: true });
+  for (const [i, state, tone] of [
+    [1, 'Idle', 'Forest'],
+    [2, 'Active', 'Forest'],
+    [3, 'Active', 'Gold'],
+  ]) {
+    await property('State', i).fill(state);
+    await property('Tone', i).fill(tone);
+  }
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'variant-form.png') });
+  await property('Tone', 3).fill('Forest');
+  await button(p, 'Create set').click();
+  await p.getByText('Each variant needs a different combination of values.').waitFor();
+  await property('Tone', 3).fill('Gold');
+  await button(p, 'Create set').click();
+  await p.getByText('3 variants · State / Tone').waitFor();
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+}
+async function insertVariant(p) {
+  await button(p, 'Pages').click();
+  await button(p, 'Add page').click();
+  await button(p, 'Formats').click();
+  await button(p, 'Components').click();
+  await p.getByLabel('Search components').fill('Trail');
+  await button(p, 'Insert Trail button · Idle / Forest').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'variant-library.png') });
+  await button(p, 'Insert Trail button · Idle / Forest').click();
+  await p.locator('.pr-stage .pr-button.pr-picked').waitFor();
+}
+test('component variants validate combinations, keep overrides and restore named properties from standalone HTML', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await createVariants(p);
+  await insertVariant(p);
+  const card = p.locator('.pr-stage .pr-button.pr-picked');
+  await card.dblclick();
+  await p.getByLabel('Edit content').fill('Book a walk');
+  await p.keyboard.press('Enter');
+  await button(p, 'Properties').click();
+  const state = p.getByLabel('Variant State', { exact: true }),
+    tone = p.getByLabel('Variant Tone', { exact: true });
+  assert.equal(await state.inputValue(), 'Idle');
+  assert.equal(await tone.locator('option[value="Gold"]').evaluate((el) => el.disabled), true);
+  await state.selectOption('Active');
+  await tone.selectOption('Gold');
+  await card.getByText('Book a walk').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'variant-choice.png') });
+  await button(p, 'Undo').click();
+  assert.equal(await tone.inputValue(), 'Forest');
+  await button(p, 'Redo').click();
+  assert.equal(await tone.inputValue(), 'Gold');
+  await button(p, 'Reset overrides').click();
+  await card.getByText(/Back to trips/).waitFor();
+  await button(p, 'Close properties').click();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await download(p, 'Editable HTML', join(dir, 'variants.html'));
+  const offline = await page(pathToFileURL(join(dir, 'variants.html')).href, { offline: true });
+  await button(offline, 'Pages').click();
+  await button(offline, 'Page 2').click();
+  await offline.locator('.pr-stage .pr-button').click();
+  await button(offline, 'Properties').click();
+  assert.equal(await offline.getByLabel('Variant Tone').inputValue(), 'Gold');
+  await offline.getByLabel('Variant Tone').selectOption('Forest');
+  await offline.getByLabel('Variant State').selectOption('Idle');
+  await offline
+    .locator('.pr-picked')
+    .getByText(/Plan a visit/)
+    .waitFor();
+});
+test(
+  'shared component variants follow master changes, reload and undo dissolution across editors',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await createVariants(p);
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const peer of [a, b]) await peer.getByText('Live', { exact: true }).waitFor();
+    await insertVariant(b);
+    await button(b, 'Properties').click();
+    const state = b.getByLabel('Variant State', { exact: true });
+    await state.selectOption('Active');
+    await b
+      .locator('.pr-picked')
+      .getByText(/Reserve a place/)
+      .waitFor();
+    const source = a.locator('.pr-stage .pr-button').nth(1);
+    await source.dblclick();
+    await a.getByLabel('Edit content').fill('Confirm booking');
+    await a.keyboard.press('Enter');
+    await content(b, 'Confirm booking').waitFor();
+    await button(a, 'Properties').click();
+    await button(a, 'Dissolve set').click();
+    await button(a, 'Dissolve').click();
+    await state.waitFor({ state: 'hidden' });
+    await content(b, 'Confirm booking').waitFor();
+    await button(a, 'Undo').click();
+    await state.waitFor();
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await button(b, 'Pages').click();
+    await button(b, 'Page 2').click();
+    await content(b, 'Confirm booking').locator('..').click();
+    await button(b, 'Properties').click();
+    assert.equal(await state.inputValue(), 'Active');
+  },
+);
+test(
+  'component variants add a new original, rename the axes and preserve a remote edit during a local draft',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page();
+    await createVariants(p);
+    await button(p, 'Share').click();
+    const url = await p.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const q of [a, b]) {
+      await q.getByText('Live', { exact: true }).waitFor();
+      await q.locator('.pr-stage .pr-button').first().click();
+      await button(q, 'Properties').click();
+      await button(q, 'Edit variant values').click();
+    }
+    const field = (q) => q.getByLabel('State for variant 1', { exact: true });
+    await field(a).fill('Local draft');
+    await field(b).fill('Remote');
+    await button(b, 'Save values').click();
+    await a.getByText(/Variant settings changed/).waitFor();
+    assert.equal(await field(a).inputValue(), 'Local draft');
+    assert.equal(await button(a, 'Save values').isDisabled(), true);
+    await a.locator('.pr-variants').getByText('Cancel', { exact: true }).click();
+    await a.getByText('Remote / Forest').waitFor();
+    await button(a, 'Rename set or properties').click();
+    await a.getByLabel('Property 1', { exact: true }).fill('Mode');
+    await button(a, 'Rename').click();
+    await b.getByText('3 variants · Mode / Tone').waitFor();
+    await button(a, 'Add variant').click();
+    await b.getByText('4 variants · Mode / Tone').waitFor();
+    await a.getByText('Variant 2 / Forest').waitFor();
+    await button(a, 'Edit variant values').click();
+    await a.getByLabel('Mode for variant 1').fill('Disabled');
+    await button(a, 'Save values').click();
+    await a.getByText('Disabled / Forest').waitFor();
+    await button(a, 'Remove from set').click();
+    await b.getByText('3 variants · Mode / Tone').waitFor();
+    await button(a, 'Undo').click();
+    await b.getByText('4 variants · Mode / Tone').waitFor();
+  },
+);
+test('component variants in the Little Kiln template stay independent when inserted again and undone', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const gallery = async () => {
+    await button(p, 'Board menu').click();
+    await button(p, 'Templates').click();
+    await p
+      .getByRole('navigation', { name: 'Template categories' })
+      .getByRole('button', { name: 'Design' })
+      .click();
+    assert.equal(await p.locator('.template-grid article').count(), 2);
+  };
+  await gallery();
+  await button(p, 'Preview Little Kiln').click();
+  await button(p, 'Create board').click();
+  await p.waitForURL(/#local=/);
+  await content(p, 'Glaze workshop').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'ceramics.png') });
+  const card = content(p, '10:00').locator('..');
+  await card.click();
+  await button(p, 'Properties').click();
+  await p.getByLabel('Variant Glaze').selectOption('Cobalt');
+  await p.getByLabel('Variant State').selectOption('Chosen');
+  assert.equal(await card.evaluate((el) => el.style.backgroundColor), 'rgb(33, 76, 156)');
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+  await gallery();
+  await button(p, 'Insert on this page').click();
+  await p.getByRole('button', { name: /^Little Kiln / }).click();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await content(p, '10:00').nth(1).waitFor();
+  await content(p, '10:00').nth(1).locator('..').click();
+  await button(p, 'Properties').click();
+  assert.equal(await p.getByLabel('Variant Glaze').inputValue(), 'Pine');
+  await p.getByLabel('Variant Glaze').selectOption('Ochre');
+  await p.getByLabel('Variant State').selectOption('Chosen');
+  assert.deepEqual(await card.evaluateAll((els) => els.map((el) => el.style.backgroundColor)), [
+    'rgb(33, 76, 156)',
+    'rgb(136, 67, 19)',
+  ]);
+  await button(p, 'Close properties').click();
+  for (let i = 0; i < 3; i++) await button(p, 'Undo').click();
+  await p.keyboard.press('Shift+1');
+  await content(p, '10:00').nth(1).waitFor({ state: 'hidden' });
+  assert.equal(await content(p, '10:00').count(), 1);
+  await card.click();
+  await button(p, 'Properties').click();
+  assert.equal(await p.getByLabel('Variant Glaze').inputValue(), 'Cobalt');
 });

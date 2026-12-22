@@ -10,7 +10,7 @@
 
 从 [GitHub Releases](https://github.com/pinraft/pinraft/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Pinraft → New board** 创建空白画板，或打开 **Templates**，搜索 8 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Pinraft → New board** 创建空白画板，或打开 **Templates**，搜索 10 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.pinraft)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/pinraft/pinraft-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -22,7 +22,13 @@
 
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Pinraft 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
-![八种画板模板](docs/templates.png)
+![十种画板模板](docs/templates.png)
+
+## 组件变体
+
+打开 **Templates → Design → Little Kiln**，选中右侧的 **10:00** 按钮，在 Properties 把 Glaze 改为 Cobalt、State 改为 Chosen，可以看到按钮继承蓝色选中态，时间文字保持不变。也可以选中同类型的多个原件，用 **Combine as variants** 创建自己的组件集。完整组件集插入另一张画板后独立编辑。与团队协作前请同步升级编辑器和服务端。
+
+![陶艺课预约示例](docs/ceramics.png)
 
 ## 自动布局
 

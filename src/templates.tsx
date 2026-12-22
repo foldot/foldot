@@ -8,7 +8,7 @@ import {
   type Shape,
   type DocumentData,
 } from '@pinraft/react';
-import { printShop, tide, schedule, launchMap } from './gallery';
+import { variants, northline, printShop, tide, schedule, launchMap } from './gallery';
 import { demo } from './demo';
 
 function columns(retro: boolean): DocumentData {
@@ -103,14 +103,51 @@ function flow(): DocumentData {
   return { version: 1, title: 'Decision flow', shapes };
 }
 const templates = [
-  { label: 'Team retrospective', description: 'Keep, change and try', build: () => columns(true) },
-  { label: 'Project board', description: 'Plan the next release', build: () => columns(false) },
-  { label: 'Decision flow', description: 'Map a branching process', build: flow },
-  { label: 'Launch mind map', description: 'Branch out from a product idea', build: launchMap },
-  { label: 'Trip prototype', description: 'Connect and present three screens', build: demo },
-  { label: 'Jetty print shop', description: 'Try nested prototype overlays', build: printShop },
-  { label: 'Studio schedule', description: 'Resize a responsive auto layout', build: schedule },
-  { label: 'Tide Cinema', description: 'Explore a Chinese film prototype', build: tide },
+  { label: 'Little Kiln', description: 'Switch component variants', build: variants, category: 'Design' },
+  { label: 'Northline', description: 'Scroll a walking guide', build: northline, category: 'Prototype' },
+  {
+    category: 'Workshop',
+    label: 'Team retrospective',
+    description: 'Keep, change and try',
+    build: () => columns(true),
+  },
+  {
+    category: 'Workshop',
+    label: 'Project board',
+    description: 'Plan the next release',
+    build: () => columns(false),
+  },
+  { category: 'Diagram', label: 'Decision flow', description: 'Map a branching process', build: flow },
+  {
+    category: 'Diagram',
+    label: 'Launch mind map',
+    description: 'Branch out from a product idea',
+    build: launchMap,
+  },
+  {
+    category: 'Prototype',
+    label: 'Trip prototype',
+    description: 'Connect and present three screens',
+    build: demo,
+  },
+  {
+    category: 'Prototype',
+    label: 'Jetty print shop',
+    description: 'Try nested prototype overlays',
+    build: printShop,
+  },
+  {
+    category: 'Design',
+    label: 'Studio schedule',
+    description: 'Resize a responsive auto layout',
+    build: schedule,
+  },
+  {
+    category: 'Prototype',
+    label: 'Tide Cinema',
+    description: 'Explore a Chinese film prototype',
+    build: tide,
+  },
 ];
 export function Templates({
   create,
@@ -124,6 +161,7 @@ export function Templates({
   close: () => void;
 }) {
   const [query, search] = useState('');
+  const [category, choose] = useState('All');
   const [preview, inspect] = useState<DocumentData>();
   const [here, setHere] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -143,12 +181,16 @@ export function Templates({
     d.showModal();
     return () => d.close();
   }, []);
-  const filtered = cards.filter((card) =>
-    query
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .every((term) => [card.label, card.description, card.doc.title].join(' ').toLowerCase().includes(term)),
+  const filtered = cards.filter(
+    (card) =>
+      (category === 'All' || card.category === category) &&
+      query
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .every((term) =>
+          [card.label, card.description, card.doc.title].join(' ').toLowerCase().includes(term),
+        ),
   );
   useLayoutEffect(() => {
     if (preview || !restore.current) return;
@@ -216,10 +258,25 @@ export function Templates({
               aria-label="Search templates"
             />
           </div>
+          <nav className="template-filters" aria-label="Template categories">
+            {['All', 'Design', 'Workshop', 'Diagram', 'Prototype'].map((name) => (
+              <button key={name} aria-pressed={category === name} onClick={() => choose(name)}>
+                {name}
+              </button>
+            ))}
+          </nav>
           {here && shared && <p>Everyone in this room will see the inserted objects.</p>}
           {!filtered.length && (
             <p role="status">
-              No matching templates. <button onClick={() => search('')}>Clear search</button>
+              No matching templates.{' '}
+              <button
+                onClick={() => {
+                  search('');
+                  choose('All');
+                }}
+              >
+                Clear search
+              </button>
             </p>
           )}
           <div className="template-grid">

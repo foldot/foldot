@@ -268,3 +268,16 @@ The standard desktop rail uses 40 px buttons. On a short screen the rail can scr
 ### Compact toolbars
 
 Open **Pinraft → Compact toolbars** to switch between the standard and compact desktop creation and zoom controls. The web app remembers this choice for the same site in this browser and applies it to other tabs. It leaves board data, undo history, exported files and collaborators' settings unchanged. Local HTML files start in the standard mode each time. Both modes retain 44 px creation targets on narrow screens.
+
+### Component variants
+
+Open **Templates → Design → Little Kiln**. Select **10:00** on the right, open Properties and set Glaze to Cobalt and State to Chosen. The button changes color and keeps its time. Change the corresponding original on the left to update all instances that still inherit the field.
+
+![Little Kiln with nine button originals and three linked instances](ceramics.png)
+
+1. Select at least two ungrouped originals of the same type. Open **Properties → Combine as variants**. Give the set a name and replace State with a property name if needed.
+2. Use **Add property** for additional dimensions, up to six. Enter one distinct combination per original and choose **Create set**. This works with buttons, rectangles, ellipses, text, sticky notes and several basic polygon shapes.
+3. Choose **Formats → Components**. Search by set name or combine words from different properties, such as “Cobalt Chosen”. Insert an instance on this page or another page. The dropdowns in Properties only enable available combinations. You can change multiple selected instances from the same set together.
+4. Select an original to add a variant, edit property values, rename the set or remove a member. **Dissolve set** keeps the components and their existing instances. All these operations support Undo.
+
+If two offline editors create the same combination, both originals remain available. Edit one combination or use Swap component to choose an original explicitly. A stale values form preserves your draft and asks you to review the latest values. Set properties control appearance and content. Instance dimensions and prototype links stay local. An editable file preserves definitions. Inserting a complete set creates an independent set with new IDs. A partial selection carries its displayed artwork. Review links omit definitions.

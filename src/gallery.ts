@@ -1,7 +1,11 @@
 import { fromGraph, layoutTopics, shape, topic, type DocumentData, type Shape } from '@pinraft/react';
+import clay from '../examples/ceramics.pinraft';
+import route from '../examples/weekend-guide.pinraft';
 import jetty from '../examples/print-shop.pinraft';
 import cinema from '../examples/tide.pinraft';
 
+export const variants = () => fromGraph(clay);
+export const northline = () => fromGraph(route);
 export const printShop = () => fromGraph(jetty);
 export const tide = () => fromGraph(cinema);
 

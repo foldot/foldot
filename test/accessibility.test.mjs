@@ -75,4 +75,11 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await stage.getByRole('button', { name: 'About the paper' }).click();
   await stage.getByText('Cotton rag').waitFor();
   await audit('Nested prototype overlay');
+  await click('Exit presentation');
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/ceramics.pinraft');
+  await p.locator('.pr-stage').getByText('10:00', { exact: true }).locator('..').click();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Properties');
+  await p.getByLabel('Variant Glaze').selectOption('Cobalt');
+  await audit('Component variant controls');
 });

@@ -810,3 +810,32 @@ body {
 .density-toggle[aria-pressed='true'] span::before {
   transform: translateX(13px);
 }
+.template-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.templates .template-filters button {
+  font: 600 13px/1.4 system-ui;
+  color: #465971;
+  border-radius: 20px;
+  padding: 7px 13px;
+}
+.templates .template-filters button:hover {
+  background: #f2f6f7;
+}
+.templates .template-filters button[aria-pressed='true'] {
+  background: #d8f3ed;
+  color: #045a52;
+}
+@media (min-width: 1100px) {
+  .templates .template-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .templates img {
+    padding: 8px;
+    height: clamp(128px, 19vh, 166px);
+  }
+}

@@ -1,0 +1,1913 @@
+{
+  "contract": "pinraft.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "title": "Little Kiln · Component variants",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "variantSet:time-slot",
+      "type": "variantSet",
+      "properties": {
+        "name": "Time slot",
+        "kind": "button",
+        "axes": [
+          "State",
+          "Glaze"
+        ]
+      }
+    },
+    {
+      "id": "shape:kit",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "01   /   Component set",
+        "z": 0,
+        "radius": 22,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 608,
+        "width": 718
+      }
+    },
+    {
+      "id": "shape:ceramic-1",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#006452",
+        "letterSpacing": 0.14,
+        "size": 12,
+        "text": "FIELD KIT     /     01",
+        "z": 1,
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 31,
+        "angle": 0,
+        "height": 22,
+        "width": 670
+      }
+    },
+    {
+      "id": "shape:ceramic-2",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 46,
+        "text": "Pick a finish",
+        "z": 2,
+        "font": "Georgia",
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 70,
+        "angle": 0,
+        "height": 65,
+        "width": 630
+      }
+    },
+    {
+      "id": "shape:ceramic-3",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 19,
+        "text": "Nine originals   ·   One component set   ·   Two properties",
+        "z": 3,
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 147,
+        "angle": 0,
+        "height": 36,
+        "width": 645
+      }
+    },
+    {
+      "id": "shape:ceramic-4",
+      "type": "rect",
+      "properties": {
+        "fill": "#d9e2e2",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 4,
+        "radius": 0,
+        "x": 36,
+        "y": 211,
+        "angle": 0,
+        "height": 1,
+        "width": 646
+      }
+    },
+    {
+      "id": "shape:ceramic-5",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#075f53",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "radius": 0,
+        "x": 203,
+        "y": 254,
+        "angle": 0,
+        "height": 14,
+        "width": 14
+      }
+    },
+    {
+      "id": "shape:ceramic-6",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "Pine",
+        "z": 6,
+        "radius": 0,
+        "align": "left",
+        "x": 226,
+        "y": 244,
+        "angle": 0,
+        "height": 32,
+        "width": 106
+      }
+    },
+    {
+      "id": "shape:ceramic-7",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 16,
+        "text": "Available",
+        "z": 7,
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 303,
+        "angle": 0,
+        "height": 48,
+        "width": 134
+      }
+    },
+    {
+      "id": "shape:ceramic-8",
+      "type": "button",
+      "properties": {
+        "fill": "#d8eee4",
+        "variantValues": [
+          "Available",
+          "Pine"
+        ],
+        "name": "Pine Available",
+        "z": 8,
+        "bold": true,
+        "ink": "#075f53",
+        "text": "Available",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 172,
+        "y": 303,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-9",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 16,
+        "text": "Chosen",
+        "z": 9,
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 385,
+        "angle": 0,
+        "height": 48,
+        "width": 134
+      }
+    },
+    {
+      "id": "shape:ceramic-10",
+      "type": "button",
+      "properties": {
+        "fill": "#075f53",
+        "variantValues": [
+          "Chosen",
+          "Pine"
+        ],
+        "name": "Pine Chosen",
+        "z": 10,
+        "bold": true,
+        "ink": "#ffffff",
+        "text": "Chosen",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 172,
+        "y": 385,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-11",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 16,
+        "text": "Full",
+        "z": 11,
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 467,
+        "angle": 0,
+        "height": 48,
+        "width": 134
+      }
+    },
+    {
+      "id": "shape:ceramic-12",
+      "type": "button",
+      "properties": {
+        "fill": "#e8f4ec",
+        "variantValues": [
+          "Full",
+          "Pine"
+        ],
+        "name": "Pine Full",
+        "z": 12,
+        "bold": false,
+        "ink": "#075f53",
+        "text": "Full",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 172,
+        "y": 467,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-13",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#884313",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 13,
+        "radius": 0,
+        "x": 379,
+        "y": 254,
+        "angle": 0,
+        "height": 14,
+        "width": 14
+      }
+    },
+    {
+      "id": "shape:ceramic-14",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "Ochre",
+        "z": 14,
+        "radius": 0,
+        "align": "left",
+        "x": 402,
+        "y": 244,
+        "angle": 0,
+        "height": 32,
+        "width": 106
+      }
+    },
+    {
+      "id": "shape:ceramic-15",
+      "type": "button",
+      "properties": {
+        "fill": "#ffda98",
+        "variantValues": [
+          "Available",
+          "Ochre"
+        ],
+        "name": "Ochre Available",
+        "z": 15,
+        "bold": true,
+        "ink": "#884313",
+        "text": "Available",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 348,
+        "y": 303,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-16",
+      "type": "button",
+      "properties": {
+        "fill": "#884313",
+        "variantValues": [
+          "Chosen",
+          "Ochre"
+        ],
+        "name": "Ochre Chosen",
+        "z": 16,
+        "bold": true,
+        "ink": "#ffffff",
+        "text": "Chosen",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 348,
+        "y": 385,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-17",
+      "type": "button",
+      "properties": {
+        "fill": "#faead7",
+        "variantValues": [
+          "Full",
+          "Ochre"
+        ],
+        "name": "Ochre Full",
+        "z": 17,
+        "bold": false,
+        "ink": "#884313",
+        "text": "Full",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 348,
+        "y": 467,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-18",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#214c9c",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 18,
+        "radius": 0,
+        "x": 555,
+        "y": 254,
+        "angle": 0,
+        "height": 14,
+        "width": 14
+      }
+    },
+    {
+      "id": "shape:ceramic-19",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "Cobalt",
+        "z": 19,
+        "radius": 0,
+        "align": "left",
+        "x": 578,
+        "y": 244,
+        "angle": 0,
+        "height": 32,
+        "width": 106
+      }
+    },
+    {
+      "id": "shape:ceramic-20",
+      "type": "button",
+      "properties": {
+        "fill": "#c9ddff",
+        "variantValues": [
+          "Available",
+          "Cobalt"
+        ],
+        "name": "Cobalt Available",
+        "z": 20,
+        "bold": true,
+        "ink": "#214c9c",
+        "text": "Available",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 524,
+        "y": 303,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-21",
+      "type": "button",
+      "properties": {
+        "fill": "#214c9c",
+        "variantValues": [
+          "Chosen",
+          "Cobalt"
+        ],
+        "name": "Cobalt Chosen",
+        "z": 21,
+        "bold": true,
+        "ink": "#ffffff",
+        "text": "Chosen",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 524,
+        "y": 385,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-22",
+      "type": "button",
+      "properties": {
+        "fill": "#e1e9fa",
+        "variantValues": [
+          "Full",
+          "Cobalt"
+        ],
+        "name": "Cobalt Full",
+        "z": 22,
+        "bold": false,
+        "ink": "#214c9c",
+        "text": "Full",
+        "size": 16,
+        "radius": 24,
+        "library": true,
+        "x": 524,
+        "y": 467,
+        "angle": 0,
+        "height": 48,
+        "width": 155
+      }
+    },
+    {
+      "id": "shape:ceramic-23",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 16,
+        "text": "Select a time on the right. Open Properties to change State or Glaze.",
+        "z": 23,
+        "radius": 0,
+        "align": "left",
+        "x": 36,
+        "y": 544,
+        "angle": 0,
+        "height": 40,
+        "width": 652
+      }
+    },
+    {
+      "id": "shape:class",
+      "type": "frame",
+      "properties": {
+        "fill": "#fffcf4",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "02   /   Linked instances",
+        "z": 24,
+        "radius": 22,
+        "x": 782,
+        "y": 0,
+        "angle": 0,
+        "height": 608,
+        "width": 446
+      }
+    },
+    {
+      "id": "shape:ceramic-25",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#006452",
+        "letterSpacing": 0.14,
+        "size": 12,
+        "text": "LITTLE KILN     /     CLASSES",
+        "z": 25,
+        "radius": 0,
+        "align": "left",
+        "x": 28,
+        "y": 27,
+        "angle": 0,
+        "height": 22,
+        "width": 406
+      }
+    },
+    {
+      "id": "shape:ceramic-26",
+      "type": "rect",
+      "properties": {
+        "fill": "#eed8ba",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 26,
+        "radius": 16,
+        "x": 24,
+        "y": 73,
+        "angle": 0,
+        "height": 240,
+        "width": 398
+      }
+    },
+    {
+      "id": "shape:ceramic-27",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#f8edcb",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 27,
+        "radius": 0,
+        "x": 162,
+        "y": 88,
+        "angle": 0,
+        "height": 198,
+        "width": 198
+      }
+    },
+    {
+      "id": "shape:ceramic-28",
+      "type": "rect",
+      "properties": {
+        "fill": "#d5b286",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 28,
+        "radius": 16,
+        "x": 24,
+        "y": 252,
+        "angle": 0,
+        "height": 61,
+        "width": 398
+      }
+    },
+    {
+      "id": "shape:ceramic-29",
+      "type": "rect",
+      "properties": {
+        "fill": "#d5b286",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 29,
+        "radius": 0,
+        "x": 24,
+        "y": 252,
+        "angle": 0,
+        "height": 20,
+        "width": 398
+      }
+    },
+    {
+      "id": "shape:ceramic-30",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ad835a",
+        "ink": "#172e42",
+        "opacity": 0.58,
+        "size": 17,
+        "text": "",
+        "z": 30,
+        "radius": 0,
+        "x": 67,
+        "y": 257,
+        "angle": 0,
+        "height": 17,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:ceramic-31",
+      "type": "compound",
+      "properties": {
+        "fill": "#ac5229",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "contours": [
+          [
+            [
+              [
+                0.5,
+                0
+              ],
+              [
+                0.71,
+                0
+              ],
+              [
+                0.7,
+                0.12
+              ],
+              [
+                0.69,
+                0.25
+              ],
+              [
+                0.74,
+                0.32
+              ],
+              [
+                0.86,
+                0.4
+              ],
+              [
+                0.94,
+                0.5
+              ],
+              [
+                0.99,
+                0.62
+              ],
+              [
+                1,
+                0.74
+              ],
+              [
+                0.98,
+                0.84
+              ],
+              [
+                0.9299999999999999,
+                0.93
+              ],
+              [
+                0.87,
+                1
+              ],
+              [
+                0.13,
+                1
+              ],
+              [
+                0.07,
+                0.93
+              ],
+              [
+                0.020000000000000018,
+                0.84
+              ],
+              [
+                0,
+                0.74
+              ],
+              [
+                0.010000000000000009,
+                0.62
+              ],
+              [
+                0.06,
+                0.5
+              ],
+              [
+                0.14,
+                0.4
+              ],
+              [
+                0.26,
+                0.32
+              ],
+              [
+                0.31,
+                0.25
+              ],
+              [
+                0.3,
+                0.12
+              ],
+              [
+                0.29000000000000004,
+                0
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                0.5,
+                0
+              ]
+            ]
+          ]
+        ],
+        "z": 31,
+        "radius": 0,
+        "x": 63,
+        "y": 147,
+        "angle": 0,
+        "height": 118,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:ceramic-32",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#78341d",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 32,
+        "radius": 0,
+        "x": 94.9,
+        "y": 143,
+        "angle": 0,
+        "height": 9,
+        "width": 46.199999999999996
+      }
+    },
+    {
+      "id": "shape:ceramic-33",
+      "type": "rect",
+      "properties": {
+        "fill": "#ffe3bd",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 33,
+        "radius": 3,
+        "x": 96,
+        "y": 217.8,
+        "angle": 0,
+        "height": 2.832,
+        "width": 44
+      }
+    },
+    {
+      "id": "shape:ceramic-34",
+      "type": "rect",
+      "properties": {
+        "fill": "#ffe3bd",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 34,
+        "radius": 3,
+        "x": 91.6,
+        "y": 226.06,
+        "angle": 0,
+        "height": 2.832,
+        "width": 52.800000000000004
+      }
+    },
+    {
+      "id": "shape:ceramic-35",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ad835a",
+        "ink": "#172e42",
+        "opacity": 0.58,
+        "size": 17,
+        "text": "",
+        "z": 35,
+        "radius": 0,
+        "x": 175,
+        "y": 266,
+        "angle": 0,
+        "height": 17,
+        "width": 117
+      }
+    },
+    {
+      "id": "shape:ceramic-36",
+      "type": "compound",
+      "properties": {
+        "fill": "#006452",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "contours": [
+          [
+            [
+              [
+                0.5,
+                0
+              ],
+              [
+                0.71,
+                0
+              ],
+              [
+                0.7,
+                0.12
+              ],
+              [
+                0.69,
+                0.25
+              ],
+              [
+                0.74,
+                0.32
+              ],
+              [
+                0.86,
+                0.4
+              ],
+              [
+                0.94,
+                0.5
+              ],
+              [
+                0.99,
+                0.62
+              ],
+              [
+                1,
+                0.74
+              ],
+              [
+                0.98,
+                0.84
+              ],
+              [
+                0.9299999999999999,
+                0.93
+              ],
+              [
+                0.87,
+                1
+              ],
+              [
+                0.13,
+                1
+              ],
+              [
+                0.07,
+                0.93
+              ],
+              [
+                0.020000000000000018,
+                0.84
+              ],
+              [
+                0,
+                0.74
+              ],
+              [
+                0.010000000000000009,
+                0.62
+              ],
+              [
+                0.06,
+                0.5
+              ],
+              [
+                0.14,
+                0.4
+              ],
+              [
+                0.26,
+                0.32
+              ],
+              [
+                0.31,
+                0.25
+              ],
+              [
+                0.3,
+                0.12
+              ],
+              [
+                0.29000000000000004,
+                0
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                0.5,
+                0
+              ]
+            ]
+          ]
+        ],
+        "z": 36,
+        "radius": 0,
+        "x": 171,
+        "y": 108,
+        "angle": 0,
+        "height": 166,
+        "width": 117
+      }
+    },
+    {
+      "id": "shape:ceramic-37",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#00342c",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 37,
+        "radius": 0,
+        "x": 204.93,
+        "y": 104,
+        "angle": 0,
+        "height": 9,
+        "width": 49.14
+      }
+    },
+    {
+      "id": "shape:ceramic-38",
+      "type": "rect",
+      "properties": {
+        "fill": "#97c3ac",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 38,
+        "radius": 3,
+        "x": 206.1,
+        "y": 207.6,
+        "angle": 0,
+        "height": 3.984,
+        "width": 46.800000000000004
+      }
+    },
+    {
+      "id": "shape:ceramic-39",
+      "type": "rect",
+      "properties": {
+        "fill": "#97c3ac",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 39,
+        "radius": 3,
+        "x": 201.42,
+        "y": 219.21999999999997,
+        "angle": 0,
+        "height": 3.984,
+        "width": 56.160000000000004
+      }
+    },
+    {
+      "id": "shape:ceramic-40",
+      "type": "rect",
+      "properties": {
+        "fill": "#97c3ac",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 40,
+        "radius": 3,
+        "x": 196.74,
+        "y": 230.84,
+        "angle": 0,
+        "height": 3.984,
+        "width": 65.52000000000001
+      }
+    },
+    {
+      "id": "shape:ceramic-41",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ad835a",
+        "ink": "#172e42",
+        "opacity": 0.58,
+        "size": 17,
+        "text": "",
+        "z": 41,
+        "radius": 0,
+        "x": 282,
+        "y": 271,
+        "angle": 0,
+        "height": 17,
+        "width": 99
+      }
+    },
+    {
+      "id": "shape:ceramic-42",
+      "type": "compound",
+      "properties": {
+        "fill": "#345796",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "contours": [
+          [
+            [
+              [
+                0.5,
+                0
+              ],
+              [
+                0.71,
+                0
+              ],
+              [
+                0.7,
+                0.12
+              ],
+              [
+                0.69,
+                0.25
+              ],
+              [
+                0.74,
+                0.32
+              ],
+              [
+                0.86,
+                0.4
+              ],
+              [
+                0.94,
+                0.5
+              ],
+              [
+                0.99,
+                0.62
+              ],
+              [
+                1,
+                0.74
+              ],
+              [
+                0.98,
+                0.84
+              ],
+              [
+                0.9299999999999999,
+                0.93
+              ],
+              [
+                0.87,
+                1
+              ],
+              [
+                0.13,
+                1
+              ],
+              [
+                0.07,
+                0.93
+              ],
+              [
+                0.020000000000000018,
+                0.84
+              ],
+              [
+                0,
+                0.74
+              ],
+              [
+                0.010000000000000009,
+                0.62
+              ],
+              [
+                0.06,
+                0.5
+              ],
+              [
+                0.14,
+                0.4
+              ],
+              [
+                0.26,
+                0.32
+              ],
+              [
+                0.31,
+                0.25
+              ],
+              [
+                0.3,
+                0.12
+              ],
+              [
+                0.29000000000000004,
+                0
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                0.5,
+                0
+              ]
+            ]
+          ]
+        ],
+        "z": 42,
+        "radius": 0,
+        "x": 278,
+        "y": 177,
+        "angle": 0,
+        "height": 102,
+        "width": 99
+      }
+    },
+    {
+      "id": "shape:ceramic-43",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#192f5b",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 43,
+        "radius": 0,
+        "x": 306.71,
+        "y": 173,
+        "angle": 0,
+        "height": 9,
+        "width": 41.58
+      }
+    },
+    {
+      "id": "shape:ceramic-44",
+      "type": "rect",
+      "properties": {
+        "fill": "#fff5cd",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "",
+        "z": 44,
+        "radius": 3,
+        "x": 307.7,
+        "y": 238.2,
+        "angle": 0,
+        "height": 2.448,
+        "width": 39.6
+      }
+    },
+    {
+      "id": "shape:ceramic-45",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 38,
+        "text": "Glaze workshop",
+        "z": 45,
+        "font": "Georgia",
+        "radius": 0,
+        "align": "left",
+        "x": 28,
+        "y": 330,
+        "angle": 0,
+        "height": 66,
+        "width": 388
+      }
+    },
+    {
+      "id": "shape:ceramic-46",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 17,
+        "text": "Sunday, 18 May    /    90 minutes",
+        "z": 46,
+        "radius": 0,
+        "align": "left",
+        "x": 28,
+        "y": 393,
+        "angle": 0,
+        "height": 34,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:ceramic-47",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#172e42",
+        "size": 17,
+        "text": "Choose your session",
+        "z": 47,
+        "radius": 0,
+        "align": "left",
+        "x": 28,
+        "y": 450,
+        "angle": 0,
+        "height": 34,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:slot-0",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#d8eee4",
+        "ink": "#075f53",
+        "size": 16,
+        "text": "10:00",
+        "name": "Pine Available",
+        "overrides": [
+          "text"
+        ],
+        "z": 48,
+        "radius": 24,
+        "x": 28,
+        "y": 501,
+        "angle": 0,
+        "height": 46,
+        "width": 122
+      }
+    },
+    {
+      "id": "shape:slot-1",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#075f53",
+        "ink": "#ffffff",
+        "size": 16,
+        "text": "13:30",
+        "name": "Pine Chosen",
+        "overrides": [
+          "text"
+        ],
+        "z": 49,
+        "radius": 24,
+        "x": 162,
+        "y": 501,
+        "angle": 0,
+        "height": 46,
+        "width": 122
+      }
+    },
+    {
+      "id": "shape:slot-2",
+      "type": "button",
+      "properties": {
+        "bold": false,
+        "fill": "#e8f4ec",
+        "ink": "#075f53",
+        "size": 16,
+        "text": "16:00",
+        "name": "Pine Full",
+        "overrides": [
+          "text"
+        ],
+        "z": 50,
+        "radius": 24,
+        "x": 296,
+        "y": 501,
+        "angle": 0,
+        "height": 46,
+        "width": 122
+      }
+    },
+    {
+      "id": "shape:ceramic-51",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#576677",
+        "size": 15,
+        "text": "13:30 selected     ·     16:00 full",
+        "z": 51,
+        "radius": 0,
+        "align": "left",
+        "x": 28,
+        "y": 560,
+        "angle": 0,
+        "height": 30,
+        "width": 390
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:kit",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-1",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-2",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-3",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-4",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-5",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-5",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-6",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-6",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-7",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-7",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-8",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-8",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-8",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-9",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-9",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-10",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-10",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-10",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-11",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-11",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-12",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-12",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-12",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-13",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-13",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-14",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-14",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-15",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-15",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-15",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-16",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-16",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-16",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-17",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-17",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-17",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-18",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-18",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-19",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-19",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-20",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-20",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-20",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-21",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-21",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-21",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-22",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-22",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:ceramic-22",
+      "kind": "variantSet",
+      "target": "variantSet:time-slot"
+    },
+    {
+      "from": "shape:ceramic-23",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-23",
+      "kind": "parent",
+      "target": "shape:kit"
+    },
+    {
+      "from": "shape:class",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-25",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-25",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-26",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-26",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-27",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-27",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-28",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-28",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-29",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-29",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-30",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-30",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-31",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-31",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-32",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-32",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-33",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-33",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-34",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-34",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-35",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-35",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-36",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-36",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-37",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-37",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-38",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-38",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-39",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-39",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-40",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-40",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-41",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-41",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-42",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-42",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-43",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-43",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-44",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-44",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-45",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-45",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-46",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-46",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:ceramic-47",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-47",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:slot-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:slot-0",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:slot-0",
+      "kind": "instanceOf",
+      "target": "shape:ceramic-8"
+    },
+    {
+      "from": "shape:slot-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:slot-1",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:slot-1",
+      "kind": "instanceOf",
+      "target": "shape:ceramic-10"
+    },
+    {
+      "from": "shape:slot-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:slot-2",
+      "kind": "parent",
+      "target": "shape:class"
+    },
+    {
+      "from": "shape:slot-2",
+      "kind": "instanceOf",
+      "target": "shape:ceramic-12"
+    },
+    {
+      "from": "shape:ceramic-51",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ceramic-51",
+      "kind": "parent",
+      "target": "shape:class"
+    }
+  ]
+}
