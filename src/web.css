@@ -783,3 +783,30 @@ body {
 .version-recovery small {
   flex-basis: 100%;
 }
+.app-menu .density-toggle {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: space-between;
+}
+.density-toggle span {
+  width: 30px;
+  height: 17px;
+  background: #64748b;
+  border-radius: 12px;
+}
+.density-toggle span::before {
+  content: '';
+  display: block;
+  width: 13px;
+  height: 13px;
+  margin: 2px;
+  border-radius: 50%;
+  background: white;
+}
+.density-toggle[aria-pressed='true'] span {
+  background: #08796f;
+}
+.density-toggle[aria-pressed='true'] span::before {
+  transform: translateX(13px);
+}

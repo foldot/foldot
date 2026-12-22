@@ -22,6 +22,14 @@ import './web.css';
 import { demo } from './demo';
 import { saveUpdates, openDB, persist, load, encode, decode, recent, type Entry } from './storage';
 
+const densityKey = 'pinraft:toolbar-density';
+function readCompact() {
+  try {
+    return location.protocol !== 'file:' && localStorage.getItem(densityKey) === 'compact';
+  } catch {
+    return false;
+  }
+}
 const root = createRoot(document.querySelector('main')!);
 const embedded = document.getElementById('board')!.textContent || '';
 const template = '<!doctype html>' + document.documentElement.outerHTML;
@@ -46,6 +54,23 @@ function saveHTML(data: DocumentData) {
 function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
   const editor = useRef<EditorHandle | null>(null);
   const revealed = useRef(false);
+  const [compact, setCompact] = useState(readCompact);
+  function changeDensity() {
+    setCompact(!compact);
+    try {
+      if (location.protocol !== 'file:') localStorage.setItem(densityKey, compact ? 'standard' : 'compact');
+    } catch {
+      /* The current tab still works when storage is disabled. */
+    }
+    toggle(false);
+  }
+  useEffect(() => {
+    function read(event: StorageEvent) {
+      if (event.key === densityKey || event.key === null) setCompact(readCompact());
+    }
+    window.addEventListener('storage', read);
+    return () => window.removeEventListener('storage', read);
+  }, []);
   const [browse, showBoards] = useState(false);
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
@@ -180,6 +205,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   return (
     <>
       <Pinraft
+        density={compact ? 'compact' : 'standard'}
         key={id + generation}
         board={board}
         editorRef={editor}
@@ -348,6 +374,9 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               }}
             >
               Templates
+            </button>
+            <button type="button" className="density-toggle" aria-pressed={compact} onClick={changeDensity}>
+              Compact toolbars <span aria-hidden="true" />
             </button>
             {list.length > 0 && (
               <>

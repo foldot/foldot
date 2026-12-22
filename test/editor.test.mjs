@@ -2922,3 +2922,59 @@ test('scrolling prototype guide has a fixed navigation group and three working o
   await screen.getByRole('button', { name: /Back to the top/ }).click();
   await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop === 0);
 });
+test('compact toolbars are a device preference that syncs between local tabs without touching history or exports', async (t) => {
+  const page = await fixture(t);
+  const independent = await page();
+  const context = await independent
+    .context()
+    .browser()
+    .newContext({ viewport: { width: 1360, height: 840 } });
+  const p = await context.newPage(),
+    peer = await context.newPage();
+  p.setDefaultTimeout(7500);
+  peer.setDefaultTimeout(7500);
+  await p.goto(app);
+  await peer.goto(app);
+  const camera = () =>
+    p
+      .locator('.pr-world')
+      .first()
+      .evaluate((el) => el.style.transform);
+  const height = async (q, n) =>
+    q.waitForFunction((n) => document.querySelector('.pr-tools button')?.offsetHeight === n, n);
+  const toggle = async (q) => {
+    await button(q, 'Board menu').click();
+    await button(q, 'Compact toolbars').click();
+  };
+  await height(p, 40);
+  await height(peer, 40);
+  await content(p, 'Lake Solana').locator('..').click();
+  const before = await camera();
+  await toggle(p);
+  await height(p, 29);
+  await height(peer, 29);
+  assert.equal(await camera(), before);
+  await p.locator('.pr-picked').getByText('Lake Solana').waitFor();
+  assert.equal(await button(p, 'Undo').isDisabled(), true);
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'compact.png') });
+  await p.reload();
+  await height(p, 29);
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await download(p, 'Editable HTML', join(dir, 'local.html'));
+  const offline = await page(pathToFileURL(join(dir, 'local.html')).href, { offline: true });
+  await height(offline, 40);
+  await toggle(offline);
+  await height(offline, 29);
+  await offline.reload();
+  await height(offline, 40);
+  await height(independent, 40);
+  await toggle(peer);
+  await height(p, 40);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await height(p, 44);
+  await toggle(p);
+  await height(p, 44);
+  await p.setViewportSize({ width: 1000, height: 780 });
+  await height(p, 29);
+});

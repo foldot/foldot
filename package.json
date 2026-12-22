@@ -1,7 +1,7 @@
 {
   "name": "pinraft",
   "private": true,
-  "version": "0.1.0-alpha.76",
+  "version": "0.1.0-alpha.77",
   "type": "module",
   "license": "MIT",
   "scripts": {

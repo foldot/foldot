@@ -264,3 +264,7 @@ Choose **Zoom and navigation → Hide interface** or press Ctrl/⌘ + backslash.
 Press **Alt/Option+O** on the canvas to open Layers, then type a layer name or part of its text. Press Enter to select the first visible match or use the up and down arrows to browse. Right expands a frame or enters it. Left collapses a frame or moves to its parent. Home and End reach the first and last visible rows. Enter centers the selected layer and returns keyboard focus to the canvas. Escape closes the panel. Locked layers are available for inspection. Hidden layers are skipped when moving with the arrow keys.
 
 The standard desktop rail uses 40 px buttons. On a short screen the rail can scroll and its popovers stay within the board. Mobile controls use 44 px targets. Embedded applications can request the compact desktop density.
+
+### Compact toolbars
+
+Open **Pinraft → Compact toolbars** to switch between the standard and compact desktop creation and zoom controls. The web app remembers this choice for the same site in this browser and applies it to other tabs. It leaves board data, undo history, exported files and collaborators' settings unchanged. Local HTML files start in the standard mode each time. Both modes retain 44 px creation targets on narrow screens.
