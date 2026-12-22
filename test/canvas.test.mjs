@@ -1521,46 +1521,24 @@ test(
     for (let i = 1; i <= 10; i++) await send('touchMove', point(i));
     await send('touchEnd', []);
     // A drag preview can occupy the drop point before the change is committed.
-    const at = async (dx, dy) => {
-      const expected = { x: before.x + dx, y: before.y + dy };
-      try {
-        await p.waitForFunction(({ x, y }) => {
+    const at = (dx, dy) =>
+      p.waitForFunction(
+        ({ x, y }) => {
           const el = document.querySelector('.pr-pin');
           if (!el || el.style.transform.includes('translate')) return false;
           const rect = el.getBoundingClientRect();
           return Math.abs(rect.x - x) < 1 && Math.abs(rect.y - y) < 1;
-        }, expected);
-      } catch (err) {
-        const state = await p.evaluate(() => ({
-          pin: document.querySelector('.pr-pin')?.getBoundingClientRect().toJSON(),
-          camera: document.querySelector('.pr-world')?.style.transform,
-          undo: document.querySelector('[aria-label="Undo"]')?.disabled,
-          redo: document.querySelector('[aria-label="Redo"]')?.disabled,
-          actions: document.body.dataset.touchActions,
-        }));
-        throw Error(JSON.stringify({ expected, state }), { cause: err });
-      }
-    };
+        },
+        { x: before.x + dx, y: before.y + dy },
+      );
     await at(100, 60);
     assert.equal(await p.locator('.pr-discussion').count(), 0);
-    // Keep a trace of actual toolbar activations to distinguish missed taps from history failures.
-    await p.evaluate(() => {
-      document.body.dataset.touchActions = '';
-      document.addEventListener(
-        'click',
-        (e) => {
-          document.body.dataset.touchActions += ' ' + e.target.closest('button')?.getAttribute('aria-label');
-        },
-        true,
-      );
-    });
-    const historyTap = async (label) => {
-      await btn(p, label).tap();
-      await at(label === 'Undo' ? 0 : 100, label === 'Undo' ? 0 : 60);
-    };
-    await historyTap('Undo');
-    await historyTap('Redo');
-    await historyTap('Undo');
+    await btn(p, 'Undo').tap();
+    await at(0, 0);
+    await btn(p, 'Redo').tap();
+    await at(100, 60);
+    await btn(p, 'Undo').tap();
+    await at(0, 0);
     await pin.tap();
     await p.getByText('Mobile pin').waitFor();
   },
