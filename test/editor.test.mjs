@@ -2696,3 +2696,229 @@ test('mixed text styles can be named and assigned in one multi-selection operati
   assert.equal(await other.evaluate((el) => el.style.fontFamily), '');
   assert.equal(await title.evaluate((el) => el.style.fontFamily), 'Georgia');
 });
+async function scrollingFrame(p, direction = 'vertical') {
+  const select = p.locator('.pr-stage .pr-frame').first();
+  await select.click({ position: { x: 8, y: 8 } });
+  await button(p, 'Properties').click();
+  await p.getByLabel('Scrolling', { exact: true }).selectOption(direction);
+  if (direction !== 'horizontal') {
+    const height = p.getByLabel('View H', { exact: true });
+    await height.fill('288');
+    await height.press('Enter');
+  }
+  await p.locator('.pr-viewport-outline').waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'scroll-settings.png') });
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+}
+test('scrolling prototype links to a layer, pins the header and restores page history in an offline export', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const dir = mkdtempSync(join(tmpdir(), 'pinraft-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  await scrollingFrame(p);
+  await p.locator('.pr-stage .pr-image').first().click();
+  await button(p, 'Properties').click();
+  await p.getByLabel('Fix position when scrolling').check();
+  await p.getByLabel('On click', { exact: true }).selectOption('navigate');
+  const dest = p.getByLabel('Destination', { exact: true });
+  const jump = await dest
+    .locator('optgroup option')
+    .filter({ hasText: 'Plan a visit' })
+    .getAttribute('value');
+  await dest.selectOption(jump);
+  await button(p, 'Close properties').click();
+  await p.keyboard.press('Escape');
+  await download(p, 'Editable HTML', join(dir, 'scroll.html'));
+  const offline = await page(pathToFileURL(join(dir, 'scroll.html')).href, {
+    offline: true,
+    viewport: { width: 390, height: 844 },
+  });
+  for (const q of [p, offline]) {
+    await button(q, 'Present').click();
+    const view = q.locator('.pr-scroll-screen');
+    const photo = view.locator('.pr-image');
+    const original = await view.evaluate(
+      (v) => v.querySelector('.pr-image').getBoundingClientRect().top - v.getBoundingClientRect().top,
+    );
+    const atEnd = async () =>
+      q.waitForFunction(() => {
+        const v = document.querySelector('.pr-scroll-screen');
+        return v && v.scrollTop > 50 && Math.abs(v.scrollTop + v.clientHeight - v.scrollHeight) < 2;
+      });
+    await photo.click();
+    await atEnd();
+    await q.waitForFunction((y) => {
+      const v = document.querySelector('.pr-scroll-screen');
+      return (
+        Math.abs(
+          v.querySelector('.pr-image').getBoundingClientRect().top - v.getBoundingClientRect().top - y,
+        ) < 1
+      );
+    }, original);
+    if (process.env.SHOTS)
+      await q.screenshot({
+        path: join(process.env.SHOTS, q === p ? 'scroll-desktop.png' : 'scroll-phone.png'),
+      });
+    await view.getByRole('button', { name: /Plan a visit/ }).click();
+    await q.locator('.pr-play').getByText('A day in the Alps').waitFor();
+    await button(q, 'Back').click();
+    await atEnd();
+    await button(q, 'Restart prototype').click();
+    await q.waitForFunction(() => document.querySelector('.pr-scroll-screen')?.scrollTop === 0);
+    await q.keyboard.press('PageDown');
+    await atEnd();
+    await button(q, 'Exit presentation').click();
+  }
+});
+test('scrolling prototype keeps the viewport stationary behind an overlay and returns on Escape', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await scrollingFrame(p);
+  await setAction(p, 0, 'overlay', 'center');
+  await button(p, 'Present').click();
+  const scroll = p.locator('.pr-scroll-screen');
+  await scroll.hover();
+  await p.mouse.wheel(0, 900);
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop > 300);
+  await scroll.getByRole('button', { name: /Plan a visit/ }).click();
+  await p.locator('.pr-overlay').getByText('A day in the Alps').waitFor();
+  const offset = await scroll.evaluate((e) => e.scrollTop);
+  await p.keyboard.press('Escape');
+  await p.locator('.pr-overlay').waitFor({ state: 'hidden' });
+  assert.equal(await scroll.evaluate((e) => e.scrollTop), offset);
+  await p.keyboard.press('PageUp');
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop === 0);
+});
+test(
+  'scrolling prototype view links use both axes, adapt to resize and restart at the origin',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await scrollingFrame(local, 'both');
+    await button(local, 'Share').click();
+    await button(local, 'Get view link').click();
+    const viewer = await local
+      .context()
+      .browser()
+      .newPage({ viewport: { width: 390, height: 844 } });
+    viewer.setDefaultTimeout(6000);
+    await viewer.goto(await local.getByLabel('View link', { exact: true }).inputValue());
+    await button(viewer, 'Present').click();
+    const scroller = viewer.locator('.pr-scroll-screen');
+    await scroller.waitFor();
+    await viewer.keyboard.press('Shift+PageDown');
+    await viewer.keyboard.press('PageDown');
+    const end = () =>
+      viewer.waitForFunction(() => {
+        const v = document.querySelector('.pr-scroll-screen');
+        return (
+          v.scrollLeft > 40 &&
+          v.scrollTop > 40 &&
+          Math.abs(v.scrollLeft + v.clientWidth - v.scrollWidth) < 2 &&
+          Math.abs(v.scrollTop + v.clientHeight - v.scrollHeight) < 2
+        );
+      });
+    await end();
+    await viewer.setViewportSize({ width: 1280, height: 750 });
+    await end();
+    await button(viewer, 'Restart prototype').click();
+    await viewer.waitForFunction(() => {
+      const v = document.querySelector('.pr-scroll-screen');
+      return !v.scrollLeft && !v.scrollTop;
+    });
+    await button(viewer, 'Exit presentation').click();
+    await viewer.getByText('View only').waitFor();
+  },
+);
+test('scrolling prototype keeps both connector endpoints attached when only one item is fixed', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  const item = (id, kind, x, y, z, props) => ({
+    id,
+    kind,
+    x,
+    y,
+    z,
+    width: 100,
+    height: 40,
+    angle: 0,
+    fill: '#ffcc99',
+    ink: '#223344',
+    text: id,
+    size: 16,
+    ...props,
+  });
+  const data = {
+    version: 1,
+    title: 'Fixed vs scrolling',
+    shapes: [
+      item('root', 'frame', 0, 0, 0, { width: 200, height: 600, fill: '#ffffff', viewportHeight: 300 }),
+      item('fixed', 'rect', 50, 20, 1, { parent: 'root', fixedOnScroll: true }),
+      item('body', 'rect', 50, 460, 2, { parent: 'root' }),
+      item('line', 'wire', 0, 0, 3, { from: 'fixed', to: 'body', width: 1, height: 1, routing: 'straight' }),
+    ],
+  };
+  await p.locator('input[accept*=".pinraft"]').setInputFiles({
+    name: 'connector.pinraft',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await p.waitForURL(/#local=/);
+  await button(p, 'Present').click();
+  await p.locator('.pr-screen path[marker-end]').waitFor({ state: 'attached' });
+  const attached = () =>
+    p.waitForFunction(() => {
+      const [a, b] = [...document.querySelectorAll('.pr-screen .pr-rect')].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      const path = document.querySelector('.pr-screen path[marker-end]');
+      const start = path.getPointAtLength(0).matrixTransform(path.getScreenCTM()),
+        end = path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());
+      return Math.abs(a.bottom - start.y) < 1 && Math.abs(b.top - end.y) < 1;
+    });
+  await attached();
+  await p.keyboard.press('PageDown');
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop > 100);
+  await attached();
+});
+test('scrolling prototype guide has a fixed navigation group and three working overlay destinations', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await p.locator('input[accept*=".pinraft"]').setInputFiles('examples/weekend-guide.pinraft');
+  await p.waitForURL(/#local=/);
+  await content(p, 'The ridge path').waitFor();
+  await button(p, 'Present').click();
+  const screen = p.locator('.pr-scroll-screen');
+  const nav = screen.getByRole('button', { name: 'NORTHLINE' });
+  const view = async (name) => {
+    if (process.env.SHOTS)
+      await p
+        .locator('.pr-prototype-stage')
+        .screenshot({ animations: 'disabled', path: join(process.env.SHOTS, 'guide-' + name + '.png') });
+  };
+  await view('start');
+  const offset = () =>
+    nav.evaluate(
+      (el) => el.getBoundingClientRect().top - el.closest('.pr-scroll-screen').getBoundingClientRect().top,
+    );
+  const top = await offset();
+  await screen.getByRole('button', { name: /See all stops/ }).click();
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop > 300);
+  await view('route');
+  assert.ok(Math.abs((await offset()) - top) < 2);
+  for (const title of ['The old jetty', 'Juniper ridge', 'South lookout']) {
+    await screen.getByRole('button', { name: new RegExp(title) }).click();
+    await p.locator('.pr-overlay').getByText(title, { exact: true }).waitFor();
+    if (title === 'Juniper ridge') await view('detail');
+    await p.locator('.pr-overlay').getByRole('button', { name: 'Back to the route' }).click();
+    assert.ok((await screen.evaluate((el) => el.scrollTop)) > 300);
+  }
+  await nav.click();
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop === 0);
+  await screen.getByRole('button', { name: /Stops/ }).click();
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop > 300);
+  await screen.getByRole('button', { name: /Back to the top/ }).click();
+  await p.waitForFunction(() => document.querySelector('.pr-scroll-screen').scrollTop === 0);
+});

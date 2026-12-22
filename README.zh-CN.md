@@ -16,6 +16,10 @@
 
 ![版画店的尺寸选择和纸张详情](docs/print-shop.png)
 
+打开[徒步路线示例](examples/weekend-guide.pinraft)，点击 Present 和 See all stops，试试固定导航、页内跳转和三个地点的弹层。选中顶层画框，在 Properties → Prototype 中设置滚动方向和演示窗口大小。编辑时保留完整页面，演示时显示选定的区域。
+
+![徒步路线长页面原型](docs/weekend-guide.png)
+
 下载[潮汐放映室示例](examples/tide.pinraft)的原始文件，从 Pinraft 菜单打开后点 Present。依次点击「查看场次」「确认预约」「返回首页」。日落、票根和装饰条码都可以拆开编辑。此原型不产生真实预约。
 
 ![八种画板模板](docs/templates.png)

@@ -1543,3 +1543,39 @@ test(
     await p.getByText('Mobile pin').waitFor();
   },
 );
+test(
+  'touch scrolls a long prototype without panning the board or following a link',
+  { skip: engine !== chromium },
+  async (t) => {
+    const b = await engine.launch();
+    t.after(() => b.close());
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    p.setDefaultTimeout(6000);
+    await p.goto(app);
+    await p
+      .locator('.pr-stage .pr-frame')
+      .first()
+      .tap({ position: { x: 6, y: 8 } });
+    await btn(p, 'Properties').tap();
+    await p.getByLabel('Scrolling', { exact: true }).selectOption('vertical');
+    await btn(p, 'Close properties').tap();
+    const camera = () => p.locator('.pr-stage .pr-world').evaluate((el) => el.style.transform);
+    const original = await camera();
+    await btn(p, 'Present').tap();
+    const v = p.locator('.pr-scroll-screen');
+    const rect = await v.boundingBox();
+    const client = await p.context().newCDPSession(p);
+    const send = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const point = (i) => [{ id: 1, x: rect.x + rect.width / 2, y: rect.y + rect.height * (0.8 - i * 0.055) }];
+    await send('touchStart', point(0));
+    for (let i = 1; i <= 10; i++) await send('touchMove', point(i));
+    await send('touchEnd', []);
+    await p.waitForFunction(() => document.querySelector('.pr-scroll-screen')?.scrollTop > 80);
+    await p
+      .locator('.pr-play')
+      .getByText(/Plan a visit/)
+      .waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await camera(), original);
+  },
+);

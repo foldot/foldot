@@ -25,6 +25,10 @@ Open [Jetty print shop](examples/print-shop.pinraft) to explore a bottom sheet, 
 
 In **Studio schedule**, select the outer frame, open Properties and change its width. Each row fills the available space. Session names stretch and room labels stay fixed. Use **Shift+A** on your own selection to create an auto-layout frame.
 
+Open [Northline](examples/weekend-guide.pinraft) and press **Present → See all stops**. This [scrolling prototype](docs/guide.md#scrolling-a-prototype) has fixed navigation, section links and three overlays. Generate the board with the [SDK example](https://github.com/pinraft/pinraft-sdk/blob/main/examples/weekend-guide.mjs).
+
+![Northline route guide and detail sheet](docs/weekend-guide.png)
+
 Download [Tide Cinema](examples/tide.pinraft) with the raw file button and open it from the Pinraft menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
 ## Choose a workflow

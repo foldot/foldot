@@ -169,6 +169,16 @@ Press **Present**. Tab moves between active controls. Escape dismisses the top l
 
 Try the [Jetty example](../examples/print-shop.pinraft) in a new board. Choose a size, open the paper details and close them. Pick A4, change to A3 and preview the confirmation. The print shop is fictional. This example also works in an exported editable HTML file.
 
+### Scrolling a prototype
+
+Design the complete page in one top-level frame. In **Properties → Prototype → Scrolling** choose vertical, horizontal or both directions. Set **View H** or **View W** to the size of the initial window. The dashed outline shows what the audience sees at the start. A window never extends beyond the artwork. Choose **Entire frame** to remove the viewport.
+
+Select a child and use **Fix position when scrolling** to keep it in view. Fixing a nested frame keeps all its children together. To jump to a section, choose **On click → Navigate to**, then choose an item in **Scroll to layer**. Allow space for a fixed header above a destination. Viewers can use touch, wheel, Page Up and Page Down. Hold Shift for horizontal movement. An overlay keeps the page beneath it at its current position. Back restores the preceding visit and Restart returns to the top.
+
+Try [Northline](../examples/weekend-guide.pinraft). Press Present, choose **See all stops**, visit each location, then choose **Back to the top**. The example uses editable native shapes. Each top-level frame can scroll independently in the player. In a nested frame, the outermost frame controls scrolling. Static exports show the full artwork.
+
+![Northline hero, scrolled itinerary and a bottom overlay](weekend-guide.png)
+
 ### Live review links
 
 Choose Share → Get view link and copy **View link** to share a live preview. Keep the edit link private. To stop updates choose Revoke view link. Anyone with the edit link can manage the room's single review link. Viewers receive all pages, visible objects and their original images, including pixels outside a crop. Hidden layers, comments, custom component props and edit history are excluded. Viewers can retain copies. Use a flattened PNG or PDF when hidden image pixels must stay private. The app and server must support review links.
