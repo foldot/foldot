@@ -30,7 +30,7 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 Try **Templates → Pulp juice bar** on main. Pick Berry, add a bottle, toggle Cold and find your counter. Restart with Citrus. The same order form now takes you to a different counter. Use [prototype variables](docs/guide.md#prototype-variables) to edit the rules or open the [example file](examples/pulp.pinraft).
 
-Both paths work in offline presentations. Back keeps the current choices. Restart restores defaults. Each visitor has an independent session. Share sample values only, since the playback file contains the rules and defaults.
+Drag the dashed endpoint to change the alternative destination. Both paths appear in live review and static exports and work in offline presentations. Back keeps the current choices. Restart restores defaults. Each visitor has an independent session. Share sample values only, since the playback file contains the rules and defaults.
 
 ![Pulp juice bar with a shared order screen and two pickup counters](docs/pulp.png)
 

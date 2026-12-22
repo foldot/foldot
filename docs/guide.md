@@ -257,6 +257,10 @@ Open **Templates → Prototype → Pulp juice bar** on main. Press **Present**, 
 
 The player runs one assignment before one comparison per click. Numbers support ordering as well as equality. Text comparisons are case sensitive. To try a change, select another flow or restart. Each player begins with its own defaults. The underlying board and other viewers' choices stay unchanged.
 
+Select the button on the canvas. Drag the solid handle to change the matching destination or the dashed handle to change **Otherwise**. Dropping on a layer selects its outer frame. Undo restores the previous link. Links that skip a frame on the same row can pass below the intervening screen. Use **Fit all** to bring the paths into view. SVG, PNG and board previews include both paths when both targets are visible.
+
+![The selected button has a solid handle for Counter A and a dashed handle for Counter B](pulp-anchors.png)
+
 A conditional link needs two different destination frames. Removing either target or its test variable clears the whole conditional link. Undo restores it. Hiding a target removes the link from presentation exports and live review.
 
 **Before sharing** check both outcomes. A single-flow export includes both reachable paths even when one is unreachable with the initial value. Defaults, comparisons, assignment values and visible content are readable. Use synthetic data. Editable HTML contains all pages, author names for variables, hidden layers and comments. Only open HTML from a trusted source. Use matching main builds of the app, SDK and server.

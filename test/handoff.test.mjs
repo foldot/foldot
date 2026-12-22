@@ -1307,3 +1307,39 @@ test('hiding either conditional destination disables the hotspot in the editor a
     }
   }
 });
+
+test('drag the dashed branch to a different frame, undo and export both destinations to SVG', async (t) => {
+  const { page, dir } = await setup(t);
+  const p = await page();
+  await openPulp(p);
+  await click(p, 'Export');
+  const download = p.waitForEvent('download');
+  await click(p, 'Export SVG');
+  const file = join(dir, 'pulp.svg');
+  await (await download).saveAs(file);
+  const svg = readFileSync(file, 'utf8');
+  assert.equal(svg.match(/marker-end="url\(#arrow\)"/g)?.length, 4);
+  assert.equal(svg.match(/stroke-dasharray="7 5"/g)?.length, 1);
+  assert.doesNotMatch(svg, /Serve cold|variable:flavor/);
+  await p.keyboard.press('Escape');
+  await p.locator('.pr-stage .pr-button').filter({ hasText: 'Find my counter' }).click();
+  const path = p.locator('[data-otherwise]'),
+    handle = p.locator('[data-anchor="otherwise"]');
+  const before = await path.getAttribute('d');
+  await handle.waitFor();
+  await shot(p, 'pulp-anchors');
+  const target = await p.locator('[data-shape="menu"]').boundingBox();
+  const start = await handle.boundingBox();
+  await p.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(target.x + 22, target.y + 18, { steps: 10 });
+  await p.mouse.up();
+  assert.notEqual(await path.getAttribute('d'), before);
+  await click(p, 'Properties');
+  await p.locator('.pr-variables summary').click();
+  assert.equal(await variableField(p, 'Otherwise').inputValue(), 'menu');
+  assert.equal(await variableField(p, 'Destination').inputValue(), 'orange');
+  await click(p, 'Undo');
+  assert.equal(await path.getAttribute('d'), before);
+  assert.equal(await variableField(p, 'Otherwise').inputValue(), 'pink');
+});
