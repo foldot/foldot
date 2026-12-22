@@ -2310,3 +2310,103 @@ test('print shop overlay sample opens, swaps and navigates through both sizes', 
   await play.getByRole('button', { name: /Choose a size/ }).waitFor();
   await button(p, 'Exit presentation').click();
 });
+test(
+  'object pins follow another editor, detach, move and survive deleting their target',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      local = await page();
+    await button(local, 'Share').click();
+    const url = await local.getByLabel('Edit link').inputValue();
+    const a = await page(url),
+      b = await page(url);
+    for (const p of [a, b]) await p.getByText('Live', { exact: true }).waitFor();
+    const lake = (p) => content(p, 'Lake Solana').locator('..');
+    const pin = (p) => button(p, 'Open comment 1');
+    const left = (p) => pin(p).evaluate((el) => parseFloat(el.style.left));
+    await a.keyboard.press('c');
+    await lake(a).click({ position: { x: 20, y: 18 } });
+    await a.getByText('Pinned to Lake Solana').waitFor();
+    await a.getByLabel('Comment', { exact: true }).fill('Check title contrast');
+    await button(a, 'Post').click();
+    await pin(b).waitFor();
+    const original = await left(a);
+    await lake(b).click({ position: { x: 130, y: 15 } });
+    await b.keyboard.press('Shift+ArrowRight');
+    const at = async (x) =>
+      a.waitForFunction(
+        (x) => Math.abs(parseFloat(document.querySelector('.pr-pin').style.left) - x) < 0.01,
+        x,
+      );
+    await at(original + 10);
+    if (process.env.SHOTS) await a.screenshot({ path: join(process.env.SHOTS, 'object-comment.png') });
+    await button(a, 'Detach').click();
+    await a.locator('.pr-anchor').waitFor({ state: 'hidden' });
+    await b.keyboard.press('Shift+ArrowRight');
+    await a.waitForFunction(() =>
+      [...document.querySelectorAll('.pr-text')].some(
+        (el) => el.textContent === 'Lake Solana' && parseFloat(el.style.left) === 40,
+      ),
+    );
+    assert.ok(Math.abs((await left(a)) - original - 10) < 0.01);
+    await button(a, 'Move pin').click();
+    await content(a, 'A day in the Alps').locator('..').click();
+    await a.getByText('Pinned to A day in the Alps').waitFor();
+    await pin(b).click();
+    await b.getByText('Pinned to A day in the Alps').waitFor();
+    await b.getByLabel('Reply').fill('Will revise');
+    await button(b, 'Post').click();
+    await a.getByText('Will revise').waitFor();
+    const moved = await left(a);
+    await button(b, 'Close comments').click();
+    await content(b, 'A day in the Alps')
+      .locator('..')
+      .click({ position: { x: 40, y: 15 } });
+    await b.keyboard.press('Delete');
+    await content(a, 'A day in the Alps').waitFor({ state: 'hidden' });
+    await a.locator('.pr-anchor').waitFor({ state: 'hidden' });
+    assert.equal(await left(a), moved);
+    await a.getByText('Will revise').waitFor();
+    await button(b, 'Undo').click();
+    await a.getByText('Pinned to A day in the Alps').waitFor();
+    await a.reload();
+    await a.getByText('Live', { exact: true }).waitFor();
+    await pin(a).click();
+    await a.getByText('Pinned to A day in the Alps').waitFor();
+    await a.getByText('Will revise').waitFor();
+  },
+);
+test('drag comment pins between objects and paper without opening a thread or leaving a partial move on cancel', async (t) => {
+  const page = await fixture(t),
+    p = await page();
+  await p.keyboard.press('c');
+  await content(p, 'Lake Solana').locator('..').click();
+  await p.getByLabel('Comment', { exact: true }).fill('Drag me');
+  await button(p, 'Post').click();
+  await button(p, 'Close comments').click();
+  const pin = button(p, 'Open comment 1');
+  const move = async (x, y, cancel = false) => {
+    const b = await pin.boundingBox();
+    await p.mouse.move(b.x + 10, b.y + 10);
+    await p.mouse.down();
+    await p.mouse.move(x + 10, y + 10, { steps: 6 });
+    if (cancel) await p.keyboard.press('Escape');
+    await p.mouse.up();
+    await p.locator('.pr-discussion').waitFor({ state: 'hidden' });
+  };
+  const original = await pin.boundingBox();
+  await move(110, 95, true);
+  assert.deepEqual(await pin.boundingBox(), original);
+  const dest = await content(p, 'A day in the Alps').boundingBox();
+  await move(dest.x + 12, dest.y + 10);
+  await pin.click();
+  await p.getByText('Pinned to A day in the Alps').waitFor();
+  await button(p, 'Close comments').click();
+  await move(144, 92);
+  await pin.click();
+  assert.equal(await p.locator('.pr-anchor').count(), 0);
+  await button(p, 'Close comments').click();
+  await button(p, 'Undo').click();
+  await pin.click();
+  await p.getByText('Pinned to A day in the Alps').waitFor();
+});

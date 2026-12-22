@@ -1501,3 +1501,33 @@ test('cluster workshop notes by first hashtag and undo the layout in one step', 
   await btn(p, 'Undo').click();
   assert.deepEqual(await positions(), before);
 });
+test(
+  'dragging a comment pin with touch repositions only the discussion',
+  { skip: engine !== chromium },
+  async (t) => {
+    const p = await fresh(t, { hasTouch: true, viewport: { width: 390, height: 844 } });
+    await btn(p, 'Comments').tap();
+    await btn(p, 'Add comment').tap();
+    await p.touchscreen.tap(126, 365);
+    await p.getByLabel('Comment', { exact: true }).fill('Mobile pin');
+    await btn(p, 'Post').tap();
+    await btn(p, 'Close comments').tap();
+    const pin = btn(p, 'Open comment 1');
+    const before = await pin.boundingBox();
+    const client = await p.context().newCDPSession(p);
+    const send = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const point = (i) => [{ x: before.x + 12 + i * 10, y: before.y + 12 + i * 6, id: 1 }];
+    await send('touchStart', point(0));
+    for (let i = 1; i <= 10; i++) await send('touchMove', point(i));
+    await send('touchEnd', []);
+    await p.waitForFunction(
+      (x) => Math.abs(document.querySelector('.pr-pin').getBoundingClientRect().x - x) < 2,
+      before.x + 100,
+    );
+    assert.equal(await p.locator('.pr-discussion').count(), 0);
+    await btn(p, 'Undo').tap();
+    assert.ok(Math.abs((await pin.boundingBox()).x - before.x) < 1);
+    await pin.tap();
+    await p.getByText('Mobile pin').waitFor();
+  },
+);

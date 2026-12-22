@@ -130,7 +130,11 @@ Share a board containing 2–200 notes, then open More tools → Voting. Set a c
 
 ### Comments
 
-Press C and click to place a discussion, or choose Comments → Add comment. Enter posts, Shift+Enter adds a line. Open resolved threads from the Comments menu to reopen them. Comments are anonymous and pinned to page coordinates. Any editor can edit or delete a message. Deleting a thread also removes its replies. Use Undo to restore it. If the conversation changes during confirmation, check the new messages and confirm again. If someone edits the same message, copy your draft before cancelling. They are visible to everyone with the editable file or room link, including after resolution. Presentation and PNG/SVG output omit discussions. Update both editor and server to alpha.9 or newer before using comments.
+Press C and click to place a discussion, or choose Comments → Add comment. Enter posts, Shift+Enter adds a line. Open resolved threads from the Comments menu to reopen them. Click an object to attach the discussion to it. The pin follows moves, rotation, resizing and frame layout. Click empty canvas for a fixed pin. Drag a pin or use **Move pin** to choose a new spot. **Detach** leaves it at its current position. Hiding the target hides its pin, but the thread stays in Comments.
+
+Deleting the target leaves the discussion on the page. Undo restores the attachment. If someone posts while offline and the object is deleted elsewhere, the discussion uses its last explicitly placed coordinates. Page duplication copies discussions and remaps their targets. Copying selected objects leaves discussions behind.
+
+Comments are anonymous. Any editor can edit or delete a message. Deleting a thread also removes its replies. Use Undo to restore it. If the conversation changes during confirmation, check the new messages and confirm again. If someone edits the same message, copy your draft before cancelling. They are visible to everyone with the editable file or room link, including after resolution. Presentation and PNG/SVG output omit discussions. Use alpha.71 or newer on all room clients and the server for attached comments.
 
 ## Review and playback
 
