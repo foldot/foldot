@@ -2050,3 +2050,208 @@ test('Bézier paths and open arrow tips agree across selection, zoom, labels and
   for (const line of paths) assert.ok(svg.includes('d="' + line.d + '"'));
   assert.ok(svg.includes('d="' + paths[0].tip + '"'));
 });
+
+async function openDesk(p) {
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-desk.foldot');
+  await p.waitForURL(/#local=/);
+  await p.locator('[data-wire="approve"]').waitFor({ state: 'attached' });
+}
+const wireD = (p, id = 'approve') => p.locator('[data-wire="' + id + '"]').getAttribute('d');
+const bendField = (p) => p.getByLabel('Connector bend', { exact: true });
+async function pickWire(p, id = 'approve') {
+  const point = await p.locator('[data-wire="' + id + '"]').evaluate((e) => {
+    const v = e.getPointAtLength(e.getTotalLength() * 0.21).matrixTransform(e.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.mouse.click(...point);
+  await bendField(p).waitFor();
+}
+async function dragBend(p, dx, dy) {
+  const box = await p.locator('[data-bend]').boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + dx, y + dy, { steps: 5 });
+}
+async function typeBend(p, value) {
+  await bendField(p).fill(String(value));
+  await bendField(p).press('Enter');
+}
+
+for (const engine of [chromium, firefox, webkit])
+  test(
+    engine.name() + ' edits Bézier bends and reopens matching paths in both offline HTML files',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 60000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openDesk(p);
+      const original = await wireD(p);
+      assert.equal(original.match(/ C /g).length, 2);
+      assert.notEqual(await wireD(p, 'submit'), await wireD(p, 'revise'));
+      if (engine === chromium) await shot(p, 'print-desk');
+      await pickWire(p);
+      assert.equal(await bendField(p).inputValue(), '-44');
+      await dragBend(p, 0, 66);
+      assert.notEqual(await wireD(p), original);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.equal(await wireD(p), original);
+      await pickWire(p);
+      await dragBend(p, 0, 82);
+      await p.mouse.up();
+      const changed = await wireD(p);
+      assert.notEqual(changed, original);
+      const bend = Number(await bendField(p).inputValue());
+      assert.ok(bend > 20 && bend < 55);
+      const label = p.locator('.pr-wires').getByText('Approved', { exact: true });
+      assert.equal(Number(await label.getAttribute('y')), 261 + bend);
+      if (engine === chromium) await shot(p, 'print-desk-bent');
+      await click(p, 'Undo');
+      assert.equal(await wireD(p), original);
+      await click(p, 'Redo');
+      assert.equal(await wireD(p), changed);
+      await pickWire(p);
+      await typeBend(p, 10001);
+      assert.equal(await wireD(p), changed);
+      await click(p, 'Reset connector bend');
+      assert.equal((await wireD(p)).match(/ C /g).length, 1);
+      await typeBend(p, -55);
+      const final = await wireD(p);
+      assert.equal(Number(await label.getAttribute('y')), 206);
+      await click(p, 'Reverse connector');
+      assert.equal(Number(await label.getAttribute('y')), 206);
+      await click(p, 'Reverse connector');
+      assert.equal(await wireD(p), final);
+      await click(p, 'elbow');
+      assert.equal(await p.locator('[data-bend]').count(), 0);
+      await click(p, 'curve');
+      assert.equal(await wireD(p), final);
+      await p.keyboard.press('Escape');
+      await pickWire(p, 'start');
+      await dragBend(p, 47, 0);
+      await p.mouse.up();
+      assert.ok(Number(await bendField(p).inputValue()) > 30);
+      const vertical = await wireD(p, 'start');
+      await p.keyboard.press('Escape');
+      await p.getByText('Saved', { exact: true }).waitFor();
+      await p.reload();
+      assert.equal(await wireD(p), final);
+      assert.equal(await wireD(p, 'start'), vertical);
+      const pending = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Export SVG');
+      const svg = readFileSync(await (await pending).path(), 'utf8');
+      assert.ok(svg.includes('d="' + final + '"') && svg.includes('d="' + vertical + '"'));
+      await p.keyboard.press('Escape');
+      const editable = await page(await save(p, 'desk', 'Editable'));
+      assert.equal(await wireD(editable), final);
+      const center = await editable.locator('[data-wire-label="approve"]').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      });
+      await editable.mouse.dblclick(...center);
+      const field = editable.getByLabel('Connector label');
+      assert.equal(
+        await field.evaluate(
+          (e) => document.activeElement === e && e.selectionStart === 0 && e.selectionEnd === e.value.length,
+        ),
+        true,
+      );
+      await editable.keyboard.type('Print');
+      await editable.keyboard.press('Enter');
+      await editable.locator('.pr-wires').getByText('Print', { exact: true }).waitFor();
+      await field.fill('Approved');
+      await field.press('Enter');
+      await typeBend(editable, 38);
+      const revised = await wireD(editable);
+      assert.notEqual(revised, final);
+      await editable.keyboard.press('Escape');
+      const copy = await page(await save(editable, 'copy'));
+      assert.equal(await wireD(copy), revised);
+      const mobile = await page(await save(copy, 'show', 'Presentation'), true);
+      await mobile.locator('.pr-screen').getByText('Approved').waitFor();
+      const shown = await mobile
+        .locator('.pr-screen path[marker-end]')
+        .evaluateAll((list) => list.map((el) => el.getAttribute('d')));
+      assert.ok(shown.includes(revised) && shown.includes(vertical));
+      assert.equal(await mobile.locator('[data-bend]').count(), 0);
+      if (engine === chromium) await shot(mobile, 'print-desk-phone');
+    },
+  );
+
+test(
+  'Bézier previews stay local and a peer edit wins over a stale drag',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openDesk(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await pickWire(p);
+    }
+    const original = await wireD(b);
+    await dragBend(a, 0, 76);
+    assert.notEqual(await wireD(a), original);
+    assert.equal(await wireD(b), original);
+    await typeBend(b, 23);
+    const changed = await wireD(b);
+    assert.notEqual(changed, original);
+    await b.getByLabel('Connector label').fill('Revised');
+    await b.getByLabel('Connector label').press('Enter');
+    await a.locator('.pr-wires').getByText('Revised').waitFor();
+    await a.mouse.up();
+    assert.equal(await wireD(a), changed);
+    await pickWire(a);
+    await typeBend(a, -14);
+    const waitOn = (p, d) =>
+      p.waitForFunction((d) => document.querySelector('[data-wire="approve"]')?.getAttribute('d') === d, d);
+    await waitOn(b, await wireD(a));
+    await click(a, 'Undo');
+    await waitOn(b, changed);
+    await a.reload();
+    await a.getByText('Live', { exact: true }).waitFor();
+    assert.equal(await wireD(a), changed);
+    await a.locator('.pr-wires').getByText('Revised').waitFor();
+    await click(owner, 'Revoke view link');
+  },
+);
+
+test('Print desk template supports label editing and touch-sized Bézier controls', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await click(p, 'Board menu');
+  await click(p, 'Templates');
+  await p.getByLabel('Search templates').fill('Print desk');
+  await click(p, 'Preview Print desk');
+  await click(p, 'Create board');
+  await p.waitForURL(/#local=/);
+  const label = p.locator('.pr-wires').getByText('Approved', { exact: true });
+  await label.tap();
+  await bendField(p).waitFor();
+  const bar = p.getByRole('toolbar', { name: 'Connector', exact: true });
+  assert.ok(
+    await bar.evaluate(
+      (el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth,
+    ),
+  );
+  const knob = await p.locator('[data-bend]').boundingBox();
+  const caption = await label.boundingBox();
+  assert.ok(knob.y + knob.height <= caption.y);
+  assert.ok(knob.width >= 23 && knob.height >= 23);
+  await typeBend(p, 17);
+  await shot(p, 'print-desk-touch');
+  assert.equal(Number(await label.getAttribute('y')), 278);
+  await p.keyboard.press('Escape');
+  // At fit zoom the drag handle must leave the label itself tappable.
+  await label.tap();
+  assert.equal(await bendField(p).inputValue(), '17');
+});

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  printDesk,
   sideA,
   seedSwap,
   pulp,
@@ -145,6 +146,12 @@ const templates = [
     label: 'Project board',
     description: 'Plan the next release',
     build: () => columns(false),
+  },
+  {
+    category: 'Diagram',
+    label: 'Print desk',
+    description: 'Bend curves and route two-way links',
+    build: printDesk,
   },
   { category: 'Diagram', label: 'Decision flow', description: 'Map a branching process', build: flow },
   {

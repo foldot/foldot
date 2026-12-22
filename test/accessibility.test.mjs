@@ -66,6 +66,12 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await p.locator('.thumbnail svg').first().waitFor();
   await audit('Empty board thumbnail');
   await click('Close boards');
+  await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-desk.foldot');
+  await p.locator('.pr-wires').getByText('Approved').click();
+  await p.getByLabel('Connector bend', { exact: true }).waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await audit('Diagram bend controls');
+  await p.keyboard.press('Escape');
   await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.locator('.pr-stage').getByText('Choose a size', { exact: false }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

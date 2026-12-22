@@ -136,6 +136,15 @@ Choose Formats → Mind map and click to place a topic. Press Enter to finish it
 
 ### Diagram connectors
 
+Open **Templates → Diagram → Print desk** and select **Approved**. Drag the blue dot above the label to bend the link. Drag up or down for a horizontal link, left or right for a vertical one. Press Escape before releasing to cancel. A completed drag is one undo step. Double-click a label to rename it in the toolbar.
+
+**Bend** accepts an offset in board units. A positive value moves the midpoint down or right. Use **Reset connector bend** to restore automatic routing. Zero keeps the midpoint centered even if another link runs in the opposite direction. Switching to Straight or Elbow keeps the bend for the next time you choose Curve.
+
+Arrow tips follow rotated rectangles, ellipses and built-in polygons. Links share space along an edge. Try [Decision flow](decision.png) to see how outgoing branches work. A bend can steer a link around another object. Foldot does not automatically avoid every obstacle. Frame exports and presentations clip at the frame edge. Use matching main builds of the editor and server to share a manually bent link.
+
+![Print desk with the Approved curve selected, its blue handle and Bend field visible](print-desk.png)
+
+
 Press L, then click a source and a destination to draw a connector. Repeat from the same source to branch. Curves use cubic Bézier segments and open arrow tips. A dashed alternative shares its color and stroke weight with the arrow. Multiple incoming links can spread along a target edge. Select a wire to change its route, label or direction, drag either endpoint, or delete it. Selecting a button as the source sets its prototype destination. Existing single links remain supported. Upgrade the editor and service together before drawing branches.
 
 ## Design and layout

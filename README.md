@@ -8,7 +8,7 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ![Three editable frames from the Alpine Club trip planner connected on the Foldot canvas](docs/board.png)
 
-**Which build?** This README shows main. [Alpha.79](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.79) uses the former name and predates prototype variables, frame color modes, named flows, note-to-prototype generation and playback-only HTML. Build main to use them. The current file format is **.foldot**. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
+**[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
 ## From notes to a prototype on main
 
@@ -28,9 +28,11 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ## Draw connected flows
 
-Open **Templates → Decision flow** or press **L** and choose two objects. The default connector is a cubic Bézier curve. Its open arrowhead follows the tangent at the endpoint. Paths sharing an edge can land separately. Straight and elbow routes remain available.
+Open **Templates → Decision flow** or press **L** and choose two objects. The default connector is a cubic Bézier curve. Its open arrowhead follows the tangent at the endpoint. Two-way links have separate paths. Straight and elbow routes remain available.
 
-![Curved branches from a decision to two next steps](docs/decision.png)
+Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Select the Approved link, then drag the blue dot or type a **Bend** value. Double-click a label to rename it. Move a card and watch the arrow follow its outline. [How to edit curves](docs/guide.md#diagram-connectors)
+
+![Print desk with two-way review links and an editable approval curve](docs/print-desk.png)
 
 ## Test a prototype with multiple actions
 
@@ -82,7 +84,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search fifteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search sixteen templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -107,7 +109,7 @@ Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and ch
 
 ![Little Kiln component set and linked booking buttons](docs/ceramics.png)
 
-**On main** · Try [Solstice](examples/observatory.foldot) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. Use the current source for this example. The alpha.79 release predates color modes.
+**On main** · Try [Solstice](examples/observatory.foldot) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. For collaboration use alpha.80 or matching builds from main.
 
 ## Choose a workflow
 
@@ -117,7 +119,7 @@ Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and ch
 | Plan a process | [Mind maps and diagram connectors](docs/guide.md#mind-maps) |
 | Design a flow | [Frames, components and auto layout](docs/guide.md#design-and-layout) |
 | Review work | [Read-only links and prototype playback](docs/guide.md#live-review-links) |
-| Build a custom tool | [Offline SDK demo](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.79) and [source](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx) |
+| Build a custom tool | [Offline SDK demo](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.80) and [source](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
 ![Template gallery with Seed swap, Pulp and Night ferry](docs/templates.png)

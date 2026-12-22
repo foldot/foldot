@@ -8,7 +8,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![可编辑的徒步预订流程](docs/board.png)
 
-本文对应 main 分支。[Alpha.79](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.79) 使用旧名称，尚不支持原型变量、画框颜色模式、命名流程、便签生成原型和仅演示 HTML。要体验这些功能，请从 main 构建。当前画板格式是 **.foldot**。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
+**[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
 ## 从便签到离线交接
 
@@ -28,7 +28,9 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 打开 Templates → Decision flow，或按 L 依次点击两个对象。默认连线使用三次贝塞尔曲线，开放式箭头与线条等粗，沿曲线末端的切线收口。多条线连到同一张画框时会分开落点。选中连接线仍可切换直线和折线。
 
-![决策流程的贝塞尔分支](docs/decision.png)
+打开 **Templates → Diagram → [Print desk](examples/print-desk.foldot)**，选中 Approved 连线。拖动蓝点或在 **Bend** 输入数值调整曲线，双击文字即可改名。拖动或旋转图形时，箭头跟随轮廓。Submit 和 Revise 两条往返线会自动分开。
+
+![印刷审稿模板中的往返连线与曲线控制点](docs/print-desk.png)
 
 ## 用多步操作和复合条件搭建原型
 
@@ -95,7 +97,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 15 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 16 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 
@@ -242,7 +244,7 @@ docker compose up -d --build --wait
 
 ## 开发者示例
 
-[下载离线 React 示例](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.79)，或直接查看[任务卡片与外部侧栏实现](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx)。
+[下载离线 React 示例](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.80)，或直接查看[任务卡片与外部侧栏实现](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx)。
 
 按 Shift+F10 打开选区或画布菜单，方向键、Home 和 End 移动焦点，Enter 执行，Esc 退出。快捷键提示随系统变化。
 
@@ -263,6 +265,6 @@ docker compose up -d --build --wait
 
 ### 画框颜色模式
 
-main 源码版已加入 [Solstice 天文台示例](examples/observatory.foldot)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。alpha.79 发布包还没有这项功能，使用前请同步更新前端与服务端源码。
+main 源码版已加入 [Solstice 天文台示例](examples/observatory.foldot)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。协作时请一起升级到 alpha.80 或配套的 main 版本。
 
 组件实例使用所在画框的配色。原件位于深色模式画框时，画框外的实例仍用基础色。删除共享颜色或复制到另一张画板，实例保留当前外观，其他字段继续跟随原件。在同一张画板上想保留色板关联时请使用 Duplicate。
