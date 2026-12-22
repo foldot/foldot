@@ -3403,3 +3403,203 @@ test('Bézier perimeter can start and finish with separate touches and dismiss i
   await click(p, 'Undo');
   assert.equal(await wireD(p, id), before);
 });
+
+const stepMenu = (p) => p.getByRole('menu', { name: 'Connect to new shape', exact: true });
+const editContent = (p) => p.getByLabel('Edit content', { exact: true });
+async function oneStep(p) {
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () => document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled',
+  );
+  await p.mouse.click(220, 230);
+  await p.keyboard.press('r');
+  await p.mouse.click(318, 386);
+  if (!(await editContent(p).count())) await p.keyboard.press('Enter');
+  await editContent(p).fill('Review brief');
+  await editContent(p).press('Enter');
+  await p.keyboard.press('v');
+  await p.locator('[data-kind=rect]').click();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' Bézier quick create waits for confirmation, supports undo and hands off a linked flow',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await oneStep(p);
+      const menu = stepMenu(p),
+        wires = p.locator('[data-wire]'),
+        shapes = p.locator('[data-shape]');
+      const drop = () => dragTo(p, startHandle(p, 'right'), [655, 386]);
+      await drop();
+      await menu.waitFor();
+      assert.equal(await shapes.count(), 1);
+      assert.equal(await wires.count(), 0);
+      assert.equal(await p.locator('[data-connection-preview]').count(), 1);
+      await p.keyboard.press('Escape');
+      assert.equal(await menu.count(), 0);
+      assert.equal(await shapes.count(), 1);
+      await drop();
+      await menu.getByRole('menuitem', { name: 'Diamond' }).click();
+      await editContent(p).press('Enter');
+      assert.equal(await shapes.count(), 2);
+      assert.equal(await wires.count(), 1);
+      await click(p, 'Undo');
+      assert.equal(await shapes.count(), 1);
+      assert.equal(await wires.count(), 0);
+      await click(p, 'Redo');
+      assert.equal(await shapes.count(), 2);
+      assert.equal(await wires.count(), 1);
+      const decision = p.locator('[data-kind=diamond]');
+      nearEdge(await middleOf(decision), [655, 386]);
+      await decision.click({ position: { x: 47, y: 29 } });
+      await p.keyboard.press('Enter');
+      await editContent(p).fill('Approved?');
+      await editContent(p).press('Enter');
+      await p.keyboard.press('Alt+Shift+n');
+      await menu.waitFor();
+      await p.keyboard.press('r');
+      await editContent(p).fill('Publish');
+      await editContent(p).press('Enter');
+      assert.equal(await shapes.count(), 3);
+      assert.equal(await wires.count(), 2);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'connected', 'Editable'));
+      await text(copy, 'Publish').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      assert.equal(await copy.locator('[data-shape]').count(), 3);
+      const source = await copy.locator('[data-kind=rect]').first().getAttribute('data-shape');
+      const id = await copy.locator('[data-wire]').first().getAttribute('data-wire');
+      nearEdge(await wireEnd(copy, id, true), await edgeOf(copy, source, 'right'));
+    },
+  );
+test('Bézier quick create supports two taps, a narrow viewport and a precise starting position', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openSignal(p);
+  await p.keyboard.press('l');
+  const input = await edgeLocation(p, 'synth', 0.995, 0.22);
+  await p.touchscreen.tap(...input);
+  await p.touchscreen.tap(302, 628);
+  const menu = stepMenu(p);
+  await menu.waitFor();
+  const r = await menu.boundingBox();
+  assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= 390 && r.y + r.height <= 844);
+  await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await editContent(p).fill('Monitor');
+  await editContent(p).press('Enter');
+  const wires = p.locator('[data-wire]');
+  assert.equal(await wires.count(), 6);
+  nearEdge(await wireEnd(p, await wires.last().getAttribute('data-wire'), true), input, 3);
+  nearEdge(await middleOf(p.locator('[data-kind=note]').last()), [302, 628], 2);
+});
+test('Bézier quick create uses menu keys, ignores locked objects and stays out of the way when retargeting', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSignal(p);
+  await p.keyboard.press('v');
+  await card(p, 'synth').click();
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('connect to new shape');
+  await search.press('Enter');
+  const menu = stepMenu(p);
+  await menu.waitFor();
+  await p.keyboard.press('End');
+  await p.keyboard.press('Enter');
+  assert.equal(await menu.count(), 0);
+  await card(p, 'synth').click();
+  await click(p, 'Lock');
+  await p.keyboard.press('Escape');
+  await card(p, 'voice').click();
+  await dragTo(p, startHandle(p, 'right'), await middleOf(card(p, 'synth')));
+  assert.equal(await menu.count(), 0);
+  await p.mouse.click(...(await middleOf(p.locator('[data-wire-label=cue]'))));
+  const prior = await wireD(p, 'cue');
+  await dragTo(p, p.locator('[data-anchor=end]'), [800, 633]);
+  assert.equal(await menu.count(), 0);
+  assert.equal(await wireD(p, 'cue'), prior);
+});
+test(
+  'Bézier quick create keeps drafts private and respects a peer lock before commit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSignal(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+    }
+    const links = b.locator('[data-wire]');
+    await card(a, 'synth').click();
+    await a.keyboard.press('Alt+Shift+n');
+    await stepMenu(a).waitFor();
+    assert.equal(await links.count(), 5);
+    await card(b, 'synth').click();
+    await click(b, 'Lock');
+    await startHandle(a, 'right').waitFor({ state: 'detached' });
+    await a.keyboard.press('n');
+    await a.getByText('This starting object is no longer available.').waitFor();
+    assert.equal(await links.count(), 5);
+    await card(a, 'bass').click();
+    await a.keyboard.press('Alt+Shift+n');
+    await stepMenu(a).waitFor();
+    await a.keyboard.press('n');
+    await editContent(a).press('Enter');
+    await links.nth(5).waitFor({ state: 'attached' });
+    assert.equal(await b.locator('[data-kind=note]').count(), 1);
+    await click(a, 'Undo');
+    await links.nth(5).waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-kind=note]').count(), 0);
+  },
+);
+
+test('Bézier quick create repeats notes from the keyboard and produces a playable offline prototype', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await startFromNotes(p);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  const first = p.locator('.pr-stage .pr-note').filter({ hasText: 'Explore trails' });
+  await first.click();
+  for (const title of ['Follow the river', 'Reach the bridge']) {
+    await p.keyboard.press('Alt+Shift+n');
+    await stepMenu(p).waitFor();
+    assert.ok(
+      await stepMenu(p)
+        .getByRole('menuitem', { name: 'Sticky note' })
+        .evaluate((el) => el === document.activeElement),
+    );
+    await p.keyboard.press('Enter');
+    await editContent(p).fill(title);
+    await editContent(p).press('Enter');
+  }
+  const notes = p.locator('.pr-stage .pr-note');
+  assert.equal(await notes.count(), 5);
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+  const colors = await notes.evaluateAll((ns) => ns.map((n) => getComputedStyle(n).backgroundColor));
+  assert.equal(colors[0], colors[3]);
+  assert.equal(colors[0], colors[4]);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await first.click();
+  for (const title of ['Follow the river', 'Reach the bridge'])
+    await notes.filter({ hasText: title }).click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  const exported = await page(await save(p, 'connected-notes', 'Presentation'), true);
+  await link(exported, /Follow the river/);
+  await link(exported, /Reach the bridge/);
+  await link(exported, /Restart$/);
+});

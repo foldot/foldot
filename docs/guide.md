@@ -142,6 +142,21 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ![Six preview strokes, weight, arrowheads and color choices on a Print desk connector](line-style.png)
 
+### Connect to a new shape
+
+Try this on a blank board built from main.
+
+1. Make a sticky note called **Find a studio**. Drag its right blue dot to open space. On a phone, tap the dot and then an empty spot. The dashed line and menu stay private until you choose.
+2. Press **N** for a note, type **Choose a time**, then press Enter. For a flowchart, **R** inserts a rectangle, **O** an ellipse and **D** a diamond. Arrow keys move through the menu. Escape cancels the draft.
+3. With the new note selected, press **Alt / Option + Shift + N** or choose **Connect to new shape** from the context menu. This finds room on the right. Enter accepts the focused choice, which matches the source when available. Name the note **Confirm booking**.
+4. Select the three notes. Choose **Properties → Create prototype**, then **Present**. Follow both actions and restart. Choose [an editable or playback handoff](#offline-handoff).
+
+![The booking notes and the three linked screens they generate](connected-notes.png)
+
+Only a new connection opens the picker. Dragging an existing connector end to empty space leaves it in place. If you drop inside a frame, its new child uses frame coordinates. Notes inherit the source note’s appearance. Flowchart shapes carry visual styling across shape types. The editor leaves the original text, links and component bindings on the source.
+
+Creating the destination and its wire is one undo step. Editing the label afterwards is a separate step. Locked or deleted sources and rejected SDK rules cannot leave a stray destination. [SDK example](https://github.com/foldot/foldot-sdk#connect-to-a-new-shape)
+
 ### Connect anywhere on a shape
 
 With the canvas focused, press **L**. Move along a card, ellipse or built-in polygon until a blue dot shows where the connector will attach. Drag to another shape’s edge. On a touch screen, tap the first edge, then the second. Dropping on the body away from its edge leaves that end automatic. Press Escape to cancel.
@@ -156,7 +171,7 @@ A connection keeps its relative position through rotation, resizing, duplication
 
 ### Connect from a side
 
-Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a blue dot to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape or a drop on empty space cancels.
+Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a blue dot to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape cancels. Dropping a new connector on empty space lets you [add the next step](#connect-to-a-new-shape).
 
 Open **Templates → Diagram → Review loop** on main. Drag from the bottom of Brief to the left of the rotated Revise card. Select the new link, drag the arrowhead to the bottom of Revise and undo. To change the other end, drag the small white circle. Reversing the connector swaps the fixed sides, waypoints and label direction.
 

@@ -38,6 +38,14 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![连线样式面板](docs/line-style.png)
 
+### 拉出下一步
+
+在 main 版选中便签，从蓝点拖到空白处。选择便签、矩形、椭圆或菱形，直接输入内容。选择前按 Esc 取消。创建对象和连线只需一次撤销。
+
+![从第二张便签拉出第三步](docs/quick-connect.png)
+
+也可以选中便签，按 **Alt / Option + Shift + N**，回车确认同类图形。输入文字再按回车，即可继续下一步。[把流程做成原型](docs/guide.md#connect-to-a-new-shape) · [SDK 示例](https://github.com/foldot/foldot-sdk#connect-to-a-new-shape)
+
 ### 连接到轮廓上的任意位置
 
 在 main 版打开 **Templates → Diagram → [Signal flow](examples/signal-flow.foldot)**。按 **L**，从 Synth 右边缘拖到 Mix bus 左侧。多条线可以分别接到不同高度。手机也可以依次点按两个边缘。

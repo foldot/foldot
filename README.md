@@ -38,6 +38,14 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
+### Connect to a new shape
+
+On main, drag a blue dot from a selected note to empty space. Choose a sticky note, rectangle, ellipse or diamond and type its text. Press Escape before choosing to cancel. One undo removes the new object and its connector together.
+
+![Two notes linked on the canvas with the menu for the next step open](docs/quick-connect.png)
+
+Prefer the keyboard? Select a note and press **Alt / Option + Shift + N**, then **Enter** to repeat the note. Type a title, press Enter and repeat. [Turn the flow into a prototype](docs/guide.md#connect-to-a-new-shape) · [SDK example](https://github.com/foldot/foldot-sdk#connect-to-a-new-shape)
+
 ### Connect anywhere on a shape
 
 On main, open **Templates → Diagram → [Signal flow](examples/signal-flow.foldot)** and press **L**. Drag from the edge of Synth to a point on the left of Mix bus. Each input can have its own attachment. The ends follow their shapes as you move, resize and rotate them.

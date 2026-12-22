@@ -87,6 +87,12 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await audit('Custom edge percentages');
   await p.keyboard.press('Escape');
   await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await p.locator('[data-shape=brief]').click();
+  await p.keyboard.press('Alt+Shift+n');
+  await p.getByRole('menu', { name: 'Connect to new shape' }).waitFor();
+  await audit('Connect to new shape');
+  await p.keyboard.press('Escape');
   await p.locator('input[accept*=".foldot"]').setInputFiles('examples/print-shop.foldot');
   await p.locator('.pr-stage').getByText('Choose a size', { exact: false }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
