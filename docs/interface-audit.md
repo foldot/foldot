@@ -28,6 +28,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Hover over Ellipse, switch to Rectangle and back with arrow keys, then use Shift + Down. Confirm with Enter. The preview, focused tile and new shape should match. Cancel and reopen to check that the source shape is selected again.
 - Exercise the touch picker and the existing two-tap connection separately. The app keeps the same document format. At very low zoom or near the viewport boundary, use the selection toolbar or the direction shortcuts when a port is hard to reach.
 
+## Change shape
+
+- Open [Review flow](../examples/review.foldot) on desktop and a 320 px touch screen. Test the toolbar, right-click menu, quick actions, shortcut list, hover, Enter, Esc and 200% zoom. Compare a triangle preview with the committed connector paths. Check the original shape indicator, mixed selection and one-step undo.
+- Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
+- Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
+
 ## Inserting a step
 
 - Verify that Esc returns focus to the connector toolbar. Try a position change and a blank name at 320 × 568, 390 × 844 and 844 × 390. Keep the primary action visible while scrolling the body of the dialog.

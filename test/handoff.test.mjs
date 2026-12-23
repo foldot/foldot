@@ -6552,3 +6552,157 @@ for (const engine of [chromium, webkit, firefox])
       assert.equal(await p.locator('[data-wire]').count(), 0);
     },
   );
+
+async function openReviewFlow(p) {
+  const before = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/review.foldot');
+  await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
+  await card(p, 'review').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const changePicker = (p) => p.getByRole('menu', { name: 'Change shape', exact: true });
+const reviewKind = (p) => card(p, 'review').getAttribute('data-kind');
+const reviewWires = (p) =>
+  p
+    .locator('[data-wire]')
+    .evaluateAll((lines) => lines.map((e) => [e.getAttribute('data-wire'), e.getAttribute('d')]));
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' change shape previews in place and preserves connections and text across offline copies',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openReviewFlow(p);
+      const review = card(p, 'review'),
+        menu = changePicker(p),
+        diamond = menu.getByRole('menuitem', { name: 'Diamond' });
+      await review.click();
+      const original = await reviewWires(p);
+      await p.keyboard.press('Alt+Shift+s');
+      await menu.waitFor();
+      assert.equal(await menu.getByRole('menuitem').count(), 9);
+      await diamond.hover();
+      assert.equal(await reviewKind(p), 'diamond');
+      await p.keyboard.press('Escape');
+      assert.equal(await reviewKind(p), 'rect');
+      assert.deepEqual(await reviewWires(p), original);
+      await click(p, 'Change shape');
+      await menu.getByRole('menuitem', { name: 'Triangle' }).hover();
+      const preview = await reviewWires(p);
+      assert.notDeepEqual(preview, original);
+      await p.keyboard.press('Enter');
+      await menu.waitFor({ state: 'detached' });
+      assert.equal(await reviewKind(p), 'triangle');
+      assert.deepEqual(await reviewWires(p), preview);
+      await click(p, 'Undo');
+      assert.deepEqual(await reviewWires(p), original);
+      assert.equal(await reviewKind(p), 'rect');
+      await click(p, 'Redo');
+      assert.equal(await reviewKind(p), 'triangle');
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'review', 'Editable'));
+      await card(copy, 'review').waitFor();
+      assert.equal(await reviewKind(copy), 'triangle');
+      assert.deepEqual(await reviewWires(copy), preview);
+      await card(copy, 'review').click();
+      await copy.keyboard.press('Alt+Shift+s');
+      await copy.keyboard.press('d');
+      assert.equal(await reviewKind(copy), 'diamond');
+      const next = await page(await save(copy, 'approved', 'Editable'));
+      await card(next, 'review').waitFor();
+      assert.equal(await reviewKind(next), 'diamond');
+      await text(next, 'Review').waitFor();
+      assert.equal((await reviewWires(next)).length, 2);
+    },
+  );
+test('change shape handles a mixed selection, shortcut search and one undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openReviewFlow(p);
+  await card(p, 'review').click();
+  await card(p, 'release').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Change shape');
+  await search.press('Enter');
+  const menu = changePicker(p);
+  await menu.waitFor();
+  assert.equal(await reviewKind(p), 'rect');
+  assert.equal(await card(p, 'release').getAttribute('data-kind'), 'ellipse');
+  await menu.getByRole('menuitem', { name: 'Chevron' }).click();
+  assert.equal(await reviewKind(p), 'chevron');
+  assert.equal(await card(p, 'release').getAttribute('data-kind'), 'chevron');
+  assert.equal(await card(p, 'draft').getAttribute('data-kind'), 'rect');
+  await click(p, 'Undo');
+  assert.equal(await reviewKind(p), 'rect');
+  assert.equal(await card(p, 'release').getAttribute('data-kind'), 'ellipse');
+});
+test('change shape on touch keeps controls reachable at 320 px and after rotating', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openReviewFlow(p);
+  await card(p, 'review').tap();
+  await action(p, 'Change shape').tap();
+  const menu = changePicker(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const rect = await menu.boundingBox();
+    assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= width && rect.y + rect.height <= height);
+    assert.deepEqual(
+      await menu
+        .locator('button')
+        .evaluateAll((nodes) =>
+          nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.ariaLabel),
+        ),
+      [],
+    );
+  }
+  await menu.getByRole('menuitem', { name: 'Ellipse' }).tap();
+  assert.equal(await reviewKind(p), 'ellipse');
+  assert.equal((await reviewWires(p)).length, 2);
+});
+test(
+  'change shape previews stay private and a peer edit cancels the draft without overwriting text',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openReviewFlow(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+    }
+    await card(a, 'review').click();
+    await click(a, 'Change shape');
+    const menu = changePicker(a);
+    await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
+    assert.equal(await reviewKind(a), 'diamond');
+    assert.equal(await reviewKind(b), 'rect');
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal review');
+    await editContent(b).press('Enter');
+    await menu.waitFor({ state: 'detached' });
+    await text(a, 'Legal review').waitFor();
+    assert.equal(await reviewKind(a), 'rect');
+    await click(a, 'Change shape');
+    await a.keyboard.press('d');
+    await b.locator('[data-shape=review][data-kind=diamond]').waitFor();
+    assert.equal((await reviewWires(b)).length, 2);
+    await click(a, 'Undo');
+    await b.locator('[data-shape=review][data-kind=rect]').waitFor();
+    await text(b, 'Legal review').waitFor();
+  },
+);

@@ -339,6 +339,19 @@ The check compares the outer frame with visible top-level objects on the same pa
 
 ![Preview of a new overlap with the publication calendar](step-clearance.png)
 
+### Change a shape in place
+
+1. Open [Review flow](../examples/review.foldot). Select **Review**. Choose **Change shape** in the floating toolbar, right-click menu or quick actions, or press **Alt/Option + Shift + S**.
+2. Hover over **Triangle** or use the arrow keys. The selected shape and both connections preview the new outline. The check marks the original shape. Press Esc to discard the preview. Only your editor shows it.
+3. Choose **Diamond** with a click, a tap or **D**. Enter applies the focused shape. Shift-click **Release** to add it to the selection, then change both shapes in one operation. Undo once to restore their different outlines.
+4. Save an editable HTML copy. Open it offline, switch the diamond to an ellipse and save a second copy.
+
+![Preview a diamond between two connected steps](change-shape.png)
+
+The eight diagram shapes share this picker. Sticky notes, text, template slots, components and linked copies keep their own editing behavior. A hidden or locked parent prevents the change. The editor keeps identity, local geometry, layer order, appearance, labels, comments and relationships. Polygon sides carry between polygons and stars. Only stars use an inner radius. Long labels can need more space inside pointed shapes.
+
+A peer edit closes the picker. Inspect the latest board before retrying. Upgrade the editor, SDK and sync service together for linked typography on polygon shapes. Older builds can reject those links. [SDK example](https://github.com/foldot/foldot-sdk#change-diagram-shapes)
+
 ### Quick create on four sides
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.

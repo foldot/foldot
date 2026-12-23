@@ -140,6 +140,10 @@ Open [Editorial studio](examples/release-stack.foldot) on main. Select the conne
 
 Try the [version with a calendar](examples/release-calendar.foldot). Adding a row would cover the calendar. Choose **Move frame up 172 px** to leave the calendar in place, or **Keep overlap** if you want the layers to overlap. [Check the placement](docs/guide.md#keep-the-calendar-clear)
 
+### Change shape
+
+Open the [review flow](examples/review.foldot). Select **Review** and press **Alt/Option + Shift + S**. Hover over **Diamond** to see how the connections move. Press Enter to apply or Esc to cancel. You can also change several shapes at once. [See the steps](docs/guide.md#change-a-shape-in-place)
+
 ### Quick create on four sides
 
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
