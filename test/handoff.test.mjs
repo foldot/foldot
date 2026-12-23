@@ -5747,3 +5747,205 @@ test(
     for (const p of [a, b]) assert.equal(await p.locator('[data-shape]').count(), 1);
   },
 );
+
+async function openSteps(p) {
+  const note = (id, x, text, fill) => ({
+    kind: 'note',
+    id,
+    x,
+    y: 175,
+    width: 168,
+    height: 134,
+    size: 19,
+    z: 1,
+    angle: 0,
+    text,
+    fill,
+    ink: '#102339',
+    bold: true,
+  });
+  const source = note('start', 0, 'Collect', '#ffedaa'),
+    target = note('end', 690, 'Publish', '#c7eded');
+  const data = {
+    version: 1,
+    title: 'Studio · Handoff',
+    grid: 'dots',
+    shapes: [
+      source,
+      target,
+      {
+        ...note('edge', 0, 'Ready', '#ffffff'),
+        kind: 'wire',
+        width: 1,
+        height: 1,
+        from: 'start',
+        to: 'end',
+        fromPort: 'right',
+        toPort: 'left',
+        routing: 'curve',
+        stroke: '#13665d',
+        weight: 3,
+        autoRoute: true,
+      },
+    ],
+  };
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'studio.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await p.waitForURL(/#local=/);
+  await card(p, 'start').waitFor();
+}
+const insertDialog = (p) => p.getByRole('dialog', { name: 'Insert step', exact: true });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert step preserves the wire during preview and plays the updated branch after an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSteps(p);
+      await p.keyboard.press('v');
+      await pickWire(p, 'edge');
+      const present = insertDialog(p),
+        wires = p.locator('[data-wire]'),
+        first = await wireD(p, 'edge');
+      await p.keyboard.press('Alt+Shift+n');
+      await present.waitFor();
+      const input = present.getByLabel('Step name');
+      assert.ok(await input.evaluate((el) => el === document.activeElement));
+      await input.fill('Discard');
+      assert.equal(await wires.count(), 1);
+      await p.keyboard.press('Escape');
+      await present.waitFor({ state: 'detached' });
+      assert.equal(await wireD(p, 'edge'), first);
+      assert.ok(await action(p, 'Insert step').evaluate((el) => el === document.activeElement));
+      await click(p, 'Insert step');
+      await present.waitFor();
+      await input.fill('Review');
+      const img = present.getByRole('img');
+      await img.evaluate((el) => el.decode());
+      assert.match(decodeURIComponent(await img.getAttribute('src')), /Review/);
+      await present.getByRole('slider').press('ArrowRight');
+      await present.getByText('51%', { exact: true }).waitFor();
+      await input.press('Enter');
+      await present.waitFor({ state: 'detached' });
+      const added = p.locator('.pr-note').filter({ hasText: 'Review' });
+      await added.waitFor();
+      assert.equal(await wires.count(), 2);
+      assert.equal(await p.locator('[data-wire-label=edge]').textContent(), 'Ready');
+      await click(p, 'Undo');
+      assert.equal(await wires.count(), 1);
+      assert.equal(await wireD(p, 'edge'), first);
+      await click(p, 'Redo');
+      assert.equal(await wires.count(), 2);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      await p.keyboard.press('v');
+      await card(p, 'start').click();
+      await added.click({ modifiers: ['Shift'] });
+      await card(p, 'end').click({ modifiers: ['Shift'] });
+      await click(p, 'Properties');
+      await click(p, 'Create prototype');
+      await p.locator('.pr-frame').nth(2).waitFor();
+      await p.keyboard.press('Escape');
+      const offline = await page(await save(p, 'inserted', 'Editable'));
+      await offline.locator('.pr-note').filter({ hasText: 'Review' }).waitFor();
+      assert.equal(await offline.locator('[data-wire]').count(), 2);
+      const show = await page(await save(p, 'demo-step', 'Presentation'));
+      await link(show, /Ready/);
+      await link(show, /Publish/);
+      await show.locator('.pr-play').getByText('Publish', { exact: true }).waitFor();
+      assert.equal(await show.locator('.pr-stage').count(), 0);
+    },
+  );
+test('insert step handles touch, keyboard position and a blank label at phone widths', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await openSteps(p);
+  await p.keyboard.press('Shift+1');
+  await pickWire(p, 'edge');
+  await action(p, 'Insert step').tap();
+  const dialog = insertDialog(p);
+  await dialog.getByRole('button', { name: 'Diamond' }).tap();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const box = await dialog.boundingBox();
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+    assert.deepEqual(
+      await dialog
+        .locator('button,input')
+        .evaluateAll((nodes) =>
+          nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.outerHTML),
+        ),
+      [],
+    );
+    await dialog.getByRole('slider').press('ArrowLeft');
+  }
+  await dialog.getByText('47%', { exact: true }).waitFor();
+  await dialog.getByRole('button', { name: 'Insert step', exact: true }).tap();
+  const label = editContent(p);
+  await label.fill('内部评审');
+  await label.press('Enter');
+  await p.locator('[data-kind=diamond]').filter({ hasText: '内部评审' }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+});
+test(
+  'insert step refreshes a stale preview, checks a peer lock and undoes both halves in the room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSteps(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+    }
+    await pickWire(a, 'edge');
+    await click(a, 'Insert step');
+    const d = insertDialog(a);
+    await d.getByLabel('Step name').fill('Interior');
+    await card(b, 'end').click();
+    await click(b, 'Lock');
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    await d
+      .getByRole('alert')
+      .filter({ hasText: /Unlock both/ })
+      .waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    await click(b, 'Unlock');
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    await d.getByRole('button', { name: 'Insert step', exact: true }).click();
+    await b.locator('.pr-note').filter({ hasText: 'Interior' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await click(a, 'Undo');
+    await b.locator('.pr-note').filter({ hasText: 'Interior' }).waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);
+
+test('quick create accepts shifted shape keys from the directional picker', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  await startHandle(p, 'right').click();
+  await stepMenu(p).waitFor();
+  await p.keyboard.press('Shift+t');
+  await editContent(p).fill('Decision');
+  await editContent(p).press('Enter');
+  await p.locator('[data-kind=triangle]').filter({ hasText: 'Decision' }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+});

@@ -126,6 +126,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 沿连线插入步骤
+
+在 main 版选中一条连接线，按 **Alt/Option + Shift + N** 或点击 **Insert step**。选形状，沿路径调整插入位置，输入名称后按回车。一次撤销可恢复原连线。若插入的是便签，还可继续[生成可点击原型](docs/guide.md#insert-a-step-on-a-connector)。
+
+![在草稿和发布之间插入评审步骤](docs/insert-step.png)
+
 ### 四向快速创建
 
 在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。[操作说明](docs/guide.md#quick-create-on-four-sides)

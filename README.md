@@ -120,6 +120,12 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Insert a step on a connector
+
+On main, select a single connector and press **Alt/Option + Shift + N** or choose **Insert step**. Preview the new shape and slide it along the route. Name the step, then press Enter. One undo restores the original connection. Use a sticky note to keep building a [clickable prototype](docs/guide.md#insert-a-step-on-a-connector).
+
+![Adding a review decision between Draft and Publish](docs/insert-step.png)
+
 ### Quick create on four sides
 
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. [Try quick create](docs/guide.md#quick-create-on-four-sides)

@@ -27,6 +27,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check a hover preview, a second branch on the same side, the independent sticky-note gesture, dragging to a destination and keyboard direction changes. Verify text focus, undo, offline reopening and a peer locking the source before confirmation. The expanded shape library should retain recent choices in the current editor.
 - Exercise the touch picker and the existing two-tap connection separately. The app keeps the same document format. At very low zoom or near the viewport boundary, use the selection toolbar or the direction shortcuts when a port is hard to reach.
 
+## Inserting a step
+
+- Verify that Esc returns focus to the connector toolbar. Try a position change and a blank name at 320 × 568, 390 × 844 and 844 × 390. Keep the primary action visible while scrolling the body of the dialog.
+- Lock an endpoint from a second browser. A stale preview must require a refresh before it can commit. Unlock, refresh and check that one undo restores the previous wire in both editors.
+- In the SDK host reject the second leg, then retry with a valid name. Test a rotated obstacle, manual points and a free-layout parent. The preview describes the local connection and omits unrelated objects. Check complex detours on the resulting canvas.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

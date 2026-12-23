@@ -296,6 +296,17 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector) · [Server compatibility](https://github.com/foldot/foldot-server#style-each-end-of-a-connector)
 
+### Insert a step on a connector
+
+1. Draw a connector between two notes. Select the line or its label. Choose **Insert step** on the connector toolbar, search Quick actions for **Insert step**, or press **Alt/Option + Shift + N**.
+2. Choose a sticky note, rectangle, diamond or ellipse. Type a name and use **Position along path** to place it between 5% and 95% of the route. Arrow keys move the slider by one percent. The preview shows the local connection. A message tells you when another object occupies the chosen spot. Other objects stay where they are.
+3. Press Enter in the name field or choose **Insert step**. Leave the field blank to type directly on the new card. Esc dismisses the preview. One undo removes the inserted step and restores the original line. A later text edit has its own undo step.
+4. To play the flow, use three top-level sticky notes. Select them and choose **Properties → Create prototype**. The first screen's action uses the original connector label when present.
+
+![Insert step with a diamond selected and a preview of both links](insert-step.png)
+
+Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. The preview omits the rest of the board, so auto-routed detours can differ on the canvas. Endpoints must be visible and unlocked. A shared frame must have room and use free layout. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
+
 ### Quick create on four sides
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.

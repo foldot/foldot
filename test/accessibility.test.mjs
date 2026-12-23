@@ -146,6 +146,10 @@ async function auditInterface(t, colorScheme) {
   await p.locator('.pr-wires').getByText('Approved').click();
   await p.getByLabel('Connector bend', { exact: true }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Insert step');
+  await p.getByRole('dialog', { name: 'Insert step' }).waitFor();
+  await audit('Insert step preview');
+  await click('Close insert step');
   await audit('Diagram bend controls');
   await click('Auto route');
   await audit('Automatic obstacle routing');
