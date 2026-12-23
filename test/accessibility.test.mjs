@@ -277,4 +277,20 @@ async function auditInterface(t, colorScheme) {
   await click('Present');
   await click('Test variables');
   await audit('Test variables');
+  await p.keyboard.press('Escape');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/studio-lane.foldot');
+  await p.locator('[data-wire=review]').waitFor({ state: 'attached' });
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.keyboard.press('v');
+  const aim = await p.locator('[data-wire=review]').evaluate((el) => {
+    const v = el.getPointAtLength(el.getTotalLength() * 0.16).matrixTransform(el.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.mouse.click(...aim);
+  await click('Insert step');
+  const approval = p.getByRole('checkbox', { name: /Expand frame/ });
+  await approval.waitFor();
+  await audit('Fixed grid expansion required');
+  await approval.check();
+  await audit('Fixed grid expansion accepted');
 }

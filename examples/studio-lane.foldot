@@ -1,0 +1,191 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#f5f7f6",
+        "title": "Studio · Release grid",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:release",
+      "type": "frame",
+      "properties": {
+        "crossAlign": "center",
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "padding": 36,
+        "layout": "grid",
+        "size": 17,
+        "text": "Studio   /   Release",
+        "gap": 116,
+        "z": 1,
+        "rowGap": 68,
+        "radius": 18,
+        "x": 100,
+        "y": 100,
+        "angle": 0,
+        "height": 184,
+        "width": 596
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#284896",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Draft",
+        "z": 2,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 112,
+        "width": 204
+      }
+    },
+    {
+      "id": "shape:publish",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#007668",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Publish",
+        "z": 3,
+        "radius": 14,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 112,
+        "width": 204
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#236a66",
+        "fromPort": "right",
+        "z": 4,
+        "ink": "#252432",
+        "text": "",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "size": 32,
+        "text": "Add a review step",
+        "z": 5,
+        "align": "left",
+        "x": 100,
+        "y": -116,
+        "angle": 0,
+        "height": 56,
+        "width": 660
+      }
+    },
+    {
+      "id": "shape:guide",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#465b70",
+        "lineHeight": 1.55,
+        "size": 18,
+        "text": "Select the line and choose Insert step. Name it Review.\nCheck Expand frame and insert. Undo restores the original grid.",
+        "z": 6,
+        "align": "left",
+        "x": 100,
+        "y": -46,
+        "angle": 0,
+        "height": 84,
+        "width": 660
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:release",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "parent",
+      "target": "shape:release"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "parent",
+      "target": "shape:release"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:review",
+      "kind": "to",
+      "target": "shape:publish"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:guide",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}

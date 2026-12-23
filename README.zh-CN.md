@@ -132,6 +132,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![在草稿和发布之间插入评审步骤](docs/insert-step.png)
 
+### 在自动布局中插入步骤
+
+在 main 版打开[发布网格示例](examples/studio-lane.foldot)，选中连线，点 **Insert step**，输入「团队评审」。预览会显示换行效果和画框所需的尺寸。勾选 **Expand frame** 再插入。一次撤销即可恢复原画框和连线。[操作说明](docs/guide.md#insert-into-auto-layout)
+
+![在网格中插入评审前预览新行及画框尺寸](docs/layout-step.png)
+
 ### 四向快速创建
 
 在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。[操作说明](docs/guide.md#quick-create-on-four-sides)

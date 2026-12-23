@@ -33,6 +33,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Lock an endpoint from a second browser. A stale preview must require a refresh before it can commit. Unlock, refresh and check that one undo restores the previous wire in both editors.
 - In the SDK host reject the second leg, then retry with a valid name. Test a rotated obstacle, manual points and a free-layout parent. The preview describes the local connection and omits unrelated objects. Check complex detours on the resulting canvas.
 
+## Auto-layout insertion
+
+- Test insertion between adjacent siblings, gaps across multiple layers, reversed connections, a nested frame and a wrapping grid. Verify hidden layers do not consume gaps. Check that Hug and Fill remeasure the preview and do not rewrite stored child positions.
+- In [Studio release grid](../examples/studio-lane.foldot) check that expansion is opt-in. The checkbox label, Cancel and Insert step stay reachable at 320 × 568, 390 × 844 and 844 × 390. A peer edit should reset approval without losing the proposed name. Check undo, redo, live peers, editable HTML and playback.
+- Additional checks include assistive technologies, very large frames and diagrams with coincident ports. Approving a resize applies to the shared frame only.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

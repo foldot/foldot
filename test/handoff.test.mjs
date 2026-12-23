@@ -5949,3 +5949,268 @@ test('quick create accepts shifted shape keys from the directional picker', asyn
   await p.locator('[data-kind=triangle]').filter({ hasText: 'Decision' }).waitFor();
   assert.equal(await p.locator('[data-wire]').count(), 1);
 });
+
+async function openLane(p, layout = 'grid', between = false) {
+  const vertical = layout === 'vertical',
+    grid = layout === 'grid';
+  const f = {
+    id: 'lane',
+    kind: 'frame',
+    x: 124,
+    y: 64,
+    z: 1,
+    angle: 0,
+    width: grid ? 448 : 570,
+    height: 180,
+    padding: 28,
+    gap: 100,
+    rowGap: 48,
+    crossAlign: 'center',
+    layout,
+    fill: '#f0f3f5',
+    text: 'Studio / Release',
+    ink: '#102339',
+    size: 18,
+    ...(vertical ? { width: 256, sizingY: 'hug' } : grid ? {} : { sizingX: 'hug', sizingY: 'hug' }),
+  };
+  const item = (id, z, text, fill) => ({
+    kind: 'rect',
+    id,
+    x: 0,
+    y: 0,
+    width: 146,
+    height: 96,
+    parent: f.id,
+    size: 18,
+    z,
+    angle: 0,
+    text,
+    fill,
+    radius: 12,
+    ink: '#ffffff',
+    bold: true,
+  });
+  const shapes = [
+    f,
+    item('draft', 10, 'Draft', '#284896'),
+    item('ship', 40, 'Ship', '#007668'),
+    {
+      kind: 'wire',
+      id: 'review',
+      x: 0,
+      y: 0,
+      z: 100,
+      angle: 0,
+      size: 16,
+      text: '',
+      fill: '#ffffff',
+      ink: '#102339',
+      width: 1,
+      height: 1,
+      from: 'draft',
+      to: 'ship',
+      fromPort: vertical ? 'bottom' : 'right',
+      toPort: vertical ? 'top' : 'left',
+      routing: 'curve',
+      stroke: '#256e5b',
+      weight: 2,
+      autoRoute: true,
+    },
+  ];
+  if (between) shapes.push(item('format', 30, 'Format', '#614694'));
+  const url = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'lane.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Studio', grid: 'dots', shapes })),
+  });
+  await p.waitForURL((u) => u.href !== url && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+}
+async function chooseLane(p) {
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  const point = await p.locator('[data-wire=review]').evaluate((el) => {
+    const v = el.getPointAtLength(el.getTotalLength() * 0.16).matrixTransform(el.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.mouse.click(...point);
+  await action(p, 'Insert step').waitFor();
+  await p.keyboard.press('Alt+Shift+n');
+  await insertDialog(p).waitFor();
+}
+const laneHeight = (p) => card(p, 'lane').evaluate((el) => el.style.height);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert step in auto layout reflows a grid only after approval and survives both offline handoffs',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openLane(p);
+      await chooseLane(p);
+      const dialog = insertDialog(p),
+        approval = dialog.getByRole('checkbox', { name: /Expand frame/ }),
+        submit = dialog.getByRole('button', { name: 'Insert step', exact: true });
+      await dialog.getByText('Grid layout').waitFor();
+      await dialog.getByText('448 × 180 → 448 × 296 px').waitFor();
+      assert.equal(await submit.isDisabled(), true);
+      assert.equal(await laneHeight(p), '180px');
+      await approval.check();
+      await p.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      assert.equal(await laneHeight(p), '180px');
+      assert.equal(await p.locator('[data-wire]').count(), 1);
+      await click(p, 'Insert step');
+      await dialog.getByLabel('Step name').fill('Review');
+      assert.equal(await approval.isChecked(), false);
+      await approval.check();
+      await submit.click();
+      await dialog.waitFor({ state: 'detached' });
+      const added = p.locator('.pr-stage [data-kind=rect]').filter({ hasText: 'Review' });
+      await added.waitFor();
+      assert.equal(await laneHeight(p), '296px');
+      assert.ok((await added.boundingBox()).x > (await card(p, 'draft').boundingBox()).x);
+      assert.ok((await added.boundingBox()).y < (await card(p, 'ship').boundingBox()).y);
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await click(p, 'Undo');
+      assert.equal(await laneHeight(p), '180px');
+      assert.equal(await p.locator('[data-wire]').count(), 1);
+      await click(p, 'Redo');
+      assert.equal(await laneHeight(p), '296px');
+      await p.keyboard.press('Escape');
+      const editor = await page(await save(p, 'grid-source', 'Editable'));
+      await editor.locator('.pr-stage').getByText('Review', { exact: true }).waitFor();
+      assert.equal(await laneHeight(editor), '296px');
+      const show = await page(await save(p, 'grid-play', 'Presentation'));
+      await show.locator('.pr-play').getByText('Review', { exact: true }).waitFor();
+      assert.equal(await show.locator('.pr-stage').count(), 0);
+    },
+  );
+test('insert step in auto layout offers discrete gaps and keeps vertical content sizing', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openLane(p, 'horizontal', true);
+  await chooseLane(p);
+  const dialog = insertDialog(p);
+  const track = dialog.getByRole('slider', { name: 'Position from start' });
+  assert.equal(await track.inputValue(), '1');
+  await track.press('ArrowRight');
+  assert.equal(await track.inputValue(), '2');
+  await dialog.getByLabel('Step name').fill('Second gap');
+  await dialog.getByLabel('Step name').press('Enter');
+  const added = p.locator('.pr-stage [data-kind=rect]').filter({ hasText: 'Second gap' });
+  await added.waitFor();
+  assert.ok((await added.boundingBox()).x > (await card(p, 'format').boundingBox()).x);
+  await openLane(p, 'vertical');
+  await chooseLane(p);
+  await dialog.getByText('Vertical layout').waitFor();
+  await dialog.getByLabel('Step name').fill('Review');
+  await dialog.getByLabel('Step name').press('Enter');
+  assert.equal(await laneHeight(p), '544px');
+  await click(p, 'Undo');
+  assert.equal(await laneHeight(p), '348px');
+});
+test('insert step in auto layout keeps mobile approval and cancel visible through resizing', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await openLane(p);
+  await chooseLane(p);
+  const dialog = insertDialog(p),
+    approval = dialog.getByRole('checkbox', { name: /Expand frame/ });
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const target of [
+      approval.locator('..'),
+      dialog.getByRole('button', { name: 'Cancel' }),
+      dialog.getByRole('button', { name: 'Insert step', exact: true }),
+    ]) {
+      const box = await target.boundingBox();
+      assert.ok(
+        box.height >= 44 &&
+          box.width >= 44 &&
+          box.x >= 0 &&
+          box.y >= 0 &&
+          box.x + box.width <= width &&
+          box.y + box.height <= height,
+        JSON.stringify({ box, width, height }),
+      );
+    }
+  }
+  await approval.locator('..').tap();
+  assert.ok(await approval.isChecked());
+  await dialog.getByRole('button', { name: 'Diamond' }).tap();
+  assert.equal(await approval.isChecked(), false);
+  await approval.check();
+  await dialog.getByRole('button', { name: 'Insert step', exact: true }).tap();
+  const field = editContent(p);
+  await field.fill('移动审核');
+  await field.press('Enter');
+  await p.locator('[data-kind=diamond]').filter({ hasText: '移动审核' }).waitFor();
+});
+test(
+  'insert step in auto layout refreshes after peer changes without retaining resize permission',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openLane(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await chooseLane(a);
+    const dialog = insertDialog(a),
+      approval = dialog.getByRole('checkbox', { name: /Expand frame/ });
+    await dialog.getByLabel('Step name').fill('Review');
+    await approval.check();
+    await b.keyboard.press('v');
+    await card(b, 'ship').dblclick();
+    await editContent(b).fill('Updated');
+    await editContent(b).press('Enter');
+    await dialog.getByRole('button', { name: 'Refresh preview' }).click();
+    assert.equal(await approval.isChecked(), false);
+    assert.equal(await dialog.getByLabel('Step name').inputValue(), 'Review');
+    await approval.check();
+    await dialog.getByRole('button', { name: 'Insert step', exact: true }).click();
+    await b.locator('.pr-stage').getByText('Review', { exact: true }).waitFor();
+    assert.equal(await laneHeight(b), '296px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=lane]')?.style.height === '180px');
+    await b.locator('.pr-stage').getByText('Updated', { exact: true }).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);
+
+test('insert step in auto layout keeps gap controls available when one position is blocked', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openLane(p, 'horizontal', true);
+  await p.keyboard.press('v');
+  await card(p, 'format').click();
+  await click(p, 'Lock');
+  await p.keyboard.press('Escape');
+  await chooseLane(p);
+  const dialog = insertDialog(p),
+    submit = dialog.getByRole('button', { name: 'Insert step', exact: true });
+  await dialog.getByRole('alert').filter({ hasText: 'Unlock affected layers' }).waitFor();
+  assert.equal(await submit.isDisabled(), true);
+  const name = dialog.getByLabel('Step name');
+  await name.fill('After format');
+  await dialog.getByRole('slider').press('End');
+  await dialog.getByRole('img').waitFor();
+  await submit.click();
+  await p.locator('.pr-stage').getByText('After format', { exact: true }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+});

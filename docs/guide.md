@@ -299,13 +299,25 @@ Short connectors reduce their displayed stroke when there is too little space fo
 ### Insert a step on a connector
 
 1. Draw a connector between two notes. Select the line or its label. Choose **Insert step** on the connector toolbar, search Quick actions for **Insert step**, or press **Alt/Option + Shift + N**.
-2. Choose a sticky note, rectangle, diamond or ellipse. Type a name and use **Position along path** to place it between 5% and 95% of the route. Arrow keys move the slider by one percent. The preview shows the local connection. A message tells you when another object occupies the chosen spot. Other objects stay where they are.
+2. Choose a sticky note, rectangle, diamond or ellipse. In free layout, type a name and use **Position along path** to place it between 5% and 95% of the route. Arrow keys move the slider by one percent. The preview shows the local connection. A message tells you when another object occupies the chosen spot. Other objects stay where they are.
 3. Press Enter in the name field or choose **Insert step**. Leave the field blank to type directly on the new card. Esc dismisses the preview. One undo removes the inserted step and restores the original line. A later text edit has its own undo step.
 4. To play the flow, use three top-level sticky notes. Select them and choose **Properties → Create prototype**. The first screen's action uses the original connector label when present.
 
 ![Insert step with a diamond selected and a preview of both links](insert-step.png)
 
-Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. The preview omits the rest of the board, so auto-routed detours can differ on the canvas. Endpoints must be visible and unlocked. A shared frame must have room and use free layout. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
+Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. The preview omits the rest of the board, so auto-routed detours can differ on the canvas. Endpoints must be visible and unlocked. A free-layout frame needs enough room for the new step. In an auto-layout frame use the placement controls below. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
+
+### Insert into auto layout
+
+1. Open [Studio release grid](../examples/studio-lane.foldot). Select the line between Draft and Publish. Press **Alt/Option + Shift + N** or choose **Insert step**. Name the new rectangle **Review**.
+2. With two connected neighbors there is one position. In this fixed grid, the final card wraps onto a new row. The proposed frame grows from 596 × 184 to 596 × 364. Choose **Expand frame** to allow the resize. Cancel leaves the board unchanged.
+3. Insert, undo once and redo. Save an editable HTML copy or present the frame. The links, order and expanded frame travel with the file.
+
+In a horizontal or vertical frame, steps follow the layout direction and keep the configured spacing. When other items lie between the endpoints, use **Position from start** to choose a gap. The first gap is next to the source, including on a reversed connector. Hidden layers do not take a slot. The preview shows the local frame and up to twelve neighboring objects.
+
+Hug contents follows the new content size. Fill children redistribute the available room. A fixed frame needs explicit approval to expand. A locked item that would move, or a parent that cannot fit the result, blocks insertion. Refreshing a changed board clears any prior expansion approval and keeps your draft name.
+
+![A fixed grid can wrap the last card into a second row](layout-step.png)
 
 ### Quick create on four sides
 

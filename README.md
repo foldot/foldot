@@ -126,6 +126,12 @@ On main, select a single connector and press **Alt/Option + Shift + N** or choos
 
 ![Adding a review decision between Draft and Publish](docs/insert-step.png)
 
+### Insert into auto layout
+
+Open [Studio release grid](examples/studio-lane.foldot) on main. Select the connection and choose **Insert step**. Type **Review**. The preview shows Publish wrapping onto a new row. Check **Expand frame** and insert. A single undo restores the old frame size and connection. [Try other layouts](docs/guide.md#insert-into-auto-layout)
+
+![Previewing a new row and the proposed frame size before inserting a review](docs/layout-step.png)
+
 ### Quick create on four sides
 
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. [Try quick create](docs/guide.md#quick-create-on-four-sides)
