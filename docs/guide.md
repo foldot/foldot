@@ -342,11 +342,11 @@ The check compares the outer frame with visible top-level objects on the same pa
 ### Quick create on four sides
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.
-2. Click the plus. On a shape, choose the next shape and type. Hover over a tile to preview the result. Enter confirms the focused tile. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
+2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
 3. Click the small plus at the original end of the new line for another branch. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.
 4. Clicking the plus on a note creates another independent note immediately. To connect notes, drag a port to empty space and choose **Sticky note**. Drag onto an existing object to connect it directly. Shift-click a port to pick an existing destination with the next click.
 
-Use **Alt/Option + Shift + an arrow key** to start from a particular side. Inside the picker, **Shift + an arrow key** changes the direction. On touch screens, tap **Quick create** in the selection toolbar, choose a direction and tap a shape. Tapping the port itself still starts a two-tap connection. Locked objects cannot start a branch.
+Use **Alt/Option + Shift + an arrow key** to start from a particular side. On touch screens, tap **Quick create** in the selection toolbar, choose a direction and tap a shape. Tapping the port itself still starts a two-tap connection. Locked objects cannot start a branch.
 
 For repeated drawing, open **Shapes and lines → More shapes**. The library stays available while you work and keeps the last four tools for shapes and lines in this editor. Close it with the top-right button. The library and hover previews are absent from saved and shared board data.
 

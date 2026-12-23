@@ -6509,3 +6509,46 @@ test(
     await text(b, 'Updated calendar').waitFor();
   },
 );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create commits the preview when alternating pointer and keyboard input',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 60000 },
+    async (t) => {
+      const { page } = await setup(t, engine),
+        p = await page();
+      await oneStep(p);
+      const menu = stepMenu(p);
+      const tile = (name) => menu.getByRole('menuitem', { name, exact: true });
+      const preview = async (name, kind) => {
+        await p.locator('.pr-quick-preview.pr-' + kind).waitFor();
+        assert.ok(await tile(name).evaluate((e) => e === document.activeElement));
+        assert.equal(await p.locator('[data-wire]').count(), 0);
+      };
+      await startHandle(p, 'right').click();
+      await tile('Ellipse').hover();
+      await preview('Ellipse', 'ellipse');
+      await p.keyboard.press('ArrowLeft');
+      await preview('Rectangle', 'rect');
+      await p.keyboard.press('ArrowRight');
+      await preview('Ellipse', 'ellipse');
+      await p.keyboard.press('Shift+ArrowDown');
+      await preview('Ellipse', 'ellipse');
+      await menu.getByRole('menuitemradio', { name: 'Create to bottom', checked: true }).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Alt+Shift+ArrowRight');
+      await preview('Rectangle', 'rect');
+      await tile('Ellipse').hover();
+      await preview('Ellipse', 'ellipse');
+      await p.keyboard.press('Enter');
+      const input = editContent(p);
+      await input.waitFor();
+      assert.ok(await input.evaluate((e) => document.activeElement === e));
+      assert.equal(await p.locator('[data-kind=ellipse]').count(), 1);
+      assert.equal(await p.locator('[data-wire]').count(), 1);
+      await input.press('Enter');
+      await click(p, 'Undo');
+      assert.equal(await p.locator('[data-kind=ellipse]').count(), 0);
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+    },
+  );

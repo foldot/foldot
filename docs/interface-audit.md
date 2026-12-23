@@ -25,6 +25,7 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 ## Quick create follow-up
 
 - Check a hover preview, a second branch on the same side, the independent sticky-note gesture, dragging to a destination and keyboard direction changes. Verify text focus, undo, offline reopening and a peer locking the source before confirmation. The expanded shape library should retain recent choices in the current editor.
+- Hover over Ellipse, switch to Rectangle and back with arrow keys, then use Shift + Down. Confirm with Enter. The preview, focused tile and new shape should match. Cancel and reopen to check that the source shape is selected again.
 - Exercise the touch picker and the existing two-tap connection separately. The app keeps the same document format. At very low zoom or near the viewport boundary, use the selection toolbar or the direction shortcuts when a port is hard to reach.
 
 ## Inserting a step
