@@ -22,6 +22,10 @@ Open the [editorial flow](examples/editorial-flow.foldot). Select the yellow sti
 
 ![Test the editorial decision before creating screens](docs/flow-prototype.png)
 
+### Two choices, one destination
+
+Open [Print options](examples/press-options.foldot). Select **Submit the draft**, press **Alt/Option + Shift + P** and choose **Review**. Try **Standard print** and **Rush print**. Both lead to the same print screen. **Request changes** takes you back through the cover revision. [Try changing just one choice](docs/guide.md#parallel-choices)
+
 ### Across frames
 
 In [Studio handoff](examples/studio-handoff.foldot), select **Submit proof** inside Editorial and press **Alt/Option + Shift + P**. The two outcomes are in Print room. Try each branch, create the screens and export **Flow 1**. Choosing **All visible frames** also includes the studio drawing and its working notes. [Check the export scope](docs/guide.md#prototype-across-frames)
@@ -345,9 +349,9 @@ This version uses the SDK's foldot.board/1 contract in editable JSON, offline HT
 
 ## Develop
 
-The editor is provided by [@foldot/react](https://github.com/foldot/foldot-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set SYNC=1 to include the two-browser reconnect test against the Compose stack.
+The editor is provided by [@foldot/react](https://github.com/foldot/foldot-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set `SYNC=1` to include room and reconnection tests against the Compose stack.
 
-For browser compatibility checks, install Playwright's Firefox and WebKit builds and run `COMPAT=1 node --test test/compat.test.mjs` against the running app. This covers editing, local persistence, playback and opening an exported file without HTTP requests. Chromium runs the full suite.
+To reproduce CI with the matching Compose stack running, install all three engines with `npx playwright install --with-deps chromium firefox webkit` and run `SYNC=1 COMPAT=1 npm test`. This includes the Chromium suite, collaboration and the Firefox and WebKit cases for import, persistence, prototypes, spreadsheets and offline handoffs. To check the short compatibility suite alone, run `COMPAT=1 node --test test/compat.test.mjs`.
 
 For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas.test.mjs` or replace firefox with webkit. The CDP pinch gesture fixture only runs on Chromium.
 

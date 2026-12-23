@@ -6930,9 +6930,9 @@ test('fit text to shape scales tracking with the displayed size inside a star', 
   assert.equal(fit.lines.join('').replaceAll(' ', ''), 'Readyforapproval?');
 });
 
-async function openEditorialFlow(p) {
+async function openEditorialFlow(p, example = 'editorial-flow') {
   const prior = p.url();
-  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/editorial-flow.foldot');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/' + example + '.foldot');
   await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
   await card(p, 'draft').waitFor();
   await p.keyboard.press('v');
@@ -7022,6 +7022,124 @@ for (const engine of [chromium, webkit, firefox])
       await link(reopened, /^Restart$/);
     },
   );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' prototype from flow keeps distinct choices to one screen in preview and offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 60000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openEditorialFlow(p, 'press-options');
+      await card(p, 'draft').click();
+      await p.keyboard.press('Alt+Shift+p');
+      const dialog = flowPreview(p);
+      await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+      const names = ['Standard print', 'Rush print'];
+      for (const name of names) {
+        await previewAction(dialog, 'Review').press('Enter');
+        await previewAction(dialog, name).press('Enter');
+        await dialog.getByText('Screen 03 · Send to print', { exact: true }).waitFor();
+        await previewAction(dialog, 'Restart').press('Enter');
+      }
+      await previewAction(dialog, 'Create screens').click();
+      await editorialFrames(p).nth(3).waitFor();
+      assert.equal(await editorialFrames(p).count(), 4);
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Redo');
+      await p.keyboard.press('Escape');
+      const source = await page(await save(p, 'press-source', 'Editable'));
+      await editorialFrames(source).nth(3).waitFor();
+      const playback = await page(await save(source, 'press-play', 'Presentation'));
+      for (const name of names) {
+        await link(playback, /^Review$/);
+        await link(playback, name);
+        await slideText(playback, 'Send to print').waitFor();
+        await link(playback, /^Restart$/);
+      }
+      await link(playback, /^Review$/);
+      await link(playback, 'Request changes');
+      await link(playback, 'Resubmit');
+      await slideText(playback, 'Submit the draft').waitFor();
+    },
+  );
+
+test('prototype from flow keeps the full parallel choice group above the phone footer', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openEditorialFlow(p, 'press-options');
+  await card(p, 'draft').tap();
+  await action(p, 'Prototype from flow').tap();
+  const dialog = flowPreview(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await previewAction(dialog, 'Review').tap();
+    const group = dialog.getByRole('group', { name: 'Try a branch' });
+    await previewAction(dialog, 'Rush print').waitFor();
+    assert.equal(await group.getByRole('button').count(), 3);
+    const visible = await group.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const bounds = el.closest('[role=region]').getBoundingClientRect();
+      return (
+        r.top >= bounds.top - 1 &&
+        r.bottom <= bounds.bottom + 1 &&
+        [...el.children].every((b) => b.offsetHeight >= 44)
+      );
+    });
+    assert.ok(visible, String(width));
+    await previewAction(dialog, 'Request changes').tap();
+    await previewAction(dialog, 'Resubmit').tap();
+  }
+});
+
+test(
+  'prototype from flow revises only the renamed parallel choice in a room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const a = await page();
+    await openEditorialFlow(a, 'press-options');
+    await click(a, 'Share');
+    const url = await a.getByLabel('Edit link', { exact: true }).inputValue();
+    const b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'draft').click();
+    await click(a, 'Prototype from flow');
+    await previewAction(flowPreview(a), 'Create screens').click();
+    const button = (p, name) => p.locator('.pr-stage [data-kind=button]').getByText(name, { exact: true });
+    await button(b, 'Rush print').waitFor();
+    await b.keyboard.press('Shift+1');
+    await b.mouse.dblclick(...(await middleOf(b.locator('[data-wire-label=rush]'))));
+    const field = b.getByLabel('Connector label');
+    await field.fill('Same day');
+    await field.press('Enter');
+    await a.locator('[data-wire-label=rush]').filter({ hasText: 'Same day' }).waitFor();
+    await a.keyboard.press('Shift+1');
+    await card(a, 'review').click();
+    await a.keyboard.press('Shift+f');
+    const dialog = flowReview(a);
+    await dialog.getByText('1 change', { exact: true }).waitFor();
+    await previewAction(dialog, 'Apply changes').click();
+    await button(b, 'Same day').waitFor();
+    assert.equal(await button(b, 'Standard print').count(), 1);
+    await click(a, 'Undo');
+    await button(b, 'Rush print').waitFor();
+    assert.equal(await button(b, 'Standard print').count(), 1);
+    assert.equal(await b.locator('[data-wire-label=rush]').textContent(), 'Same day');
+  },
+);
+
 test('prototype from flow keeps mobile controls reachable and marks an unavailable branch', async (t) => {
   const { page } = await setup(t),
     p = await page(undefined, true);

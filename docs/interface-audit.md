@@ -34,6 +34,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Compare SVG lines with playback and the editor using the same browser. Check rich text, explicit breaks, combining marks, emoji, Chinese words, tracking and narrow star outlines. Inspect dark and light text entry, zoom at 200%, and edit in 844 × 390 after closing Properties. When there is no vertical clearance, the toolbar should scroll to one side.
 - Still to check on hardware are stylus input, screen readers and device-specific font substitution. A very dense label can be shortened visually. Double-click to see the full string.
 
+## Parallel choices
+
+- In [Print options](../examples/press-options.foldot), check all three choices in the preview and both offline files. Verify a caption edit and an undo with two editors. The other print button and the peer's label must survive.
+- At 320 × 568, 390 × 844 and 844 × 390, verify that both rows of choices are above the footer after following Review. Use Tab and Enter as well as touch. A taller group scrolls with the dialog body. Recheck unusual font sizes, custom designs and physical touch devices.
+
 ## Long prototypes
 
 - Open [Press run](../examples/press-run.foldot). Search for Binding and #13. Check keyboard navigation, missing results, composition, dismissal and focus return. Create screens, undo and redo once. Verify the current step is visible after jumping beyond the first eight steps.

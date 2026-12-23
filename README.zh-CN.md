@@ -24,6 +24,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 便签和八种流程图形可以混用。只跟随从起点出发的可见连线和直接链接。改动原图后，选中源步骤或生成的屏幕，按 **Shift F** 复核变化，再决定是否应用。使用图形来源关联前请同步升级 Canvas、SDK 和 Server，旧版本可能拒绝这类引用。
 
+### 两个选择，同一个目标
+
+打开[印刷方式示例](examples/press-options.foldot)，选中 **Submit the draft**，按 **Alt/Option + Shift + P**，点击 **Review**。普通印刷和加急印刷分别有一个按钮，都跳到同一张交付页面。双击加急连线改名，再选中菱形按 **Shift F**。核对提案里只有加急按钮变化，再应用。[操作说明](docs/guide.md#parallel-choices)
+
 ### 跨画框生成原型
 
 打开[跨组交接示例](examples/studio-handoff.foldot)，选中 Editorial 内的 **Submit proof**，按 **Alt/Option + Shift + P**，沿箭头到达 Print room 里的两种结果。新屏幕位于源画框下方，原图自动布局保持不变。演示交接时选择 **Flow 1**。选择 **All visible frames** 也会导出源画框和工作备注。[查看操作](docs/guide.md#prototype-across-frames)
@@ -437,6 +441,10 @@ docker compose up -d --build --wait
 同一浏览器、同一网址下的多个本地标签页会同步已提交的修改，旧标签页写入前也会合并最新快照。保存失败时可重试或下载副本。共享房间断线时会单独提示本机保存状态，看到 Live 才表示同步完成。
 
 多人编辑时，如果一人删除了页面，另一人离线新增的内容会显示在 Recovered page。被同时删除的目标所对应的连线和回复不会阻止保存。撤销删除可以恢复关联。导出的 HTML 和 JSON 只保留当前内容。
+
+## 本地回归
+
+在配套的 Compose 服务启动后，运行 `npx playwright install --with-deps chromium firefox webkit`，再运行 `SYNC=1 COMPAT=1 npm test`，即可执行与 CI 一致的画板、协作和跨浏览器测试。只检查导入、持久化和离线播放时，可运行 `COMPAT=1 node --test test/compat.test.mjs`。
 
 ## 开发者示例
 

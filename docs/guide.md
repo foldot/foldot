@@ -12,7 +12,7 @@ Choose a guide
 Get a ticket
 ~~~
 
-Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use at least two unlocked, ungrouped notes on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
+Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use at least two unlocked, ungrouped notes on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers unless several choices lead to the same step. Full notes stay on the canvas.
 
 Click **Present** and follow a button. Press Escape, double-click a title to edit it, then use **Export**. Creating a prototype leaves the notes intact. One undo removes the generated objects together. The screens remain editable. Edits do not rewrite the notes. Use [Update from notes](#update-from-notes) to review later changes.
 
@@ -33,11 +33,23 @@ Use a [live view link](#live-review-links) for ongoing review and revocation. A 
 
 ![A preview of two review decisions and a return path](flow-prototype.png)
 
-The starting step stays first. The editor follows the stored direction of visible connectors and direct links. Arrowhead decorations do not change direction. Joins, cycles and parallel links produce one screen per reachable object. Multiple links to one destination become one action, using the last nonempty connector label. A terminal step offers Restart. Items reachable only through a skipped step stay out.
+The starting step stays first. The editor follows the stored direction of visible connectors and direct links. Arrowhead decorations do not change direction. Joins, cycles and parallel links produce one screen per reachable object. Distinct captions between the same two steps become [separate choices](#parallel-choices). A terminal step offers Restart. Items reachable only through a skipped step stay out.
 
 Sources can be sticky notes or any of the eight diagram shapes. Choose at least two visible, unlocked, ungrouped steps on the same page. For an explicit subset, select the steps and use **Create prototype**. With no internal links, a selection follows reading order. To map an existing design, use the **Screen design** selector when an eligible frame exists. [Design requirements](#use-a-frame-design)
 
 The original drawing and tracking links travel with editable HTML. Playback excludes the authoring links and unframed sources. A live board review can still show the drawing. Update Canvas, SDK and Server together before sharing prototypes that use diagram sources. Older versions can reject these references.
+
+## Parallel choices
+
+1. Open [Print options](../examples/press-options.foldot). Select **Submit the draft** and press **Alt/Option + Shift + P**. Choose **Review**, then **Rush print**. Restart and try **Standard print**. The decisions share screen 03. **Request changes** leads to screen 04.
+2. Choose **Create screens**. Double-click the **Rush print** connector label in the original diagram. Type **Same day** and press Enter. Select the diamond and press **Shift F**. Review the single button change before applying it.
+3. Save an editable HTML copy. Open it offline, play both routes and try another edit. To send a copy for playback only, export **Presentation HTML**.
+
+![Three choices on the review screen, including two print options](print-options.png)
+
+Between two steps, Foldot combines duplicate captions after trimming and collapsing spaces. A direct link or blank connector supplies a default button only when there are no named routes. For parallel captions over 25 characters, the button shows a number and the beginning and end of the label. The source retains the full text.
+
+Older prototypes stay unchanged until you apply a review. When there is room, review can add missing choices to a generated stack. If **Not enough clear space** appears, move surrounding artwork clear of the screen and review again. Custom layouts and edited buttons can prevent automatic changes. These choices navigate to a shared destination. To remember a choice in playback, configure [prototype variables](#prototype-variables).
 
 ## Prototype across frames
 

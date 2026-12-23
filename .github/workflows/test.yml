@@ -19,11 +19,10 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         timeout-minutes: 23
       - name: Run collaboration and browser tests
-        timeout-minutes: 38
+        # Run each case once, including all opt-in browser and sync coverage.
+        timeout-minutes: 50
         run: |
           docker compose up -d --build --wait
-          SYNC=1 npm test
-          COMPAT=1 node --test test/compat.test.mjs test/spreadsheet.test.mjs
-          COMPAT=1 node --test --test-name-pattern="hands off a prototype|exports an isolated flow|transitions animate only|smart layers|plays prototype variables|selection colors|ordered actions|design layer placement|design layer review|linked layout|linked appearance|Help Center|insert step |quick create|frame design|update from notes|Bézier" test/handoff.test.mjs
+          SYNC=1 COMPAT=1 npm test
       - if: always()
         run: docker compose down
