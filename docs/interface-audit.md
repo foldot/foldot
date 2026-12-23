@@ -63,6 +63,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
 - Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
 
+## Picking a segment
+
+- Open [Kiln notes](../examples/kiln-route.foldot). Click the curve around 65%. Check the inline plus, Alt/Option + Shift + Enter, centered Alt/Option + Shift + N and focus return. Use all nine shapes and check the position arrows. Confirm that dragging an existing handle or label still works.
+- Test vertical, reversed, straight, elbow, manual loop and automatically routed lines. Keep clear of the hit path and adjustment handles. With obstacles on both sides, use the keyboard. Lock the wire, clear the selection and test a stale preview after a peer edit.
+- Exercise 320 × 568, 390 × 840, 680 × 420, 844 × 390 and desktop in both themes. Check touch targets, IME input, 200% zoom, offline editing and playback. Very dense coincident paths, real pen input and screen readers need further testing.
+
 ## Inserting a step
 
 - Verify that Esc returns focus to the connector toolbar. Try a position change and a blank name at 320 × 568, 390 × 844 and 844 × 390. Keep the primary action visible while scrolling the body of the dialog.

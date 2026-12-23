@@ -140,9 +140,9 @@ Use matching main builds of the app, SDK and server when collaborating with thes
 
 ### Insert a step on a connector
 
-On main, select a single connector and press **Alt/Option + Shift + N** or choose **Insert step**. Preview the new shape and slide it along the route. Name the step, then press Enter. One undo restores the original connection. Use a sticky note to keep building a [clickable prototype](docs/guide.md#insert-a-step-on-a-connector).
+Open [Kiln notes](examples/kiln-route.foldot). Click or tap the line a little past the middle. Use the **+** beside the line to add a chevron named **First firing**. The two new legs keep the original style. Undo once to restore the old route. [Try the keyboard and offline handoff](docs/guide.md#insert-a-step-on-a-connector)
 
-![Adding a review decision between Draft and Publish](docs/insert-step.png)
+![Insert a firing step along the curve from clay to glaze](docs/insert-step.png)
 
 ### Insert into auto layout
 

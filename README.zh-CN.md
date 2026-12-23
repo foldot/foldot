@@ -148,9 +148,9 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ### 沿连线插入步骤
 
-在 main 版选中一条连接线，按 **Alt/Option + Shift + N** 或点击 **Insert step**。选形状，沿路径调整插入位置，输入名称后按回车。一次撤销可恢复原连线。若插入的是便签，还可继续[生成可点击原型](docs/guide.md#insert-a-step-on-a-connector)。
+打开[小窑手记](examples/kiln-route.foldot)，点击曲线中点偏右的位置，再点旁边的 **＋**。选择 **Chevron**，输入「素烧」并按回车。两段连线继承原线样式，一次撤销就能恢复原图。也可以在选中线段后按 **Alt/Option + Shift + Enter**。原来的 **Alt/Option + Shift + N** 从中点开始。[试试离线交接](docs/guide.md#insert-a-step-on-a-connector)
 
-![在草稿和发布之间插入评审步骤](docs/insert-step.png)
+![沿曲线插入素烧，预览两段新连线](docs/insert-step.png)
 
 ### 在自动布局中插入步骤
 

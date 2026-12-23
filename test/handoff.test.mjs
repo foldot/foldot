@@ -7699,3 +7699,171 @@ test(
     assert.ok((await card(b, 'step-100').textContent()).includes('Print'));
   },
 );
+
+async function openKiln(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/kiln-route.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'throw').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const stepHere = (p) => p.getByRole('button', { name: 'Insert step here', exact: true });
+async function pickHere(p, percent, touch = false) {
+  const at = await p.locator('[data-wire=kiln]').evaluate((edge, n) => {
+    const point = edge
+      .getPointAtLength((edge.getTotalLength() * n) / 100)
+      .matrixTransform(edge.getScreenCTM());
+    return [point.x, point.y];
+  }, percent);
+  if (touch) await p.touchscreen.tap(...at);
+  else await p.mouse.click(...at);
+  await stepHere(p).waitFor();
+  return at;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' insert step here keeps the chosen point and the two legs across an offline handoff',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openKiln(p);
+      const original = await wireD(p, 'kiln'),
+        d = insertDialog(p),
+        wires = p.locator('[data-wire]');
+      const point = await pickHere(p, 63);
+      await stepHere(p).click();
+      const field = d.getByLabel('Step name');
+      await field.waitFor();
+      const slider = d.getByRole('slider');
+      assert.ok(Math.abs(Number(await slider.inputValue()) - 63) < 0.6);
+      assert.equal(await d.getByRole('group', { name: 'Step shape' }).getByRole('button').count(), 9);
+      await d.getByRole('button', { name: 'Triangle' }).click();
+      await p.keyboard.press('ArrowRight');
+      await d.getByRole('button', { name: 'Polygon', pressed: true }).waitFor();
+      await p.keyboard.press('End');
+      await d.getByRole('button', { name: 'Callout', pressed: true }).waitFor();
+      const value = Number(await slider.inputValue());
+      await slider.press('Shift+ArrowLeft');
+      assert.ok(Math.abs(Number(await slider.inputValue()) - value + 0.1) < 0.001);
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await stepHere(p).evaluate((e) => e === document.activeElement));
+      assert.equal(await wireD(p, 'kiln'), original);
+      await p.keyboard.press('Alt+Shift+n');
+      await d.waitFor();
+      assert.equal(await slider.inputValue(), '50');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Alt+Shift+Enter');
+      await d.waitFor();
+      await d.getByRole('button', { name: 'Chevron', exact: true }).click();
+      await field.fill('First firing');
+      await d.getByRole('img').evaluate((i) => i.decode());
+      assert.equal(await wires.count(), 1);
+      await field.press('Enter');
+      await d.waitFor({ state: 'detached' });
+      const step = p.locator('.pr-stage [data-kind=chevron]').filter({ hasText: 'First firing' });
+      await step.waitFor();
+      const box = await step.boundingBox();
+      assert.ok(Math.hypot(box.x + box.width / 2 - point[0], box.y + box.height / 2 - point[1]) < 3);
+      assert.equal(await wires.count(), 2);
+      assert.equal(await p.locator('[data-wire-label=kiln]').textContent(), 'Air dry');
+      await click(p, 'Undo');
+      assert.equal(await wireD(p, 'kiln'), original);
+      assert.equal(await step.count(), 0);
+      await click(p, 'Redo');
+      await step.waitFor();
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'kiln', 'Editable'));
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=chevron]').getByText('First firing').waitFor();
+      await card(copy, 'throw').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const dialog = flowPreview(copy);
+      await previewAction(dialog, 'Air dry').click();
+      await dialog.getByText('Screen 02 · First firing').waitFor();
+      await previewAction(dialog, 'Create screens').click();
+      await editorialFrames(copy).nth(2).waitFor();
+      await copy.keyboard.press('Escape');
+      const play = await page(await save(copy, 'kiln-play', 'Presentation'));
+      for (const name of ['Air dry', 'Apply glaze', /^Restart$/]) await link(play, name);
+      await slideText(play, 'Shape the clay').waitFor();
+    },
+  );
+test('insert step here offers nine touch targets above the footer and clears on deselection', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openKiln(p);
+  const dialog = insertDialog(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await p.keyboard.press('Shift+1');
+    await pickHere(p, 63, true);
+    const button = await stepHere(p).boundingBox();
+    assert.ok(button.height >= 44 && button.width >= 44);
+    await stepHere(p).tap();
+    await dialog.getByRole('button', { name: 'Star', exact: true }).tap();
+    const group = dialog.getByRole('group', { name: 'Step shape' });
+    const controls = await group
+      .locator('button')
+      .evaluateAll((nodes) => nodes.map((el) => [el.offsetWidth, el.offsetHeight]));
+    assert.equal(controls.length, 9);
+    assert.ok(controls.every(([w, h]) => w >= 44 && h >= 44));
+    const range = await dialog.getByRole('slider').boundingBox();
+    const footer = await dialog.locator('footer').boundingBox();
+    assert.ok(range.y + range.height <= footer.y + 1, 'slider below footer at ' + width);
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).tap();
+    await p.keyboard.press('Escape');
+    await stepHere(p).waitFor({ state: 'detached' });
+  }
+});
+test(
+  'insert step here keeps a private choice until a second editor has finished changing the wire',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openKiln(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await pickHere(a, 63);
+    await stepHere(a).click();
+    const d = insertDialog(a);
+    await d.getByRole('button', { name: 'Star', exact: true }).click();
+    await d.getByLabel('Step name').fill('Fire');
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    assert.equal(await stepHere(b).count(), 0);
+    await pickHere(b, 34);
+    const label = b.getByLabel('Connector label');
+    await label.fill('Leave to dry');
+    await label.press('Enter');
+    await d.getByText('Preview paused').waitFor();
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    assert.equal(await d.getByLabel('Step name').inputValue(), 'Fire');
+    await d.getByRole('button', { name: 'Star', pressed: true }).waitFor();
+    await d.getByRole('button', { name: 'Insert step', exact: true }).click();
+    await b.locator('[data-kind=star]').getByText('Fire').waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await click(a, 'Undo');
+    await b.locator('[data-kind=star]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire-label=kiln]').textContent(), 'Leave to dry');
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);

@@ -348,14 +348,18 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 ### Insert a step on a connector
 
-1. Draw a connector between two notes. Select the line or its label. Choose **Insert step** on the connector toolbar, search Quick actions for **Insert step**, or press **Alt/Option + Shift + N**.
-2. Choose a sticky note, rectangle, diamond or ellipse. In free layout, type a name and use **Position along path** to place it between 5% and 95% of the route. Arrow keys move the slider by one percent. The preview shows the local connection. A message tells you when another object occupies the chosen spot. Other objects stay where they are.
-3. Press Enter in the name field or choose **Insert step**. Leave the field blank to type directly on the new card. Esc dismisses the preview. One undo removes the inserted step and restores the original line. A later text edit has its own undo step.
-4. To play the flow, use three top-level sticky notes. Select them and choose **Properties → Create prototype**. The first screen's action uses the original connector label when present.
+1. Open [Kiln notes](../examples/kiln-route.foldot). Click or tap the curve just to the right of the middle, away from the label. Choose the **+** next to the line or press **Alt/Option + Shift + Enter**. **Insert step here** is also available in Quick actions. The toolbar’s **Insert step** and **Alt/Option + Shift + N** start at 50%.
+2. Choose **Chevron** and name the step **First firing**. All nine quick-create choices are available. When a shape button has focus, use Left, Right, Home or End to change it. Adjust **Position along path** from 5% to 95%. Arrow keys move by one percentage point and Shift with an arrow moves by a tenth. Auto-layout frames use [gaps between items](#insert-into-auto-layout).
+3. Press Enter in the name field or choose **Insert step**. Leave it blank to type directly on the new card. Esc cancels the private preview. One undo removes the card and restores the original line. A later text edit has its own undo step.
+4. Select **Shape the clay** and press **Alt/Option + Shift + P**. Follow **Air dry → Apply glaze** in the preview and create three screens. Export [editable HTML or playback](#offline-handoff).
 
-![Insert step with a diamond selected and a preview of both links](insert-step.png)
+![Use the plus beside a selected segment of the kiln route](insert-here.png)
 
-Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. The preview uses the visible page's obstacles and endpoint positions to route both legs. It only draws the local objects. Endpoints must be visible and unlocked. A free-layout frame needs enough room for the new step. In an auto-layout frame use the placement controls below. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
+![Preview both connectors and choose from nine shapes](insert-step.png)
+
+Pick the line itself. Dragging its label or handles still edits the route. The plus appears between 5% and 95% of the path when there is space. If the plus cannot fit, use the shortcut or Quick actions. At an exact crossing, the first equally close leg wins. Pick a point to either side of the crossing and fine-tune the position. The planner preserves the order of manual waypoints even when a route passes through the same coordinates twice.
+
+Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. A message tells you if the planner found a nearby opening. The preview routes against visible obstacles and draws just the local objects. Endpoints must be visible and unlocked. A free-layout frame needs enough room for the new step. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
 
 ### Insert into auto layout
 
