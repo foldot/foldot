@@ -138,9 +138,11 @@ Open [Editorial studio](examples/release-stack.foldot) on main. Select the conne
 
 ![Three proposed sizes for the review lane, production section and studio](docs/nested-step.png)
 
+Try the [version with a calendar](examples/release-calendar.foldot). Adding a row would cover the calendar. Choose **Move frame up 172 px** to leave the calendar in place, or **Keep overlap** if you want the layers to overlap. [Check the placement](docs/guide.md#keep-the-calendar-clear)
+
 ### Quick create on four sides
 
-On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. [Try quick create](docs/guide.md#quick-create-on-four-sides)
+On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
 
 ![A new branch preview beside its source, with the shape picker open](docs/quick-create.png)
 

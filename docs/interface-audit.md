@@ -25,6 +25,7 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 ## Quick create follow-up
 
 - Check a hover preview, a second branch on the same side, the independent sticky-note gesture, dragging to a destination and keyboard direction changes. Verify text focus, undo, offline reopening and a peer locking the source before confirmation. The expanded shape library should retain recent choices in the current editor.
+- Hover over Ellipse, switch to Rectangle and back with arrow keys, then use Shift + Down. Confirm with Enter. The preview, focused tile and new shape should match. Cancel and reopen to check that the source shape is selected again.
 - Exercise the touch picker and the existing two-tap connection separately. The app keeps the same document format. At very low zoom or near the viewport boundary, use the selection toolbar or the direction shortcuts when a port is hard to reach.
 
 ## Inserting a step
@@ -44,6 +45,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - In [Editorial studio](../examples/release-stack.foldot) compare the three size proposals with the actual board, then undo and redo. Compare each preview connector path with its committed path. Reopen editable and playback HTML offline.
 - Check empty, long and composed labels, keyboard approval, mobile scrolling, and a peer edit before submission. The proposal stays local. On refresh the name survives and approval clears.
 - Larger surrounding canvases and assistive technologies still need broader coverage. The preview draws a local subset and uses the rest of the visible page to route the two legs.
+
+## Outer frame overlap
+
+- Insert a step in [the calendar example](../examples/release-calendar.foldot). Check both placement choices and explicit resize approval. With no clear move, cancel or keep the overlap. Undo and redo should never move the calendar.
+- Check keyboard focus, a long composed name, contrast in both themes, 320 × 568 and landscape touch controls, stale approval in a room and both offline files. Verify connector paths against the moved preview.
+- Screen readers, real pen input, existing overlaps that grow, and layers that extend past their parent still need separate checks.
 
 ## Narrow resize regression
 
