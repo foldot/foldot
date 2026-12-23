@@ -146,6 +146,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 试试[带发布日历的示例](examples/release-calendar.foldot)。新的一行会与日历重叠。选择 **Move frame up 172 px**，让画框向上扩展，日历留在原位。需要叠放时可以选 **Keep overlap**。[查看操作](docs/guide.md#keep-the-calendar-clear)
 
+### 文字适应图形
+
+打开[审稿台](examples/shape-labels.foldot)，选中中间的菱形，按 **Alt/Option + Shift + F** 切换排版。缩小或换形时文字会重排，空间充足时恢复到设置的字号。属性面板显示实际字号。旧画板默认沿用原排版。启用该选项前请同步升级画板、SDK 和服务端。[操作说明](docs/guide.md#fit-text-to-shape)
+
 ### 原地换形
 
 打开[审稿流程](examples/review.foldot)，选中 **Review**，按 **Alt/Option + Shift + S**，悬停 **Diamond** 查看连线如何跟随轮廓。按 Enter 确认，按 Esc 取消。支持多选后批量换形和一次撤销。使用共享文字样式时，请同步升级画板、SDK 和协作后端。[操作说明](docs/guide.md#change-a-shape-in-place)

@@ -1,0 +1,480 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#E7EBE8",
+        "title": "Review desk · Fit text to shape",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:page",
+      "type": "frame",
+      "properties": {
+        "fill": "#FBFAF4",
+        "ink": "#152924",
+        "size": 18,
+        "text": "Review desk",
+        "z": 1,
+        "radius": 18,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 656,
+        "width": 1100
+      }
+    },
+    {
+      "id": "shape:logo",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#006552",
+        "ink": "#152924",
+        "size": 18,
+        "text": "",
+        "z": 2,
+        "x": 54,
+        "y": 49,
+        "angle": 0,
+        "height": 20,
+        "width": 20
+      }
+    },
+    {
+      "id": "shape:accent",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#fb8759",
+        "ink": "#152924",
+        "size": 18,
+        "text": "",
+        "z": 3,
+        "x": 78,
+        "y": 61,
+        "angle": 0,
+        "height": 8,
+        "width": 8
+      }
+    },
+    {
+      "id": "shape:caption",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#152924",
+        "size": 19,
+        "text": "FOLIO    /    EDITORIAL",
+        "z": 4,
+        "align": "left",
+        "x": 100,
+        "y": 40,
+        "angle": 0,
+        "height": 39,
+        "width": 520
+      }
+    },
+    {
+      "id": "shape:index",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#465950",
+        "size": 17,
+        "text": "DESIGN REVIEW    /    03",
+        "z": 5,
+        "align": "right",
+        "x": 704,
+        "y": 40,
+        "angle": 0,
+        "height": 39,
+        "width": 340
+      }
+    },
+    {
+      "id": "shape:rule",
+      "type": "rect",
+      "properties": {
+        "fill": "#CED5C8",
+        "ink": "#152924",
+        "size": 18,
+        "text": "",
+        "z": 6,
+        "x": 54,
+        "y": 96,
+        "angle": 0,
+        "height": 1,
+        "width": 992
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#152924",
+        "size": 46,
+        "text": "Ready for the press?",
+        "z": 7,
+        "align": "left",
+        "x": 54,
+        "y": 116,
+        "angle": 0,
+        "height": 75,
+        "width": 993
+      }
+    },
+    {
+      "id": "shape:intro",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#FFFFFF",
+        "ink": "#465950",
+        "size": 21,
+        "text": "Select the diamond and toggle Fit text to shape to compare the label.",
+        "z": 8,
+        "align": "left",
+        "x": 56,
+        "y": 200,
+        "angle": 0,
+        "height": 44,
+        "width": 977
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#E3E8DC",
+        "ink": "#152924",
+        "size": 28,
+        "text": "Submit final proofs",
+        "fitText": true,
+        "z": 9,
+        "radius": 14,
+        "x": 62,
+        "y": 319,
+        "angle": 0,
+        "height": 132,
+        "width": 226
+      }
+    },
+    {
+      "id": "shape:decision",
+      "type": "diamond",
+      "properties": {
+        "bold": true,
+        "fill": "#006552",
+        "ink": "#FFFFFF",
+        "size": 30,
+        "text": "Has the editorial team signed off?",
+        "fitText": true,
+        "z": 10,
+        "radius": 14,
+        "x": 378,
+        "y": 266,
+        "angle": 0,
+        "height": 238,
+        "width": 344
+      }
+    },
+    {
+      "id": "shape:release",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#DBF59E",
+        "ink": "#152924",
+        "size": 28,
+        "text": "Send to print",
+        "fitText": true,
+        "z": 11,
+        "radius": 14,
+        "x": 812,
+        "y": 311,
+        "angle": 0,
+        "height": 148,
+        "width": 226
+      }
+    },
+    {
+      "id": "shape:left",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#006552",
+        "fromPort": "right",
+        "z": 12,
+        "ink": "#252432",
+        "text": "",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:right",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#006552",
+        "fromPort": "right",
+        "z": 13,
+        "ink": "#252432",
+        "text": "",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:baseline",
+      "type": "rect",
+      "properties": {
+        "fill": "#CED5C8",
+        "ink": "#152924",
+        "size": 18,
+        "text": "",
+        "z": 14,
+        "x": 54,
+        "y": 555,
+        "angle": 0,
+        "height": 1,
+        "width": 992
+      }
+    },
+    {
+      "id": "shape:keys",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#465950",
+        "size": 18,
+        "text": "Alt / Option + Shift + F    Fit text to shape",
+        "z": 15,
+        "align": "left",
+        "x": 54,
+        "y": 577,
+        "angle": 0,
+        "height": 42,
+        "width": 510
+      }
+    },
+    {
+      "id": "shape:footer",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#465950",
+        "size": 17,
+        "text": "SPRING ISSUE    /    08",
+        "z": 16,
+        "align": "right",
+        "x": 628,
+        "y": 577,
+        "angle": 0,
+        "height": 42,
+        "width": 416
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:page",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:logo",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:logo",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:accent",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:accent",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:caption",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:caption",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:index",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:index",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:rule",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:rule",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:intro",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:intro",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:decision",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:decision",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:release",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:release",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:left",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:left",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:left",
+      "kind": "to",
+      "target": "shape:decision"
+    },
+    {
+      "from": "shape:right",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:right",
+      "kind": "from",
+      "target": "shape:decision"
+    },
+    {
+      "from": "shape:right",
+      "kind": "to",
+      "target": "shape:release"
+    },
+    {
+      "from": "shape:baseline",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:baseline",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:keys",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:keys",
+      "kind": "parent",
+      "target": "shape:page"
+    },
+    {
+      "from": "shape:footer",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:footer",
+      "kind": "parent",
+      "target": "shape:page"
+    }
+  ]
+}
