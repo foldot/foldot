@@ -325,9 +325,19 @@ Hug contents follows the new content size. Fill children redistribute the availa
 2. Check the proposed sizes, listed from the inner grid to the outer studio. **Resize** marks a stored dimension that requires consent. **Auto** marks a size that follows the layout. No other editor sees this draft.
 3. Choose **Expand 3 fixed frames** and insert. The grid wraps onto a new row. One undo restores the old line and the three original sizes. Redo, save editable HTML, then open it offline to keep working.
 
-Changing the shape or gap clears approval. If another editor changes the board, refresh the preview and check the new sizes before submitting. A locked layer, a child that would still overflow, or a Fill dimension controlled by a wrapping grid can require a manual layout adjustment first. The operation only expands frames on the enclosing chain. Check nearby objects outside that chain after a substantial resize.
+Changing the shape or gap clears approval. If another editor changes the board, refresh the preview and check the new sizes before submitting. A locked layer, a child that would still overflow, or a Fill dimension controlled by a wrapping grid can require a manual layout adjustment first. The operation only expands frames on the enclosing chain. Check the proposed placement when the outer frame grows.
 
 ![Sizing the grid, section and studio together](nested-step.png)
+
+### Keep the calendar clear
+
+1. Open [Editorial studio with a calendar](../examples/release-calendar.foldot). Select the line and choose **Insert step**. Type **Review**.
+2. **New overlap** names the calendar below the studio. The solid outline shows the proposed frame. Dashed outlines show nearby objects. Choose **Move frame up 172 px** to preserve the original gap. **Keep overlap** deliberately keeps the frame at its original position.
+3. Choose **Expand 3 fixed frames** and insert. Undo once to restore the position, sizes and original line. Refreshing after another edit clears both choices and keeps the step name.
+
+The check compares the outer frame with visible top-level objects on the same page. It uses rectangular bounds including rotation, so empty corners can count. Existing overlaps, touching edges, comments and connectors do not trigger it. The diagram shows up to twelve new overlaps. The editor offers a move only when reversing growth on one or both axes clears the frame. Otherwise you can cancel to make room. Check protruding children and the inside of free-layout frames manually.
+
+![Preview of a new overlap with the publication calendar](step-clearance.png)
 
 ### Quick create on four sides
 

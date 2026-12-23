@@ -144,6 +144,8 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![新增评审环节后，三个画框分别显示变更前后的尺寸](docs/nested-step.png)
 
+试试[带发布日历的示例](examples/release-calendar.foldot)。新的一行会与日历重叠。选择 **Move frame up 172 px**，让画框向上扩展，日历留在原位。需要叠放时可以选 **Keep overlap**。[查看操作](docs/guide.md#keep-the-calendar-clear)
+
 ### 四向快速创建
 
 在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。[操作说明](docs/guide.md#quick-create-on-four-sides)

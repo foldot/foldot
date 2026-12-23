@@ -45,6 +45,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check empty, long and composed labels, keyboard approval, mobile scrolling, and a peer edit before submission. The proposal stays local. On refresh the name survives and approval clears.
 - Larger surrounding canvases and assistive technologies still need broader coverage. The preview draws a local subset and uses the rest of the visible page to route the two legs.
 
+## Outer frame overlap
+
+- Insert a step in [the calendar example](../examples/release-calendar.foldot). Check both placement choices and explicit resize approval. With no clear move, cancel or keep the overlap. Undo and redo should never move the calendar.
+- Check keyboard focus, a long composed name, contrast in both themes, 320 × 568 and landscape touch controls, stale approval in a room and both offline files. Verify connector paths against the moved preview.
+- Screen readers, real pen input, existing overlaps that grow, and layers that extend past their parent still need separate checks.
+
 ## Narrow resize regression
 
 - Change a wide host to 320 px in a single frame, without waiting for a resize observer. Check the gap between the board and collaboration controls and the six visible creation buttons. Repeat at 327, 328, 375, 376, 576, 577 and 680 px in both densities.

@@ -6215,9 +6215,9 @@ test('insert step in auto layout keeps gap controls available when one position 
   assert.equal(await p.locator('[data-wire]').count(), 2);
 });
 
-async function openReleaseStack(p) {
+async function openReleaseStack(p, example = 'release-stack') {
   const before = p.url();
-  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/release-stack.foldot');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/' + example + '.foldot');
   await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
   await card(p, 'workspace').waitFor();
 }
@@ -6372,5 +6372,140 @@ test(
     await b.locator('.pr-stage').getByText('Updated', { exact: true }).waitFor();
     assert.deepEqual(await stackHeights(b), ['180px', '254px', '456px']);
     assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);
+
+const calendarPosition = (p) =>
+  p.evaluate(() =>
+    ['workspace', 'calendar'].map((id) => {
+      const style = document.querySelector('[data-shape="' + id + '"]').style;
+      return [style.left, style.top, style.height];
+    }),
+  );
+const originalCalendar = [
+  ['0px', '0px', '456px'],
+  ['0px', '504px', '96px'],
+];
+const clearCalendar = [
+  ['0px', '-172px', '628px'],
+  ['0px', '504px', '96px'],
+];
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' insert step offers a reversible frame move and preserves nearby artwork offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openReleaseStack(p, 'release-calendar');
+      await chooseLane(p);
+      const dialog = insertDialog(p),
+        field = dialog.getByLabel('Step name');
+      const move = dialog.getByRole('button', { name: 'Move frame up 172 px' });
+      const approve = dialog.getByRole('checkbox', { name: 'Expand 3 fixed frames' });
+      const confirm = dialog.getByRole('button', { name: 'Insert step', exact: true });
+      await field.fill('Review');
+      await dialog.getByText('Publication calendar').waitFor();
+      await approve.check();
+      assert.ok(await confirm.isDisabled());
+      await field.press('Enter');
+      assert.deepEqual(await calendarPosition(p), originalCalendar);
+      await move.press('Space');
+      await dialog.getByText('Overlap avoided').waitFor();
+      assert.ok(await confirm.isEnabled());
+      assert.deepEqual(await calendarPosition(p), originalCalendar);
+      await dialog.getByRole('button', { name: 'Diamond' }).click();
+      assert.equal(await move.getAttribute('aria-pressed'), 'false');
+      assert.ok(!(await approve.isChecked()));
+      await move.click();
+      await approve.check();
+      const preview = await dialog.getByRole('img').evaluate(async (img) => {
+        await img.decode();
+        return decodeURIComponent(img.src);
+      });
+      await field.press('Enter');
+      await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(await calendarPosition(p), clearCalendar);
+      const paths = await p
+        .locator('[data-wire]')
+        .evaluateAll((lines) => lines.map((el) => el.getAttribute('d')));
+      assert.equal(paths.length, 2);
+      for (const path of paths) assert.ok(preview.includes('d="' + path + '"'));
+      await click(p, 'Undo');
+      assert.deepEqual(await calendarPosition(p), originalCalendar);
+      await click(p, 'Redo');
+      assert.deepEqual(await calendarPosition(p), clearCalendar);
+      await p.keyboard.press('Escape');
+      const offline = await page(await save(p, 'calendar-source', 'Editable'));
+      await card(offline, 'calendar').waitFor();
+      assert.deepEqual(await calendarPosition(offline), clearCalendar);
+      const play = await page(await save(p, 'calendar-play', 'Presentation'));
+      await play.locator('.pr-play').getByText('Review', { exact: true }).waitFor();
+      assert.equal(await play.locator('.pr-stage').count(), 0);
+    },
+  );
+test('insert step on a phone can keep the overlap explicitly or cancel without a change', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openReleaseStack(p, 'release-calendar');
+  await chooseLane(p);
+  const dialog = insertDialog(p);
+  const keep = dialog.getByRole('button', { name: 'Keep overlap' });
+  const approve = dialog.getByRole('checkbox');
+  const confirm = dialog.getByRole('button', { name: 'Insert step', exact: true });
+  await p.setViewportSize({ width: 320, height: 568 });
+  await keep.tap();
+  assert.ok(await confirm.isDisabled());
+  await approve.check();
+  await dialog.getByRole('button', { name: 'Cancel' }).tap();
+  assert.deepEqual(await calendarPosition(p), originalCalendar);
+  await p.keyboard.press('Alt+Shift+n');
+  await approve.check();
+  assert.equal(await keep.getAttribute('aria-pressed'), 'false');
+  assert.ok(await confirm.isDisabled());
+  await keep.tap();
+  await confirm.tap();
+  await dialog.waitFor({ state: 'detached' });
+  assert.deepEqual(await calendarPosition(p), [['0px', '0px', '628px'], originalCalendar[1]]);
+});
+test(
+  'insert step clears both placement and expansion after a peer edit and undoes the move in the room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openReleaseStack(owner, 'release-calendar');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await chooseLane(a);
+    const dialog = insertDialog(a),
+      move = dialog.getByRole('button', { name: 'Move frame up 172 px' }),
+      approve = dialog.getByRole('checkbox');
+    await dialog.getByLabel('Step name').fill('Review');
+    await move.click();
+    await approve.check();
+    await b.keyboard.press('v');
+    await card(b, 'calendar').dblclick();
+    await editContent(b).fill('Updated calendar');
+    await editContent(b).press('Enter');
+    await dialog.getByRole('button', { name: 'Refresh preview' }).click();
+    await dialog.getByText('Updated calendar').waitFor();
+    assert.ok(!(await approve.isChecked()));
+    assert.equal(await move.getAttribute('aria-pressed'), 'false');
+    await move.click();
+    await approve.check();
+    await dialog.getByRole('button', { name: 'Insert step', exact: true }).click();
+    await text(b, 'Review').waitFor();
+    assert.deepEqual(await calendarPosition(b), clearCalendar);
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=workspace]')?.style.height === '456px');
+    assert.deepEqual(await calendarPosition(b), originalCalendar);
+    await text(b, 'Updated calendar').waitFor();
   },
 );
