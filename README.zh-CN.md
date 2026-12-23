@@ -146,6 +146,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 拖动已有便签接入流程
+
+打开[校样示例](examples/print-check.foldot)，按 **V**，将黄色的 **Proofread** 便签拖到连线上。看到两段高亮连线后松手，便签的评论、文字和样式都会保留。拖动中按住 **Shift** 可只移动便签。也可先选中连线，按 **Alt/Option + Shift + E** 选择已有对象。[操作说明](docs/guide.md#drag-a-note-into-a-flow)
+
+![带着原来的评论把校对便签接入排版和印刷之间](docs/move-step.png)
+
 ### 沿连线插入步骤
 
 打开[小窑手记](examples/kiln-route.foldot)，点击曲线中点偏右的位置，再点旁边的 **＋**。选择 **Chevron**，输入「素烧」并按回车。两段连线继承原线样式，一次撤销就能恢复原图。也可以在选中线段后按 **Alt/Option + Shift + Enter**。原来的 **Alt/Option + Shift + N** 从中点开始。[试试离线交接](docs/guide.md#insert-a-step-on-a-connector)

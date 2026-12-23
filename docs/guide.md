@@ -346,6 +346,19 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector) · [Server compatibility](https://github.com/foldot/foldot-server#style-each-end-of-a-connector)
 
+### Drag a note into a flow
+
+1. Open [Folio proofs](../examples/print-check.foldot). Press **V** to select. Drag the yellow **Proofread** note onto the line between Layout and Print. Point at the actual line, away from the endpoints. Release when both proposed links appear. The preview stays in your editor. Hold **Shift** during the drag to move the note without inserting it, or press **Esc** to cancel.
+2. Click the comment on the note to read the original question. Undo once to restore the position and the original connector. The note keeps its identity, styling, text and comments throughout the move.
+3. For a precise position, click a segment and press **Alt/Option + Shift + E**, or search Quick actions for **Insert existing step**. On touch screens select the line, open **Insert step → Use existing**, choose a card and adjust the slider. The toolbar starts in the middle. If more than eight cards are available, **Find a step** filters by name, shape or frame. Duplicate labels include a number and local coordinates.
+4. Select **Layout** and press **Alt/Option + Shift + P**. Try **Send proof → Print**. Create the screens and export [editable HTML](#offline-handoff) to keep the notes and discussion. Export **Presentation HTML** to send the three screens without the pinned discussion.
+
+![The selected note previews two links before release](move-step.png)
+
+Automatic layout or a nearby obstacle can require a placement review. Check reflow, resize and overlap before confirming. Moving a card that already causes a detour still adjusts the route. Use **Insert existing step** to choose that obstacle explicitly. A change from a peer can cancel a pending drop or require refreshing a dialog.
+
+The card must be a visible, unlocked, ungrouped note or diagram shape on the same page. Cards already used by another connector or direct link cannot join by dragging. Hidden wires also count. Linked instances, component sources and generated screen layers are excluded. Dragging inside auto layout keeps its reorder behavior. To reuse a sibling, select the connector and use the dialog. Cards in other auto-layout frames need to be moved out first.
+
 ### Insert a step on a connector
 
 1. Open [Kiln notes](../examples/kiln-route.foldot). Click or tap the curve just to the right of the middle, away from the label. Choose the **+** next to the line or press **Alt/Option + Shift + Enter**. **Insert step here** is also available in Quick actions. The toolbar’s **Insert step** and **Alt/Option + Shift + N** start at 50%.

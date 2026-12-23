@@ -63,6 +63,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
 - Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
 
+## Moving an existing step
+
+- Try [Folio proofs](../examples/print-check.foldot) in light and dark. Drop the note, check the attached discussion, undo and redo. Try Shift while dragging, Escape, moving away from a line, touch cancellation, a locked wire and a peer edit before release. Check comment presence in the editable handoff and absence in playback.
+- Try **Use existing** on desktop and at 320, 390, 680 and 844 px. Check the focus and touch size of the picker, name collisions, filters, empty results, the disabled submit action, grid expansion and overlap decisions. Verify the last card clears the bottom toolbar after Fit to screen.
+- Keep the auto-routing fixture in the test run. Dragging an existing blocker should change the detour. The dialog offers deliberate insertion. Check larger collections and hardware pen, tablet and screen reader behavior separately.
+
 ## Picking a segment
 
 - Open [Kiln notes](../examples/kiln-route.foldot). Click the curve around 65%. Check the inline plus, Alt/Option + Shift + Enter, centered Alt/Option + Shift + N and focus return. Use all nine shapes and check the position arrows. Confirm that dragging an existing handle or label still works.

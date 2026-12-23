@@ -7867,3 +7867,244 @@ test(
     assert.equal(await b.locator('[data-wire]').count(), 1);
   },
 );
+
+async function openProof(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-check.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'proof').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const onProofLine = (p, portion = 0.5) =>
+  p.locator('[data-wire=publish]').evaluate((path, t) => {
+    const point = path.getPointAtLength(path.getTotalLength() * t).matrixTransform(path.getScreenCTM());
+    return [point.x, point.y];
+  }, portion);
+async function dragProof(p, portion = 0.5) {
+  const xy = await onProofLine(p, portion);
+  await p.mouse.move(...(await middleOf(card(p, 'proof'))));
+  await p.mouse.down();
+  await p.mouse.move(...xy, { steps: 10 });
+  await p.locator('[data-step-drop]').nth(1).waitFor({ state: 'attached' });
+  return xy;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert step by dragging an existing note keeps its ID and pinned comment through an offline copy',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openProof(p);
+      const before = await card(p, 'proof').boundingBox(),
+        original = await wireD(p, 'publish');
+      const wires = p.locator('[data-wire]');
+      const target = await dragProof(p);
+      const preview = await wires.evaluateAll((items) => items.map((s) => s.getAttribute('d')).sort());
+      assert.equal(await card(p, 'proof').count(), 1);
+      await p.mouse.up();
+      await p.locator('[data-step-drop]').first().waitFor({ state: 'detached' });
+      assert.deepEqual(
+        await wires.evaluateAll((items) => items.map((s) => s.getAttribute('d')).sort()),
+        preview,
+      );
+      const after = await card(p, 'proof').boundingBox();
+      assert.ok(
+        Math.hypot(after.x + after.width / 2 - target[0], after.y + after.height / 2 - target[1]) < 2,
+      );
+      assert.equal(await p.locator('[data-wire-label=publish]').textContent(), 'Send proof');
+      await click(p, 'Undo');
+      assert.deepEqual(await card(p, 'proof').boundingBox(), before);
+      assert.equal(await wires.count(), 1);
+      assert.equal(await wireD(p, 'publish'), original);
+      await click(p, 'Redo');
+      await wires.nth(1).waitFor({ state: 'attached' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'proof', 'Editable');
+      const text = readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0];
+      const graph = JSON.parse(Buffer.from(text, 'base64').toString('utf8'));
+      assert.equal(graph.entities.filter((e) => e.type === 'note').length, 1);
+      assert.ok(
+        graph.relations.some(
+          (r) => r.kind === 'anchor' && r.from === 'shape:pin' && r.target === 'shape:proof',
+        ),
+      );
+      assert.ok(
+        graph.relations.some(
+          (r) => r.kind === 'to' && r.from === 'shape:publish' && r.target === 'shape:proof',
+        ),
+      );
+      assert.ok(graph.relations.some((r) => r.kind === 'from' && r.target === 'shape:proof'));
+      const copy = await page(file);
+      await card(copy, 'proof').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'layout').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const d = flowPreview(copy);
+      await previewAction(d, 'Send proof').click();
+      await d.getByText('Screen 02 · Proofread', { exact: true }).waitFor();
+      await previewAction(d, 'Create screens').click();
+      await editorialFrames(copy).nth(2).waitFor();
+      await copy.keyboard.press('Escape');
+      const html = await save(copy, 'proof-play', 'Presentation');
+      const payload = readFileSync(html, 'utf8').split('id="slides">')[1].split('</script>')[0];
+      assert.doesNotMatch(payload, /Check the map legend|sourceNote|storySlot|WORKSHOP/);
+      const play = await page(html);
+      for (const name of [/^Send proof$/, /^Print$/, /^Restart$/]) await link(play, name);
+      await slideText(play, 'Layout').waitFor();
+    },
+  );
+test('insert step drag cancels on Escape and Shift restores a plain move without reconnecting', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openProof(p);
+  const note = card(p, 'proof'),
+    before = await note.boundingBox();
+  const original = await wireD(p, 'publish');
+  const preview = p.locator('[data-step-drop]');
+  await dragProof(p);
+  await p.keyboard.press('Escape');
+  await p.mouse.up();
+  assert.deepEqual(await note.boundingBox(), before);
+  assert.equal(await wireD(p, 'publish'), original);
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  await dragProof(p);
+  await p.keyboard.down('Shift');
+  await preview.first().waitFor({ state: 'detached' });
+  await p.keyboard.up('Shift');
+  await preview.nth(1).waitFor({ state: 'attached' });
+  await p.keyboard.down('Shift');
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  assert.ok((await note.boundingBox()).y < before.y - 60);
+  await click(p, 'Undo');
+  assert.deepEqual(await note.boundingBox(), before);
+});
+test('insert step from a selected wire offers an existing note with keyboard and touch, and resets the choice on cancel', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openProof(p);
+  const dialog = insertDialog(p),
+    confirm = dialog.getByRole('button', { name: 'Insert step', exact: true });
+  const choice = dialog.getByLabel('Existing step', { exact: true });
+  await p.touchscreen.tap(...(await onProofLine(p, 0.61)));
+  await p.keyboard.press('Alt+Shift+e');
+  await choice.waitFor();
+  assert.ok(await confirm.isDisabled());
+  assert.ok(Math.abs(Number(await dialog.getByRole('slider').inputValue()) - 61) < 2);
+  await choice.selectOption('proof');
+  await dialog.getByRole('img').evaluate((i) => i.decode());
+  assert.equal(await dialog.getByLabel('Step name').count(), 0);
+  await p.keyboard.press('Escape');
+  await action(p, 'Insert step').tap();
+  await dialog.getByLabel('Step name').waitFor();
+  await dialog.getByRole('button', { name: 'Use existing' }).tap();
+  assert.equal(await choice.inputValue(), '');
+  await choice.selectOption('proof');
+  await confirm.tap();
+  await p.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+  assert.equal(await card(p, 'proof').count(), 1);
+  await p.keyboard.press('Escape');
+  await p.touchscreen.tap(...(await onProofLine(p, 0.52)));
+  await p.keyboard.press('Alt+Shift+e');
+  await dialog.getByText('No available steps').waitFor();
+  assert.ok(await confirm.isDisabled());
+});
+test(
+  'insert step drag remains local, cancels after a peer edit and undoes both wires in a room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openProof(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await card(b, 'proof').boundingBox();
+    await dragProof(a);
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    assert.deepEqual(await card(b, 'proof').boundingBox(), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('Legal check');
+    await editContent(b).press('Enter');
+    await a.locator('[data-step-drop]').first().waitFor({ state: 'detached' });
+    await a.mouse.up();
+    await a.getByText('The board changed. Try moving the step again.').waitFor();
+    await card(a, 'proof').getByText('Legal check').waitFor();
+    assert.equal(await a.locator('[data-wire]').count(), 1);
+    await dragProof(a);
+    await a.mouse.up();
+    await b.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').nth(1).waitFor({ state: 'detached' });
+    assert.deepEqual(await card(b, 'proof').boundingBox(), before);
+    assert.equal(await card(b, 'proof').innerText(), 'Legal check');
+  },
+);
+test('insert step drag waits for grid expansion approval and restores the original external note', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const data = JSON.parse(readFileSync('examples/studio-lane.foldot', 'utf8'));
+  const check = JSON.parse(readFileSync('examples/print-check.foldot', 'utf8')).entities.find(
+    (e) => e.id === 'shape:proof',
+  );
+  Object.assign(check.properties, { x: 290, y: 468, width: 160, height: 120, z: 1000 });
+  data.entities.push(check);
+  data.relations.push({ from: check.id, kind: 'page', target: 'page:first' });
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'lane.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  const note = card(p, 'proof'),
+    edge = p.locator('[data-wire]').first(),
+    d = insertDialog(p);
+  await note.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  const box = () => note.evaluate((e) => [e.style.left, e.style.top, e.style.width, e.style.height]);
+  const before = await box();
+  const drag = async () => {
+    const point = await edge.evaluate((el) => {
+      const q = el.getPointAtLength(el.getTotalLength() * 0.5).matrixTransform(el.getScreenCTM());
+      return [q.x, q.y];
+    });
+    await p.mouse.move(...(await middleOf(note)));
+    await p.mouse.down();
+    await p.mouse.move(...point, { steps: 10 });
+    await p.locator('[data-step-drop]').waitFor({ state: 'attached' });
+    await p.mouse.up();
+    await d.waitFor();
+    assert.equal(await d.getByLabel('Existing step').inputValue(), 'proof');
+    assert.deepEqual(await box(), before);
+  };
+  await drag();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  assert.deepEqual(await box(), before);
+  await drag();
+  const apply = d.getByRole('button', { name: 'Insert step', exact: true });
+  assert.ok(await apply.isDisabled());
+  await d.getByRole('checkbox', { name: /Expand frame/ }).check();
+  await apply.click();
+  await p.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+  assert.equal(await note.count(), 1);
+  await click(p, 'Undo');
+  assert.deepEqual(await box(), before);
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+});

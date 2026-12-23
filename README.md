@@ -138,6 +138,12 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Drag a note into a flow
+
+Open [Folio proofs](examples/print-check.foldot). Press **V**, then drag the yellow **Proofread** note onto the connector. Release when the two new links appear. Open its comment, undo once, then try **Alt/Option + Shift + E** with the connector selected. [Reuse an existing step](docs/guide.md#drag-a-note-into-a-flow)
+
+![A note with a pinned comment joins the route from Layout to Print](docs/move-step.png)
+
 ### Insert a step on a connector
 
 Open [Kiln notes](examples/kiln-route.foldot). Click or tap the line a little past the middle. Use the **+** beside the line to add a chevron named **First firing**. The two new legs keep the original style. Undo once to restore the old route. [Try the keyboard and offline handoff](docs/guide.md#insert-a-step-on-a-connector)
