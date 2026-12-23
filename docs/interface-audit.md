@@ -34,6 +34,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Compare SVG lines with playback and the editor using the same browser. Check rich text, explicit breaks, combining marks, emoji, Chinese words, tracking and narrow star outlines. Inspect dark and light text entry, zoom at 200%, and edit in 844 × 390 after closing Properties. When there is no vertical clearance, the toolbar should scroll to one side.
 - Still to check on hardware are stylus input, screen readers and device-specific font substitution. A very dense label can be shortened visually. Double-click to see the full string.
 
+## Nested flow sources
+
+- Open [Studio handoff](../examples/studio-handoff.foldot) and trace from the sticky note through both child frames. Verify frame-relative and projected coordinates, locked or hidden parents, source selection, manual additions and one-step undo. Change a parent lock from another browser and refresh the pending preview.
+- Check **Filter by frame** and **Include connected steps** on desktop and at 320, 390 and 844 px with touch. On small canvases check that the right port stays reachable without intercepting a tap on the next step. Test all four ports, a two-tap link, the selected branch and an offline copy.
+- Check the export warning with **All visible frames**. Compare the embedded slide data for the page and the named flow. Repeat after changing a source in an editable HTML copy. Very dense groups, clipped children, real pens and screen readers need further checks.
+
 ## Prototype from flow
 
 - Open [Editorial flow](../examples/editorial-flow.foldot). Focus the yellow sticky note and press Alt/Option + Shift + P. Follow both outcomes, return to the start, jump between screens, and cancel. Check that the preview stays local. Repeat on a touch screen and create all four screens in one edit.

@@ -12,7 +12,7 @@ Choose a guide
 Get a ticket
 ~~~
 
-Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use 2–12 unlocked, ungrouped notes outside frames on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
+Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use 2–12 unlocked, ungrouped notes on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
 
 Click **Present** and follow a button. Press Escape, double-click a title to edit it, then use **Export**. Creating a prototype leaves the notes intact. One undo removes the generated objects together. The screens remain editable. Edits do not rewrite the notes. Use [Update from notes](#update-from-notes) to review later changes.
 
@@ -35,15 +35,27 @@ Use a [live view link](#live-review-links) for ongoing review and revocation. A 
 
 The starting step stays first. The editor follows the stored direction of visible connectors and direct links. Arrowhead decorations do not change direction. Joins, cycles and parallel links produce one screen per reachable object. Multiple links to one destination become one action, using the last nonempty connector label. A terminal step offers Restart. Items reachable only through a skipped step stay out.
 
-Sources can be sticky notes or any of the eight diagram shapes. Choose 2–12 visible, unlocked, ungrouped steps outside frames on the same page. For an explicit subset, select the steps and use **Create prototype**. With no internal links, a selection follows reading order. To map an existing design, use the **Screen design** selector when an eligible frame exists. [Design requirements](#use-a-frame-design)
+Sources can be sticky notes or any of the eight diagram shapes. Choose 2–12 visible, unlocked, ungrouped steps on the same page. For an explicit subset, select the steps and use **Create prototype**. With no internal links, a selection follows reading order. To map an existing design, use the **Screen design** selector when an eligible frame exists. [Design requirements](#use-a-frame-design)
 
 The original drawing and tracking links travel with editable HTML. Playback excludes the authoring links and unframed sources. A live board review can still show the drawing. Update Canvas, SDK and Server together before sharing prototypes that use diagram sources. Older versions can reject these references.
+
+## Prototype across frames
+
+1. Open [Studio handoff](../examples/studio-handoff.foldot). Select **Submit proof** inside the Editorial frame. Press **Alt/Option + Shift + P**, or choose **Prototype from flow** in the floating toolbar. Try **Review → Approve** and **Review → Revise**. The preview names the outer source frame.
+2. Choose **Create screens**. The four editable screens appear below the studio. The source steps stay inside the horizontal and vertical layouts. A hidden, locked or grouped ancestor blocks a step. Steps inside existing generated screens are excluded.
+3. In Export, choose **Flow 1** for playback with the four linked screens. Choose **All visible frames** to include the studio drawing as well. A warning names included source frames. Always review the list before sharing. A flow with a custom link back to a source frame can include that frame. Editable HTML keeps the whole board.
+4. To choose only part of the drawing on touch, select one step, open **Properties → Use frame design**, then use **Filter by frame**. Checked items stay selected while you switch frames. The default screen design is available when the board has no design template.
+5. For a two-screen start, select just **Submit proof** and **Ready?** and use **Create prototype**. Select a generated screen, press **Shift F** and choose **Include connected steps** to preview both missing outcomes. Apply and undo once. You can also add individual steps and check proposed navigation edits before applying.
+
+![Preview a branch across two nested auto-layout frames](nested-flow.png)
+
+The 12-step limit applies to the whole prototype. Additional steps require an explicit review. Moving a source into a locked or hidden frame prevents updating from it until its ancestors are available again. Keep the drawing and presentation scope separate when sharing working notes.
 
 ## Use a frame design
 
 To try it on main, open **Templates → Prototype → [Ridge Club](../examples/ridge-club.foldot)**. The Workshop page contains notes. The Design page holds the original Summit card, so it stays out of the Workshop presentation.
 
-1. Select the first three notes and press **Shift H**. On touch screens, tap one note, open **Properties → Use frame design**, then check the other two notes. Choose 2–12 visible, unlocked, ungrouped notes outside frames on the same page.
+1. Select the first three notes and press **Shift H**. On touch screens, tap one note, open **Properties → Use frame design**, then check the other two notes. Choose 2–12 visible, unlocked, ungrouped notes on the same page.
 2. Select **Design / Summit card**. Keep **Headline** and **Primary action**. Set **Step number** to **Step** and **Note color** to **Sky**. Check the numbered previews. Choose **Create screens**.
 3. Select a source note and press **Shift F**. Expand **Include more notes**, check **View packing list** and choose the Summit card under **Design for new screens**. Set the step and color again. Review the change from **Restart** to **Prepare** on screen 03, then apply.
 4. Choose **Present** and follow **Explore dates → Check spots → Prepare → Restart**. Use **Editable HTML** to send the full board or **Presentation HTML** to share playback. See [offline handoff](#offline-handoff) for what each file includes.
@@ -135,7 +147,7 @@ The preview compares each layer with its last generated value. **Update** shows 
 2. Expand **Include more notes**. Choose **View tide times**. A new screen, a new destination and removal of the old Restart button bring the total to seven. Apply.
 3. Choose **Present**, then **Check departures**, **Show ticket**, **Plan return** and **Restart**. Choose **Export → Editable HTML** to send an editable copy. A recipient can change a note, review it and save another copy without a server.
 
-Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes or diagram shapes outside frames. Connections outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
+Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes or diagram shapes, including [steps inside frames](#prototype-across-frames). Connections outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
 
 A generated button stack can be rearranged when unchanged and clear of other content. Custom interactions, protected layers, missing buttons and crowded frames may require manual navigation edits. A new screen uses the default layout unless you [choose a design](#use-a-frame-design). Existing screens retain their positions. The editor does not infer links for earlier boards. Editing the screens never writes back to notes.
 

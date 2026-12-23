@@ -22,6 +22,10 @@ Open the [editorial flow](examples/editorial-flow.foldot). Select the yellow sti
 
 ![Test the editorial decision before creating screens](docs/flow-prototype.png)
 
+### Across frames
+
+In [Studio handoff](examples/studio-handoff.foldot), select **Submit proof** inside Editorial and press **Alt/Option + Shift + P**. The two outcomes are in Print room. Try each branch, create the screens and export **Flow 1**. Choosing **All visible frames** also includes the studio drawing and its working notes. [Check the export scope](docs/guide.md#prototype-across-frames)
+
 ## From notes to a prototype on main
 
 1. Open a blank board. Paste three short lines of text, one per step. Keep the notes selected.

@@ -7114,3 +7114,208 @@ test(
     assert.equal(await b.locator('[data-wire]').count(), 4);
   },
 );
+
+async function openStudioHandoff(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/studio-handoff.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const studioScreen = (p) => p.locator('.pr-stage .pr-frame').filter({ hasText: 'Screen 02' });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' nested flow keeps auto layout, previews cross-frame branches and separates flow from full-page handoffs',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openStudioHandoff(p);
+      const draft = card(p, 'draft'),
+        dialog = flowPreview(p);
+      const geometry = () =>
+        draft.evaluate((e) => [e.style.left, e.style.top, e.style.width, e.style.height]);
+      const before = await geometry();
+      assert.equal(before[0], '840px');
+      await draft.click();
+      await p.keyboard.press('Alt+Shift+p');
+      await dialog.waitFor();
+      await dialog.getByText('Source frame · Editorial studio', { exact: true }).waitFor();
+      await previewAction(dialog, 'Review').press('Enter');
+      await previewAction(dialog, 'Revise').press('Enter');
+      await previewAction(dialog, 'Restart').click();
+      await previewAction(dialog, 'Create screens').click();
+      await dialog.waitFor({ state: 'detached' });
+      await studioScreen(p).waitFor();
+      await click(p, 'Undo');
+      await p.keyboard.press('Shift+1');
+      assert.equal(await editorialFrames(p).count(), 3);
+      assert.deepEqual(await geometry(), before);
+      await click(p, 'Redo');
+      await p.keyboard.press('Shift+1');
+      await editorialFrames(p).nth(6).waitFor();
+      assert.deepEqual(await geometry(), before);
+      await p.keyboard.press('Escape');
+      await studioScreen(p).click({ position: { x: 4, y: 4 } });
+      await click(p, 'Export');
+      const included = p.getByText('4 of 5 frames included', { exact: true });
+      await included.waitFor();
+      assert.ok(await scope(p).inputValue());
+      await scope(p).selectOption('');
+      await p.getByText(/Includes source frame · Editorial studio/).waitFor();
+      const whole = await presentation(p, dir, 'with-studio');
+      assert.match(JSON.stringify(whole.payload), /Working copy/);
+      assert.equal(whole.payload.graph.entities.filter((s) => s.type === 'frame').length, 7);
+      await p.keyboard.press('Escape');
+      await click(p, 'Export');
+      await scope(p).selectOption({ label: 'Flow 1' });
+      await included.waitFor();
+      assert.equal(await p.getByText(/Includes source frame/).count(), 0);
+      const { payload, file } = await presentation(p, dir, 'studio-player');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|Working copy|internal notes|Editorial studio|Print room/,
+      );
+      const player = await page(file);
+      for (const name of ['Review', 'Revise', 'Restart', 'Review', 'Approve', 'Restart'])
+        await player.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+      assert.equal(await player.locator('.pr-stage').count(), 0);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'studio-source', 'Editable'));
+      await card(copy, 'review').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'review').dblclick();
+      await editContent(copy).fill('Ready to print?');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Shift+f');
+      await flowReview(copy).getByText('Ready to print?', { exact: true }).waitFor();
+      await previewAction(flowReview(copy), 'Apply changes').click();
+      await copy
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await copy.keyboard.press('Escape');
+      const reopened = await page(await save(copy, 'studio-edited', 'Editable'));
+      await reopened
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await click(reopened, 'Present');
+      await link(reopened, 'Review');
+      await slideText(reopened, 'Ready to print?').waitFor();
+    },
+  );
+test('nested flow filters frame paths, preserves checked steps and includes reachable additions in one undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openStudioHandoff(p);
+  await card(p, 'draft').click();
+  await card(p, 'review').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await studioScreen(p).waitFor();
+  await p.keyboard.press('Shift+f');
+  const dialog = flowReview(p);
+  await dialog.getByText('2 connected steps have no screens.', { exact: true }).waitFor();
+  await dialog.locator('summary').filter({ hasText: 'Include more steps' }).click();
+  const filter = dialog.getByLabel('Filter by frame', { exact: true });
+  await filter.selectOption({ label: 'Editorial studio / Print room' });
+  const print = dialog.getByRole('checkbox', { name: /Print issue/ });
+  await print.check();
+  await dialog.getByText('1 connected step has no screen.', { exact: true }).waitFor();
+  await filter.selectOption('');
+  assert.equal(await print.isChecked(), true);
+  await previewAction(dialog, 'Include connected steps').click();
+  assert.equal(await previewAction(dialog, 'Include connected steps').count(), 0);
+  await previewAction(dialog, 'Apply changes').click();
+  await dialog.waitFor({ state: 'detached' });
+  await p.keyboard.press('Shift+1');
+  await editorialFrames(p).nth(6).waitFor();
+  await click(p, 'Undo');
+  assert.equal(await editorialFrames(p).count(), 5);
+  await click(p, 'Redo');
+  assert.equal(await editorialFrames(p).count(), 7);
+});
+test(
+  'nested flow refuses a parent locked by a peer and refreshes the branch list after unlocking',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openStudioHandoff(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'draft').click();
+    await click(a, 'Prototype from flow');
+    const dialog = flowPreview(a);
+    await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+    await card(b, 'press').click({ position: { x: 11, y: 11 } });
+    await b.keyboard.press('Control+Shift+l');
+    await previewAction(dialog, 'Refresh preview').click();
+    await dialog.getByText(/2 links skipped/).waitFor();
+    await dialog.getByText('2 connected steps · 2 new screens').waitFor();
+    assert.equal(await editorialFrames(b).count(), 3);
+    await click(b, 'Undo');
+    await previewAction(dialog, 'Refresh preview').click();
+    await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+    await previewAction(dialog, 'Create screens').click();
+    await b.waitForFunction(() => document.querySelectorAll('.pr-stage .pr-frame').length > 3);
+    await b.keyboard.press('Shift+1');
+    await editorialFrames(b).nth(6).waitFor();
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelectorAll('.pr-stage .pr-frame').length === 3);
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+  },
+);
+
+test('nested flow touch ports leave the neighboring step selectable and the frame filter works without a keyboard', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openStudioHandoff(p);
+  const draft = card(p, 'draft'),
+    review = card(p, 'review');
+  await draft.tap();
+  const port = startHandle(p, 'right');
+  assert.equal(await p.locator('[data-port]').count(), 4);
+  const circle = await port.boundingBox(),
+    box = await review.boundingBox();
+  assert.ok(circle.width >= 43.99 && circle.height >= 43.99);
+  assert.ok(
+    Math.hypot(
+      box.x + box.width / 2 - circle.x - circle.width / 2,
+      box.y + box.height / 2 - circle.y - circle.height / 2,
+    ) > 22,
+  );
+  await review.tap();
+  await p.locator('[data-shape=review].pr-picked').waitFor();
+  await p.keyboard.press('Escape');
+  await draft.tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Use frame design').tap();
+  const dialog = designDialog(p);
+  const filter = dialog.getByRole('combobox', { name: 'Filter by frame' });
+  await filter.selectOption('desk');
+  await dialog.getByRole('checkbox', { name: /Ready\?/ }).check();
+  await filter.selectOption('press');
+  await dialog.getByRole('checkbox', { name: /Print issue/ }).check();
+  await filter.selectOption('desk');
+  assert.ok(await dialog.getByRole('checkbox', { name: /Ready\?/ }).isChecked());
+  await previewAction(dialog, 'Review').tap();
+  await previewAction(dialog, 'Create screens').tap();
+  await dialog.waitFor({ state: 'detached' });
+  await p.keyboard.press('Shift+1');
+  await editorialFrames(p).nth(5).waitFor();
+  assert.equal(await editorialFrames(p).count(), 6);
+});
