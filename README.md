@@ -44,6 +44,16 @@ On main, choose **Link appearance** before creating screens. Open the [linked Ri
 
 [Reset one screen or detach it](docs/guide.md#link-screen-appearance) · [React SDK](https://github.com/foldot/foldot-sdk#link-screen-appearance)
 
+## Follow screen layout
+
+On main, choose **Link appearance → Follow layout** to keep existing layers aligned with the design. Open the [layout example](examples/ridge-layout.foldot) and select **Choose a date** on Screen 02. Open **Properties** and reset **X**. The headline moves back to the design’s left margin while its vertical position and width stay local.
+
+![Reset one coordinate of the second headline](docs/layout-fields.png)
+
+[Freeze or reset one screen](docs/guide.md#follow-screen-layout) · [SDK example](https://github.com/foldot/foldot-sdk#follow-screen-layout) · [Server storage](https://github.com/foldot/foldot-server#follow-screen-layout)
+
+Use matching main builds for collaboration. Older builds cannot read the optional layout field.
+
 ## Update from notes
 
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.

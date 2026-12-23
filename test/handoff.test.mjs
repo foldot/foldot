@@ -4989,3 +4989,145 @@ test('linked appearance on a phone keeps the selected screen above the inspector
   await action(p, 'Close properties').tap();
   await panel.waitFor({ state: 'detached' });
 });
+
+const followLayout = (p) => p.getByLabel('Follow layout', { exact: true });
+const titleBox = (p, label) =>
+  ridgeTitle(p, label).evaluate((el) => [el.style.left, el.style.top, el.style.width]);
+async function followRidge(p) {
+  await designThree(p);
+  assert.equal(await followLayout(p).count(), 0);
+  await linkedAppearance(p).check();
+  assert.equal(await followLayout(p).isChecked(), false);
+  await followLayout(p).check();
+  await click(p, 'Create screens');
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await ridgeOverview(p);
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' linked layout follows individual fields and freezes only layout offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 100000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openRidge(p);
+      await followRidge(p);
+      await card(p, 'note-1').click();
+      await p.keyboard.press('Shift+f');
+      const modal = storyReview(p);
+      await modal.locator('summary').click();
+      await modal.getByLabel('View packing list').check();
+      assert.ok(await followLayout(p).isChecked());
+      await click(p, 'Apply changes');
+      await text(p, '04').waitFor();
+      await ridgeOverview(p);
+      await inspectRidge(p, ridgeTitle(p, 'Choose a date'));
+      await setRidgeNumber(p, 'X', 44);
+      await setRidgeNumber(p, 'Y', 330);
+      await click(p, 'Go to design');
+      await card(p, 'title').waitFor();
+      await setRidgeNumber(p, 'Width', 271);
+      await setRidgeNumber(p, 'X', 36);
+      await setRidgeNumber(p, 'Y', 300);
+      await p.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(p, 'Go to design').waitFor();
+      await ridgeOverview(p);
+      assert.deepEqual(await titleBox(p, 'Choose a date'), ['492px', '850px', '271px']);
+      assert.deepEqual(await titleBox(p, 'Find a trail'), ['36px', '820px', '271px']);
+      assert.deepEqual(await titleBox(p, 'View packing list'), ['1380px', '820px', '271px']);
+      const q = await page(await save(p, 'follow-layout', 'Editable'));
+      await inspectRidge(q, ridgeTitle(q, 'Choose a date'));
+      await click(q, 'Reset X to design');
+      assert.equal(await action(q, 'Reset X to design').count(), 0);
+      await action(q, 'Reset Y to design').waitFor();
+      await ridgeOverview(q);
+      assert.deepEqual(await titleBox(q, 'Choose a date'), ['484px', '850px', '271px']);
+      await inspectRidge(q, text(q, 'Screen 02'));
+      await click(q, 'Reset layout (1)');
+      await ridgeOverview(q);
+      assert.deepEqual(await titleBox(q, 'Choose a date'), ['484px', '820px', '271px']);
+      await click(q, 'Undo');
+      assert.deepEqual(await titleBox(q, 'Choose a date'), ['484px', '850px', '271px']);
+      await inspectRidge(q, text(q, 'Screen 02'));
+      await followLayout(q).uncheck();
+      await ridgeOverview(q);
+      await inspectRidge(q, ridgeTitle(q, 'Find a trail'));
+      await click(q, 'Go to design');
+      await card(q, 'title').waitFor();
+      await setRidgeNumber(q, 'Font size', 26);
+      await setRidgeNumber(q, 'Y', 275);
+      await q.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(q, 'Go to design').waitFor();
+      await ridgeOverview(q);
+      assert.deepEqual(await titleBox(q, 'Choose a date'), ['484px', '850px', '271px']);
+      assert.deepEqual(await titleBox(q, 'Find a trail'), ['36px', '795px', '271px']);
+      assert.equal(await titleSize(q, 'Choose a date'), '26px');
+      await inspectRidge(q, text(q, 'Screen 02'));
+      await followLayout(q).check();
+      await action(q, 'Reset layout (1)').waitFor();
+      await ridgeOverview(q);
+      assert.deepEqual(await titleBox(q, 'Choose a date'), ['484px', '850px', '271px']);
+      await click(q, 'Export');
+      const { payload, file } = await presentation(q, dir, 'layout-player');
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /layoutLink|instanceOf|storySlot|overrides|sourceNote|storyRoot/,
+      );
+      const heading = payload.graph.entities.find(
+        (s) => s.type === 'text' && s.properties.text === 'Choose a date',
+      );
+      assert.deepEqual(
+        [heading.properties.x, heading.properties.y, heading.properties.width],
+        [36, 330, 271],
+      );
+      const player = await page(file, true);
+      for (const name of [/Explore dates$/, /Check spots$/, /Prepare$/, /Restart$/]) await link(player, name);
+      await slideText(player, 'Find a trail').waitFor();
+    },
+  );
+test(
+  'linked layout persists a remote width and a local Y across undo, redo and a late join',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openRidge(owner);
+    await followRidge(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await inspectRidge(a, ridgeTitle(a, 'Choose a date'));
+    await inspectRidge(b, ridgeTitle(b, 'Reserve a spot'));
+    await click(b, 'Go to design');
+    await card(b, 'title').waitFor();
+    await setRidgeNumber(a, 'Y', 315);
+    await setRidgeNumber(b, 'Width', 284);
+    const waitWidth = (p, n) =>
+      p.waitForFunction(
+        (n) =>
+          [...document.querySelectorAll('.pr-stage .pr-text')].some(
+            (s) => s.textContent === 'Choose a date' && s.style.width === n + 'px',
+          ),
+        n,
+      );
+    await waitWidth(a, 284);
+    assert.deepEqual(await titleBox(a, 'Choose a date'), ['472px', '835px', '284px']);
+    await click(b, 'Undo');
+    await waitWidth(a, 312);
+    assert.deepEqual(await titleBox(a, 'Choose a date'), ['472px', '835px', '312px']);
+    await click(b, 'Redo');
+    await waitWidth(a, 284);
+    const late = await page();
+    await late.goto(url);
+    await late.getByText('Live', { exact: true }).waitFor();
+    await waitWidth(late, 284);
+    assert.deepEqual(await titleBox(late, 'Choose a date'), ['472px', '835px', '284px']);
+    await click(owner, 'Revoke view link');
+  },
+);

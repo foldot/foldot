@@ -42,9 +42,19 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![第二屏有一处本地样式，可单独重置或解除关联](docs/linked-screen.png)
 
-**Reset appearance** 恢复这一屏的样板样式。**Detach design** 保留当前外观，停止跟随样板。文字、便签配色、跳转和位置都保留。新增或移动样板图层不会同步重排已生成的屏幕。未勾选时仍创建独立副本。
+**Reset appearance** 恢复这一屏的样板样式。**Detach design** 保留当前外观，停止跟随样板。文字、便签配色、跳转和位置都保留。只勾选样式关联时，屏幕布局保持独立。未勾选时仍创建独立副本。
 
 [操作说明](docs/guide.md#link-screen-appearance) · [React SDK](https://github.com/foldot/foldot-sdk/blob/main/README.zh-CN.md#关联屏幕样式)
+
+## 跟随屏幕布局
+
+在 main 版勾选 **Link appearance → Follow layout**，让已有图层跟随样板的位置和尺寸。打开[四屏布局示例](examples/ridge-layout.foldot)，选中第二屏的 **Choose a date**，在 **Properties** 里点 **X** 旁的重置图标。标题会回到样板的左边距，纵坐标和宽度保留本地值。
+
+![单独恢复第二屏标题的位置](docs/layout-fields.png)
+
+选中画框标题可以重置整屏布局，取消 **Follow layout** 会保留当前几何数据，继续同步字体和颜色。跨端协作请使用配套的 main 版本，旧版无法读取新增的可选布局字段。
+
+[操作说明](docs/guide.md#follow-screen-layout) · [SDK 例子](https://github.com/foldot/foldot-sdk#follow-screen-layout)
 
 ## 从便签更新原型
 

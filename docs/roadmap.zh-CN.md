@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## main 已支持
 
+- [跟随屏幕布局](guide.md#follow-screen-layout)。跨页同步已有图层的相对坐标和尺寸，可按字段或整屏恢复，支持固定单屏布局。
+
 - [关联屏幕样式](guide.md#link-screen-appearance)。从样板更新字体、颜色和圆角，保留单屏手改内容，支持单独重置或解除关联。
 
 - [用自己的画框生成原型](guide.md#use-a-frame-design)。跨页选取设计，映射标题、按钮、序号和颜色，逐屏预览并追加新屏。

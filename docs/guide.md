@@ -37,7 +37,7 @@ To try it on main, open **Templates → Prototype → [Ridge Club](../examples/r
 
 To use your own design, add a visible top-level frame anywhere on the board. Place at least one visible text layer and one button directly inside the frame. A second text layer can show the step number. A rectangle can take the note color. Leave space above the button for branches.
 
-By default, Foldot copies visible artwork and other text into independent layers. Check every screen for text fit and private details. Layout positions are fixed at creation. Enable [Link appearance](#link-screen-appearance) to follow style edits on original layers. Extra buttons, hidden layers, comments, widgets, source interactions and component bindings stay behind. Internal diagram lines follow copied endpoints. If a collaborator edits the board during preview, refresh and check the new result before creating screens.
+By default, Foldot copies visible artwork and other text into independent layers. Check every screen for text fit and private details. Layout positions are fixed at creation unless you enable [Follow layout](#follow-screen-layout). Enable [Link appearance](#link-screen-appearance) to follow style edits on original layers. Extra buttons, hidden layers, comments, widgets, source interactions and component bindings stay behind. Internal diagram lines follow copied endpoints. If a collaborator edits the board during preview, refresh and check the new result before creating screens.
 
 ## Link screen appearance
 
@@ -52,7 +52,22 @@ Use **Link appearance** in **Use frame design** if several screens should share 
 
 On phones, the selected screen sits above Properties. You can move between the screen and its original without closing the panel. On a keyboard, use **Ctrl/⌘ K** and search for **Go to design**, **Reset appearance** or **Detach design** with a linked screen selected.
 
-Links follow existing original layers. Text content, images, position, dimensions, internal diagram paths and navigation stay local. The chosen note color and step ink still come from the notes. For a linked design, choose original layers for all mapped fields. Other component instances become independent copies. Changes to the layer structure do not propagate. Deleting a source layer leaves its copies in place. Editable HTML keeps the links. Presentation HTML contains the resolved artwork without the design references.
+Links follow existing original layers. Text content, images, internal diagram paths and navigation stay local. Position and dimensions can also follow the design when you opt in. The chosen note color and step ink still come from the notes. For a linked design, choose original layers for all mapped fields. Other component instances become independent copies. Changes to the layer structure do not propagate. Deleting a source layer leaves its copies in place. Editable HTML keeps the links. Presentation HTML contains the resolved artwork without the design references.
+
+## Follow screen layout
+
+On main, select **Link appearance**, then **Follow layout** in the frame design picker. Open [Ridge Club with layout links](../examples/ridge-layout.foldot) to try it without setup.
+
+1. Click **Choose a date** inside Screen 02 and open **Properties**. Local values are X 44, Y 330 and width 270. Select **X** under **Reset a field to follow the design**. The left edge returns to 24. Y and width stay at 330 and 270. Undo to bring back 44.
+2. Click **Go to design**. On the original headline, change Y to 300 and width to 280. Use **Go to linked screen** to return. Three screens now follow those values. Screen 02 keeps the fields you edited.
+3. Click the **Screen 02** frame title. Open **Properties → Reset layout** to restore its geometry. Its local font size stays at 26. **Reset appearance** handles the separate style overrides.
+4. Turn off **Follow layout** to freeze positions and sizes while continuing to receive style updates. Turn it back on to follow future changes. Existing differences become local overrides. With a linked screen selected, **Ctrl/⌘ K** also offers **Follow layout**, **Freeze layout** or **Reset layout**.
+
+![Local X and Y overrides in Properties](layout-fields.png)
+
+Outer frames keep their positions and follow the design’s dimensions. Existing layers follow the original’s resolved position, size and rotation, including placement from auto layout. Path vertices and path dimensions, text, navigation and note colors remain independent. Extra buttons stack above the original. Leave room for branches and for larger frames. Check for overlaps after major layout changes.
+
+Changing the structure of the original does not add, remove or reparent layers in existing screens. A deleted source leaves the last displayed geometry in place. Editable HTML keeps the links. Presentation HTML contains the resulting geometry without the editing metadata. Use matching main builds of Canvas, SDK and Server before sharing a board that uses this feature.
 
 ## Update from notes
 

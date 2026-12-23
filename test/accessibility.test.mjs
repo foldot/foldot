@@ -83,6 +83,7 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await design.getByLabel('Choose a date').check();
   await design.getByRole('img').waitFor();
   await design.getByLabel('Link appearance', { exact: true }).check();
+  await design.getByLabel('Follow layout', { exact: true }).check();
   await audit('Frame design with note picker and preview');
   await click('Create screens');
   await design.waitFor({ state: 'detached' });
@@ -92,6 +93,15 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Properties');
   await p.getByText('Linked appearance', { exact: true }).waitFor();
   await audit('Linked screen properties');
+  await click('Close properties');
+  await p.keyboard.press('Escape');
+  await p.locator('.pr-stage .pr-text').filter({ hasText: 'Find a trail' }).click();
+  await click('Properties');
+  const x = p.getByRole('spinbutton', { name: 'X', exact: true });
+  await x.fill('35');
+  await x.press('Enter');
+  await p.getByRole('button', { name: 'Reset X to design' }).waitFor();
+  await audit('Individual layout resets');
   await click('Go to design');
   await p.getByLabel('Go to linked screen').waitFor();
   await audit('Linked screen navigation');
