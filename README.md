@@ -94,7 +94,7 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 ![Print desk with two-way review links and an editable approval curve](docs/print-desk.png)
 
-**Line style** controls the pattern, weight, color and arrowheads independently of the route. Try a short dash on a straight link, then drag the midpoint to turn it into a curve. Undo returns to the straight path.
+**Line style** controls the pattern, weight, color and arrowheads independently of the route. Try a short dash on a straight link, then drag the midpoint to turn it into a curve. Undo returns to the straight path. On main, the [live preview](docs/guide.md#style-a-line) stays visible as you scroll through the options.
 
 The lower-right **Help** button opens the offline [Help Center](docs/guide.md#help-center) on main. Search for **bezier** to see a guide and matching shortcuts together. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 

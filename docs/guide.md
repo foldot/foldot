@@ -238,6 +238,10 @@ Choose Formats → Mind map and click to place a topic. Press Enter to finish it
 
 ### Style a line
 
+On main, the preview stays at the top as you scroll. Try **Dash dot**, **Start → Diamond** and **End → Open arrow**. The sample updates with each choice. Its background contrasts with the selected color, and the pattern buttons stay legible in either theme. Strokes over 4 px are shown at 4 px in the sample only. When the selection has mixed styles, each section shows its own values instead. Click the close button or press Esc outside a field to return to the toolbar.
+
+![A dash-dot connector with a diamond start and an open arrow, previewed in the dark inspector](connector-preview.png)
+
 Select a connector and choose **Line style** in the floating toolbar. Pick a solid line, dots, short dashes, standard dashes, long dashes or a dash-dot pattern. Choose the weight, a color and whether to show an arrow at the end, both ends or neither. Changing the route keeps these settings.
 
 With a wire selected, press **1** for straight, **2** for curve or **3** for elbow. Drag the blue dot on a straight wire to bend it. Press **[** or **]** to adjust the bend by ten board units, **Shift 0** to reset it, **Shift D** to cycle patterns, **Shift E** for arrowheads and **Shift R** to reverse. Press **Enter** to edit the label when the board has focus. Press **Esc** to close the style menu before clearing the selection.

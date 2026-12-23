@@ -5487,3 +5487,79 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' Bézier line preview follows the selection and remains reachable in a short touch viewport',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 60000 },
+    async (t) => {
+      const { page } = await setup(t, engine),
+        p = await page(undefined, true);
+      await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+      await openRail(p);
+      await p.keyboard.press('Shift+1');
+      const spot = await p.locator('[data-wire=express]').evaluate((el) => {
+        const pt = el.getPointAtLength(el.getTotalLength() * 0.21).matrixTransform(el.getScreenCTM());
+        return [pt.x, pt.y];
+      });
+      await p.touchscreen.tap(...spot);
+      const trigger = action(p, 'Line style');
+      await trigger.tap();
+      const panel = p.getByRole('group', { name: 'Line appearance' });
+      const preview = panel.getByRole('img', { name: /Line preview/ });
+      await preview.waitFor();
+      const original = await preview.getAttribute('aria-label');
+      await action(p, 'Dash dot').tap();
+      await action(p, 'Line weight 3').tap();
+      await action(p, 'Start tip · Diamond').tap();
+      assert.match(await preview.getAttribute('aria-label'), /3 px, dash-dot, Diamond/);
+      const end = action(p, 'End tip · Circle');
+      await end.tap();
+      assert.equal(await preview.locator('path').count(), 3);
+      assert.match(await preview.getAttribute('aria-label'), /Diamond to Circle/);
+      assert.notEqual(await preview.getAttribute('aria-label'), original);
+      for (const [width, height] of [
+        [320, 568],
+        [844, 390],
+        [390, 844],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate(
+          () =>
+            new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))),
+            ),
+        );
+        const box = await panel.boundingBox(),
+          bar = await p.getByRole('toolbar', { name: 'Connector', exact: true }).boundingBox();
+        assert.ok(box.y >= bar.y + bar.height && box.y + box.height <= height);
+        if (width > 680) {
+          const rail = await p.locator('.pr-tools').boundingBox();
+          assert.ok(rail.x + rail.width + 4 <= bar.x);
+        }
+        await panel.evaluate((el) => (el.scrollTop = el.scrollHeight));
+        const head = await preview.boundingBox();
+        assert.ok(head.y >= box.y && head.y + head.height < box.y + box.height);
+        assert.deepEqual(
+          await panel
+            .locator('button,select,input')
+            .evaluateAll((nodes) =>
+              nodes
+                .filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44)
+                .map((el) => el.getAttribute('aria-label')),
+            ),
+          [],
+        );
+        if (width === 844) await shot(p, engine.name() + '-connector-preview-landscape');
+      }
+      await action(p, 'Close line style').tap();
+      await panel.waitFor({ state: 'detached' });
+      assert.ok(await trigger.evaluate((el) => el === document.activeElement));
+      await trigger.press('Enter');
+      await panel.waitFor();
+      await p.keyboard.press('Escape');
+      await panel.waitFor({ state: 'detached' });
+      assert.ok(await trigger.evaluate((el) => el === document.activeElement));
+    },
+  );

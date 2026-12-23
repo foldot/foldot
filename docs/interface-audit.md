@@ -16,6 +16,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 | Playback and review | Live view, presentation controls, replay and distinct editable and presentation HTML handoffs. | Long flow names, rotated phones and every nested overlay configuration. |
 | Empty, disabled and error states | New board, disabled history and presentation, invalid file, unavailable review link, widget fallback. | Storage quota and server outage recovery with focus and high contrast settings. |
 
+## Connector controls follow-up
+
+- The toolbar leaves room for the creation rail in landscape. A compact, multi-selection toolbar on a small screen keeps the delete command with the selection count. Touch targets stay at least 44 px in the line panel.
+- The [line inspector](guide.md#style-a-line) shows a contrasting sample of the current color, pattern and tips. The preview stays visible as the panel scrolls. A close button and Esc restore focus to the trigger. Pattern buttons show the pattern even when the line itself matches the panel color.
+- Repeat on a 320 × 568 phone, a 390 × 844 phone, an 844 × 390 landscape viewport, a 680 × 420 viewport at double pixel density and a 1360 × 840 desktop. Check both themes in Chromium, WebKit and Firefox. Use **Rail services** and recheck mixed styles after selecting several lines. Hardware pen use and densely overlapping endpoints still need a separate pass.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
