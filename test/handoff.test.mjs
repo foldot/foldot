@@ -4803,8 +4803,14 @@ for (const engine of [chromium, webkit, firefox])
       await home.getByRole('heading', { name: 'Hand off an offline file' }).waitFor();
       await p.keyboard.press('Escape');
       await home.waitFor({ state: 'hidden' });
+      // Fit immediately, before ResizeObserver necessarily delivers the desktop size.
       await p.setViewportSize({ width: 1360, height: 840 });
       await p.keyboard.press('Shift+1');
+      await p.waitForFunction(() => {
+        const first = document.querySelector('[data-shape="note-0"]').getBoundingClientRect();
+        const last = document.querySelector('[data-shape="note-3"]').getBoundingClientRect();
+        return first.width > 150 && first.left > 70 && last.right < innerWidth;
+      });
       await card(p, 'note-0').dblclick();
       await editContent(p).fill('Which trail');
       await editContent(p).press('End');
