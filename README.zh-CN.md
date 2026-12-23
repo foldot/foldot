@@ -64,6 +64,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 [离线处理冲突](docs/guide.md#review-design-layers) · [SDK 示例](https://github.com/foldot/foldot-sdk#review-design-layers)
 
+## 寻找图层空位
+
+在 main 版打开[四屏复核示例](examples/ridge-review.foldot)，选择 **Screen 02**，按 **Alt/Option Shift L**。集合时间和手改标题相交的部分会以橙色标出。点击 **Find space**，预览将集合时间放到标题上方的效果。可以只改这一屏，也可以勾选全部四屏再应用。
+
+也可以打开 [Orbits 海报](examples/orbits.foldot)体验圆角和镂空区域检测。
+
+![保留标题位置，在上方加入集合时间](docs/find-space.png)
+
+[操作指南](docs/guide.md#find-space-for-a-layer) · [SDK 示例](https://github.com/foldot/foldot-sdk#find-space-for-a-layer)
+
 ## 从便签更新原型
 
 在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。

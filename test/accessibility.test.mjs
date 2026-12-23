@@ -82,6 +82,9 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   const structure = p.getByRole('dialog', { name: 'Review design layers' });
   await structure.getByLabel('Include all 4 screens').check();
   await audit('Design layer review with overlap warning');
+  await click('Find space');
+  await structure.getByText('New position', { exact: true }).waitFor();
+  await audit('Alternate layer position in a design review');
   await click('Cancel');
   await structure.waitFor({ state: 'detached' });
   await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-club.foldot');

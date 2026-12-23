@@ -5316,3 +5316,172 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+const meetingRows = (p) => p.locator('.pr-stage .pr-text').filter({ hasText: 'East trailhead' });
+const meetingY = (p) =>
+  meetingRows(p).evaluateAll((rows) => rows.map((el) => parseFloat(el.style.top)).sort((a, b) => a - b));
+async function choosePosition(p) {
+  const review = layerReview(p);
+  await review.getByLabel('Include all 4 screens').check();
+  await click(p, 'Find space');
+  await review.getByText('Local position · X 24, Y 286', { exact: true }).waitFor();
+  assert.equal(await review.getByLabel('Add Meeting time').isChecked(), true);
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' design layer placement previews an alternate position and keeps it across an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 100000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openLayerReview(p);
+      await inspectChanges(p);
+      const modal = layerReview(p),
+        after = modal.getByRole('img', { name: /After/ });
+      await modal.getByText('Conflict', { exact: true }).waitFor();
+      const before = await after.getAttribute('src');
+      assert.match(decodeURIComponent(before), /#bb430a/);
+      await choosePosition(p);
+      assert.notEqual(await after.getAttribute('src'), before);
+      await modal.getByText('New position', { exact: true }).waitFor();
+      await click(p, 'Use original position');
+      await modal.getByText('Overlaps Headline', { exact: true }).waitFor();
+      await click(p, 'Find space');
+      await click(p, 'Cancel');
+      await modal.waitFor({ state: 'hidden' });
+      assert.equal(await meetingRows(p).count(), 0);
+      await p.keyboard.press('Escape');
+      await inspectChanges(p);
+      await choosePosition(p);
+      await click(p, 'Apply changes');
+      await modal.waitFor({ state: 'hidden' });
+      await ridgeOverview(p);
+      await meetingRows(p).nth(3).waitFor();
+      assert.deepEqual(await meetingY(p), [806, 896, 896, 896]);
+      assert.deepEqual(await titleBox(p, 'Choose a date'), ['492px', '850px', '270px']);
+      await click(p, 'Undo');
+      assert.equal(await meetingRows(p).count(), 0);
+      await click(p, 'Redo');
+      await meetingRows(p).nth(3).waitFor();
+      const q = await page(await save(p, 'placed', 'Editable'));
+      await meetingRows(q).nth(3).waitFor();
+      await inspectRidge(q, meetingRows(q).nth(1));
+      assert.equal(await action(q, 'Reset X to design').count(), 0);
+      await action(q, 'Reset Y to design').waitFor();
+      await click(q, 'Go to design');
+      await card(q, 'meet').waitFor();
+      await setRidgeNumber(q, 'X', 30);
+      await setRidgeNumber(q, 'Y', 380);
+      await q.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(q, 'Go to design').waitFor();
+      await ridgeOverview(q);
+      assert.deepEqual(await meetingY(q), [806, 900, 900, 900]);
+      assert.equal(
+        await meetingRows(q)
+          .nth(1)
+          .evaluate((el) => el.style.left),
+        '478px',
+      );
+      const next = q.waitForEvent('download');
+      await click(q, 'Save a copy');
+      const file = join(dir, 'moved.html');
+      await (await next).saveAs(file);
+      const r = await page(file);
+      await meetingRows(r).nth(3).waitFor();
+      assert.deepEqual(await meetingY(r), [806, 900, 900, 900]);
+      await click(r, 'Export');
+      const player = await presentation(r, dir, 'placed-player');
+      const rows = player.payload.graph.entities.filter(
+        (s) => s.type === 'text' && s.properties.text.includes('East trailhead'),
+      );
+      assert.equal(rows.length, 4);
+      assert.equal(rows.filter((s) => s.properties.y === 286).length, 1);
+      assert.doesNotMatch(
+        JSON.stringify(player.payload),
+        /designChange|sourceNote|layoutLink|instanceOf|storySlot|#bb430a|Local position/,
+      );
+      const play = await page(player.file, true);
+      await link(play, /Explore dates$/);
+      await slideText(play, '08:30 · East trailhead').waitFor();
+    },
+  );
+test('design layer placement keeps the controls reachable on a phone and clears a deselected suggestion', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openLayerReview(p);
+  await p.keyboard.press('Shift+1');
+  await text(p, 'Screen 02').tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Review design layers').tap();
+  const modal = layerReview(p);
+  await action(p, 'Find space').tap();
+  await modal.getByLabel('Add Meeting time').uncheck();
+  await action(p, 'Find space').waitFor();
+  assert.equal(await action(p, 'Use original position').count(), 0);
+  await action(p, 'Find space').tap();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const el of [
+      modal,
+      action(p, 'Apply changes'),
+      action(p, 'Cancel'),
+      modal.locator('.pr-story-body'),
+    ])
+      assert.ok(
+        await el.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.top >= -1 &&
+            r.bottom <= innerHeight + 1 &&
+            r.left >= -1 &&
+            r.right <= innerWidth + 1 &&
+            e.clientWidth >= e.scrollWidth - 1
+          );
+        }),
+        width + 'x' + height,
+      );
+  }
+  await action(p, 'Apply changes').tap();
+  await modal.waitFor({ state: 'hidden' });
+  await meetingRows(p).first().waitFor();
+  assert.deepEqual(await meetingY(p), [806]);
+});
+test(
+  'design layer placement syncs to another editor and remains one undo step',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openLayerReview(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await inspectChanges(a);
+    await choosePosition(a);
+    await click(a, 'Apply changes');
+    await meetingRows(b).nth(3).waitFor();
+    assert.deepEqual(await meetingY(b), [806, 896, 896, 896]);
+    await click(a, 'Undo');
+    await meetingRows(b).first().waitFor({ state: 'detached' });
+    await click(a, 'Redo');
+    await meetingRows(b).nth(3).waitFor();
+    const late = await page();
+    await late.goto(url);
+    await late.getByText('Live', { exact: true }).waitFor();
+    await meetingRows(late).nth(3).waitFor();
+    assert.deepEqual(await meetingY(late), [806, 896, 896, 896]);
+    await click(owner, 'Revoke view link');
+  },
+);

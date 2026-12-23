@@ -85,7 +85,26 @@ The review matches original layers by ID. It copies visible artwork and text, om
 
 Removals are off by default. An explicit removal deletes that copy and its local changes. **Keep as local** preserves it and dismisses the notice. Copies with children, comments, actions or references are protected from removal. Unchecked changes remain available for later review. The board may change while you are reviewing. Refresh the preview to see the latest decisions before applying.
 
-Overlap warnings compare bounding boxes with nearby local artwork, edited layers and prototype controls. They do not detect every visual collision. Check each preview, especially when artwork intentionally overlaps. Editable HTML keeps pending decisions. Presentation HTML omits the editing metadata. Use matching main builds of all three repositories before sharing boards with pending changes.
+Overlap warnings compare incoming shapes with local artwork, edited layers and prototype controls. You can [find space for a layer](#find-space-for-a-layer) without moving an existing title. They do not detect every visual collision. Check each preview, especially when artwork intentionally overlaps. Editable HTML keeps pending decisions. Presentation HTML omits the editing metadata. Use matching main builds of all three repositories before sharing boards with pending changes.
+
+## Find space for a layer
+
+To keep a custom headline in place, try an alternate position for the incoming layer before applying the review.
+
+1. Open [Ridge Club with pending changes](../examples/ridge-review.foldot). Select the **Screen 02** title and press **Alt/Option Shift L**. Check **Include all 4 screens**.
+2. In **After**, an orange dashed line shows where the unchecked meeting time would go. The tinted area marks the overlap with the headline. Focus a different warning to inspect it.
+3. Choose **Find space**. The meeting time is now selected, with a green outline at X 24, Y 286. The headline stays at Y 330. **Use original position** puts the incoming layer back at Y 376 and leaves it selected. Uncheck the row to skip it.
+4. Choose **Find space** again and **Apply changes**. The other three screens still use the original position. Undo reverses the batch. **Editable HTML** preserves the local placement, while **Presentation HTML** includes the resulting artwork without review marks.
+
+Try [Orbits](../examples/orbits.foldot) for an example with curves. Select **Poster** and open the layer review. One amber disc sits clear of the planet’s curved edge. The second fits inside the ring. Only the coral disc intersects the planet. Choose **Find space** to move it to the right.
+
+![The coral disc crosses the planet while both amber discs fit](orbits-review.png)
+
+![Find space suggests a new position above the headline](find-space.png)
+
+Foldot tries nearby positions inside the parent frame without moving siblings or changing layer dimensions. It reserves room for other proposed changes. A suggestion may be unavailable even if a human could fit the layer by resizing or rearranging the design. In that case, leave it unchecked or revise the source.
+
+Overlap tests account for rotation, polygon corners, rounded rectangles, ellipses, filled closed paths and holes in compound artwork. Curves are sampled. Text uses its layout box, images reserve their frame and open or complex paths may use bounds. Small strokes and decorative effects can extend beyond the tested area. Review the preview before applying.
 
 ## Update from notes
 

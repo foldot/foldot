@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## main 已支持
 
+- [寻找图层空位](guide.md#find-space-for-a-layer)。在预览里检查图形重叠，让新增图层避开单屏手改内容。
+
 - [复核设计图层](guide.md#review-design-layers)。逐屏对比新增和移动，检查重叠，保留本地副本或明确选择删除。
 
 - [跟随屏幕布局](guide.md#follow-screen-layout)。跨页同步已有图层的相对坐标和尺寸，可按字段或整屏恢复，支持固定单屏布局。

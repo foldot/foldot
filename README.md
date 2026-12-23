@@ -62,6 +62,14 @@ On main, compare a design change across linked screens before applying it. Open 
 
 [Resolve the overlap offline](docs/guide.md#review-design-layers) · [SDK example](https://github.com/foldot/foldot-sdk#review-design-layers) · [Server fields](https://github.com/foldot/foldot-server#review-design-layers)
 
+## Find space for a layer
+
+Keep a custom headline where you put it. On main, open the [review example](examples/ridge-review.foldot), select **Screen 02**, press **Alt/Option Shift L** and choose **Find space** beside the meeting time. Check the proposed position above the headline. Apply the change to this screen or include all four screens.
+
+![A proposed position above the custom headline](docs/find-space.png)
+
+[Orbits poster](examples/orbits.foldot) · [Compare positions and undo](docs/guide.md#find-space-for-a-layer) · [SDK example](https://github.com/foldot/foldot-sdk#find-space-for-a-layer)
+
 ## Update from notes
 
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
