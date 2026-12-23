@@ -339,6 +339,29 @@ The check compares the outer frame with visible top-level objects on the same pa
 
 ![Preview of a new overlap with the publication calendar](step-clearance.png)
 
+### Fit text to shape
+
+1. Open [Review desk](../examples/shape-labels.foldot). Select the diamond and press **Alt/Option + Shift + F** twice to compare the two layouts. On a phone, use **Fit text to shape** on the selection toolbar. You can also use the context menu, quick actions or the checkbox in **Properties**.
+2. With fitting on, drag a corner or choose **Change shape**. The editor wraps the label inside the new outline. **Properties** shows the displayed size and the authored maximum. The shared text style stays linked. A mixed selection can turn fitting on together, then undo in one step.
+3. Double-click to edit the complete text. If it ends in an ellipsis, enlarge the shape or shorten the label. Very small outlines may have no space for a readable glyph. Save editable HTML to keep editing offline. The playback file also uses the fitted labels.
+
+![The outline of the decision sets the available space for its label](shape-labels.png)
+
+Fitting is optional for eight diagram shapes. Existing labels keep their original layout. Quick create and Paste style carry the setting between diagram shapes. Text uses the fonts available on the viewing device, so line breaks can vary. In each browser, SVG, PNG, playback and the editor use the same fitting algorithm. Upgrade Canvas, SDK and Server together before sharing files with this setting.
+
+### Change a shape in place
+
+1. Open [Review flow](../examples/review.foldot). Select **Review**. Choose **Change shape** in the floating toolbar, right-click menu or quick actions, or press **Alt/Option + Shift + S**.
+2. Hover over **Triangle** or use the arrow keys. The selected shape and both connections preview the new outline. The check marks the original shape. Press Esc to discard the preview. Only your editor shows it.
+3. Choose **Diamond** with a click, a tap or **D**. Enter applies the focused shape. Shift-click **Release** to add it to the selection, then change both shapes in one operation. Undo once to restore their different outlines.
+4. Save an editable HTML copy. Open it offline, switch the diamond to an ellipse and save a second copy.
+
+![Preview a diamond between two connected steps](change-shape.png)
+
+The eight diagram shapes share this picker. Sticky notes, text, template slots, components and linked copies keep their own editing behavior. A hidden or locked parent prevents the change. The editor keeps identity, local geometry, layer order, appearance, labels, comments and relationships. Polygon sides carry between polygons and stars. Only stars use an inner radius. For long labels, try [Fit text to shape](#fit-text-to-shape).
+
+A peer edit closes the picker. Inspect the latest board before retrying. Upgrade the editor, SDK and sync service together for linked typography on polygon shapes. Older builds can reject those links. [SDK example](https://github.com/foldot/foldot-sdk#change-diagram-shapes)
+
 ### Quick create on four sides
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.

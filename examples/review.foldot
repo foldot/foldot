@@ -1,0 +1,237 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#ffffff",
+        "title": "Review flow · Change shape",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "size": 32,
+        "text": "Does this step need a decision?",
+        "z": 1,
+        "align": "left",
+        "x": 140,
+        "y": 60,
+        "angle": 0,
+        "height": 58,
+        "width": 800
+      }
+    },
+    {
+      "id": "shape:guide",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#ffffff",
+        "ink": "#526477",
+        "size": 17,
+        "text": "Select Review and open Change shape. Preview Diamond. Press Enter to apply or Esc to cancel.",
+        "z": 2,
+        "align": "left",
+        "x": 140,
+        "y": 118,
+        "angle": 0,
+        "height": 58,
+        "width": 800
+      }
+    },
+    {
+      "id": "shape:keys",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#ffffff",
+        "ink": "#526477",
+        "size": 16,
+        "text": "Alt / Option + Shift + S    Change shape        D    Diamond        O    Ellipse        R    Rectangle",
+        "z": 3,
+        "align": "left",
+        "x": 140,
+        "y": 530,
+        "angle": 0,
+        "height": 58,
+        "width": 800
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#2663ca",
+        "ink": "#ffffff",
+        "size": 23,
+        "text": "Draft",
+        "z": 4,
+        "radius": 8,
+        "x": 140,
+        "y": 254,
+        "angle": 0,
+        "height": 160,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#007668",
+        "ink": "#ffffff",
+        "size": 23,
+        "text": "Review",
+        "z": 5,
+        "radius": 8,
+        "x": 380,
+        "y": 254,
+        "angle": 0,
+        "height": 160,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:release",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#2663ca",
+        "ink": "#ffffff",
+        "size": 23,
+        "text": "Release",
+        "z": 6,
+        "radius": 8,
+        "x": 620,
+        "y": 254,
+        "angle": 0,
+        "height": 160,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:input",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#42586d",
+        "fromPort": "right",
+        "z": 7,
+        "ink": "#252432",
+        "text": "",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:output",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#42586d",
+        "fromPort": "right",
+        "z": 8,
+        "ink": "#252432",
+        "text": "",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:guide",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:keys",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:release",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:input",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:input",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:input",
+      "kind": "to",
+      "target": "shape:review"
+    },
+    {
+      "from": "shape:output",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:output",
+      "kind": "from",
+      "target": "shape:review"
+    },
+    {
+      "from": "shape:output",
+      "kind": "to",
+      "target": "shape:release"
+    }
+  ]
+}

@@ -6552,3 +6552,380 @@ for (const engine of [chromium, webkit, firefox])
       assert.equal(await p.locator('[data-wire]').count(), 0);
     },
   );
+
+async function openReviewFlow(p) {
+  const before = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/review.foldot');
+  await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
+  await card(p, 'review').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const changePicker = (p) => p.getByRole('menu', { name: 'Change shape', exact: true });
+const reviewKind = (p) => card(p, 'review').getAttribute('data-kind');
+const reviewWires = (p) =>
+  p
+    .locator('[data-wire]')
+    .evaluateAll((lines) => lines.map((e) => [e.getAttribute('data-wire'), e.getAttribute('d')]));
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' change shape previews in place and preserves connections and text across offline copies',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openReviewFlow(p);
+      const review = card(p, 'review'),
+        menu = changePicker(p),
+        diamond = menu.getByRole('menuitem', { name: 'Diamond' });
+      await review.click();
+      const original = await reviewWires(p);
+      await p.keyboard.press('Alt+Shift+s');
+      await menu.waitFor();
+      assert.equal(await menu.getByRole('menuitem').count(), 9);
+      await diamond.hover();
+      assert.equal(await reviewKind(p), 'diamond');
+      await p.keyboard.press('Escape');
+      assert.equal(await reviewKind(p), 'rect');
+      assert.deepEqual(await reviewWires(p), original);
+      await click(p, 'Change shape');
+      await menu.getByRole('menuitem', { name: 'Triangle' }).hover();
+      const preview = await reviewWires(p);
+      assert.notDeepEqual(preview, original);
+      await p.keyboard.press('Enter');
+      await menu.waitFor({ state: 'detached' });
+      assert.equal(await reviewKind(p), 'triangle');
+      assert.deepEqual(await reviewWires(p), preview);
+      await click(p, 'Undo');
+      assert.deepEqual(await reviewWires(p), original);
+      assert.equal(await reviewKind(p), 'rect');
+      await click(p, 'Redo');
+      assert.equal(await reviewKind(p), 'triangle');
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'review', 'Editable'));
+      await card(copy, 'review').waitFor();
+      assert.equal(await reviewKind(copy), 'triangle');
+      assert.deepEqual(await reviewWires(copy), preview);
+      await card(copy, 'review').click();
+      await copy.keyboard.press('Alt+Shift+s');
+      await copy.keyboard.press('d');
+      assert.equal(await reviewKind(copy), 'diamond');
+      const next = await page(await save(copy, 'approved', 'Editable'));
+      await card(next, 'review').waitFor();
+      assert.equal(await reviewKind(next), 'diamond');
+      await text(next, 'Review').waitFor();
+      assert.equal((await reviewWires(next)).length, 2);
+    },
+  );
+test('change shape handles a mixed selection, shortcut search and one undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openReviewFlow(p);
+  await card(p, 'review').click();
+  await card(p, 'release').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Change shape');
+  await search.press('Enter');
+  const menu = changePicker(p);
+  await menu.waitFor();
+  assert.equal(await reviewKind(p), 'rect');
+  assert.equal(await card(p, 'release').getAttribute('data-kind'), 'ellipse');
+  await menu.getByRole('menuitem', { name: 'Chevron' }).click();
+  assert.equal(await reviewKind(p), 'chevron');
+  assert.equal(await card(p, 'release').getAttribute('data-kind'), 'chevron');
+  assert.equal(await card(p, 'draft').getAttribute('data-kind'), 'rect');
+  await click(p, 'Undo');
+  assert.equal(await reviewKind(p), 'rect');
+  assert.equal(await card(p, 'release').getAttribute('data-kind'), 'ellipse');
+});
+test('change shape on touch keeps controls reachable at 320 px and after rotating', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openReviewFlow(p);
+  await card(p, 'review').tap();
+  await action(p, 'Change shape').tap();
+  const menu = changePicker(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const rect = await menu.boundingBox();
+    assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= width && rect.y + rect.height <= height);
+    assert.deepEqual(
+      await menu
+        .locator('button')
+        .evaluateAll((nodes) =>
+          nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.ariaLabel),
+        ),
+      [],
+    );
+  }
+  await menu.getByRole('menuitem', { name: 'Ellipse' }).tap();
+  assert.equal(await reviewKind(p), 'ellipse');
+  assert.equal((await reviewWires(p)).length, 2);
+});
+test(
+  'change shape previews stay private and a peer edit cancels the draft without overwriting text',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openReviewFlow(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+    }
+    await card(a, 'review').click();
+    await click(a, 'Change shape');
+    const menu = changePicker(a);
+    await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
+    assert.equal(await reviewKind(a), 'diamond');
+    assert.equal(await reviewKind(b), 'rect');
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal review');
+    await editContent(b).press('Enter');
+    await menu.waitFor({ state: 'detached' });
+    await text(a, 'Legal review').waitFor();
+    assert.equal(await reviewKind(a), 'rect');
+    await click(a, 'Change shape');
+    await a.keyboard.press('d');
+    await b.locator('[data-shape=review][data-kind=diamond]').waitFor();
+    assert.equal((await reviewWires(b)).length, 2);
+    await click(a, 'Undo');
+    await b.locator('[data-shape=review][data-kind=rect]').waitFor();
+    await text(b, 'Legal review').waitFor();
+  },
+);
+
+async function openFittedLabels(p) {
+  const before = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/shape-labels.foldot');
+  await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
+  await card(p, 'decision').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const labelFit = (p) => card(p, 'decision').locator('.pr-fitted-text');
+const labelMetrics = (el) =>
+  el.evaluate((node) => ({
+    lines: [...node.children].map((c) => c.textContent),
+    size: parseFloat(node.style.fontSize),
+    clipped: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1,
+  }));
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' fit text to shape shares wrapping across the editor, SVG, offline player and editable copy',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openFittedLabels(p);
+      const review = card(p, 'decision'),
+        label = labelFit(p);
+      const original = await labelMetrics(label);
+      assert.equal(original.clipped, false);
+      assert.ok(original.size <= 30 && original.lines.length > 1);
+      assert.equal(original.lines.join('').replaceAll(' ', ''), 'Hastheeditorialteamsignedoff?');
+      const before = await reviewWires(p);
+      await review.click();
+      const fit = action(p, 'Fit text to shape');
+      assert.equal(await fit.getAttribute('aria-pressed'), 'true');
+      await p.keyboard.press('Alt+Shift+f');
+      await label.waitFor({ state: 'detached' });
+      assert.equal(await fit.getAttribute('aria-pressed'), 'false');
+      assert.equal(await review.locator(':scope > span').textContent(), 'Has the editorial team signed off?');
+      await fit.click();
+      assert.deepEqual(await labelMetrics(label), original);
+      assert.deepEqual(await reviewWires(p), before);
+      await p.keyboard.press('Escape');
+      const pending = p.waitForEvent('download');
+      await click(p, 'Export');
+      await click(p, 'Export SVG');
+      const svg = join(dir, 'labels.svg');
+      await (await pending).saveAs(svg);
+      const raw = readFileSync(svg, 'utf8');
+      for (const line of original.lines) assert.ok(raw.includes('>' + line + '</text>'));
+      await p.keyboard.press('Escape');
+      const player = await page(await save(p, 'labels-play', 'Presentation'));
+      const playerText = player.locator('.pr-play .pr-fitted-text').filter({ hasText: original.lines[0] });
+      assert.deepEqual(await labelMetrics(playerText), original);
+      assert.equal(await player.locator('.pr-stage').count(), 0);
+      const copy = await page(await save(p, 'labels-edit', 'Editable'));
+      assert.deepEqual(await labelMetrics(labelFit(copy)), original);
+      await card(copy, 'decision').click();
+      await copy.keyboard.press('Alt+Shift+s');
+      await copy.keyboard.press('o');
+      assert.equal(await card(copy, 'decision').getAttribute('data-kind'), 'ellipse');
+      assert.equal((await labelMetrics(labelFit(copy))).clipped, false);
+      await copy.keyboard.press('Escape');
+      const again = await page(await save(copy, 'labels-copy', 'Editable'));
+      await labelFit(again).waitFor();
+      assert.equal(await card(again, 'decision').getAttribute('data-kind'), 'ellipse');
+      assert.equal(
+        (await labelMetrics(labelFit(again))).lines.join('').replaceAll(' ', ''),
+        'Hastheeditorialteamsignedoff?',
+      );
+    },
+  );
+test('fit text to shape offers one undo for mixed selections and keyboard access through properties', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openFittedLabels(p);
+  const decision = card(p, 'decision'),
+    draft = card(p, 'draft');
+  await decision.click();
+  await p.keyboard.press('Alt+Shift+f');
+  await labelFit(p).waitFor({ state: 'detached' });
+  await draft.click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Fit text to shape');
+  await search.press('Enter');
+  await labelFit(p).waitFor();
+  await p.keyboard.press('Alt+Shift+f');
+  assert.equal(await p.locator('.pr-stage .pr-fitted-text').count(), 1);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('.pr-stage .pr-fitted-text').count(), 3);
+  await p.keyboard.press('Escape');
+  await decision.click();
+  await click(p, 'Properties');
+  const check = p.getByRole('checkbox', { name: 'Fit text to shape' });
+  assert.ok(await check.isChecked());
+  await p.getByText(/Displayed at .*maximum 30 px/).waitFor();
+  await check.press('Space');
+  await labelFit(p).waitFor({ state: 'detached' });
+  await check.press('Space');
+  await labelFit(p).waitFor();
+});
+test('fit text to shape preserves a long draft in a narrow touch viewport and restores the original label on undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openFittedLabels(p);
+  const review = card(p, 'decision');
+  await review.tap();
+  const fit = action(p, 'Fit text to shape');
+  assert.ok((await fit.boundingBox()).height >= 44);
+  await fit.tap();
+  await labelFit(p).waitFor({ state: 'detached' });
+  await fit.tap();
+  await review.dblclick();
+  const field = editContent(p);
+  const text = '图文校样 👩🏽‍💻 '.repeat(130);
+  await field.fill(text);
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+  assert.ok(await field.isVisible());
+  await field.press('Enter');
+  assert.equal(await labelFit(p).getAttribute('data-truncated'), 'true');
+  assert.ok((await labelFit(p).textContent()).endsWith('…'));
+  await review.dblclick();
+  assert.equal(await field.inputValue(), text);
+  await field.press('Escape');
+  await action(p, 'More tools').tap();
+  await action(p, 'Undo').tap();
+  assert.equal(await labelFit(p).getAttribute('data-truncated'), null);
+});
+test(
+  'fit text to shape synchronizes the mode and preserves a peer edit on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openFittedLabels(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await labelFit(p).waitFor();
+    }
+    await card(a, 'decision').click();
+    await a.keyboard.press('Alt+Shift+f');
+    await labelFit(b).waitFor({ state: 'detached' });
+    await card(b, 'decision').dblclick();
+    await editContent(b).fill('Ready?');
+    await editContent(b).press('Enter');
+    await text(a, 'Ready?').waitFor();
+    await click(a, 'Undo');
+    await labelFit(b).waitFor();
+    for (const p of [a, b]) {
+      assert.equal(await labelFit(p).textContent(), 'Ready?');
+      assert.equal((await reviewWires(p)).length, 2);
+    }
+  },
+);
+
+test('fit text to shape leaves a touch target for editing after the inspector closes in landscape', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await openFittedLabels(p);
+  const review = card(p, 'decision');
+  await review.tap();
+  await action(p, 'Properties').tap();
+  await p.getByRole('checkbox', { name: 'Fit text to shape' }).waitFor();
+  await p.keyboard.press('Escape');
+  const bar = p.getByRole('toolbar', { name: 'Selection' });
+  const box = await bar.boundingBox(),
+    item = await review.boundingBox();
+  assert.ok(
+    box.x + box.width <= item.x ||
+      item.x + item.width <= box.x ||
+      box.y + box.height <= item.y ||
+      item.y + item.height <= box.y,
+  );
+  await review.dblclick();
+  await editContent(p).waitFor();
+  await editContent(p).press('Enter');
+  await bar.waitFor();
+  await p.setViewportSize({ width: 1360, height: 840 });
+  await p.waitForFunction(() => document.querySelector('.pr-options')?.style.maxWidth === '');
+  assert.ok((await bar.boundingBox()).width > box.width);
+});
+
+test('fit text to shape scales tracking with the displayed size inside a star', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const graph = JSON.parse(readFileSync('examples/shape-labels.foldot', 'utf8'));
+  const approval = graph.entities.find((s) => s.id === 'shape:decision');
+  approval.type = 'star';
+  Object.assign(approval.properties, {
+    width: 244,
+    height: 188,
+    size: 28,
+    align: 'left',
+    letterSpacing: 0.1,
+    stroke: '#102339',
+    weight: 5,
+    bold: false,
+    text: 'Ready for approval?',
+  });
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'approval.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  const label = labelFit(p);
+  const fit = await labelMetrics(label);
+  assert.ok(fit.size < 28);
+  assert.equal(fit.clipped, false);
+  const tracking = await label.evaluate((el) => parseFloat(getComputedStyle(el).letterSpacing));
+  assert.ok(Math.abs(tracking - fit.size * 0.1) < 0.05);
+  assert.equal(fit.lines.join('').replaceAll(' ', ''), 'Readyforapproval?');
+});
