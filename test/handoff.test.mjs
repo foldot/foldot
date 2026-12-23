@@ -6214,3 +6214,163 @@ test('insert step in auto layout keeps gap controls available when one position 
   await p.locator('.pr-stage').getByText('After format', { exact: true }).waitFor();
   assert.equal(await p.locator('[data-wire]').count(), 2);
 });
+
+async function openReleaseStack(p) {
+  const before = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/release-stack.foldot');
+  await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
+  await card(p, 'workspace').waitFor();
+}
+const stackHeights = (p) =>
+  p.evaluate(() =>
+    ['release', 'section', 'workspace'].map(
+      (id) => document.querySelector('[data-shape="' + id + '"]').style.height,
+    ),
+  );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert step in nested auto layout previews each frame and undoes the entire stack across offline copies',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openReleaseStack(p);
+      const old = ['180px', '254px', '456px'],
+        after = ['352px', '426px', '628px'];
+      await chooseLane(p);
+      const dialog = insertDialog(p),
+        approve = dialog.getByRole('checkbox', { name: 'Expand 3 fixed frames' });
+      const rows = dialog.getByRole('list', { name: 'Frame size changes' }).getByRole('listitem');
+      const field = dialog.getByLabel('Step name');
+      await field.fill('Review');
+      assert.equal(await rows.count(), 3);
+      assert.match(await rows.nth(1).innerText(), /664 × 254 → 664 × 426/);
+      const submit = dialog.getByRole('button', { name: 'Insert step', exact: true });
+      assert.equal(await submit.isDisabled(), true);
+      await field.press('Enter');
+      assert.deepEqual(await stackHeights(p), old);
+      await approve.check();
+      await p.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(await stackHeights(p), old);
+      await click(p, 'Insert step');
+      await field.fill('Review');
+      assert.equal(await approve.isChecked(), false);
+      const preview = await dialog.getByRole('img').evaluate(async (img) => {
+        await img.decode();
+        return decodeURIComponent(img.src);
+      });
+      await approve.check();
+      await field.press('Enter');
+      await dialog.waitFor({ state: 'detached' });
+      assert.deepEqual(await stackHeights(p), after);
+      const paths = await p
+        .locator('[data-wire]')
+        .evaluateAll((lines) => lines.map((el) => el.getAttribute('d')));
+      assert.equal(paths.length, 2);
+      for (const path of paths) assert.ok(preview.includes('d="' + path + '"'));
+      await click(p, 'Undo');
+      assert.deepEqual(await stackHeights(p), old);
+      assert.equal(await p.locator('[data-wire]').count(), 1);
+      await click(p, 'Redo');
+      assert.deepEqual(await stackHeights(p), after);
+      await p.keyboard.press('Escape');
+      const offline = await page(await save(p, 'stack-source', 'Editable'));
+      await offline.locator('.pr-stage').getByText('Review', { exact: true }).waitFor();
+      assert.deepEqual(await stackHeights(offline), after);
+      assert.equal(await offline.locator('[data-wire]').count(), 2);
+      const show = await page(await save(p, 'stack-show', 'Presentation'));
+      await show.locator('.pr-play').getByText('Review', { exact: true }).waitFor();
+      assert.equal(await show.locator('.pr-stage').count(), 0);
+    },
+  );
+test('insert step in nested auto layout keeps touch controls visible and resets permission on shape change', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await openReleaseStack(p);
+  await chooseLane(p);
+  const dialog = insertDialog(p),
+    approve = dialog.getByRole('checkbox', { name: 'Expand 3 fixed frames' });
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await dialog.getByRole('listitem').last().scrollIntoViewIfNeeded();
+    assert.ok(
+      await dialog.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth + 1 &&
+          el.querySelector('.pr-step-body').scrollWidth <= el.querySelector('.pr-step-body').clientWidth + 1,
+      ),
+    );
+    for (const target of [
+      approve.locator('..'),
+      dialog.getByRole('button', { name: 'Cancel' }),
+      dialog.getByRole('button', { name: 'Insert step', exact: true }),
+    ]) {
+      const box = await target.boundingBox();
+      assert.ok(
+        box.height >= 44 &&
+          box.width >= 44 &&
+          box.x >= 0 &&
+          box.y >= 0 &&
+          box.x + box.width <= width &&
+          box.y + box.height <= height,
+        JSON.stringify({ box, width, height }),
+      );
+    }
+  }
+  await approve.locator('..').tap();
+  await dialog.getByRole('button', { name: 'Diamond' }).tap();
+  assert.equal(await approve.isChecked(), false);
+  await approve.check();
+  await dialog.getByRole('button', { name: 'Insert step', exact: true }).tap();
+  const input = editContent(p);
+  await input.fill('团队评审');
+  await input.press('Enter');
+  await p.locator('[data-kind=diamond]').filter({ hasText: '团队评审' }).waitFor();
+  assert.deepEqual(await stackHeights(p), ['352px', '426px', '628px']);
+});
+test(
+  'insert step in nested auto layout asks again after a remote edit and keeps the peer text on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openReleaseStack(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await chooseLane(a);
+    const dialog = insertDialog(a),
+      approve = dialog.getByRole('checkbox', { name: 'Expand 3 fixed frames' });
+    await dialog.getByLabel('Step name').fill('Review');
+    await approve.check();
+    await b.keyboard.press('v');
+    await card(b, 'publish').dblclick();
+    await editContent(b).fill('Updated');
+    await editContent(b).press('Enter');
+    await dialog.getByRole('button', { name: 'Refresh preview' }).click();
+    assert.equal(await approve.isChecked(), false);
+    assert.equal(await dialog.getByLabel('Step name').inputValue(), 'Review');
+    await approve.check();
+    await dialog.getByRole('button', { name: 'Insert step', exact: true }).click();
+    await b.locator('.pr-stage').getByText('Review', { exact: true }).waitFor();
+    assert.deepEqual(await stackHeights(b), ['352px', '426px', '628px']);
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=workspace]')?.style.height === '456px');
+    await b.locator('.pr-stage').getByText('Updated', { exact: true }).waitFor();
+    assert.deepEqual(await stackHeights(b), ['180px', '254px', '456px']);
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);

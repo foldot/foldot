@@ -305,7 +305,7 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 ![Insert step with a diamond selected and a preview of both links](insert-step.png)
 
-Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. The preview omits the rest of the board, so auto-routed detours can differ on the canvas. Endpoints must be visible and unlocked. A free-layout frame needs enough room for the new step. In an auto-layout frame use the placement controls below. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
+Both legs inherit the line style, tips and route type. The original label stays on the first leg. Existing pins stay at the outer ends. Curves are recalculated and waypoints inside the new card are removed. The preview uses the visible page's obstacles and endpoint positions to route both legs. It only draws the local objects. Endpoints must be visible and unlocked. A free-layout frame needs enough room for the new step. In an auto-layout frame use the placement controls below. If a collaborator edits the board, choose **Refresh preview** and review the new position before committing.
 
 ### Insert into auto layout
 
@@ -315,9 +315,19 @@ Both legs inherit the line style, tips and route type. The original label stays 
 
 In a horizontal or vertical frame, steps follow the layout direction and keep the configured spacing. When other items lie between the endpoints, use **Position from start** to choose a gap. The first gap is next to the source, including on a reversed connector. Hidden layers do not take a slot. The preview shows the local frame and up to twelve neighboring objects.
 
-Hug contents follows the new content size. Fill children redistribute the available room. A fixed frame needs explicit approval to expand. A locked item that would move, or a parent that cannot fit the result, blocks insertion. Refreshing a changed board clears any prior expansion approval and keeps your draft name.
+Hug contents follows the new content size. Fill children redistribute the available room. A fixed frame needs explicit approval to expand. A locked item that would move blocks insertion. See below for changes to enclosing frames. Refreshing a changed board clears any prior expansion approval and keeps your draft name.
 
 ![A fixed grid can wrap the last card into a second row](layout-step.png)
+
+### Review nested frame sizes
+
+1. Open [Editorial studio](../examples/release-stack.foldot). Select the line between Draft and Publish. Press **Alt/Option + Shift + N** or choose **Insert step**. Type **Review**.
+2. Check the proposed sizes, listed from the inner grid to the outer studio. **Resize** marks a stored dimension that requires consent. **Auto** marks a size that follows the layout. No other editor sees this draft.
+3. Choose **Expand 3 fixed frames** and insert. The grid wraps onto a new row. One undo restores the old line and the three original sizes. Redo, save editable HTML, then open it offline to keep working.
+
+Changing the shape or gap clears approval. If another editor changes the board, refresh the preview and check the new sizes before submitting. A locked layer, a child that would still overflow, or a Fill dimension controlled by a wrapping grid can require a manual layout adjustment first. The operation only expands frames on the enclosing chain. Check nearby objects outside that chain after a substantial resize.
+
+![Sizing the grid, section and studio together](nested-step.png)
 
 ### Quick create on four sides
 

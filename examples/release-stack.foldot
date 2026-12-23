@@ -1,0 +1,263 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#f5f7f6",
+        "title": "Editorial studio · Nested frames",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:workspace",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "padding": 32,
+        "layout": "vertical",
+        "size": 17,
+        "text": "Editorial studio",
+        "gap": 36,
+        "z": 1,
+        "radius": 16,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 456,
+        "width": 728
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "size": 28,
+        "text": "Release workflow",
+        "z": 2,
+        "align": "left",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 38,
+        "width": 664
+      }
+    },
+    {
+      "id": "shape:section",
+      "type": "frame",
+      "properties": {
+        "fill": "#e5efee",
+        "ink": "#252432",
+        "size": 17,
+        "layout": "vertical",
+        "insets": {
+          "left": 32,
+          "top": 52,
+          "bottom": 22,
+          "right": 32
+        },
+        "text": "Production",
+        "z": 3,
+        "radius": 12,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 254,
+        "width": 664
+      }
+    },
+    {
+      "id": "shape:release",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "padding": 36,
+        "layout": "grid",
+        "size": 17,
+        "text": "Review lane",
+        "gap": 120,
+        "z": 4,
+        "rowGap": 64,
+        "radius": 12,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 180,
+        "width": 600
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#284896",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Draft",
+        "z": 5,
+        "radius": 12,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 108,
+        "width": 204
+      }
+    },
+    {
+      "id": "shape:publish",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#007668",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Publish",
+        "z": 6,
+        "radius": 12,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 108,
+        "width": 204
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#236a66",
+        "fromPort": "right",
+        "z": 7,
+        "ink": "#252432",
+        "text": "",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:guide",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#465b70",
+        "size": 15,
+        "text": "Select the line and choose Insert step. Name it Review and expand all three frames.",
+        "z": 8,
+        "align": "left",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 28,
+        "width": 664
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:workspace",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "parent",
+      "target": "shape:workspace"
+    },
+    {
+      "from": "shape:section",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:section",
+      "kind": "parent",
+      "target": "shape:workspace"
+    },
+    {
+      "from": "shape:release",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:release",
+      "kind": "parent",
+      "target": "shape:section"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "parent",
+      "target": "shape:release"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "parent",
+      "target": "shape:release"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:review",
+      "kind": "to",
+      "target": "shape:publish"
+    },
+    {
+      "from": "shape:guide",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:guide",
+      "kind": "parent",
+      "target": "shape:workspace"
+    }
+  ]
+}

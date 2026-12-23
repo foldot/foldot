@@ -37,7 +37,13 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 
 - Test insertion between adjacent siblings, gaps across multiple layers, reversed connections, a nested frame and a wrapping grid. Verify hidden layers do not consume gaps. Check that Hug and Fill remeasure the preview and do not rewrite stored child positions.
 - In [Studio release grid](../examples/studio-lane.foldot) check that expansion is opt-in. The checkbox label, Cancel and Insert step stay reachable at 320 × 568, 390 × 844 and 844 × 390. A peer edit should reset approval without losing the proposed name. Check undo, redo, live peers, editable HTML and playback.
-- Additional checks include assistive technologies, very large frames and diagrams with coincident ports. Approving a resize applies to the shared frame only.
+- Additional checks include assistive technologies, very large frames and diagrams with coincident ports. Review changes to the enclosing frames when the shared frame grows.
+
+## Nested frame sizes
+
+- In [Editorial studio](../examples/release-stack.foldot) compare the three size proposals with the actual board, then undo and redo. Compare each preview connector path with its committed path. Reopen editable and playback HTML offline.
+- Check empty, long and composed labels, keyboard approval, mobile scrolling, and a peer edit before submission. The proposal stays local. On refresh the name survives and approval clears.
+- Larger surrounding canvases and assistive technologies still need broader coverage. The preview draws a local subset and uses the rest of the visible page to route the two legs.
 
 ## Narrow resize regression
 

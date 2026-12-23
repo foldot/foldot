@@ -138,6 +138,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![在网格中插入评审前预览新行及画框尺寸](docs/layout-step.png)
 
+### 核对多层画框尺寸
+
+在 main 版打开[内容工作室示例](examples/release-stack.foldot)。选中连线，点 **Insert step**，输入「团队评审」。检查换行后受影响的三层画框，勾选确认后插入。一次撤销可恢复三层画框和原有连线。[操作说明](docs/guide.md#review-nested-frame-sizes)
+
+![新增评审环节后，三个画框分别显示变更前后的尺寸](docs/nested-step.png)
+
 ### 四向快速创建
 
 在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。[操作说明](docs/guide.md#quick-create-on-four-sides)

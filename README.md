@@ -132,6 +132,12 @@ Open [Studio release grid](examples/studio-lane.foldot) on main. Select the conn
 
 ![Previewing a new row and the proposed frame size before inserting a review](docs/layout-step.png)
 
+### Review nested frame sizes
+
+Open [Editorial studio](examples/release-stack.foldot) on main. Select the connection and choose **Insert step**. Type **Review**. Check how the new row changes the three frames, approve the fixed sizes and insert. Undo once to restore the full stack. [Walkthrough](docs/guide.md#review-nested-frame-sizes)
+
+![Three proposed sizes for the review lane, production section and studio](docs/nested-step.png)
+
 ### Quick create on four sides
 
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. [Try quick create](docs/guide.md#quick-create-on-four-sides)

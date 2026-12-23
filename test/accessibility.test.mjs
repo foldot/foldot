@@ -293,4 +293,20 @@ async function auditInterface(t, colorScheme) {
   await audit('Fixed grid expansion required');
   await approval.check();
   await audit('Fixed grid expansion accepted');
+  await click('Close insert step');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/release-stack.foldot');
+  await p.locator('[data-shape=workspace]').waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.keyboard.press('v');
+  const point = await p.locator('[data-wire=review]').evaluate((el) => {
+    const v = el.getPointAtLength(el.getTotalLength() * 0.22).matrixTransform(el.getScreenCTM());
+    return [v.x, v.y];
+  });
+  await p.mouse.click(...point);
+  await click('Insert step');
+  const resize = p.getByRole('checkbox', { name: 'Expand 3 fixed frames' });
+  await resize.waitFor();
+  await audit('Nested expansion size list');
+  await resize.check();
+  await audit('Nested expansion accepted');
 }
