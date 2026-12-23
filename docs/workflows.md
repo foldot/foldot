@@ -4,7 +4,8 @@ Run the [local board](../README.md) with collaboration enabled. Use two separate
 
 | Workflow | Try it | Expected result | Remaining work |
 | --- | --- | --- | --- |
-| Reuse a screen design | [Open Ridge Club](guide.md#use-a-frame-design), choose Summit card, preview three screens and append the last note. | The original stays on Design. Play four screens on Workshop and undo the addition in one step. | Live updates from a design and binding nested layers |
+| Reuse a screen design | [Open Ridge Club](guide.md#use-a-frame-design), choose Summit card, preview three screens and append the last note. | The original stays on Design. Play four screens on Workshop and undo the addition in one step. | Synchronizing layout and binding nested layers |
+| Change a shared design | [Open the four-screen example](guide.md#link-screen-appearance) and change the original headline size to 28. | Screen 02 stays at 26. Reset it and undo. The other screens keep 28. | Selective reset of individual fields |
 | Hand off a flow | [Create a prototype](guide.md#offline-handoff) from three notes. Export both HTML files and disconnect. | The presentation plays without editor controls. Edit the source and save a new copy. The original stays unchanged. | Reconciling customized navigation |
 | Share one flow | Open [Night ferry](guide.md#prototype-flows). Export Passenger, disconnect and try the boarding pass. | The gate opens over the ticket. Crew data stays out of that presentation file. A live review shortcut still permits viewing all visible pages. | Reusable interaction presets |
 | Remember an order | Play [Pulp](guide.md#prototype-variables). Pick Berry, add a bottle and find the counter. Restart and try Citrus. | The order form sends Berry to B and Citrus to A. Going back preserves choices. Restart and other viewers have fresh values. | Nested condition groups and calculations between variables |

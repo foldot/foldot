@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## What works on main
 
+- [Link screen appearance](guide.md#link-screen-appearance). Change typography and paint across screens while keeping local edits, or reset and detach one screen.
+
 - [Use your own frame design](guide.md#use-a-frame-design) to turn notes into editable screens. Preview each one, then extend the flow without replacing existing layouts.
 
 - [Review changes from workshop notes](guide.md#update-from-notes) before applying them to existing screens. Keep hand-written titles, add a note as a screen and undo the batch.

@@ -36,6 +36,16 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 [操作与限制](docs/guide.md#use-a-frame-design) · [React SDK](https://github.com/foldot/foldot-sdk/blob/main/README.zh-CN.md#用自己的画框生成原型)
 
+## 关联屏幕样式
+
+在 main 版生成前勾选 **Link appearance**，或直接打开[已关联的四屏示例](examples/ridge-linked.foldot)。点画框上方的名称，选 **Properties → Go to design**，修改原始标题的字号。第二屏保留单独设置的字号，其他三屏随样板更新。
+
+![第二屏有一处本地样式，可单独重置或解除关联](docs/linked-screen.png)
+
+**Reset appearance** 恢复这一屏的样板样式。**Detach design** 保留当前外观，停止跟随样板。文字、便签配色、跳转和位置都保留。新增或移动样板图层不会同步重排已生成的屏幕。未勾选时仍创建独立副本。
+
+[操作说明](docs/guide.md#link-screen-appearance) · [React SDK](https://github.com/foldot/foldot-sdk/blob/main/README.zh-CN.md#关联屏幕样式)
+
 ## 从便签更新原型
 
 在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。

@@ -37,7 +37,22 @@ To try it on main, open **Templates → Prototype → [Ridge Club](../examples/r
 
 To use your own design, add a visible top-level frame anywhere on the board. Place at least one visible text layer and one button directly inside the frame. A second text layer can show the step number. A rectangle can take the note color. Leave space above the button for branches.
 
-Foldot copies the visible artwork and other text into independent layers. Check every screen for text fit and private details. Layout positions are fixed at creation. Changes to the original design do not propagate. Extra buttons, hidden layers, comments, widgets, source interactions and component bindings stay behind. Internal diagram lines follow copied endpoints. If a collaborator edits the board during preview, refresh and check the new result before creating screens.
+By default, Foldot copies visible artwork and other text into independent layers. Check every screen for text fit and private details. Layout positions are fixed at creation. Enable [Link appearance](#link-screen-appearance) to follow style edits on original layers. Extra buttons, hidden layers, comments, widgets, source interactions and component bindings stay behind. Internal diagram lines follow copied endpoints. If a collaborator edits the board during preview, refresh and check the new result before creating screens.
+
+## Link screen appearance
+
+Use **Link appearance** in **Use frame design** if several screens should share typography, colors and corner radii. Without it, each screen is independent. A linked screen can still override one field, such as a headline size, and receive other changes to the same layer.
+
+1. Open [Ridge Club with linked screens](../examples/ridge-linked.foldot) on main. Select the title **Screen 02** above its frame and open **Properties**. The design has eleven linked layers and one local change.
+2. Choose **Go to design**. Select the **Choose a trail** text layer inside the original frame and set **Font size** to **28**. Use **Go to linked screen** to return to Screen 02. Three screens now use 28. Screen 02 still uses 26.
+3. Choose **Reset appearance** on Screen 02 to follow the design again. Undo restores 26. Choose **Detach design** instead to keep the current appearance and stop receiving changes. Both operations affect just that screen. Unlock and show the linked layers first.
+4. To add a screen, press **Shift F** on a linked screen and include another eligible note. The picker reuses the source design and bindings when available. Check the preview and navigation before applying.
+
+![Screen 02 and its linked appearance controls](linked-screen.png)
+
+On phones, the selected screen sits above Properties. You can move between the screen and its original without closing the panel. On a keyboard, use **Ctrl/⌘ K** and search for **Go to design**, **Reset appearance** or **Detach design** with a linked screen selected.
+
+Links follow existing original layers. Text content, images, position, dimensions, internal diagram paths and navigation stay local. The chosen note color and step ink still come from the notes. For a linked design, choose original layers for all mapped fields. Other component instances become independent copies. Changes to the layer structure do not propagate. Deleting a source layer leaves its copies in place. Editable HTML keeps the links. Presentation HTML contains the resolved artwork without the design references.
 
 ## Update from notes
 

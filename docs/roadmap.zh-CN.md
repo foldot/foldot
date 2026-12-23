@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## main 已支持
 
+- [关联屏幕样式](guide.md#link-screen-appearance)。从样板更新字体、颜色和圆角，保留单屏手改内容，支持单独重置或解除关联。
+
 - [用自己的画框生成原型](guide.md#use-a-frame-design)。跨页选取设计，映射标题、按钮、序号和颜色，逐屏预览并追加新屏。
 
 - [从便签更新已有原型](guide.md#update-from-notes)。预览差异、保留手改标题、追加新画框，一次撤销整批更新。

@@ -4820,3 +4820,172 @@ for (const engine of [chromium, webkit, firefox])
       assert.equal(await home.count(), 0);
     },
   );
+
+const ridgeTitle = (p, name) => p.locator('.pr-stage .pr-text').filter({ hasText: name });
+async function inspectRidge(p, layer) {
+  await p.keyboard.press('v');
+  await layer.click();
+  await click(p, 'Properties');
+  await action(p, 'Go to design').waitFor();
+}
+async function setRidgeNumber(p, name, value) {
+  const box = p.getByRole('spinbutton', { name, exact: true });
+  await box.fill(String(value));
+  await box.press('Enter');
+}
+async function ridgeOverview(p) {
+  if (await action(p, 'Close properties').count()) await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+}
+const linkedAppearance = (p) => p.getByLabel('Link appearance', { exact: true });
+const titleSize = async (p, name) => ridgeTitle(p, name).evaluate((el) => el.style.fontSize);
+async function linkedRidge(p) {
+  await designThree(p);
+  assert.equal(await linkedAppearance(p).isChecked(), false);
+  await linkedAppearance(p).check();
+  await click(p, 'Create screens');
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await ridgeOverview(p);
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' linked appearance protects per-screen edits and follows design changes offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 100000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openRidge(p);
+      await linkedRidge(p);
+      await card(p, 'note-1').click();
+      await p.keyboard.press('Shift+f');
+      const modal = storyReview(p);
+      await modal.locator('summary').click();
+      await modal.getByLabel('View packing list').check();
+      assert.ok(await linkedAppearance(p).isChecked());
+      assert.equal(await modal.getByLabel('Design for new screens', { exact: true }).inputValue(), 'summit');
+      assert.equal(await modal.getByLabel('Note color', { exact: true }).inputValue(), 'banner');
+      await click(p, 'Apply changes');
+      await text(p, '04').waitFor();
+      await ridgeOverview(p);
+      await inspectRidge(p, ridgeTitle(p, 'Choose a date'));
+      await setRidgeNumber(p, 'Font size', 26);
+      await click(p, 'Go to design');
+      await card(p, 'title').waitFor();
+      await p.getByText('4 linked screens', { exact: true }).waitFor();
+      await setRidgeNumber(p, 'Font size', 28);
+      await p.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(p, 'Go to design').waitFor();
+      await ridgeOverview(p);
+      assert.equal(await titleSize(p, 'Choose a date'), '26px');
+      assert.equal(await titleSize(p, 'Reserve a spot'), '28px');
+      const offline = await page(await save(p, 'linked-screen', 'Editable'));
+      await inspectRidge(offline, text(offline, 'Screen 02'));
+      await click(offline, 'Reset appearance (1)');
+      await ridgeOverview(offline);
+      assert.equal(await titleSize(offline, 'Choose a date'), '28px');
+      await click(offline, 'Undo');
+      assert.equal(await titleSize(offline, 'Choose a date'), '26px');
+      await click(offline, 'Redo');
+      assert.equal(await titleSize(offline, 'Choose a date'), '28px');
+      await inspectRidge(offline, text(offline, 'Screen 02'));
+      await click(offline, 'Detach design');
+      await ridgeOverview(offline);
+      await inspectRidge(offline, ridgeTitle(offline, 'Reserve a spot'));
+      await click(offline, 'Go to design');
+      await card(offline, 'title').waitFor();
+      await offline.getByText('3 linked screens', { exact: true }).waitFor();
+      await setRidgeNumber(offline, 'Font size', 30);
+      await offline.getByLabel('Go to linked screen').selectOption({ index: 1 });
+      await action(offline, 'Go to design').waitFor();
+      await ridgeOverview(offline);
+      assert.equal(await titleSize(offline, 'Choose a date'), '28px');
+      assert.equal(await titleSize(offline, 'Reserve a spot'), '30px');
+      await click(offline, 'Export');
+      const { file, payload } = await presentation(offline, dir, 'linked-player');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /instanceOf|overrides|storySlot|sourceNote|storyRoot|Summit card|Choose a trail/,
+      );
+      const player = await page(file, true);
+      for (const name of [/Explore dates$/, /Check spots$/, /Prepare$/, /Restart$/]) await link(player, name);
+      await slideText(player, 'Find a trail').waitFor();
+    },
+  );
+test(
+  'linked appearance keeps edits on one screen when another editor changes the design',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openRidge(owner);
+    await linkedRidge(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await inspectRidge(a, ridgeTitle(a, 'Choose a date'));
+    await inspectRidge(b, ridgeTitle(b, 'Reserve a spot'));
+    await click(b, 'Go to design');
+    await card(b, 'title').waitFor();
+    await setRidgeNumber(a, 'Font size', 25);
+    await setRidgeNumber(b, 'Font size', 30);
+    const waitSize = (p, n) =>
+      p.waitForFunction(
+        (n) =>
+          [...document.querySelectorAll('.pr-stage .pr-text')].some(
+            (s) => s.textContent === 'Reserve a spot' && s.style.fontSize === n + 'px',
+          ),
+        n,
+      );
+    await waitSize(a, 30);
+    assert.equal(await titleSize(a, 'Choose a date'), '25px');
+    await click(b, 'Undo');
+    await waitSize(a, 32);
+    assert.equal(await titleSize(a, 'Choose a date'), '25px');
+    await click(b, 'Redo');
+    await waitSize(a, 30);
+    const late = await page();
+    await late.goto(url);
+    await late.getByText('Live', { exact: true }).waitFor();
+    await waitSize(late, 30);
+    assert.equal(await titleSize(late, 'Choose a date'), '25px');
+    await click(owner, 'Revoke view link');
+  },
+);
+
+test('linked appearance on a phone keeps the selected screen above the inspector through a page switch', async (t) => {
+  const { page, save } = await setup(t);
+  const a = await page();
+  await openRidge(a);
+  await linkedRidge(a);
+  const p = await page(await save(a, 'touch-design', 'Editable'), true);
+  await p.keyboard.press('Shift+1');
+  const label = text(p, 'Screen 02');
+  await label.tap();
+  await action(p, 'Properties').tap();
+  const panel = p.locator('[data-design-dock] .pr-inspector');
+  const check = async (frame) => {
+    await panel.waitFor();
+    await frame.waitFor();
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const box = await frame.boundingBox(),
+      sheet = await panel.boundingBox();
+    assert.ok(box.y >= 55 && box.y + box.height < sheet.y && box.x >= 0 && box.x + box.width < 390);
+    assert.ok(box.width > 110 && sheet.x >= 0 && sheet.x + sheet.width <= 390);
+  };
+  await check(label.locator('..'));
+  await shot(p, 'linked-screen-touch');
+  await action(p, 'Go to design').tap();
+  await check(card(p, 'summit'));
+  await p.getByLabel('Go to linked screen').selectOption({ index: 2 });
+  await check(label.locator('..'));
+  await action(p, 'Close properties').tap();
+  await panel.waitFor({ state: 'detached' });
+});

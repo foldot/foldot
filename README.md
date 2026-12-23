@@ -36,6 +36,14 @@ Choose **Design / Summit card**, set **Step number** to **Step** and **Note colo
 
 [Add a fourth screen and hand it off](docs/guide.md#use-a-frame-design) · [React SDK](https://github.com/foldot/foldot-sdk#use-a-frame-design)
 
+## Link screen appearance
+
+On main, choose **Link appearance** before creating screens. Open the [linked Ridge Club board](examples/ridge-linked.foldot) to try four screens with one local edit. Select a screen title and open **Properties → Go to design**. Change the original title’s font size. Screen 02 keeps its own size while the other screens follow the design.
+
+![A linked screen with a local edit and controls to reset or detach it](docs/linked-screen.png)
+
+[Reset one screen or detach it](docs/guide.md#link-screen-appearance) · [React SDK](https://github.com/foldot/foldot-sdk#link-screen-appearance)
+
 ## Update from notes
 
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
