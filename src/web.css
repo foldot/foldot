@@ -145,7 +145,7 @@ dialog.veil::backdrop {
   top: 10px;
   font-size: 21px;
 }
-@media (max-width: 950px) {
+@container (max-width: 950px) {
   .pr-root .status,
   .brand strong,
   .brand small {
@@ -469,7 +469,7 @@ dialog.veil::backdrop {
   background: color-mix(in srgb, var(--fd-ui-error) 10%, var(--fd-ui-surface));
   color: inherit;
 }
-@media (max-width: 950px) {
+@container (max-width: 950px) {
   .pr-root .status[data-sync] {
     display: inline-block;
     width: 12px;
@@ -1022,7 +1022,7 @@ main[data-foldot-theme] .dialog .close {
   min-width: var(--fd-field-size);
   font-size: 20px;
 }
-@media (max-width: 950px) {
+@container (max-width: 950px) {
   main[data-foldot-theme] button.brand {
     width: var(--fd-tool-size);
     min-width: var(--fd-tool-size);
@@ -1065,7 +1065,7 @@ main[data-foldot-theme] .template-filters button[aria-pressed='true'] {
   color: var(--fd-ui-active);
   font-weight: 600;
 }
-@media (max-width: 480px) {
+@container (max-width: 576px) {
   main[data-foldot-theme] .pr-root .status[data-sync] {
     position: absolute;
     top: calc(100% + 4px);

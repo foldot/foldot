@@ -283,6 +283,29 @@ test(
     assert.equal(await btn(p, 'Undo').isDisabled(), true);
   },
 );
+test('toolbars fit before ResizeObserver responds to a narrow container', async (t) => {
+  const p = await fresh(t);
+  // Change the embed and measure in one task, before React has a chance to
+  // replace the desktop controls. Do not mask a collision by waiting a frame.
+  const boxes = await p.locator('.pr-root').evaluate((root) => {
+    const initial = root.style.width;
+    const measurements = [320, 327, 328, 375, 376, 390, 480, 576, 577, 600, 680].map((width) => {
+      root.style.width = width + 'px';
+      const box = (selector) => root.querySelector(selector).getBoundingClientRect();
+      const tools = root.querySelector('.pr-tools');
+      return {
+        width,
+        gap: box('.pr-actions').left - box('.pr-top').right,
+        extra: tools.scrollWidth - tools.clientWidth,
+        count: [...tools.querySelectorAll('button')].filter((el) => el.offsetWidth > 0).length,
+      };
+    });
+    root.style.width = initial;
+    return measurements;
+  });
+  for (const sample of boxes)
+    assert.ok(sample.gap >= 4 && sample.extra <= 1 && sample.count === 6, JSON.stringify(sample));
+});
 test('keyboard shortcut focus is local and brush controls stay in view at narrow widths', async (t) => {
   const p = await fresh(t);
   for (const width of [320, 390, 600, 680, 760, 960, 1360]) {

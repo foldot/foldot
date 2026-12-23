@@ -39,6 +39,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - In [Studio release grid](../examples/studio-lane.foldot) check that expansion is opt-in. The checkbox label, Cancel and Insert step stay reachable at 320 × 568, 390 × 844 and 844 × 390. A peer edit should reset approval without losing the proposed name. Check undo, redo, live peers, editable HTML and playback.
 - Additional checks include assistive technologies, very large frames and diagrams with coincident ports. Approving a resize applies to the shared frame only.
 
+## Narrow resize regression
+
+- Change a wide host to 320 px in a single frame, without waiting for a resize observer. Check the gap between the board and collaboration controls and the six visible creation buttons. Repeat at 327, 328, 375, 376, 576, 577 and 680 px in both densities.
+- The editor uses container queries for the first paint. Controls that move into More or the zoom bar should disappear at their old locations immediately. A browser window can be wider than its embedded editor.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
