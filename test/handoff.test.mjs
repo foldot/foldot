@@ -5131,3 +5131,188 @@ test(
     await click(owner, 'Revoke view link');
   },
 );
+
+const layerReview = (p) => p.getByRole('dialog', { name: 'Review design layers', exact: true });
+const meetingTimes = (p) => text(p, '08:30 · East trailhead');
+async function openLayerReview(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-review.foldot');
+  await p.waitForURL(/#local=/);
+  await text(p, 'Screen 02').waitFor();
+}
+async function inspectChanges(p, frame = 'Screen 02') {
+  await p.keyboard.press('v');
+  await text(p, frame).click();
+  await p.keyboard.press('Alt+Shift+l');
+  await layerReview(p).waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' design layer review compares screens, checks nested changes and resolves a conflict offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 100000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openLayerReview(p);
+      await inspectChanges(p);
+      const modal = layerReview(p);
+      const read = (name) => modal.getByLabel(name, { exact: true });
+      const group = read('Include all 4 screens');
+      const add = read('Add Meeting time'),
+        remove = read('Remove Afternoon sun');
+      const parent = read('Add Trail tag'),
+        move = read('Move Trail label');
+      await modal.getByText('Overlaps Headline').waitFor();
+      assert.ok(!(await add.isChecked()));
+      assert.ok(!(await remove.isChecked()));
+      await modal.locator('figure img').evaluateAll((nodes) => Promise.all(nodes.map((el) => el.decode())));
+      assert.notEqual(
+        await modal.getByRole('img', { name: /Before/ }).getAttribute('src'),
+        await modal.getByRole('img', { name: /After/ }).getAttribute('src'),
+      );
+      await click(p, 'Cancel');
+      await modal.waitFor({ state: 'detached' });
+      assert.equal(await meetingTimes(p).count(), 0);
+      await click(p, 'Properties');
+      await click(p, 'Review design layers');
+      await group.check();
+      assert.match(await modal.getByRole('status').innerText(), /11 selected/);
+      await parent.uncheck();
+      assert.ok(await move.isDisabled());
+      assert.ok(!(await move.isChecked()));
+      await parent.check();
+      await move.check();
+      await click(p, 'Keep as local');
+      await read('Review screen').selectOption('copy-0');
+      assert.ok(await add.isChecked());
+      await remove.check();
+      assert.match(await modal.getByRole('status').innerText(), /13 selected.*1 to remove/);
+      await click(p, 'Apply changes');
+      await modal.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      await meetingTimes(p).nth(2).waitFor();
+      assert.equal(await meetingTimes(p).count(), 3);
+      assert.equal(await p.locator('.pr-stage .pr-ellipse').count(), 3);
+      await click(p, 'Undo');
+      assert.equal(await meetingTimes(p).count(), 0);
+      await click(p, 'Redo');
+      await meetingTimes(p).nth(2).waitFor();
+      const q = await page(await save(p, 'layer-review', 'Editable'));
+      await inspectChanges(q);
+      assert.equal(await layerReview(q).getByLabel('Remove Afternoon sun').count(), 0);
+      await layerReview(q).getByText('Overlaps Headline').waitFor();
+      await click(q, 'Cancel');
+      await layerReview(q).waitFor({ state: 'detached' });
+      await q.keyboard.press('Escape');
+      await inspectRidge(q, ridgeTitle(q, 'Choose a date'));
+      await click(q, 'Reset Y to design');
+      await ridgeOverview(q);
+      await inspectChanges(q);
+      assert.ok(await layerReview(q).getByLabel('Add Meeting time').isChecked());
+      await click(q, 'Apply changes');
+      await layerReview(q).waitFor({ state: 'detached' });
+      await meetingTimes(q).nth(3).waitFor();
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      const next = q.waitForEvent('download');
+      await click(q, 'Save a copy');
+      const file = join(dir, 'updated.html');
+      await (await next).saveAs(file);
+      const r = await page(file);
+      await meetingTimes(r).nth(3).waitFor();
+      await click(r, 'Export');
+      const player = await presentation(r, dir, 'structure-player');
+      assert.doesNotMatch(
+        JSON.stringify(player.payload),
+        /designChange|sourceNote|layoutLink|instanceOf|storySlot/,
+      );
+      const play = await page(player.file, true);
+      await link(play, /Explore dates$/);
+      await slideText(play, '08:30 · East trailhead').waitFor();
+      await link(play, /Check spots$/);
+      await link(play, /Prepare$/);
+      await link(play, /Restart$/);
+    },
+  );
+test('design layer review applies one screen at a time on touch with reachable controls', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openLayerReview(p);
+  await p.keyboard.press('Shift+1');
+  await text(p, 'Screen 01').tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Review design layers').tap();
+  const modal = layerReview(p);
+  await modal.waitFor();
+  assert.ok(!(await modal.getByLabel('Include all 4 screens').isChecked()));
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const el of [modal, action(p, 'Apply changes'), action(p, 'Cancel')])
+      assert.ok(
+        await el.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.top >= -1 &&
+            r.bottom <= innerHeight + 1 &&
+            r.left >= -1 &&
+            r.right <= innerWidth + 1 &&
+            e.clientWidth >= e.scrollWidth - 1
+          );
+        }),
+        width + 'x' + height,
+      );
+  }
+  await action(p, 'Apply changes').tap();
+  await modal.waitFor({ state: 'detached' });
+  await meetingTimes(p).first().waitFor();
+  assert.equal(await meetingTimes(p).count(), 1);
+});
+test(
+  'design layer review blocks stale changes and applies a batch across editors with a single undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openLayerReview(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await inspectChanges(a);
+    await layerReview(a).getByLabel('Include all 4 screens').check();
+    await b.keyboard.press('v');
+    await card(b, 'note-1').dblclick();
+    await editContent(b).fill('Ask about dates');
+    await editContent(b).press('Enter');
+    await action(a, 'Refresh preview').waitFor();
+    assert.equal(await action(a, 'Apply changes').count(), 0);
+    await click(a, 'Refresh preview');
+    await layerReview(a).getByLabel('Include all 4 screens').check();
+    await click(a, 'Apply changes');
+    await meetingTimes(b).nth(2).waitFor();
+    await click(a, 'Undo');
+    await meetingTimes(b).first().waitFor({ state: 'detached' });
+    assert.equal(await card(b, 'note-1').innerText(), 'Ask about dates');
+    await click(a, 'Redo');
+    await meetingTimes(b).nth(2).waitFor();
+    const late = await page();
+    await late.goto(url);
+    await late.getByText('Live', { exact: true }).waitFor();
+    await meetingTimes(late).nth(2).waitFor();
+    await inspectChanges(late);
+    await layerReview(late).getByText('Overlaps Headline').waitFor();
+    assert.equal(await layerReview(late).getByLabel('Move Trail label').count(), 0);
+    await click(owner, 'Revoke view link');
+  },
+);

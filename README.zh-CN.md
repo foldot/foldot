@@ -56,6 +56,14 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 [操作说明](docs/guide.md#follow-screen-layout) · [SDK 例子](https://github.com/foldot/foldot-sdk#follow-screen-layout)
 
+## 复核设计图层
+
+在 main 版打开[四屏复核示例](examples/ridge-review.foldot)，选中 **Screen 02**，按 **Alt/Option Shift L**，勾选 **Include all 4 screens**。新加的集合时间会和第二屏单独下移过的标题重叠，因此默认只在其他三屏加入。逐屏对比后，可以保留旧图稿或明确选择删除。一次撤销可回退整批变更。
+
+![第二屏的新图层与本地标题冲突](docs/layer-review.png)
+
+[离线处理冲突](docs/guide.md#review-design-layers) · [SDK 示例](https://github.com/foldot/foldot-sdk#review-design-layers)
+
 ## 从便签更新原型
 
 在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。

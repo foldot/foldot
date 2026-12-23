@@ -67,7 +67,25 @@ On main, select **Link appearance**, then **Follow layout** in the frame design 
 
 Outer frames keep their positions and follow the design’s dimensions. Existing layers follow the original’s resolved position, size and rotation, including placement from auto layout. Path vertices and path dimensions, text, navigation and note colors remain independent. Extra buttons stack above the original. Leave room for branches and for larger frames. Check for overlaps after major layout changes.
 
-Changing the structure of the original does not add, remove or reparent layers in existing screens. A deleted source leaves the last displayed geometry in place. Editable HTML keeps the links. Presentation HTML contains the resulting geometry without the editing metadata. Use matching main builds of Canvas, SDK and Server before sharing a board that uses this feature.
+Use [Review design layers](#review-design-layers) to apply structural changes explicitly. A deleted source leaves the last displayed geometry in place. Editable HTML keeps the links. Presentation HTML contains the resulting geometry without the editing metadata. Use matching main builds of Canvas, SDK and Server before sharing a board that uses this feature.
+
+## Review design layers
+
+When a design gains new artwork or an existing layer moves into a different frame, review the structure before changing linked screens. Choose a screen or its original, then **Properties → Review design layers**. You can also press **Alt/Option Shift L**, right-click or use **Ctrl/⌘ K**. Pick a screen in the menu to compare **Before** with **After**.
+
+1. Open [Ridge Club with pending changes](../examples/ridge-review.foldot). Select the **Screen 02** frame title. Open the review and choose **Include all 4 screens**. Without this option, only the displayed screen is updated.
+2. **Add Trail tag** adds a frame. **Move Trail label** moves the existing label inside it. Uncheck the parent and the dependent move is disabled. Choose both again.
+3. **Add Meeting time** is off on Screen 02 because the headline was moved down. The other screens have space. Choose **Keep as local** for the old sun on Screen 02. Switch to Screen 01 and select **Remove Afternoon sun**. The batch now contains 13 decisions, including one removal.
+4. Choose **Apply changes**. Only three screens receive the new time. Undo or redo the whole batch. Export **Editable HTML** and open the file offline.
+5. On Screen 02, select **Choose a date**. Open **Properties** and reset **Y**. Review the screen again. The new meeting time now fits and is selected. Apply, save a copy and reopen the new file to see all four times.
+
+![Before and after previews with a selected removal](layer-batch.png)
+
+The review matches original layers by ID. It copies visible artwork and text, omitting source behavior, extra buttons, diagram connectors, embeds and existing instances. Missing copies may also represent a local deletion. Uncheck additions you do not want to restore. Changes to ordinary artwork with a new parent are offered separately. Local placement overrides, protected controls and locked or hidden layers are preserved.
+
+Removals are off by default. An explicit removal deletes that copy and its local changes. **Keep as local** preserves it and dismisses the notice. Copies with children, comments, actions or references are protected from removal. Unchecked changes remain available for later review. The board may change while you are reviewing. Refresh the preview to see the latest decisions before applying.
+
+Overlap warnings compare bounding boxes with nearby local artwork, edited layers and prototype controls. They do not detect every visual collision. Check each preview, especially when artwork intentionally overlaps. Editable HTML keeps pending decisions. Presentation HTML omits the editing metadata. Use matching main builds of all three repositories before sharing boards with pending changes.
 
 ## Update from notes
 

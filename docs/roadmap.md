@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## What works on main
 
+- [Review design layers](guide.md#review-design-layers). Compare additions and moves, check overlaps and choose whether to remove old copies.
+
 - [Follow screen layout](guide.md#follow-screen-layout) across pages. Keep local changes, reset a single coordinate or freeze one screen.
 
 - [Link screen appearance](guide.md#link-screen-appearance). Change typography and paint across screens while keeping local edits, or reset and detach one screen.

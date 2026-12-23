@@ -54,6 +54,14 @@ On main, choose **Link appearance → Follow layout** to keep existing layers al
 
 Use matching main builds for collaboration. Older builds cannot read the optional layout field.
 
+## Review design layers
+
+On main, compare a design change across linked screens before applying it. Open the [review example](examples/ridge-review.foldot), select **Screen 02** and press **Alt/Option Shift L**. Choose **Include all 4 screens**. The new meeting time overlaps a local headline on the second screen, so only the other three screens get it by default. Check the previews, keep or remove the old artwork, then undo the batch in one step.
+
+![Compare a new meeting time with a locally positioned headline](docs/layer-review.png)
+
+[Resolve the overlap offline](docs/guide.md#review-design-layers) · [SDK example](https://github.com/foldot/foldot-sdk#review-design-layers) · [Server fields](https://github.com/foldot/foldot-server#review-design-layers)
+
 ## Update from notes
 
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
