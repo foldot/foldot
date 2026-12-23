@@ -2072,12 +2072,24 @@ async function pickWire(p, id = 'approve') {
   await bendField(p).waitFor();
 }
 async function dragBend(p, dx, dy) {
-  const box = await p.locator('[data-bend]').boundingBox();
+  const handle = p.locator('[data-bend]');
+  const id = await handle.getAttribute('data-bend');
+  const path = await wireD(p, id);
+  const box = await handle.boundingBox();
   const x = box.x + box.width / 2,
     y = box.y + box.height / 2;
   await p.mouse.move(x, y);
   await p.mouse.down();
   await p.mouse.move(x + dx, y + dy, { steps: 5 });
+  // WebKit can acknowledge the mouse move before React paints the preview.
+  // Keep the pointer down until this wire actually displays a different path.
+  await p.waitForFunction(
+    ({ id, path }) => {
+      const wire = document.querySelector('[data-wire="' + CSS.escape(id) + '"]');
+      return wire?.hasAttribute('d') && wire.getAttribute('d') !== path;
+    },
+    { id, path },
+  );
 }
 async function typeBend(p, value) {
   await bendField(p).fill(String(value));

@@ -3090,11 +3090,14 @@ test(
       .locator('.pr-picked')
       .getByText(/Reserve a place/)
       .waitFor();
-    const source = a.locator('.pr-stage .pr-button').nth(1);
+    const source = a.locator('.pr-stage .pr-button').filter({ hasText: 'Reserve a place' });
     await source.dblclick();
-    await a.getByLabel('Edit content').fill('Confirm booking');
-    await a.keyboard.press('Enter');
-    await content(b, 'Confirm booking').waitFor();
+    const field = a.getByLabel('Edit content');
+    await field.fill('Confirm booking');
+    await field.press('Enter');
+    await content(a, 'Confirm booking').waitFor();
+    // Observe the active instance on the other page after the local commit.
+    await b.locator('.pr-picked').getByText('Confirm booking', { exact: true }).waitFor({ timeout: 11500 });
     await button(a, 'Properties').click();
     await button(a, 'Dissolve set').click();
     await button(a, 'Dissolve').click();
