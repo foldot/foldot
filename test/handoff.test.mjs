@@ -3147,6 +3147,8 @@ test('Bézier connection handles support tap then tap, empty-space cancellation 
   await p.keyboard.press('Escape');
   await card(p, 'brief').tap();
   await startHandle(p, 'bottom').tap();
+  // On a dense phone layout, neighboring cards can sit under a source target.
+  assert.equal(await p.locator('[data-port]').count(), 0);
   await card(p, 'layout').tap();
   assert.equal(await p.locator('[data-wire]').count(), 6);
   await p.keyboard.press('Escape');

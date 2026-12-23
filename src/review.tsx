@@ -22,7 +22,9 @@ export function Review({ token, initialFlow }: { token: string; initialFlow?: st
   return (
     <div className="veil">
       <div className="dialog">
-        <h2>{status === 'Unavailable' ? 'View link unavailable' : status}</h2>
+        <h2 role={status === 'Unavailable' ? 'alert' : 'status'}>
+          {status === 'Unavailable' ? 'View link unavailable' : status}
+        </h2>
         <p>
           {status === 'Unavailable'
             ? 'This link was revoked or is no longer valid.'

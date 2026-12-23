@@ -308,7 +308,7 @@ The editor looks for a gap on the right. It pans when the next object would be o
 
 Try this on a blank board built from main.
 
-1. Make a sticky note called **Find a studio**. Drag its right blue dot to open space. On a phone, tap the dot and then an empty spot. The dashed line and menu stay private until you choose.
+1. Make a sticky note called **Find a studio**. Drag its right connection port to open space. On a phone, tap the dot and then an empty spot. The dashed line and menu stay private until you choose.
 2. Press **N** for a note, type **Choose a time**, then press Enter. For a flowchart, **R** inserts a rectangle, **O** an ellipse and **D** a diamond. Arrow keys move through the menu. Escape cancels the draft.
 3. With the new note selected, press **Alt / Option + Shift + N** or choose **Connect to new shape** from the context menu. This finds room on the right. Enter accepts the focused choice, which matches the source when available. Name the note **Confirm booking**.
 4. Select the three notes. Choose **Properties → Create prototype**, then **Present**. Follow both actions and restart. Choose [an editable or playback handoff](#offline-handoff).
@@ -321,7 +321,7 @@ Creating the destination and its wire is one undo step. Editing the label afterw
 
 ### Connect anywhere on a shape
 
-With the canvas focused, press **L**. Move along a card, ellipse or built-in polygon until a blue dot shows where the connector will attach. Drag to another shape’s edge. On a touch screen, tap the first edge, then the second. Dropping on the body away from its edge leaves that end automatic. Press Escape to cancel.
+With the canvas focused, press **L**. Move along a card, ellipse or built-in polygon until a dot shows where the connector will attach. Drag to another shape’s edge. On a touch screen, tap the first edge, then the second. Dropping on the body away from its edge leaves that end automatic. Press Escape to cancel.
 
 Try **Templates → Diagram → Signal flow**. The inputs share the Mix bus but land at different heights. Drag an endpoint to slide it along the edge. Hold **Alt** on Windows or **Option** on macOS to bypass the four midpoint magnets. If two links meet at one point, select the link by its label before moving the endpoint.
 
@@ -333,7 +333,7 @@ A connection keeps its relative position through rotation, resizing, duplication
 
 ### Connect from a side
 
-Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a blue dot to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape cancels. Dropping a new connector on empty space lets you [add the next step](#connect-to-a-new-shape).
+Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a connection port to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape cancels. Dropping a new connector on empty space lets you [add the next step](#connect-to-a-new-shape).
 
 Open **Templates → Diagram → Review loop** on main. Drag from the bottom of Brief to the left of the rotated Revise card. Select the new link, drag the arrowhead to the bottom of Revise and undo. To change the other end, drag the small white circle. Reversing the connector swaps the fixed sides, waypoints and label direction.
 
@@ -669,6 +669,16 @@ Choose **Zoom and navigation → Hide interface** or press Ctrl/⌘ + backslash.
 Press **Alt/Option+O** on the canvas to open Layers, then type a layer name or part of its text. Press Enter to select the first visible match or use the up and down arrows to browse. Right expands a frame or enters it. Left collapses a frame or moves to its parent. Home and End reach the first and last visible rows. Enter centers the selected layer and returns keyboard focus to the canvas. Escape closes the panel. Locked layers are available for inspection. Hidden layers are skipped when moving with the arrow keys.
 
 The standard desktop rail uses 40 px buttons. On a short screen the rail can scroll and its popovers stay within the board. Mobile controls use 44 px targets. Embedded applications can request the compact desktop density.
+
+### Interface themes
+
+On main, open the Foldot menu and choose **System**, **Light** or **Dark**. You can also press Ctrl or Command + K and search for **Theme**. When the menu is open, use the arrow keys to move, Enter to choose and Esc to return to the menu button. The choice applies to other tabs for this browser and site. Offline HTML files use the system preference when opened. You can switch the interface for that session.
+
+A workspace without an explicit paper color follows the interface. Use **Background color** to set the paper for the document. Selection borders respond to the layers beneath them. On an image they use two contrasting strokes. These guides are absent from exports.
+
+Use **V** for selection, **H** for the hand and **F1** for shortcuts. At 680 CSS pixels or narrower, the tools move to the bottom. **More tools** includes the hand, frames and page management. On the smallest screens it also includes history commands. Zoom stays on a separate row. On touch screens tap a connection port, then tap a destination. After the first tap, the source targets move out of the way.
+
+See [interface coverage](interface-audit.md) for the current checks and outstanding work.
 
 ### Compact toolbars
 

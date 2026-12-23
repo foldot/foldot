@@ -10,6 +10,12 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Interface themes on main
+
+Choose **Foldot → System, Light or Dark**. The browser remembers the choice for this site and updates other tabs. A downloaded HTML file starts with the recipient's system setting. Changing the interface leaves an explicit paper color, objects, undo history and exported artwork intact. [Keyboard access and touch controls](docs/guide.md#interface-themes) · [Coverage and open checks](docs/interface-audit.md)
+
+![Foldot in dark mode with three light prototype frames](docs/interface-dark.png)
+
 ## From notes to a prototype on main
 
 1. Open a blank board. Paste three short lines of text, one per step. Keep the notes selected.
@@ -120,7 +126,7 @@ On main, press **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while
 
 ### Connect to a new shape
 
-On main, drag a blue dot from a selected note to empty space. Choose a sticky note, rectangle, ellipse or diamond and type its text. Press Escape before choosing to cancel. One undo removes the new object and its connector together.
+On main, drag a connection port from a selected note to empty space. Choose a sticky note, rectangle, ellipse or diamond and type its text. Press Escape before choosing to cancel. One undo removes the new object and its connector together.
 
 ![Two notes linked on the canvas with the menu for the next step open](docs/quick-connect.png)
 
@@ -138,7 +144,7 @@ This feature needs matching main builds of all three components. For an older in
 
 ### Connect from a side
 
-On main, open **Templates → Diagram → [Review loop](examples/review-loop.foldot)** and select Brief. Drag a blue dot to the left edge of Revise. The connector previews its route before you release. On a phone, tap the dot and then the destination.
+On main, open **Templates → Diagram → [Review loop](examples/review-loop.foldot)** and select Brief. Drag a connection port to the left edge of Revise. The connector previews its route before you release. On a phone, tap the dot and then the destination.
 
 ![The selected Brief card and a new connection snapping to the rotated Revise card](docs/review-loop.png)
 

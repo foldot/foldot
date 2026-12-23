@@ -10,6 +10,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 界面主题
+
+在 main 版左上角的 **Foldot** 菜单选择 **System**（跟随系统）、**Light**（浅色）或 **Dark**（深色）。同一浏览器的同站点标签页会同步选择。接手人打开离线 HTML 时，默认沿用自己设备的系统主题。画纸设置、对象、撤销历史和导出作品不受影响。[键盘与触摸操作](docs/guide.md#interface-themes) · [走查清单与待办](docs/interface-audit.md)
+
+![深色工作台上的三个浅色原型画框](docs/interface-dark.png)
+
 ## 从便签到离线交接
 
 在 main 新建画板，粘贴三行短句，每行一个步骤。选中 2 至 12 张同页、未编组、未锁定的顶层便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
@@ -126,7 +132,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ### 拉出下一步
 
-在 main 版选中便签，从蓝点拖到空白处。选择便签、矩形、椭圆或菱形，直接输入内容。选择前按 Esc 取消。创建对象和连线只需一次撤销。
+在 main 版选中便签，从连接点拖到空白处。选择便签、矩形、椭圆或菱形，直接输入内容。选择前按 Esc 取消。创建对象和连线只需一次撤销。
 
 ![从第二张便签拉出第三步](docs/quick-connect.png)
 
@@ -144,7 +150,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ### 从图形边缘拖出连线
 
-在 main 版打开 **Templates → Diagram → [Review loop](examples/review-loop.foldot)**。选中 Brief 卡片，拖动下方蓝点到 Revise 的左边缘。松手前会显示预览。手机上也可以先点蓝点，再点目标。
+在 main 版打开 **Templates → Diagram → [Review loop](examples/review-loop.foldot)**。选中 Brief 卡片，拖动下方连接点到 Revise 的左边缘。松手前会显示预览。手机上也可以先点连接点，再点目标。
 
 ![从 Brief 底部拖出连线，吸附到旋转后的 Revise 左侧](docs/review-loop.png)
 

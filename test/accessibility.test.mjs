@@ -4,10 +4,17 @@ import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import { action } from './actions.mjs';
 const require = createRequire(import.meta.url);
-test('canvas controls, context menu, dialogs and playback pass automated accessibility checks', async (t) => {
+for (const colorScheme of ['light', 'dark']) {
+  test(
+    'canvas controls, context menu, dialogs and playback pass automated accessibility checks · ' +
+      colorScheme,
+    (t) => auditInterface(t, colorScheme),
+  );
+}
+async function auditInterface(t, colorScheme) {
   const b = await chromium.launch();
   t.after(() => b.close());
-  const p = await b.newPage({ viewport: { width: 1360, height: 840 } });
+  const p = await b.newPage({ colorScheme, viewport: { width: 1360, height: 840 } });
   p.setDefaultTimeout(6500);
   await p.goto(process.env.APP || 'http://127.0.0.1:4100/');
   await p.locator('.pr-stage').waitFor();
@@ -19,7 +26,7 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
       });
       return result.violations.map((v) => ({
         rule: v.id,
-        targets: v.nodes.slice(0, 3).map((n) => n.target),
+        targets: v.nodes.slice(0, 3).map((n) => [n.target, n.failureSummary]),
       }));
     });
     assert.deepEqual(violations, [], label + ' ' + JSON.stringify(violations));
@@ -266,4 +273,4 @@ test('canvas controls, context menu, dialogs and playback pass automated accessi
   await click('Present');
   await click('Test variables');
   await audit('Test variables');
-});
+}

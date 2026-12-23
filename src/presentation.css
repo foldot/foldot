@@ -1,37 +1,47 @@
 body {
   margin: 0;
-  background: #191927;
-  color: #fff;
-  font:
-    16px/1.5 system-ui,
-    sans-serif;
 }
 main {
   display: grid;
   min-height: 100dvh;
   place-items: center;
 }
+main[data-foldot-theme] {
+  background: var(--fd-ui-stage);
+}
 main > section {
+  box-sizing: border-box;
+  color: var(--fd-ui-ink);
+  background: var(--fd-ui-surface);
+  font: var(--fd-type-body);
   text-align: center;
-  max-width: 24rem;
-  padding: 24px;
+  padding: var(--fd-dialog-padding);
+  border-radius: var(--fd-radius-dialog);
+  box-shadow: var(--fd-ui-overlay);
+  width: min(calc(100vw - 32px), 24rem);
 }
 main > section h1 {
   margin: 12px 0 0;
-  font-size: 24px;
+  font: var(--fd-type-panel);
 }
 main > section p {
   margin: 8px 0 24px;
-  color: #c6ccdb;
+  color: var(--fd-ui-muted);
 }
 main > section button {
-  background: #8be4c6;
-  color: #10373c;
+  color: var(--fd-ui-on-action);
+  background: var(--fd-ui-action);
   border: none;
-  border-radius: 10px;
-  padding: 12px 24px;
+  border-radius: var(--fd-radius-control);
+  min-height: var(--fd-field-size);
+  padding: 8px 24px;
   cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-  outline-offset: 4px;
+  font: var(--fd-type-control);
+}
+main > section button:hover {
+  background: var(--fd-ui-action-hover);
+}
+main > section button:focus-visible {
+  outline: var(--fd-focus-width) solid var(--fd-ui-keyboard);
+  outline-offset: var(--fd-focus-gap);
 }

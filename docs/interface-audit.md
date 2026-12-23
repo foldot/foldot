@@ -1,0 +1,25 @@
+# Foldot interface audit
+
+This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
+
+## Checked in the first pass
+
+| Area | Changes and checks | Further checks |
+| --- | --- | --- |
+| Canvas shell and workspace | System, Light and Dark. Local preference, multiple tabs, offline defaults, explicit paper and independent SDK instances. | Real touch laptops switching between a pen, touch and mouse. |
+| Creation and view controls | Separate select and hand tools, one current tool, compact mode, touch sizing, More, zoom and export. Checked both sides of 680 px and phone widths down to 320 px. | Very short split windows and left or right safe areas in landscape. |
+| Selection and connectors | Fixed-size handles and ports, contrast against underlying layers, mixed background halo and touch destination picking. Checked zoom at 100% and 200%, line styles, bends, tips, undo and playback. | Fine-grained path points, dense overlapping handles and connector endpoints in very small selections. Sampled contrast cannot detect every detail in a textured background. |
+| Properties and panels | Text, image, layout, linked screens, colors, variables, connector controls, position fields and keyboard menus. | All combinations of nested tables, component variants, widget properties, validation errors and floating panels at short heights. |
+| Pages, layers and navigation | Page controls, layers, quick actions, frame list, templates, local boards and Help Center. | Extra-long localized titles and reorder feedback in all views. |
+| Dialogs, keyboard and input | Share and import errors use native modal focus. Checked Esc and return focus, board menu navigation, shortcut search, text input and IME handling. | Screen reader pass, focus return for every nested chooser and full hardware keyboard testing on tablets. |
+| Collaboration and comments | Live link, follow a view, comments list, separate editor and review controls, revoked links. | Offline conflict recovery, reconnect and loading transitions, votes, timers and dense presence displays in each theme. |
+| Playback and review | Live view, presentation controls, replay and distinct editable and presentation HTML handoffs. | Long flow names, rotated phones and every nested overlay configuration. |
+| Empty, disabled and error states | New board, disabled history and presentation, invalid file, unavailable review link, widget fallback. | Storage quota and server outage recovery with focus and high contrast settings. |
+
+## Repeat the checks
+
+1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
+2. Open the sample board in each scheme. Select a label, change tools, open the inspector and operate the menu by keyboard. Check focus separately from selected, disabled, hover and pressed states. Repeat with reduced motion and a narrow touch viewport. Check a manually zoomed viewport after resizing.
+3. Exercise the same board with light, dark and image backing. Compare unselected frame pixels and the exported graph, SVG and PNG within each browser. Compare the embedded board and slides across builds. The HTML includes a copy of the running code, so a new application build changes the file.
+4. Save both HTML variants, turn off network access and reopen them. Edit the source-bearing copy and save again. Verify that playback-only files have no editing path. Repeat in an isolated review link, then revoke the link.
+5. The host checks live in [editor.test.mjs](../test/editor.test.mjs), [handoff.test.mjs](../test/handoff.test.mjs) and [accessibility.test.mjs](../test/accessibility.test.mjs). SDK packaging and side-by-side themes are exercised in [consumer.mjs](https://github.com/foldot/foldot-sdk/blob/main/test/consumer.mjs). Keep the remaining checks above current as each area changes.

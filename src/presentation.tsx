@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Player, fromGraph, projectScene } from '@foldot/react';
+import { useInterfaceTheme, Player, fromGraph, projectScene } from '@foldot/react';
 import '@foldot/react/styles.css';
 import './presentation.css';
 
@@ -9,6 +9,10 @@ const data = fromGraph(graph);
 const scene = projectScene(data.shapes);
 
 function Presentation() {
+  const theme = useInterfaceTheme();
+  useLayoutEffect(() => {
+    container.dataset.foldotTheme = theme;
+  }, [theme]);
   const [playing, play] = useState(true);
   if (playing)
     return (
@@ -33,4 +37,5 @@ function Presentation() {
   );
 }
 
-createRoot(document.querySelector('main')!).render(<Presentation />);
+const container = document.querySelector('main')!;
+createRoot(container).render(<Presentation />);

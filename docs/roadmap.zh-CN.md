@@ -29,7 +29,7 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 - 用 ⌘ / Ctrl Enter [连续输入](guide.md#keep-typing)，快速记下多张独立便签或创建一行相连的流程图形。
 
-- 拖动蓝点或用键盘[接出下一个图形](guide.md#connect-to-a-new-shape)。对象和连线一起提交，可以一次撤销，宿主规则可以拒绝整次创建。
+- 拖动连接点或用键盘[接出下一个图形](guide.md#connect-to-a-new-shape)。对象和连线一起提交，可以一次撤销，宿主规则可以拒绝整次创建。
 
 - 在[印刷审稿模板](../examples/print-desk.foldot)里拖动贝塞尔连线，分开往返路径。在线协作与离线交接保留手动调整的曲线。
 - 为连线选择线型、粗细、颜色和箭头。用右下角 Help 搜索快捷键，按 F2 查看可见按钮的按键提示。

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -2958,21 +2959,21 @@ test('compact toolbars are a device preference that syncs between local tabs wit
   await content(p, 'Lake Solana').locator('..').click();
   const before = await camera();
   await toggle(p);
-  await height(p, 29);
-  await height(peer, 29);
+  await height(p, 32);
+  await height(peer, 32);
   assert.equal(await camera(), before);
   await p.locator('.pr-picked').getByText('Lake Solana').waitFor();
   assert.equal(await button(p, 'Undo').isDisabled(), true);
   if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'compact.png') });
   await p.reload();
-  await height(p, 29);
+  await height(p, 32);
   const dir = mkdtempSync(join(tmpdir(), 'foldot-'));
   t.after(() => rmSync(dir, { recursive: true }));
   await download(p, 'Editable HTML', join(dir, 'local.html'));
   const offline = await page(pathToFileURL(join(dir, 'local.html')).href, { offline: true });
   await height(offline, 40);
   await toggle(offline);
-  await height(offline, 29);
+  await height(offline, 32);
   await offline.reload();
   await height(offline, 40);
   await height(independent, 40);
@@ -2983,7 +2984,7 @@ test('compact toolbars are a device preference that syncs between local tabs wit
   await toggle(p);
   await height(p, 44);
   await p.setViewportSize({ width: 1000, height: 780 });
-  await height(p, 29);
+  await height(p, 32);
 });
 
 async function createVariants(p) {
@@ -3625,3 +3626,239 @@ test('upgrading a v1 workspace copies titles, snapshots, version data and prefer
   });
   assert.deepEqual(tags, ['studio.board/1', 'foldot.board/1']);
 });
+test('interface theme follows this device and leaves artwork, undo, exports and offline copies alone', async (t) => {
+  const page = await fixture(t),
+    independent = await page(),
+    context = await independent
+      .context()
+      .browser()
+      .newContext({ colorScheme: 'light', viewport: { width: 1360, height: 840 } }),
+    p = await context.newPage(),
+    peer = await context.newPage();
+  context.setDefaultTimeout(6000);
+  await Promise.all([p.goto(app), peer.goto(app)]);
+  const dir = mkdtempSync(join(tmpdir(), 'foldot-theme-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const mode = (q, m) =>
+    q
+      .locator('.pr-root[data-foldot-theme="' + m + '"]')
+      .first()
+      .waitFor();
+  const menu = button(p, 'Board menu');
+  const pick = async (name) => {
+    await menu.focus();
+    await p.keyboard.press('Enter');
+    await button(p, name).focus();
+    await p.keyboard.press('Enter');
+    await p.keyboard.press('Escape');
+    assert.ok(await menu.evaluate((b) => b === document.activeElement));
+  };
+  const snapshot = async (label) => {
+    const hashes = [];
+    for (const name of ['Save .foldot', 'Export SVG', 'Export PNG', 'Editable HTML']) {
+      const file = join(dir, label + name + (name === 'Editable HTML' ? '.html' : ''));
+      await download(p, name, file);
+      const bytes = readFileSync(file);
+      assert.ok(bytes.length > 100);
+      hashes.push([name, createHash('sha256').update(bytes).digest('hex')]);
+    }
+    return hashes;
+  };
+  await mode(p, 'light');
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await mode(p, 'dark');
+  await pick('Light');
+  await mode(p, 'light');
+  await p.keyboard.press('v');
+  const artwork = p.locator('.pr-stage .pr-image img').first();
+  await artwork.evaluate((img) => img.decode());
+  const pixels = await artwork.screenshot();
+  const before = await snapshot('day');
+  await pick('Dark');
+  await mode(peer, 'dark');
+  assert.ok((await artwork.screenshot()).equals(pixels));
+  assert.deepEqual(await snapshot('night'), before);
+  assert.ok(await button(p, 'Undo').isDisabled());
+  await p.reload();
+  await mode(p, 'dark');
+  await button(p, 'Present').click();
+  await p.locator('.pr-player[data-foldot-theme=dark]').waitFor();
+  await button(p, 'Exit presentation').click();
+  const offline = await page(pathToFileURL(join(dir, 'nightEditable HTML.html')).href, {
+    offline: true,
+    colorScheme: 'light',
+  });
+  await mode(offline, 'light');
+  await pick('System');
+  await mode(peer, 'light');
+  await p.emulateMedia({ colorScheme: 'light' });
+  await mode(p, 'light');
+});
+test('selection follows white, dark and image backing at 100% and 200% in both editor themes', async (t) => {
+  const page = await fixture(t),
+    p = await page(app, { colorScheme: 'light' });
+  const source = await p
+    .locator('.pr-image img')
+    .first()
+    .evaluate(async (img) => {
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = 300;
+      c.height = 210;
+      c.getContext('2d').drawImage(img, 0, 0, 300, 210);
+      return c.toDataURL('image/jpeg');
+    });
+  const shapes = ['light', 'dark', 'image'].flatMap((tone, i) => {
+    const base = {
+      id: 'bg' + i,
+      kind: 'rect',
+      x: 320 * i,
+      y: 0,
+      width: 300,
+      height: 210,
+      angle: 0,
+      ink: '#182337',
+      text: '',
+      size: 18,
+      z: 2 * i,
+      fill: i ? '#102339' : '#ffffff',
+    };
+    return [
+      { ...base, ...(i === 2 ? { kind: 'image', source } : {}) },
+      {
+        ...base,
+        id: tone,
+        x: base.x + 80,
+        y: 70,
+        width: 140,
+        height: 70,
+        fill: '#fff6b8',
+        text: tone,
+        z: 2 * i + 1,
+      },
+    ];
+  });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'contrast.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ version: 1, title: 'Contrast', paper: '#eceae7', grid: 'plain', shapes }),
+    ),
+  });
+  await p.locator('[data-shape=image]').waitFor();
+  await p.keyboard.press('v');
+  await button(p, 'Actual size').click();
+  for (const scheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme: scheme });
+    await p.locator('.pr-root[data-foldot-theme=' + scheme + ']').waitFor();
+    assert.equal(
+      await p.locator('.pr-stage').evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgb(236, 234, 231)',
+    );
+    for (const tone of ['light', 'image', 'dark']) {
+      const el = p.locator('[data-shape=' + tone + ']');
+      await el.click();
+      assert.equal(await el.getAttribute('data-underlay'), tone);
+      const ring = el.locator('.pr-selection-ring');
+      const color = await ring.evaluate((el) => getComputedStyle(el).stroke);
+      if (tone === 'image') assert.ok(await ring.locator('.pr-ring-halo').isVisible());
+      else assert.equal(color, tone === 'light' ? 'rgb(0, 118, 104)' : 'rgb(118, 224, 204)');
+      assert.equal(await ring.evaluate((el) => getComputedStyle(el).strokeWidth), '1.5px');
+      assert.equal((await ring.boundingBox()).width, 148);
+      assert.equal((await el.locator('[data-resize=nw]').boundingBox()).width, 8);
+      if (process.env.SHOTS && tone === 'image')
+        await p.screenshot({ path: join(process.env.SHOTS, 'selection-' + scheme + '.png') });
+      await p.keyboard.press('Escape');
+    }
+  }
+  await p.locator('[data-shape=dark]').click();
+  await button(p, 'Zoom and navigation').click();
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  await p.getByText('200%', { exact: true }).waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'selection-200.png') });
+  const el = p.locator('[data-shape=dark]');
+  const box = await el.boundingBox(),
+    outline = await el.locator('.pr-selection-ring').boundingBox();
+  assert.equal(box.width, 280);
+  assert.ok(Math.abs(outline.width - box.width - 8) < 0.1);
+  assert.ok(Math.abs((await el.locator('[data-resize=nw]').boundingBox()).width - 8) < 0.1);
+});
+test('touch controls stay separate across breakpoints and a tool palette has one pressed button', async (t) => {
+  const page = await fixture(t),
+    p = await page(app, { viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark' });
+  const rail = p.locator('.pr-tools');
+  for (const width of [320, 328, 375, 376, 390, 481, 560, 577, 680, 681, 780, 781, 950, 951, 1031, 1360]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.evaluate(
+      () =>
+        new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))),
+        ),
+    );
+    const positions = await p.evaluate(() => {
+      const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+      const zoom = document.querySelector('.pr-zoom');
+      return [
+        rect('.pr-actions').left - rect('.pr-top').right,
+        zoom.scrollWidth - zoom.clientWidth,
+        rect('.pr-tools').height,
+      ];
+    });
+    assert.ok(positions[0] >= 4 && positions[1] <= 1, width + 'px ' + positions);
+    if (width <= 680) assert.equal(positions[2], 52);
+    assert.ok(
+      await rail
+        .locator('button')
+        .evaluateAll((nodes) => nodes.every((el) => el.offsetWidth === 44 && el.offsetHeight === 44)),
+    );
+  }
+  await button(p, 'Board menu').tap();
+  await button(p, 'Compact toolbars').tap();
+  for (const key of ['t', 'v', 'h', 'n', 'p', 'Escape']) {
+    await p.keyboard.press(key);
+    assert.equal(await rail.locator('[aria-pressed=true]').count(), 1, key);
+  }
+  await p.keyboard.press('t');
+  await button(p, 'Shapes and lines').tap();
+  assert.equal(await rail.locator('[aria-pressed=true]').count(), 1);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  await content(p, 'Lake Solana').locator('..').tap();
+  assert.equal((await p.locator('[data-resize=nw]').boundingBox()).width, 10);
+  assert.ok(Math.abs((await p.locator('[data-port=bottom]').boundingBox()).width - 44) < 0.1);
+});
+test(
+  'sharing and file errors keep keyboard focus inside the modal and restore the trigger',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const page = await fixture(t),
+      p = await page(app, { colorScheme: 'dark' });
+    const share = button(p, 'Share');
+    await share.focus();
+    await p.keyboard.press('Enter');
+    const dialog = p.getByRole('dialog', { name: 'Share a board' });
+    await dialog.waitFor();
+    assert.equal(
+      await dialog.evaluate((el) => el.matches(':modal') && el.contains(document.activeElement)),
+      true,
+    );
+    await p.keyboard.press('Tab');
+    assert.ok(await dialog.evaluate((el) => el.contains(document.activeElement)));
+    await p.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    assert.ok(await share.evaluate((el) => el === document.activeElement));
+    const open = button(p, 'Board menu');
+    await open.focus();
+    await p
+      .locator('input[accept*=".foldot,"]')
+      .setInputFiles({ name: 'invalid.foldot', mimeType: 'application/json', buffer: Buffer.from('{}') });
+    const alert = p.getByRole('alert');
+    await alert.waitFor();
+    assert.match(await alert.innerText(), /valid .foldot/);
+    await p.keyboard.press('Escape');
+    await alert.waitFor({ state: 'detached' });
+    assert.ok(await open.evaluate((el) => el === document.activeElement));
+  },
+);

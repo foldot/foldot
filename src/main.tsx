@@ -5,10 +5,13 @@ import { Review, ReviewLinks } from './review';
 import { Templates } from './templates';
 import { pdfExport } from './pdf';
 import { Versions } from './versions';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   type EditorHandle,
+  FoldotTheme,
+  useInterfaceTheme,
+  type InterfaceTheme,
   type EditorContext,
   Presence,
   WorkshopTimer,
@@ -27,6 +30,16 @@ import './web.css';
 import { demo } from './demo';
 import { saveUpdates, openDB, persist, load, encode, decode, recent, type Entry } from './storage';
 
+const themeKey = 'foldot:interface-theme';
+function readTheme(): InterfaceTheme {
+  try {
+    const value = location.protocol !== 'file:' && localStorage.getItem(themeKey);
+    if (value === 'dark' || value === 'light') return value;
+  } catch {
+    /* The system setting works without storage. */
+  }
+  return 'system';
+}
 const densityKey = 'foldot:toolbar-density';
 function readCompact() {
   try {
@@ -71,6 +84,19 @@ function saveHTML(data: DocumentData) {
 function App({ original, db, revision }: { original: Board; db?: IDBDatabase; revision: number }) {
   const editor = useRef<EditorHandle | null>(null);
   const revealed = useRef(false);
+  const [preference, setPreference] = useState(readTheme);
+  const theme = useInterfaceTheme(preference);
+  useLayoutEffect(() => {
+    workspace.dataset.foldotTheme = theme;
+  }, [theme]);
+  function changeTheme(value: InterfaceTheme) {
+    setPreference(value);
+    try {
+      if (location.protocol !== 'file:') localStorage.setItem(themeKey, value);
+    } catch {
+      /* Retain this tab's preference. */
+    }
+  }
   const [compact, setCompact] = useState(readCompact);
   function changeDensity() {
     setCompact(!compact);
@@ -83,11 +109,14 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   }
   useEffect(() => {
     function read(event: StorageEvent) {
+      if (event.key === themeKey || event.key === null) setPreference(readTheme());
       if (event.key === densityKey || event.key === null) setCompact(readCompact());
     }
     window.addEventListener('storage', read);
     return () => window.removeEventListener('storage', read);
   }, []);
+  const brand = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [browse, showBoards] = useState(false);
   const [templates, showTemplates] = useState(false);
   const [versions, showVersions] = useState(false);
@@ -118,9 +147,30 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     });
     return () => cancelAnimationFrame(frame);
   }, [status]);
+  const messageDialog = useRef<HTMLDialogElement>(null);
+  const showingMessage = Boolean(link || msg);
+  useLayoutEffect(() => {
+    const dialog = messageDialog.current;
+    if (!showingMessage || !dialog) return;
+    const origin = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      const target =
+        origin instanceof HTMLElement && origin !== document.body && origin.isConnected
+          ? origin
+          : brand.current;
+      target?.focus({ preventScroll: true });
+    };
+  }, [showingMessage]);
+  function dismissMessage() {
+    share('');
+    notify('');
+  }
   const [generation, bump] = useState(0);
   const [list, update] = useState<Entry[]>([]);
   useEffect(() => {
+    if (menu) menuRef.current?.querySelector('button')?.focus({ preventScroll: true });
     if (menu && db) recent(db).then(update);
   }, [menu, db]);
   const [saved, save] = useState(standalone ? 'File' : db ? 'Saved' : 'In memory');
@@ -161,11 +211,8 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (!board.isReady()) return;
-      if (e.key === 'Escape') {
-        toggle(false);
-        share('');
-        notify('');
-      }
+      if (e.isComposing) return;
+      if (e.key === 'Escape') toggle(false);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         (document.activeElement as HTMLElement)?.blur();
@@ -228,7 +275,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     return (
       <div className="veil">
         <div className="dialog">
-          <h2>Cannot open this room</h2>
+          <h2 role="alert">Cannot open this room</h2>
           <p>
             {status === 'Offline'
               ? 'Reconnecting to the sync server…'
@@ -239,7 +286,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       </div>
     );
   return (
-    <>
+    <FoldotTheme.Provider value={theme}>
       <Foldot
         density={compact ? 'compact' : 'standard'}
         key={id + generation}
@@ -281,6 +328,12 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               void create();
             },
           },
+          ...(['system', 'light', 'dark'] as const).map((value) => ({
+            id: 'board.theme.' + value,
+            label: 'Theme · ' + value[0].toUpperCase() + value.slice(1),
+            paletteOnly: true,
+            run: () => changeTheme(value),
+          })),
           { id: 'board.density', label: 'Compact toolbars', paletteOnly: true, run: changeDensity },
           ...(db
             ? [
@@ -324,6 +377,8 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
         start={
           <button
             className="brand"
+            title="Foldot board menu"
+            ref={brand}
             aria-label="Foldot board menu"
             aria-expanded={menu}
             onClick={() => toggle(!menu)}
@@ -339,6 +394,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               className="status"
               role="status"
               data-sync={room ? status : undefined}
+              data-state={saved === 'Save failed' ? 'error' : room && status !== 'Live' ? 'pending' : 'ready'}
               title={room ? status : saved}
             >
               {saved === 'Save failed' ? saved : room ? status : saved}
@@ -357,7 +413,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               </button>
             )}
             {!standalone && board.isReady() && (
-              <button aria-label="Share" className="share" onClick={shareCopy}>
+              <button aria-label="Share" title="Share" className="share" onClick={shareCopy}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                   <path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2" />
                 </svg>
@@ -418,7 +474,35 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       {menu && (
         <>
           <div className="dismiss" onClick={() => toggle(false)} />
-          <div className="app-menu">
+          <div
+            className="app-menu"
+            ref={menuRef}
+            role="group"
+            aria-label="Board commands"
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                toggle(false);
+                brand.current?.focus({ preventScroll: true });
+                return;
+              }
+              if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Tab'].includes(e.key)) return;
+              const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+              const index = items.indexOf(e.target as HTMLButtonElement);
+              const next =
+                e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? items.length - 1
+                    : (index +
+                        (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1) +
+                        items.length) %
+                      items.length;
+              e.preventDefault();
+              items[next]?.focus();
+            }}
+          >
             <button onClick={() => create()}>New board</button>
             {db && (
               <button
@@ -472,6 +556,18 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             >
               Templates
             </button>
+            <div className="theme-choices" role="group" aria-label="Interface theme">
+              {(['system', 'light', 'dark'] as const).map((mode) => (
+                <button
+                  type="button"
+                  key={mode}
+                  aria-pressed={preference === mode}
+                  onClick={() => changeTheme(mode)}
+                >
+                  {mode[0].toUpperCase() + mode.slice(1)}
+                </button>
+              ))}
+            </div>
             <button type="button" className="density-toggle" aria-pressed={compact} onClick={changeDensity}>
               Compact toolbars <span aria-hidden="true" />
             </button>
@@ -546,16 +642,19 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
           }
         }}
       />
-      {(link || msg) && (
-        <div
+      {showingMessage && (
+        <dialog
+          ref={messageDialog}
           className="veil"
-          onClick={() => {
-            share('');
-            notify('');
+          aria-labelledby="message-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            dismissMessage();
           }}
+          onClick={dismissMessage}
         >
-          <div className="dialog" role="dialog" onClick={(e) => e.stopPropagation()}>
-            <h2>{link ? 'Share a board' : 'Foldot'}</h2>
+          <div className="dialog" onClick={(e) => e.stopPropagation()}>
+            <h2 id="message-title">{link ? 'Share a board' : 'Foldot'}</h2>
             {link ? (
               <>
                 <p>
@@ -590,28 +689,33 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 <ReviewLinks key={link} link={link} board={board} />
               </>
             ) : (
-              <p>{msg}</p>
+              <p role="alert">{msg}</p>
             )}
-            <button
-              className="close"
-              aria-label="Close"
-              onClick={() => {
-                share('');
-                notify('');
-              }}
-            >
+            <button className="close" aria-label="Close" title="Close (Esc)" onClick={dismissMessage}>
               ×
             </button>
           </div>
-        </div>
+        </dialog>
       )}
-    </>
+    </FoldotTheme.Provider>
+  );
+}
+function WorkspaceView({ token, initialFlow }: { token: string; initialFlow?: string }) {
+  const theme = useInterfaceTheme(readTheme());
+  useLayoutEffect(() => {
+    workspace.dataset.foldotTheme = theme;
+  }, [theme]);
+  return (
+    <FoldotTheme.Provider value={theme}>
+      <Review token={token} initialFlow={initialFlow} />
+    </FoldotTheme.Provider>
   );
 }
 async function boot() {
+  workspace.dataset.foldotTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   const view = !standalone && location.hash.match(/^#view=([a-f0-9]{48})(?:&flow=([\w.-]{1,128}))?$/);
   if (view) {
-    root.render(<Review token={view[1]} initialFlow={view[2]} />);
+    root.render(<WorkspaceView token={view[1]} initialFlow={view[2]} />);
     return;
   }
   const db = standalone ? undefined : await openDB().catch(() => undefined);

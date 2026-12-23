@@ -32,7 +32,7 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 - [Keep typing](guide.md#keep-typing) with ⌘ / Ctrl Enter. Capture separate notes or draw a connected row of shapes without returning to the toolbar.
 
-- [Create a connected object](guide.md#connect-to-a-new-shape) from a blue dot or the keyboard. Adding the object and its wire is a single undo step. A host rule can reject both.
+- [Create a connected object](guide.md#connect-to-a-new-shape) from a connection port or the keyboard. Adding the object and its wire is a single undo step. A host rule can reject both.
 
 - [Place connector ends along an outline](guide.md#connect-anywhere-on-a-shape) by dragging or entering percentages. The same data travels through live review and offline HTML.
 
