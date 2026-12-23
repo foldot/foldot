@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
+  ridgeClub,
   islandPass,
   railServices,
   signalFlow,
@@ -138,6 +139,12 @@ const templates = [
     description: 'Update designed screens from workshop notes',
     build: islandPass,
   },
+  {
+    category: 'Prototype',
+    label: 'Ridge Club',
+    description: 'Turn notes into screens using a frame design',
+    build: ridgeClub,
+  },
   { label: 'Night ferry', description: 'Play and share two flows', build: nightFerry, category: 'Prototype' },
   {
     label: 'Solstice',
@@ -245,7 +252,9 @@ export function Templates({
       doc.shapes.forEach((item, z) => {
         item.z = z;
       });
-      const { svg } = vector(projectScene(doc.shapes));
+      // A template can keep reusable designs on another page.
+      const first = doc.pages?.[0]?.id ?? 'first';
+      const { svg } = vector(projectScene(doc.shapes.filter((s) => (s.page ?? 'first') === first)));
       return { ...t, doc, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) };
     }),
   );

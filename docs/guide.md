@@ -24,6 +24,21 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+## Use a frame design
+
+To try it on main, open **Templates → Prototype → [Ridge Club](../examples/ridge-club.foldot)**. The Workshop page contains notes. The Design page holds the original Summit card, so it stays out of the Workshop presentation.
+
+1. Select the first three notes and press **Shift H**. On touch screens, tap one note, open **Properties → Use frame design**, then check the other two notes. Choose 2–12 visible, unlocked, ungrouped notes outside frames on the same page.
+2. Select **Design / Summit card**. Keep **Headline** and **Primary action**. Set **Step number** to **Step** and **Note color** to **Sky**. Check the numbered previews. Choose **Create screens**.
+3. Select a source note and press **Shift F**. Expand **Include more notes**, check **View packing list** and choose the Summit card under **Design for new screens**. Set the step and color again. Review the change from **Restart** to **Prepare** on screen 03, then apply.
+4. Choose **Present** and follow **Explore dates → Check spots → Prepare → Restart**. Use **Editable HTML** to send the full board or **Presentation HTML** to share playback. See [offline handoff](#offline-handoff) for what each file includes.
+
+![Ridge Club with four notes and four linked screens](ridge-club.png)
+
+To use your own design, add a visible top-level frame anywhere on the board. Place at least one visible text layer and one button directly inside the frame. A second text layer can show the step number. A rectangle can take the note color. Leave space above the button for branches.
+
+Foldot copies the visible artwork and other text into independent layers. Check every screen for text fit and private details. Layout positions are fixed at creation. Changes to the original design do not propagate. Extra buttons, hidden layers, comments, widgets, source interactions and component bindings stay behind. Internal diagram lines follow copied endpoints. If a collaborator edits the board during preview, refresh and check the new result before creating screens.
+
 ## Update from notes
 
 In a board built from main, change a source note or the label on a connector. Select a linked note, a generated screen or one of its direct children. Press **Shift F** or choose **Properties → Update from notes**. When the same notes feed several prototypes, choose a screen from the one you want. **Select source notes** takes you back to its notes.
@@ -40,7 +55,7 @@ The preview compares each layer with its last generated value. **Update** shows 
 
 Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes outside frames. Connections to notes outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
 
-A generated button stack can be rearranged when unchanged and clear of other content. Custom interactions, protected layers, missing buttons and crowded frames may require manual navigation edits. A new screen uses the default layout. Existing screens retain their positions. The editor does not infer links for earlier boards. Editing the screens never writes back to notes.
+A generated button stack can be rearranged when unchanged and clear of other content. Custom interactions, protected layers, missing buttons and crowded frames may require manual navigation edits. A new screen uses the default layout unless you [choose a design](#use-a-frame-design). Existing screens retain their positions. The editor does not infer links for earlier boards. Editing the screens never writes back to notes.
 
 The full board and editable HTML contain authoring links and the last generated text or color, even if a layer was later customized. Presentation HTML omits these fields and unframed notes. A live board review still shows visible notes. Only open editable HTML from a trusted source.
 
@@ -524,9 +539,17 @@ Offline edits to a page deleted by another editor can appear under **Recovered p
 
 For a React host, start with the [typed widget example](https://github.com/foldot/foldot-sdk/blob/main/examples/extension.tsx). Custom widgets can render their own UI, register drawing gestures and expose inspector controls. Editable files carry component IDs and data. Review links show fallback labels and omit custom properties. Only load trusted extension code.
 
+### Help Center
+
+On main, click **Help** in the lower-right toolbar or press **?** or **/** on the canvas. Search for a task or key. Try **bezier**, **frame design**, **offline** or **Cmd + K**. Use ↑ and ↓ to move between results, Enter to open one and Esc to close Help. Returning from a guide restores your query and focus.
+
+Select a note before opening **Design screens from notes** to jump directly from the guide to **Use frame design**. The six guides and shortcut search work inside editable HTML without a network connection. The GitHub link opens the project online.
+
+![Offline Help Center with six guides and a shortcut reference](help-center.png)
+
 ### Keyboard menus
 
-Click the question mark in the bottom-right toolbar or press **F1** on the canvas. Search by action or key, or browse by category. The footer links to Foldot on GitHub. Help itself works offline.
+Press **F1** or choose **Shortcuts** in the Help Center. Search by action or key, or browse by category. The footer links to Foldot on GitHub. Help itself works offline.
 
 - Press **F2** to display temporary letter codes on visible controls. Type the code to activate a button or focus a field. Press **Esc** to dismiss the hints. Open another panel and use F2 again for the controls inside it. Use Tab in dialogs and standard editing keys in text fields.
 - Press **Ctrl/⌘ K** to search tools, board commands and host extensions. Use the arrow keys to choose a result and press Enter to run it. Some commands require an active selection or a shared board.

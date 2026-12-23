@@ -24,6 +24,18 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 仅打开可信来源的 HTML。文件可以复制，无法远程撤回。需要随时关闭访问时，使用在线查看链接。
 
+## 用自己的画框生成原型
+
+在 main 版打开 **Templates → Prototype → [Ridge Club](examples/ridge-club.foldot)**，选中前三张便签，按 **Shift H**。手机上先点一张便签，打开 **Properties → Use frame design**，再勾选其余便签。
+
+选择另一页的 **Design / Summit card**，将 **Step number** 设为 **Step**，将 **Note color** 设为 **Sky**。逐屏预览后点 **Create screens**，新图层可以继续编辑，按钮按便签连线跳转。原设计留在自己的页面。
+
+![用另一页的画框预览第二屏](docs/frame-design.png)
+
+选中一张来源便签，按 **Shift F**，展开 **Include more notes**，勾选 **View packing list**。给新屏选同样的画框、序号和颜色，确认更新后即可演示四步流程。已有屏幕保留各自的设计。
+
+[操作与限制](docs/guide.md#use-a-frame-design) · [React SDK](https://github.com/foldot/foldot-sdk/blob/main/README.zh-CN.md#用自己的画框生成原型)
+
 ## 从便签更新原型
 
 在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。
@@ -44,7 +56,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 点 **Line style**，可为直线、曲线、折线独立设置线型、粗细、颜色和箭头。试试给直线加短虚线，再拖动中点变成曲线。一次撤销即可回到直线。
 
-右下角 **Help** 或 **F1** 打开可搜索的快捷键面板，底部有项目 GitHub 链接。**F2** 会给可见控件标出字母，按提示即可操作。按 **Ctrl/⌘ K** 搜索并执行命令。选中连线后用 **1 / 2 / 3** 切换直线、曲线、折线，**Shift D** 切换线型，**Shift E** 切换箭头，**Shift R** 反向，**[ / ]** 调节弯曲度。
+在 main 版，右下角 **Help** 打开[离线帮助中心](docs/guide.md#help-center)。输入 **bezier** 可以同时找到连线操作指南和快捷键。**F1** 直达快捷键面板，底部有项目 GitHub 链接。**F2** 会给可见控件标出字母，按提示即可操作。按 **Ctrl/⌘ K** 搜索并执行命令。选中连线后用 **1 / 2 / 3** 切换直线、曲线、折线，**Shift D** 切换线型，**Shift E** 切换箭头，**Shift R** 反向，**[ / ]** 调节弯曲度。
 
 ![连线样式面板](docs/line-style.png)
 
@@ -187,7 +199,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 22 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 23 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs)。
 

@@ -1,0 +1,641 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Ridge Club",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Workshop",
+        "position": 0
+      }
+    },
+    {
+      "id": "page:art",
+      "type": "page",
+      "properties": {
+        "name": "Design",
+        "position": 1
+      }
+    },
+    {
+      "id": "shape:heading",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffdf5",
+        "ink": "#152e35",
+        "letterSpacing": -0.06,
+        "size": 52,
+        "text": "Ridge Club",
+        "z": 0,
+        "align": "left",
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 65,
+        "width": 640
+      }
+    },
+    {
+      "id": "shape:stamp",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffdf5",
+        "ink": "#13594e",
+        "letterSpacing": 0.06,
+        "size": 13,
+        "text": "TRIP PLANNER   /   SCREEN DESIGN",
+        "z": 1,
+        "font": "monospace",
+        "align": "right",
+        "x": 660,
+        "y": 16,
+        "angle": 0,
+        "height": 42,
+        "width": 600
+      }
+    },
+    {
+      "id": "shape:guide",
+      "type": "text",
+      "properties": {
+        "fill": "#fffdf5",
+        "ink": "#365260",
+        "size": 21,
+        "text": "Select the first three notes and press Shift H. Use the Summit card from the Design page.",
+        "z": 2,
+        "align": "left",
+        "x": 0,
+        "y": 82,
+        "angle": 0,
+        "height": 42,
+        "width": 1240
+      }
+    },
+    {
+      "id": "shape:note-0",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#c7eacf",
+        "ink": "#152e35",
+        "size": 21,
+        "text": "Find a trail",
+        "z": 3,
+        "align": "center",
+        "x": 0,
+        "y": 175,
+        "angle": 0,
+        "height": 154,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:note-1",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#c9e6f4",
+        "ink": "#152e35",
+        "size": 21,
+        "text": "Choose a date",
+        "z": 4,
+        "align": "center",
+        "x": 356,
+        "y": 175,
+        "angle": 0,
+        "height": 154,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:note-2",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#ffcbac",
+        "ink": "#152e35",
+        "size": 21,
+        "text": "Reserve a spot",
+        "z": 5,
+        "align": "center",
+        "x": 712,
+        "y": 175,
+        "angle": 0,
+        "height": 154,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:note-3",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#e0d3f0",
+        "ink": "#152e35",
+        "size": 21,
+        "text": "View packing list",
+        "z": 6,
+        "align": "center",
+        "x": 1068,
+        "y": 175,
+        "angle": 0,
+        "height": 154,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:hint",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffdf5",
+        "ink": "#13594e",
+        "letterSpacing": 0.06,
+        "size": 15,
+        "text": "LATER    /    Include the last note when you update the prototype with Shift F.",
+        "z": 10,
+        "font": "monospace",
+        "align": "left",
+        "x": 0,
+        "y": 378,
+        "angle": 0,
+        "height": 42,
+        "width": 1140
+      }
+    },
+    {
+      "id": "shape:summit",
+      "type": "frame",
+      "properties": {
+        "fill": "#fffdf5",
+        "ink": "#152e35",
+        "size": 17,
+        "text": "Summit card",
+        "z": 11,
+        "radius": 20,
+        "align": "left",
+        "x": 60,
+        "y": 50,
+        "angle": 0,
+        "height": 516,
+        "width": 360
+      }
+    },
+    {
+      "id": "shape:banner",
+      "type": "rect",
+      "properties": {
+        "fill": "#c7eacf",
+        "ink": "#152e35",
+        "size": 17,
+        "text": "",
+        "name": "Sky",
+        "z": 12,
+        "radius": 16,
+        "align": "left",
+        "x": 18,
+        "y": 18,
+        "angle": 0,
+        "height": 204,
+        "width": 324
+      }
+    },
+    {
+      "id": "shape:sun",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#ff8048",
+        "ink": "#152e35",
+        "size": 17,
+        "text": "",
+        "z": 13,
+        "align": "left",
+        "x": 235,
+        "y": 42,
+        "angle": 0,
+        "height": 72,
+        "width": 72
+      }
+    },
+    {
+      "id": "shape:peak",
+      "type": "triangle",
+      "properties": {
+        "fill": "#467f94",
+        "ink": "#152e35",
+        "size": 17,
+        "stroke": "#467f94",
+        "text": "",
+        "z": 14,
+        "weight": 1,
+        "align": "left",
+        "x": 84,
+        "y": 66,
+        "angle": 0,
+        "height": 141,
+        "width": 235
+      }
+    },
+    {
+      "id": "shape:snow",
+      "type": "triangle",
+      "properties": {
+        "fill": "#fffdf5",
+        "ink": "#152e35",
+        "size": 17,
+        "stroke": "#fffdf5",
+        "text": "",
+        "z": 15,
+        "weight": 1,
+        "align": "left",
+        "x": 177.5,
+        "y": 65,
+        "angle": 0,
+        "height": 29,
+        "width": 48
+      }
+    },
+    {
+      "id": "shape:ridge",
+      "type": "triangle",
+      "properties": {
+        "fill": "#216b56",
+        "ink": "#152e35",
+        "size": 17,
+        "stroke": "#216b56",
+        "text": "",
+        "z": 16,
+        "weight": 1,
+        "align": "left",
+        "x": 32,
+        "y": 107,
+        "angle": 0,
+        "height": 100,
+        "width": 203
+      }
+    },
+    {
+      "id": "shape:close",
+      "type": "triangle",
+      "properties": {
+        "fill": "#13594e",
+        "ink": "#152e35",
+        "size": 17,
+        "stroke": "#13594e",
+        "text": "",
+        "z": 17,
+        "weight": 1,
+        "align": "left",
+        "x": 135,
+        "y": 138,
+        "angle": 0,
+        "height": 69,
+        "width": 178
+      }
+    },
+    {
+      "id": "shape:badge",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffdf5",
+        "ink": "#152e35",
+        "size": 23,
+        "name": "Step",
+        "text": "01",
+        "z": 18,
+        "font": "monospace",
+        "align": "left",
+        "x": 36,
+        "y": 31,
+        "angle": 0,
+        "height": 48,
+        "width": 104
+      }
+    },
+    {
+      "id": "shape:brand",
+      "type": "text",
+      "properties": {
+        "fill": "#fffdf5",
+        "letterSpacing": 0.06,
+        "name": "Trail label",
+        "z": 19,
+        "align": "left",
+        "bold": true,
+        "ink": "#13594e",
+        "text": "RIDGE CLUB   /   DAY HIKE",
+        "size": 13,
+        "font": "monospace",
+        "x": 25,
+        "y": 240,
+        "angle": 0,
+        "height": 27,
+        "width": 290
+      }
+    },
+    {
+      "id": "shape:line-0",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#13594e",
+        "text": "Explore dates",
+        "z": 20,
+        "dash": "solid",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#fffdf5",
+        "ink": "#152e35",
+        "letterSpacing": -0.038,
+        "name": "Headline",
+        "size": 32,
+        "text": "Choose a trail",
+        "z": 20,
+        "align": "left",
+        "x": 24,
+        "y": 274,
+        "angle": 0,
+        "height": 87,
+        "width": 312
+      }
+    },
+    {
+      "id": "shape:action",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#152e35",
+        "ink": "#fffdf5",
+        "size": 17,
+        "name": "Primary action",
+        "text": "Continue",
+        "z": 21,
+        "radius": 27,
+        "align": "center",
+        "x": 24,
+        "y": 437,
+        "angle": 0,
+        "height": 54,
+        "width": 312
+      }
+    },
+    {
+      "id": "shape:line-1",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#13594e",
+        "text": "Check spots",
+        "z": 21,
+        "dash": "solid",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:line-2",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#13594e",
+        "text": "Prepare",
+        "z": 22,
+        "dash": "dashed",
+        "weight": 2.5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:heading",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:stamp",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:guide",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:note-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:note-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:note-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:note-3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hint",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:summit",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:banner",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:banner",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:sun",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:sun",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:peak",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:peak",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:snow",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:snow",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:ridge",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:ridge",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:close",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:close",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:badge",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:badge",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:brand",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:brand",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:line-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-0",
+      "kind": "from",
+      "target": "shape:note-0"
+    },
+    {
+      "from": "shape:line-0",
+      "kind": "to",
+      "target": "shape:note-1"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:title",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:action",
+      "kind": "page",
+      "target": "page:art"
+    },
+    {
+      "from": "shape:action",
+      "kind": "parent",
+      "target": "shape:summit"
+    },
+    {
+      "from": "shape:line-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-1",
+      "kind": "from",
+      "target": "shape:note-1"
+    },
+    {
+      "from": "shape:line-1",
+      "kind": "to",
+      "target": "shape:note-2"
+    },
+    {
+      "from": "shape:line-2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:line-2",
+      "kind": "from",
+      "target": "shape:note-2"
+    },
+    {
+      "from": "shape:line-2",
+      "kind": "to",
+      "target": "shape:note-3"
+    }
+  ]
+}

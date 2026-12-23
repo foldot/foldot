@@ -2394,6 +2394,7 @@ test('Help finds shortcuts, F2 reaches the visible controls and typing stays in 
   const modal = p.getByRole('dialog', { name: 'Keyboard shortcuts' });
   const search = modal.getByLabel('Search shortcuts');
   await click(p, 'Help');
+  await click(p, 'Keyboard shortcuts');
   await search.waitFor();
   await modal.getByText('Powered by Foldot', { exact: true }).waitFor();
   const url = modal.getByRole('link', { name: 'GitHub' });
@@ -2431,7 +2432,7 @@ test('Help finds shortcuts, F2 reaches the visible controls and typing stays in 
   }, help);
   assert.ok(key);
   await p.keyboard.type(key.toLowerCase());
-  await modal.waitFor();
+  await p.getByRole('dialog', { name: 'Help Center' }).waitFor();
   await click(p, 'Close help');
   await p.keyboard.press('s');
   await p.locator('.pr-fly-shapes').waitFor();
@@ -2447,6 +2448,7 @@ test('Help finds shortcuts, F2 reaches the visible controls and typing stays in 
   await p.keyboard.press('Enter');
   await p.setViewportSize({ width: 320, height: 780 });
   await click(p, 'Help');
+  await click(p, 'Keyboard shortcuts');
   await search.waitFor();
   assert.ok(
     await modal.evaluate(
@@ -4555,3 +4557,260 @@ test('update from notes supports a narrow phone and cancels without adding frame
   await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
   assert.equal(await p.locator('.pr-stage .pr-frame').count(), 3);
 });
+
+const designDialog = (p) => p.getByRole('dialog', { name: 'Use frame design', exact: true });
+async function openRidge(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-club.foldot');
+  await p.waitForURL(/#local=/);
+  await card(p, 'note-0').waitFor();
+}
+async function mapRidge(p) {
+  await p.getByLabel('Step number', { exact: true }).selectOption('badge');
+  await p.getByLabel('Note color', { exact: true }).selectOption('banner');
+  await p.locator('.pr-design-preview img').evaluate((img) => img.decode());
+}
+async function designThree(p) {
+  await p.keyboard.press('v');
+  await card(p, 'note-0').click();
+  for (const id of ['note-1', 'note-2']) await card(p, id).click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Shift+h');
+  await designDialog(p).waitFor();
+  await mapRidge(p);
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' frame design builds from another page, extends and hands off a four-step flow',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openRidge(p);
+      await designThree(p);
+      assert.equal(await p.getByLabel('Source frame', { exact: true }).inputValue(), 'summit');
+      await click(p, 'Preview Screen 02');
+      const svg = decodeURIComponent(await designDialog(p).getByRole('img').getAttribute('src'));
+      assert.match(svg, /Choose a date/);
+      assert.match(svg, /Check spots/);
+      await click(p, 'Create screens');
+      const frames = p.locator('.pr-stage .pr-frame');
+      await frames.nth(2).waitFor();
+      await click(p, 'Undo');
+      assert.equal(await frames.count(), 0);
+      await click(p, 'Redo');
+      await frames.nth(2).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      await card(p, 'note-1').click();
+      await p.keyboard.press('Shift+f');
+      const modal = storyReview(p);
+      await modal.locator('summary').click();
+      await modal.getByLabel('View packing list').check();
+      await modal.getByLabel('Design for new screens', { exact: true }).selectOption('summit');
+      await mapRidge(p);
+      await click(p, 'Apply changes');
+      await frames.nth(3).waitFor();
+      await text(p, '04').waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const source = await page(await save(p, 'ridge', 'Editable'));
+      await source.keyboard.press('v');
+      await card(source, 'note-1').dblclick();
+      await editContent(source).fill('Pick a weekend');
+      await editContent(source).press('Enter');
+      await source.keyboard.press('Shift+f');
+      await storyReview(source).getByText('Pick a weekend', { exact: true }).waitFor();
+      await click(source, 'Apply changes');
+      await storyReview(source).waitFor({ state: 'hidden' });
+      const next = source.waitForEvent('download');
+      await click(source, 'Save a copy');
+      const revised = join(dir, 'revision.html');
+      await (await next).saveAs(revised);
+      const editor = await page(revised);
+      await editor.locator('.pr-stage .pr-text').getByText('Pick a weekend', { exact: true }).waitFor();
+      await click(editor, 'Export');
+      const { payload, file } = await presentation(editor, dir, 'ridge-player');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'note').length, 0);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|note-1|Choose a trail|Summit card|Choose a date/,
+      );
+      const player = await page(file, true);
+      await link(player, /Explore dates$/);
+      await slideText(player, 'Pick a weekend').waitFor();
+      await link(player, /Check spots$/);
+      await link(player, /Prepare$/);
+      await slideText(player, 'View packing list').waitFor();
+      await link(player, /Restart$/);
+      await slideText(player, 'Find a trail').waitFor();
+    },
+  );
+test('frame design chooses notes by touch and cancels without edits', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openRidge(p);
+  await card(p, 'note-0').tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Use frame design').tap();
+  const dialog = designDialog(p);
+  await dialog.waitFor();
+  assert.ok(await action(p, 'Create screens').isDisabled());
+  await dialog.getByLabel('Choose a date', { exact: true }).tap();
+  await dialog.getByLabel('Reserve a spot', { exact: true }).tap();
+  assert.ok(await action(p, 'Create screens').isEnabled());
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const el of [dialog, action(p, 'Create screens'), action(p, 'Cancel')]) {
+      assert.ok(
+        await el.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.top >= -1 &&
+            r.bottom <= innerHeight + 1 &&
+            r.left >= -1 &&
+            r.right <= innerWidth + 1 &&
+            e.clientWidth + 1 >= e.scrollWidth
+          );
+        }),
+      );
+    }
+    assert.ok(await dialog.locator('.pr-story-body').evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+  }
+  await dialog.getByLabel('Choose a date', { exact: true }).tap();
+  await action(p, 'Cancel').tap();
+  await dialog.waitFor({ state: 'detached' });
+  assert.equal(await p.locator('.pr-stage .pr-frame').count(), 0);
+});
+test(
+  'frame design refreshes a stale preview after a peer edit and undoes only generated artwork',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openRidge(owner);
+    await click(owner, 'Share');
+    await click(owner, 'Get view link');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+    }
+    await designThree(a);
+    await b.keyboard.press('v');
+    await card(b, 'note-1').dblclick();
+    await editContent(b).fill('Choose a hike');
+    await editContent(b).press('Enter');
+    await action(a, 'Refresh preview').waitFor();
+    assert.equal(await action(a, 'Create screens').count(), 0);
+    await click(a, 'Refresh preview');
+    assert.equal(await a.getByLabel('Note color', { exact: true }).inputValue(), 'banner');
+    await click(a, 'Create screens');
+    await b.locator('.pr-stage .pr-text').getByText('Choose a hike', { exact: true }).waitFor();
+    await text(b, '03').waitFor();
+    await click(a, 'Undo');
+    await b.locator('.pr-stage .pr-frame').first().waitFor({ state: 'detached' });
+    assert.equal(await card(b, 'note-1').innerText(), 'Choose a hike');
+    await click(owner, 'Revoke view link');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' Help Center guides work offline, keep search on return and open the frame picker',
+    { skip: engine !== chromium && !process.env.COMPAT },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const start = await page();
+      await openRidge(start);
+      const p = await page(await save(start, 'help', 'Editable'));
+      await p.keyboard.press('v');
+      await card(p, 'note-0').click();
+      const home = p.getByRole('dialog', { name: 'Help Center', exact: true });
+      await p.keyboard.press('?');
+      await home.waitFor();
+      await p.keyboard.press('Escape');
+      await home.waitFor({ state: 'hidden' });
+      assert.equal(await card(p, 'note-0').innerText(), 'Find a trail');
+      await p.keyboard.press('/');
+      const field = home.getByLabel('Search Help Center');
+      await field.waitFor();
+      assert.equal(await home.locator('.pr-guide-grid button').count(), 6);
+      if (engine === chromium) await shot(p, 'help-center');
+      await field.fill('bezier');
+      await field.press('ArrowDown');
+      assert.match(await p.locator(':focus').innerText(), /Draw and style connectors/);
+      await p.keyboard.press('Enter');
+      await home.getByRole('heading', { name: 'Draw and style connectors' }).waitFor();
+      if (engine === chromium) await shot(p, 'help-connector');
+      await click(p, 'Help Center');
+      assert.equal(await field.inputValue(), 'bezier');
+      assert.match(await p.locator(':focus').innerText(), /Draw and style connectors/);
+      await field.fill('cmd + k');
+      assert.equal(await home.getByRole('status').innerText(), '0 guides · 1 shortcut');
+      await home.locator('.pr-guide-matches').getByText('Quick actions').waitFor();
+      await field.press('Enter');
+      const keys = p.getByRole('dialog', { name: 'Keyboard shortcuts', exact: true });
+      await keys.locator('section').getByText('Quick actions').waitFor();
+      await click(p, 'Help Center');
+      await field.fill('frame design');
+      await field.press('Enter');
+      await home.getByRole('heading', { name: 'Design screens from notes' }).waitFor();
+      await click(p, 'Use frame design');
+      await designDialog(p).getByLabel('Choose a date').waitFor();
+      await click(p, 'Cancel');
+      assert.equal(await p.locator('.pr-stage .pr-frame').count(), 0);
+      await p.keyboard.press('F1');
+      await keys.waitFor();
+      await keys.getByLabel('Search shortcuts').fill('Shift H');
+      await keys.getByText('Use frame design', { exact: true }).waitFor();
+      await p.keyboard.press('Escape');
+      await keys.waitFor({ state: 'hidden' });
+      await click(p, 'Help');
+      for (const [width, height] of [
+        [320, 568],
+        [844, 390],
+        [390, 844],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await field.waitFor();
+        for (const target of [home, home.locator('.pr-help-list'), field, action(p, 'Close help')]) {
+          assert.ok(
+            await target.evaluate((e) => {
+              const r = e.getBoundingClientRect();
+              return (
+                r.x >= -1 &&
+                r.y >= -1 &&
+                r.right <= innerWidth + 1 &&
+                r.bottom <= innerHeight + 1 &&
+                e.scrollWidth <= e.clientWidth + 1
+              );
+            }),
+            width + 'px',
+          );
+        }
+      }
+      if (engine === chromium) await shot(p, 'help-mobile');
+      await field.fill('offline');
+      await field.press('Enter');
+      await home.getByRole('heading', { name: 'Hand off an offline file' }).waitFor();
+      await p.keyboard.press('Escape');
+      await home.waitFor({ state: 'hidden' });
+      await p.setViewportSize({ width: 1360, height: 840 });
+      await p.keyboard.press('Shift+1');
+      await card(p, 'note-0').dblclick();
+      await editContent(p).fill('Which trail');
+      await editContent(p).press('End');
+      await editContent(p).press('?');
+      await editContent(p).press('/');
+      assert.equal(await editContent(p).inputValue(), 'Which trail?/');
+      assert.equal(await home.count(), 0);
+    },
+  );

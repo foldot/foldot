@@ -26,6 +26,16 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ![Three sticky notes and the editable linked screens they generated](docs/notes-flow.png)
 
+## Use a frame design
+
+On main, turn workshop notes into screens that follow your own design. Open **Templates → Prototype → [Ridge Club](examples/ridge-club.foldot)**. Select the first three notes and press **Shift H**. On a phone, select one note and open **Properties → Use frame design** to choose the rest.
+
+Choose **Design / Summit card**, set **Step number** to **Step** and **Note color** to **Sky**, then preview each screen and choose **Create screens**. The design stays on its own page. The new layers are editable and the buttons follow the notes.
+
+![Preview a screen using a frame on another page](docs/frame-design.png)
+
+[Add a fourth screen and hand it off](docs/guide.md#use-a-frame-design) · [React SDK](https://github.com/foldot/foldot-sdk#use-a-frame-design)
+
 ## Update from notes
 
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
@@ -46,7 +56,7 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 **Line style** controls the pattern, weight, color and arrowheads independently of the route. Try a short dash on a straight link, then drag the midpoint to turn it into a curve. Undo returns to the straight path.
 
-**Help → Keyboard shortcuts** is in the lower-right toolbar. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
+The lower-right **Help** button opens the offline [Help Center](docs/guide.md#help-center) on main. Search for **bezier** to see a guide and matching shortcuts together. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
 ### Select matching connectors
 
@@ -170,7 +180,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty-two templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty-three templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
