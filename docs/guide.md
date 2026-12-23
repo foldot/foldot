@@ -24,6 +24,21 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+## Prototype from flow
+
+1. Open [Editorial flow](../examples/editorial-flow.foldot). Select **Submit the draft**, then click **Prototype from flow** in the selection toolbar, Properties, context menu or quick actions. The shortcut is **Alt/Option + Shift + P**.
+2. Follow **Review → Request changes → Resubmit**. The first screen comes back. Try **Review → Approve → Restart**. Click the preview buttons or use the keyboard controls below the picture. The screen list lets you jump to a step. Only your editor shows the preview.
+3. Choose **Create screens**, then **Present**. One undo removes the generated screens together. The original drawing stays editable. Export [editable HTML or playback](#offline-handoff).
+4. Edit the diamond label. With the diamond selected, press **Shift F** or choose **Update from flow** in Properties. Check the proposed title and apply. A customized title is protected. **Select source steps** returns to the drawing. If someone edits the board during a preview, refresh before continuing.
+
+![A preview of two review decisions and a return path](flow-prototype.png)
+
+The starting step stays first. The editor follows the stored direction of visible connectors and direct links. Arrowhead decorations do not change direction. Joins, cycles and parallel links produce one screen per reachable object. Multiple links to one destination become one action, using the last nonempty connector label. A terminal step offers Restart. Items reachable only through a skipped step stay out.
+
+Sources can be sticky notes or any of the eight diagram shapes. Choose 2–12 visible, unlocked, ungrouped steps outside frames on the same page. For an explicit subset, select the steps and use **Create prototype**. With no internal links, a selection follows reading order. To map an existing design, use the **Screen design** selector when an eligible frame exists. [Design requirements](#use-a-frame-design)
+
+The original drawing and tracking links travel with editable HTML. Playback excludes the authoring links and unframed sources. A live board review can still show the drawing. Update Canvas, SDK and Server together before sharing prototypes that use diagram sources. Older versions can reject these references.
+
 ## Use a frame design
 
 To try it on main, open **Templates → Prototype → [Ridge Club](../examples/ridge-club.foldot)**. The Workshop page contains notes. The Design page holds the original Summit card, so it stays out of the Workshop presentation.
@@ -120,7 +135,7 @@ The preview compares each layer with its last generated value. **Update** shows 
 2. Expand **Include more notes**. Choose **View tide times**. A new screen, a new destination and removal of the old Restart button bring the total to seven. Apply.
 3. Choose **Present**, then **Check departures**, **Show ticket**, **Plan return** and **Restart**. Choose **Export → Editable HTML** to send an editable copy. A recipient can change a note, review it and save another copy without a server.
 
-Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes outside frames. Connections to notes outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
+Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes or diagram shapes outside frames. Connections outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
 
 A generated button stack can be rearranged when unchanged and clear of other content. Custom interactions, protected layers, missing buttons and crowded frames may require manual navigation edits. A new screen uses the default layout unless you [choose a design](#use-a-frame-design). Existing screens retain their positions. The editor does not infer links for earlier boards. Editing the screens never writes back to notes.
 

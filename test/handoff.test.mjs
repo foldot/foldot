@@ -6929,3 +6929,188 @@ test('fit text to shape scales tracking with the displayed size inside a star', 
   assert.ok(Math.abs(tracking - fit.size * 0.1) < 0.05);
   assert.equal(fit.lines.join('').replaceAll(' ', ''), 'Readyforapproval?');
 });
+
+async function openEditorialFlow(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/editorial-flow.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const flowPreview = (p) => p.getByRole('dialog', { name: 'Prototype from flow', exact: true });
+const flowReview = (p) => p.getByRole('dialog', { name: 'Update from flow', exact: true });
+const previewAction = (dialog, name) => dialog.getByRole('button', { name, exact: true });
+const editorialFrames = (p) => p.locator('.pr-stage .pr-frame');
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' prototype from flow traces a mixed cycle, plays both routes and updates an offline copy',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openEditorialFlow(p);
+      const draft = card(p, 'draft'),
+        dialog = flowPreview(p);
+      await draft.click();
+      await p.keyboard.press('Alt+Shift+p');
+      await dialog.waitFor();
+      await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(dialog, 'Review').press('Enter');
+      await dialog.getByText('Screen 02 · Approved?', { exact: true }).waitFor();
+      await previewAction(dialog, 'Request changes').press('Enter');
+      await previewAction(dialog, 'Resubmit').press('Enter');
+      await previewAction(dialog, 'Review').click();
+      await previewAction(dialog, 'Approve').click();
+      await previewAction(dialog, 'Restart').click();
+      assert.equal(await editorialFrames(p).count(), 0);
+      await p.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Prototype from flow');
+      const img = dialog.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const rect = await img.boundingBox();
+      await p.mouse.click(rect.x + rect.width / 2, rect.y + (rect.height * (432 - 49)) / 432);
+      await dialog.getByText('Screen 02 · Approved?', { exact: true }).waitFor();
+      await previewAction(dialog, 'Create screens').click();
+      await dialog.waitFor({ state: 'detached' });
+      await editorialFrames(p).nth(3).waitFor();
+      assert.equal(await editorialFrames(p).count(), 4);
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Redo');
+      await editorialFrames(p).nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await click(p, 'Export');
+      const { payload, file } = await presentation(p, dir, 'editorial');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|RELEASE PLAN|EDITORIAL|SPRING ISSUE/,
+      );
+      const playback = await page(file);
+      for (const name of ['Review', 'Request changes', 'Resubmit', 'Review', 'Approve', 'Restart'])
+        await playback.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+      assert.equal(await playback.locator('.pr-stage').count(), 0);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'flow-source', 'Editable'));
+      await card(copy, 'review').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'review').dblclick();
+      await editContent(copy).fill('Ready to print?');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Shift+f');
+      await flowReview(copy).getByText('Ready to print?', { exact: true }).waitFor();
+      await previewAction(flowReview(copy), 'Apply changes').click();
+      await copy
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await copy.keyboard.press('Escape');
+      const reopened = await page(await save(copy, 'flow-edited', 'Editable'));
+      await reopened
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await click(reopened, 'Present');
+      await link(reopened, 'Review');
+      await slideText(reopened, 'Ready to print?').waitFor();
+      await link(reopened, 'Approve');
+      await link(reopened, /^Restart$/);
+    },
+  );
+test('prototype from flow keeps mobile controls reachable and marks an unavailable branch', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openEditorialFlow(p);
+  await card(p, 'revise').tap();
+  await p.keyboard.press('Control+Shift+l');
+  await p.keyboard.press('Escape');
+  await card(p, 'draft').tap();
+  await action(p, 'Prototype from flow').tap();
+  const dialog = flowPreview(p);
+  await dialog.getByText(/1 link skipped/).waitFor();
+  await dialog.getByText('3 connected steps · 3 new screens').waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await previewAction(dialog, 'Review').tap();
+    assert.equal(await previewAction(dialog, 'Request changes').count(), 0);
+    const small = await dialog
+      .locator('button')
+      .evaluateAll((nodes) =>
+        nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.textContent),
+      );
+    assert.deepEqual(small, []);
+    const rect = await dialog.boundingBox();
+    assert.ok(rect.y >= 0 && rect.y + rect.height <= height && rect.x >= 0 && rect.x + rect.width <= width);
+    await previewAction(dialog, 'Approve').tap();
+    await previewAction(dialog, 'Restart').tap();
+  }
+  await previewAction(dialog, 'Cancel').tap();
+  assert.equal(await editorialFrames(p).count(), 0);
+});
+test('prototype from flow accepts an explicit shape selection and reselects its sources', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openEditorialFlow(p);
+  await card(p, 'review').click();
+  await card(p, 'print').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await editorialFrames(p).nth(1).waitFor();
+  assert.equal(await editorialFrames(p).count(), 2);
+  await click(p, 'Properties');
+  await click(p, 'Select source steps');
+  await p.locator('.pr-stage .pr-picked[data-kind=diamond]').waitFor();
+  assert.equal(await p.locator('.pr-stage .pr-picked[data-kind=ellipse]').count(), 1);
+  assert.equal(await p.locator('.pr-stage .pr-picked[data-kind=note]').count(), 0);
+});
+test(
+  'prototype from flow refreshes after a peer edit and commits and undoes both routes in the room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openEditorialFlow(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'draft').click();
+    await click(a, 'Prototype from flow');
+    const dialog = flowPreview(a);
+    await previewAction(dialog, 'Review').click();
+    assert.equal(await editorialFrames(b).count(), 0);
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal approval?');
+    await editContent(b).press('Enter');
+    await previewAction(dialog, 'Refresh preview').waitFor();
+    assert.equal(await previewAction(dialog, 'Create screens').count(), 0);
+    await previewAction(dialog, 'Refresh preview').click();
+    await previewAction(dialog, 'Review').click();
+    await dialog.getByText('Screen 02 · Legal approval?', { exact: true }).waitFor();
+    await previewAction(dialog, 'Create screens').click();
+    await editorialFrames(b).nth(3).waitFor();
+    await b.locator('.pr-stage [data-kind=text]').getByText('Legal approval?', { exact: true }).waitFor();
+    await click(a, 'Undo');
+    await editorialFrames(b).first().waitFor({ state: 'detached' });
+    await card(b, 'review').dblclick();
+    assert.equal(await editContent(b).inputValue(), 'Legal approval?');
+    await editContent(b).press('Escape');
+    assert.equal(await b.locator('[data-wire]').count(), 4);
+  },
+);

@@ -16,6 +16,12 @@ Choose **Foldot → System, Light or Dark**. The browser remembers the choice fo
 
 ![Foldot in dark mode with three light prototype frames](docs/interface-dark.png)
 
+## Prototype from flow
+
+Open the [editorial flow](examples/editorial-flow.foldot). Select the yellow sticky note and press **Alt/Option + Shift + P**. Follow **Review → Request changes → Resubmit** in the preview. Try **Review → Approve**. Choose **Create screens** to turn the four connected steps into editable screens. [Walkthrough](docs/guide.md#prototype-from-flow)
+
+![Test the editorial decision before creating screens](docs/flow-prototype.png)
+
 ## From notes to a prototype on main
 
 1. Open a blank board. Paste three short lines of text, one per step. Keep the notes selected.

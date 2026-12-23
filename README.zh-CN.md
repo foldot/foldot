@@ -16,6 +16,14 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ![深色工作台上的三个浅色原型画框](docs/interface-dark.png)
 
+## 从流程图生成原型
+
+打开[春季刊流程](examples/editorial-flow.foldot)，选中黄色便签，按 **Alt/Option + Shift + P**。在预览里试走 **Review → Request changes → Resubmit** 和 **Review → Approve**。确认后点 **Create screens**，四个步骤会生成四个可以继续编辑的屏幕。[操作说明](docs/guide.md#prototype-from-flow)
+
+![在生成原型前试走评审分支](docs/flow-prototype.png)
+
+便签和八种流程图形可以混用。只跟随从起点出发的可见连线和直接链接。改动原图后，选中源步骤或生成的屏幕，按 **Shift F** 复核变化，再决定是否应用。使用图形来源关联前请同步升级 Canvas、SDK 和 Server，旧版本可能拒绝这类引用。
+
 ## 从便签到离线交接
 
 在 main 新建画板，粘贴三行短句，每行一个步骤。选中 2 至 12 张同页、未编组、未锁定的顶层便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
