@@ -22,6 +22,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - The [line inspector](guide.md#style-a-line) shows a contrasting sample of the current color, pattern and tips. The preview stays visible as the panel scrolls. A close button and Esc restore focus to the trigger. Pattern buttons show the pattern even when the line itself matches the panel color.
 - Repeat on a 320 × 568 phone, a 390 × 844 phone, an 844 × 390 landscape viewport, a 680 × 420 viewport at double pixel density and a 1360 × 840 desktop. Check both themes in Chromium, WebKit and Firefox. Use **Rail services** and recheck mixed styles after selecting several lines. Hardware pen use and densely overlapping endpoints still need a separate pass.
 
+## Quick create follow-up
+
+- Check a hover preview, a second branch on the same side, the independent sticky-note gesture, dragging to a destination and keyboard direction changes. Verify text focus, undo, offline reopening and a peer locking the source before confirmation. The expanded shape library should retain recent choices in the current editor.
+- Exercise the touch picker and the existing two-tap connection separately. The app keeps the same document format. At very low zoom or near the viewport boundary, use the selection toolbar or the direction shortcuts when a port is hard to reach.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

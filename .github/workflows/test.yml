@@ -6,7 +6,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     # Leave the browser suite its full budget when Ubuntu mirrors are slow.
-    timeout-minutes: 58
+    timeout-minutes: 64
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -19,11 +19,11 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         timeout-minutes: 23
       - name: Run collaboration and browser tests
-        timeout-minutes: 32
+        timeout-minutes: 38
         run: |
           docker compose up -d --build --wait
           SYNC=1 npm test
           COMPAT=1 node --test test/compat.test.mjs test/spreadsheet.test.mjs
-          COMPAT=1 node --test --test-name-pattern="hands off a prototype|exports an isolated flow|transitions animate only|smart layers|plays prototype variables|selection colors|ordered actions|design layer placement|design layer review|linked layout|linked appearance|Help Center|frame design|update from notes|Bézier" test/handoff.test.mjs
+          COMPAT=1 node --test --test-name-pattern="hands off a prototype|exports an isolated flow|transitions animate only|smart layers|plays prototype variables|selection colors|ordered actions|design layer placement|design layer review|linked layout|linked appearance|Help Center|quick create|frame design|update from notes|Bézier" test/handoff.test.mjs
       - if: always()
         run: docker compose down

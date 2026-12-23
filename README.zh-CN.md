@@ -126,6 +126,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 四向快速创建
+
+在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。[操作说明](docs/guide.md#quick-create-on-four-sides)
+
+![从原图形的同一侧预览另一条分支并选择形状](docs/quick-create.png)
+
 ### 连续输入
 
 在 main 版输入文字时按 **⌘ Enter**，Windows 和 Linux 用 **Ctrl Enter**，光标直接进入右侧的新对象。记便签时不加连线，画流程图时自动连接同类图形。按 Enter 完成。[键盘操作](docs/guide.md#keep-typing)

@@ -120,6 +120,12 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Quick create on four sides
+
+On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. [Try quick create](docs/guide.md#quick-create-on-four-sides)
+
+![A new branch preview beside its source, with the shape picker open](docs/quick-create.png)
+
 ### Keep typing
 
 On main, press **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while typing. The cursor moves into a fresh object on the right. Sticky notes stay separate for brainstorming. A flowchart shape gets a connector to the next shape. Press Enter to finish. [Keyboard guide](docs/guide.md#keep-typing)

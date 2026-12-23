@@ -5563,3 +5563,187 @@ for (const engine of [chromium, webkit, firefox])
       assert.ok(await trigger.evaluate((el) => el === document.activeElement));
     },
   );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create previews a side, changes kind, branches from the same port and reopens offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await oneStep(p);
+      const el = p.locator('[data-kind=rect]').first(),
+        before = await el.boundingBox(),
+        wires = p.locator('[data-wire]');
+      const ghost = p.locator('.pr-quick-preview'),
+        port = startHandle(p, 'right');
+      await port.hover();
+      await ghost.waitFor();
+      assert.equal(await wires.count(), 0);
+      assert.equal(await p.locator('[data-shape]').count(), 1);
+      const draft = await ghost.boundingBox();
+      assert.ok(draft.x > before.x + before.width);
+      await port.click();
+      const menu = stepMenu(p);
+      await menu.waitFor();
+      const oval = menu.getByRole('menuitem', { name: 'Ellipse' });
+      await oval.hover();
+      await p.locator('.pr-quick-preview.pr-ellipse').waitFor();
+      await p.keyboard.press('Escape');
+      assert.equal(await wires.count(), 0);
+      await port.click();
+      await oval.click();
+      const input = editContent(p);
+      await input.waitFor();
+      assert.equal(await input.inputValue(), '');
+      assert.ok(await input.evaluate((e) => document.activeElement === e));
+      await input.fill('Approve');
+      assert.equal(await wires.count(), 1);
+      const second = await p.locator('[data-kind=ellipse]').boundingBox();
+      assert.ok(Math.abs(second.x - draft.x) < 1 && Math.abs(second.width - before.width) < 1);
+      await p.locator('[data-add-branch=right]').click();
+      await menu.getByRole('menuitem', { name: 'Diamond' }).click();
+      await input.fill('Revise');
+      await input.press('Enter');
+      assert.equal(await wires.count(), 2);
+      const branch = await p.locator('[data-kind=diamond]').boundingBox();
+      assert.ok(branch.y >= second.y + second.height - 1 || branch.y + branch.height <= second.y + 1);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      await text(p, 'Approve').waitFor();
+      await text(p, 'Revise').waitFor();
+      const local = await page(await save(p, 'branches', 'Editable'));
+      await text(local, 'Revise').waitFor();
+      assert.equal(await local.locator('[data-wire]').count(), 2);
+      assert.equal(await local.locator('.pr-quick-preview').count(), 0);
+    },
+  );
+test('quick create uses four arrow keys, preserves the first note and leaves notes disconnected on click', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await startFromNotes(p);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('v');
+  const original = p.locator('.pr-note').filter({ hasText: 'Explore trails' });
+  await original.click();
+  await startHandle(p, 'bottom').click();
+  const edit = editContent(p);
+  await edit.waitFor();
+  await edit.press('Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await click(p, 'Undo');
+  await p.keyboard.press('Shift+1');
+  assert.equal(await p.locator('[data-kind=note]').count(), 3);
+  await original.click();
+  await p.keyboard.press('Alt+Shift+ArrowUp');
+  await edit.fill('Plan route');
+  await edit.press('Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  const added = p.locator('.pr-note').filter({ hasText: 'Plan route' });
+  assert.ok((await added.boundingBox()).y < (await original.boundingBox()).y);
+});
+test('quick create shows a persistent shapes library, recent shapes and a touch direction picker', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  const clickTool = (label) => action(p, label).click();
+  await clickTool('Shapes and lines');
+  await clickTool('More shapes');
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  await library.waitFor();
+  await library.getByRole('button', { name: 'Ellipse (O)', exact: true }).click();
+  await p.mouse.click(830, 415);
+  await p.keyboard.press('Escape');
+  await library.getByRole('button', { name: 'Recent Ellipse', exact: true }).waitFor();
+  await clickTool('Close shape library');
+  assert.equal(await library.count(), 0);
+  const q = await page(undefined, true);
+  await openLoop(q);
+  await q.keyboard.press('v');
+  await card(q, 'brief').tap();
+  await action(q, 'Quick create').tap();
+  const menu = stepMenu(q);
+  await menu.getByRole('menuitemradio', { name: 'Create to bottom' }).tap();
+  await menu.getByRole('menuitem', { name: 'Ellipse' }).tap();
+  await editContent(q).fill('Touch input');
+  await editContent(q).press('Enter');
+  await text(q, 'Touch input').waitFor();
+  assert.equal(await q.locator('[data-wire]').count(), 6);
+});
+test('quick create follows each side, previews a drag and undoes the new link with its card', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  const ghost = p.locator('.pr-quick-preview'),
+    wires = p.locator('[data-wire]'),
+    first = p.locator('[data-kind=rect]').first();
+  const box = await first.boundingBox();
+  for (const [key, side] of [
+    ['Up', 'top'],
+    ['Down', 'bottom'],
+    ['Left', 'left'],
+    ['Right', 'right'],
+  ]) {
+    await p.keyboard.press('Alt+Shift+Arrow' + key);
+    const menu = stepMenu(p);
+    await menu.waitFor();
+    assert.equal(
+      await menu.getByRole('menuitemradio', { name: 'Create to ' + side }).getAttribute('aria-checked'),
+      'true',
+    );
+    const b = await ghost.boundingBox();
+    assert.ok(
+      side === 'left'
+        ? b.x + b.width <= box.x
+        : side === 'right'
+          ? b.x >= box.x + box.width
+          : side === 'top'
+            ? b.y + b.height <= box.y
+            : b.y >= box.y + box.height,
+    );
+    await p.keyboard.press('Escape');
+    assert.equal(await wires.count(), 0);
+  }
+  await dragTo(p, startHandle(p, 'right'), [800, 460], false);
+  await ghost.waitFor();
+  assert.equal(await wires.count(), 0);
+  await p.mouse.up();
+  await stepMenu(p).waitFor();
+  await p.keyboard.press('r');
+  await editContent(p).press('Enter');
+  assert.equal(await wires.count(), 1);
+  await click(p, 'Undo');
+  assert.equal(await wires.count(), 0);
+  assert.equal(await p.locator('[data-shape]').count(), 1);
+});
+test(
+  'quick create keeps a preview local and rejects a source locked by a collaborator',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await oneStep(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.locator('[data-kind=rect]').click();
+    }
+    await startHandle(a, 'right').click();
+    await stepMenu(a).waitFor();
+    await a.locator('.pr-quick-preview').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview').count(), 0);
+    await click(b, 'Lock');
+    await a.locator('.pr-quick-preview').waitFor({ state: 'detached' });
+    await a.keyboard.press('o');
+    await a.getByText('This starting object is no longer available.').waitFor();
+    for (const p of [a, b]) assert.equal(await p.locator('[data-shape]').count(), 1);
+  },
+);
