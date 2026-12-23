@@ -12,7 +12,7 @@ Choose a guide
 Get a ticket
 ~~~
 
-Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use 2–12 unlocked, ungrouped notes on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
+Select the notes and choose **Properties → Create prototype** or right-click and choose **Create prototype**. Use at least two unlocked, ungrouped notes on the same page. Make an optional flow first by drawing connectors between them. The generator follows directed links inside the selection, uses connector labels for choices, and adds a Restart button at the end of a path. With no internal links it follows reading order. Keep notes short. Screen headings summarize the first 63 characters of long notes, and long button labels fall back to screen numbers. Full notes stay on the canvas.
 
 Click **Present** and follow a button. Press Escape, double-click a title to edit it, then use **Export**. Creating a prototype leaves the notes intact. One undo removes the generated objects together. The screens remain editable. Edits do not rewrite the notes. Use [Update from notes](#update-from-notes) to review later changes.
 
@@ -35,7 +35,7 @@ Use a [live view link](#live-review-links) for ongoing review and revocation. A 
 
 The starting step stays first. The editor follows the stored direction of visible connectors and direct links. Arrowhead decorations do not change direction. Joins, cycles and parallel links produce one screen per reachable object. Multiple links to one destination become one action, using the last nonempty connector label. A terminal step offers Restart. Items reachable only through a skipped step stay out.
 
-Sources can be sticky notes or any of the eight diagram shapes. Choose 2–12 visible, unlocked, ungrouped steps on the same page. For an explicit subset, select the steps and use **Create prototype**. With no internal links, a selection follows reading order. To map an existing design, use the **Screen design** selector when an eligible frame exists. [Design requirements](#use-a-frame-design)
+Sources can be sticky notes or any of the eight diagram shapes. Choose at least two visible, unlocked, ungrouped steps on the same page. For an explicit subset, select the steps and use **Create prototype**. With no internal links, a selection follows reading order. To map an existing design, use the **Screen design** selector when an eligible frame exists. [Design requirements](#use-a-frame-design)
 
 The original drawing and tracking links travel with editable HTML. Playback excludes the authoring links and unframed sources. A live board review can still show the drawing. Update Canvas, SDK and Server together before sharing prototypes that use diagram sources. Older versions can reject these references.
 
@@ -49,13 +49,24 @@ The original drawing and tracking links travel with editable HTML. Playback excl
 
 ![Preview a branch across two nested auto-layout frames](nested-flow.png)
 
-The 12-step limit applies to the whole prototype. Additional steps require an explicit review. Moving a source into a locked or hidden frame prevents updating from it until its ancestors are available again. Keep the drawing and presentation scope separate when sharing working notes.
+The board’s remaining object capacity determines how many screens can be added. Additional steps require an explicit review. Moving a source into a locked or hidden frame prevents updating from it until its ancestors are available again. Keep the drawing and presentation scope separate when sharing working notes.
+
+## Navigate a long prototype
+
+1. Open [A book from pitch to print](../examples/press-run.foldot). Select **Pitch** and press **Alt/Option + Shift + P**. All sixteen steps appear in one preview. The sidebar displays eight steps at a time.
+2. Choose **Go to screen**. Search by visible heading or frame name. Enter **13** or **#13** to jump by position. Try **Binding**, then **Inspect**. Page Up and Page Down move between result pages. Use the arrow keys to focus a result and Enter to open it. Esc closes the finder and leaves the preview open.
+3. Choose **Create screens**. Undo once to restore the drawing or choose **Present**. Press **G** to find a screen in the active flow. **Back** returns to the previous screen. In flows of more than eight screens the playback counter opens the finder. On a narrow phone, tap the search icon. Restart is also inside the finder on these small screens.
+4. Save **Editable HTML** or **Presentation HTML** and try the same jump offline. The finder stays within the current playback scope. Only the editable copy can change the source steps. Edit **Binding**, then press **Shift F** to review and update the title.
+
+![Select screen thirteen in a sixteen-step prototype](long-flow.png)
+
+When you choose steps manually, **Find steps** searches the title or layer name across the current source filter. Checked steps remain selected across pages. Use **Include connected steps** to extend an existing sequence. New screens wrap to the next row after four columns. The board supports 50,000 objects, including source steps, wires, frames and copied layers. A detailed template can fill it sooner than the default design. Choose a smaller subset or a simpler design if the proposed screens do not fit. Upgrade Canvas, SDK and Server together before sharing three-digit step numbers.
 
 ## Use a frame design
 
 To try it on main, open **Templates → Prototype → [Ridge Club](../examples/ridge-club.foldot)**. The Workshop page contains notes. The Design page holds the original Summit card, so it stays out of the Workshop presentation.
 
-1. Select the first three notes and press **Shift H**. On touch screens, tap one note, open **Properties → Use frame design**, then check the other two notes. Choose 2–12 visible, unlocked, ungrouped notes on the same page.
+1. Select the first three notes and press **Shift H**. On touch screens, tap one note, open **Properties → Use frame design**, then check the other two notes. Choose at least two visible, unlocked, ungrouped notes on the same page.
 2. Select **Design / Summit card**. Keep **Headline** and **Primary action**. Set **Step number** to **Step** and **Note color** to **Sky**. Check the numbered previews. Choose **Create screens**.
 3. Select a source note and press **Shift F**. Expand **Include more notes**, check **View packing list** and choose the Summit card under **Design for new screens**. Set the step and color again. Review the change from **Restart** to **Prepare** on screen 03, then apply.
 4. Choose **Present** and follow **Explore dates → Check spots → Prepare → Restart**. Use **Editable HTML** to send the full board or **Presentation HTML** to share playback. See [offline handoff](#offline-handoff) for what each file includes.
@@ -147,7 +158,7 @@ The preview compares each layer with its last generated value. **Update** shows 
 2. Expand **Include more notes**. Choose **View tide times**. A new screen, a new destination and removal of the old Restart button bring the total to seven. Apply.
 3. Choose **Present**, then **Check departures**, **Show ticket**, **Plan return** and **Restart**. Choose **Export → Editable HTML** to send an editable copy. A recipient can change a note, review it and save another copy without a server.
 
-Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link 2–12 visible, unlocked, ungrouped notes or diagram shapes, including [steps inside frames](#prototype-across-frames). Connections outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
+Only an explicit update changes the generated screens. Creating a prototype again makes a separate set. The original starting note stays first. Additional notes must be on the same page. Each prototype can link two or more visible, unlocked, ungrouped notes or diagram shapes, including [steps inside frames](#prototype-across-frames). Connections outside this set do not become buttons. Deleting a source note does not delete a screen. Undo the deletion to recover the link.
 
 A generated button stack can be rearranged when unchanged and clear of other content. Custom interactions, protected layers, missing buttons and crowded frames may require manual navigation edits. A new screen uses the default layout unless you [choose a design](#use-a-frame-design). Existing screens retain their positions. The editor does not infer links for earlier boards. Editing the screens never writes back to notes.
 

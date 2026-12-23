@@ -28,9 +28,13 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 打开[跨组交接示例](examples/studio-handoff.foldot)，选中 Editorial 内的 **Submit proof**，按 **Alt/Option + Shift + P**，沿箭头到达 Print room 里的两种结果。新屏幕位于源画框下方，原图自动布局保持不变。演示交接时选择 **Flow 1**。选择 **All visible frames** 也会导出源画框和工作备注。[查看操作](docs/guide.md#prototype-across-frames)
 
+### 长流程与屏幕查找
+
+打开[图书制作示例](examples/press-run.foldot)，选中 **Pitch**，按 **Alt/Option + Shift + P**，点击 **Go to screen**，输入 **13** 或 **Binding** 并按 Enter。确认后一次生成 16 屏。播放时按 **G** 可在当前流程内跳转。长流程按画板剩余对象容量检查。生成三位数步骤编号前，请同步升级三个仓库。[操作说明](docs/guide.md#navigate-a-long-prototype)
+
 ## 从便签到离线交接
 
-在 main 新建画板，粘贴三行短句，每行一个步骤。选中 2 至 12 张同页、未编组、未锁定的便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
+在 main 新建画板，粘贴三行短句，每行一个步骤。选中 至少两张同页、未编组、未锁定的便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
 
 ![原便签与生成的可点击流程](docs/notes-flow.png)
 

@@ -26,6 +26,10 @@ Open the [editorial flow](examples/editorial-flow.foldot). Select the yellow sti
 
 In [Studio handoff](examples/studio-handoff.foldot), select **Submit proof** inside Editorial and press **Alt/Option + Shift + P**. The two outcomes are in Print room. Try each branch, create the screens and export **Flow 1**. Choosing **All visible frames** also includes the studio drawing and its working notes. [Check the export scope](docs/guide.md#prototype-across-frames)
 
+### Find a screen in a long prototype
+
+Try [A book from pitch to print](examples/press-run.foldot). Select **Pitch**, press **Alt/Option + Shift + P** and choose **Go to screen**. Type **13** or **Binding**, then press Enter. Create all sixteen screens in one edit. During playback press **G** to jump within the current flow. [Walkthrough](docs/guide.md#navigate-a-long-prototype)
+
 ## From notes to a prototype on main
 
 1. Open a blank board. Paste three short lines of text, one per step. Keep the notes selected.

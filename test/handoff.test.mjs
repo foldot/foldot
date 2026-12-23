@@ -7319,3 +7319,253 @@ test('nested flow touch ports leave the neighboring step selectable and the fram
   await editorialFrames(p).nth(5).waitFor();
   assert.equal(await editorialFrames(p).count(), 6);
 });
+
+async function openBook(p) {
+  const before = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/press-run.foldot');
+  await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
+  await card(p, 'step-1').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const bookFinder = (p) => p.getByRole('dialog', { name: 'Go to screen', exact: true });
+const findScreen = (p) => bookFinder(p).getByRole('searchbox', { name: 'Find a screen' });
+async function jumpScreen(p, query) {
+  const field = findScreen(p);
+  await field.fill(query);
+  await field.press('Enter');
+  await bookFinder(p).waitFor({ state: 'detached' });
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' long prototype previews sixteen steps and navigates an offline copy by number and headline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openBook(p);
+      const draft = card(p, 'step-1'),
+        dialog = flowPreview(p);
+      await draft.click();
+      await p.keyboard.press('Alt+Shift+p');
+      await dialog.waitFor();
+      await dialog.getByText('16 connected steps · 16 new screens').waitFor();
+      await previewAction(dialog, 'Go to screen').click();
+      const field = findScreen(p);
+      await field.press('PageDown');
+      await bookFinder(p).getByText('9–16 of 16').waitFor();
+      await field.fill('No such headline');
+      await bookFinder(p)
+        .getByText(/No matching screens/)
+        .waitFor();
+      await field.fill('Binding');
+      await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+      assert.ok(await bookFinder(p).isVisible());
+      await field.press('Enter');
+      await dialog.getByText('Screen 13 · Binding', { exact: true }).waitFor();
+      await previewAction(dialog, 'Inspect').click();
+      await dialog.getByText('Screen 14 · Quality check', { exact: true }).waitFor();
+      await previewAction(dialog, 'Go to screen').click();
+      await field.press('Escape');
+      await bookFinder(p).waitFor({ state: 'detached' });
+      assert.ok(await dialog.isVisible());
+      assert.equal(await editorialFrames(p).count(), 0);
+      await previewAction(dialog, 'Create screens').click();
+      await dialog.waitFor({ state: 'detached' });
+      await editorialFrames(p).nth(15).waitFor();
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Redo');
+      await p.keyboard.press('Shift+1');
+      await editorialFrames(p).nth(15).waitFor();
+      await p.keyboard.press('Escape');
+      await click(p, 'Export');
+      const { payload, file } = await presentation(p, dir, 'book-flow');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 16);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|FOLIO    \/    BOOKS|A book from pitch to print/,
+      );
+      const playback = await page(file);
+      await slideText(playback, 'Pitch').waitFor();
+      await playback.keyboard.press('g');
+      await jumpScreen(playback, '#13');
+      await slideText(playback, 'Binding').waitFor();
+      await click(playback, 'Back');
+      await slideText(playback, 'Pitch').waitFor();
+      await click(playback, 'Go to screen');
+      await jumpScreen(playback, 'quality');
+      await slideText(playback, 'Quality check').waitFor();
+      await link(playback, /^Pack$/);
+      await link(playback, /^Publish$/);
+      await link(playback, /^Restart$/);
+      await slideText(playback, 'Pitch').waitFor();
+      assert.equal(await playback.locator('.pr-stage').count(), 0);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'book-source', 'Editable'));
+      await card(copy, 'step-13').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'step-13').dblclick();
+      await editContent(copy).fill('Hand binding');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Shift+f');
+      await flowReview(copy).getByText('Hand binding', { exact: true }).waitFor();
+      await previewAction(flowReview(copy), 'Apply changes').click();
+      await copy.locator('.pr-stage [data-kind=text]').getByText('Hand binding', { exact: true }).waitFor();
+      await copy.keyboard.press('Escape');
+      const reopened = await page(await save(copy, 'book-edited', 'Editable'));
+      await reopened
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Hand binding', { exact: true })
+        .waitFor();
+      await click(reopened, 'Present');
+      await click(reopened, 'Go to screen');
+      await jumpScreen(reopened, 'Hand binding');
+      await slideText(reopened, 'Hand binding').waitFor();
+    },
+  );
+test('long prototype extends a two-step selection in one edit and preserves checks across source search pages', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openBook(p);
+  await card(p, 'step-1').click();
+  await card(p, 'step-2').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await studioScreen(p).waitFor();
+  await p.keyboard.press('Shift+f');
+  const dialog = flowReview(p);
+  await dialog.getByText('14 connected steps have no screens.', { exact: true }).waitFor();
+  await dialog.locator('summary').filter({ hasText: 'Include more steps' }).click();
+  const search = dialog.getByRole('searchbox', { name: 'Find steps' });
+  await dialog.getByRole('button', { name: 'Next', exact: true }).click();
+  await dialog.getByRole('checkbox', { name: 'Book launch' }).check();
+  await search.fill('Binding');
+  await dialog.getByRole('checkbox', { name: 'Binding' }).check();
+  await search.fill('launch');
+  assert.ok(await dialog.getByRole('checkbox', { name: 'Book launch' }).isChecked());
+  await previewAction(dialog, 'Include connected steps').click();
+  await previewAction(dialog, 'Apply changes').click();
+  await dialog.waitFor({ state: 'detached' });
+  await p.keyboard.press('Shift+1');
+  await editorialFrames(p).nth(15).waitFor();
+  assert.equal(await editorialFrames(p).count(), 16);
+  await click(p, 'Undo');
+  assert.equal(await editorialFrames(p).count(), 2);
+  await click(p, 'Redo');
+  assert.equal(await editorialFrames(p).count(), 16);
+});
+test('long prototype finder keeps touch controls visible and supports search and restart at phone widths', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openBook(p);
+  await card(p, 'step-1').tap();
+  await action(p, 'Prototype from flow').tap();
+  await previewAction(flowPreview(p), 'Create screens').tap();
+  await editorialFrames(p).nth(15).waitFor();
+  await action(p, 'Present').tap();
+  await slideText(p, 'Pitch').waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const toolbar = p.getByRole('toolbar', { name: 'Playback' });
+    const metrics = await toolbar.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    assert.ok(metrics[0] + 1 >= metrics[1], JSON.stringify(metrics));
+    await action(p, 'Go to screen').tap();
+    await findScreen(p).waitFor();
+    const small = await bookFinder(p)
+      .locator('button,label')
+      .evaluateAll((nodes) =>
+        nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.textContent),
+      );
+    assert.deepEqual(small, []);
+    await jumpScreen(p, '16');
+    await slideText(p, 'Book launch').waitFor();
+    if (width === 320) await action(p, 'Go to screen').tap();
+    await action(p, 'Restart prototype').tap();
+    await slideText(p, 'Pitch').waitFor();
+  }
+});
+test(
+  'long prototype stale preview and three-digit steps remain consistent after a peer edit and undo',
+  { skip: !process.env.SYNC, timeout: 95000 },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    const data = JSON.parse(readFileSync('examples/press-run.foldot', 'utf8'));
+    const sample = data.entities.find((s) => s.id === 'shape:step-2');
+    const edge = data.entities.find((s) => s.id === 'shape:action-1');
+    for (let n = 17; n <= 101; n++) {
+      const id = 'shape:step-' + n,
+        wire = 'shape:action-' + (n - 1);
+      data.entities.push({
+        ...sample,
+        id,
+        properties: {
+          ...sample.properties,
+          text: 'Stage ' + n,
+          x: 54 + (n % 10) * 300,
+          y: 1000 + Math.floor(n / 10) * 160,
+          z: n + 150,
+        },
+      });
+      data.entities.push({
+        ...edge,
+        id: wire,
+        properties: { ...edge.properties, text: 'Open ' + n, z: n + 300 },
+      });
+      data.relations.push(
+        { from: id, kind: 'page', target: 'page:first' },
+        { from: wire, kind: 'page', target: 'page:first' },
+        { from: wire, kind: 'from', target: 'shape:step-' + (n - 1) },
+        { from: wire, kind: 'to', target: id },
+      );
+    }
+    await owner
+      .locator('input[accept*=".foldot,"]')
+      .setInputFiles({
+        name: 'large.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+    await card(owner, 'step-1').waitFor();
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'step-1').click();
+    await a.keyboard.press('Alt+Shift+p');
+    const dialog = flowPreview(a);
+    await dialog.getByText('101 connected steps · 101 new screens').waitFor();
+    await previewAction(dialog, 'Go to screen').click();
+    await findScreen(a).fill('100');
+    await card(b, 'step-100').dblclick();
+    await editContent(b).fill('Print approval');
+    await editContent(b).press('Enter');
+    await previewAction(dialog, 'Refresh preview').click();
+    await previewAction(dialog, 'Go to screen').click();
+    await jumpScreen(a, 'Print approval');
+    await dialog.getByText('Screen 100 · Print approval').waitFor();
+    await previewAction(dialog, 'Create screens').click();
+    await dialog.waitFor({ state: 'detached' });
+    await b.waitForFunction(() => document.querySelector('.pr-stage .pr-frame'));
+    await b.keyboard.press('Shift+1');
+    await editorialFrames(b).nth(100).waitFor();
+    await b.locator('.pr-stage .pr-text').getByText('Print approval', { exact: true }).waitFor();
+    await click(a, 'Undo');
+    await editorialFrames(b).first().waitFor({ state: 'detached' });
+    await card(b, 'step-100').waitFor();
+    assert.ok((await card(b, 'step-100').textContent()).includes('Print'));
+  },
+);

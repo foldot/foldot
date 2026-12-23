@@ -34,6 +34,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Compare SVG lines with playback and the editor using the same browser. Check rich text, explicit breaks, combining marks, emoji, Chinese words, tracking and narrow star outlines. Inspect dark and light text entry, zoom at 200%, and edit in 844 × 390 after closing Properties. When there is no vertical clearance, the toolbar should scroll to one side.
 - Still to check on hardware are stylus input, screen readers and device-specific font substitution. A very dense label can be shortened visually. Double-click to see the full string.
 
+## Long prototypes
+
+- Open [Press run](../examples/press-run.foldot). Search for Binding and #13. Check keyboard navigation, missing results, composition, dismissal and focus return. Create screens, undo and redo once. Verify the current step is visible after jumping beyond the first eight steps.
+- On a 320 px phone, tap the playback search icon and find Restart in the dialog. Repeat in landscape and at 390 px. Verify the scope excludes unrelated flows in a 101-screen playback export. Review the hundredth step after another editor changes its title.
+- Continue testing physical keyboards, screen readers and very large designs. Verify limits against the complete proposed layer count.
+
 ## Nested flow sources
 
 - Open [Studio handoff](../examples/studio-handoff.foldot) and trace from the sticky note through both child frames. Verify frame-relative and projected coordinates, locked or hidden parents, source selection, manual additions and one-step undo. Change a parent lock from another browser and refresh the pending preview.
@@ -43,7 +49,7 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 ## Prototype from flow
 
 - Open [Editorial flow](../examples/editorial-flow.foldot). Focus the yellow sticky note and press Alt/Option + Shift + P. Follow both outcomes, return to the start, jump between screens, and cancel. Check that the preview stays local. Repeat on a touch screen and create all four screens in one edit.
-- Exercise 320 × 568, 390 × 844, 844 × 390, desktop, both themes, keyboard focus after each branch and 200% zoom. Test a locked destination, more than twelve reachable nodes, a stale preview in a room and an explicit selection. Test a frame design with linked appearance and layout. Check author links in editable HTML and their absence from playback.
+- Exercise 320 × 568, 390 × 844, 844 × 390, desktop, both themes, keyboard focus after each branch and 200% zoom. Test a locked destination, a long chain of reachable nodes, a stale preview in a room and an explicit selection. Test a frame design with linked appearance and layout. Check author links in editable HTML and their absence from playback.
 - Remaining checks include screen readers, real pen input, crowded flows with crossing wires and reconciling customized action stacks.
 
 ## Change shape
