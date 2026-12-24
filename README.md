@@ -10,6 +10,12 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Choose the next shape as you type
+
+On this development branch, type **Step** in a rectangle. Press **Ctrl/⌘ + Enter**, type **by**, then press **Ctrl/⌘ + Shift + Enter** and **O**. The new ellipse is connected and ready for text. [Turn a corner or keep going](docs/guide.md#choose-next-shape)
+
+![Two blue rectangles labeled Step and by connect to an ellipse ready for typing](docs/choose-next.png)
+
 ## Repeat copies
 
 On this development branch, try [a sheet of Alpine labels](examples/label-sheet.foldot). Select the label and press **Alt/Option + Shift + M**. Choose **Grid**, enter **5** copies and **3** columns, then check the preview. Each label stays editable. For a quick row, Alt/Option-drag once and press **Ctrl/⌘ + D** to repeat that move. [See the controls](docs/guide.md#repeat-copies)

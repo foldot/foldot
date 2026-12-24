@@ -198,6 +198,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Checked the real editor in Chromium, Firefox and WebKit at 320, 390, 680, 844, 1360 and 1440 px in both themes, with touch emulation at the four smaller widths and 200% canvas zoom at 1440. Tested keyboard entry, Escape, Enter, Undo and Redo. Checked the live peer refresh and changed one label in a reopened offline sheet.
 - Still to check on physical devices are virtual keyboards, stylus input, screen readers and gesture navigation. Large selections show dimensions without a thumbnail when the batch exceeds 400 new objects.
 
+## Choosing a shape while typing on the development branch
+
+- [Choose next shape](guide.md#choose-next-shape) covers switching shape and direction, continuing from the last card, changing the selection, text composition, separate notes, cancellation and undo. The picker fits the source and preview together. Handles return after dismissal.
+- Check the three browser engines at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include 200% canvas zoom, touch emulation, collision with a previous card, arrow navigation and Escape restoring the original view. Cover live text commitment before the private preview, followed by a shared insertion and undo.
+- The offline check creates four connected steps, builds four screens, plays the delivery, revises a label on the editable copy, reviews the prototype and plays it again. Native IME candidate windows, physical phones and assistive technology still need device checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+开发分支可以试用[连续选形](guide.md#choose-next-shape)和[批量复制](guide.md#repeat-copies)。画流程时，输入文字后能直接选下一个图形和方向。做排版时，可以沿用上一次拖动的距离，或指定份数和网格间距。
+
 本开发分支已支持[原型按钮与连线双向定位](guide.md#trace-a-prototype-button)、并行选项关联持久化和旧原型按需补关联。三个仓库请使用配套版本。这些变更仍在等待合并。
 
 ## main 已支持

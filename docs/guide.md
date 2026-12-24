@@ -585,6 +585,19 @@ Use **Alt/Option + Shift + an arrow key** to start from a particular side. On to
 
 For repeated drawing, open **Shapes and lines → More shapes**. The library stays available while you work and keeps the last four tools for shapes and lines in this editor. Close it with the top-right button. The library and hover previews are absent from saved and shared board data.
 
+### Choose next shape
+
+On this development branch, you can switch shapes and turn a corner without reaching for the mouse.
+
+1. Draw a rectangle, type **Step** and press **Ctrl/⌘ + Enter**. Type **by** in the second rectangle.
+2. Press **Ctrl/⌘ + Shift + Enter**. This saves the current label and opens Quick create. Press the right arrow to preview an ellipse, then Enter to accept. You can also press **O** directly. The connector and new object share one undo step.
+3. Type **step** and press **Ctrl/⌘ + Shift + Enter** again. Press **Shift + Down**, then **D** for a diamond. Type a decision. **Ctrl/⌘ + Enter** continues down with the same shape. Selecting a different object resets the direction.
+4. Press **Esc** in the picker to return to the previous view. No object or link is added. The label you finished stays on the board. **Shift + Enter** still inserts a line break while typing.
+
+![Quick create shows an ellipse to the right of the second rectangle](choose-next-preview.png)
+
+You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. The picker temporarily fits both steps beside or above the menu. The next label opens at your original zoom. Notes followed by another note stay independent.
+
 ### Keep typing
 
 Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or selecting an unlocked object. This works with a single ordinary sticky note, rectangle, ellipse or built-in polygon.
@@ -593,7 +606,7 @@ Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or
 - On a diagram shape, the shortcut starts a blank shape of the same kind with a connector. Undo removes the new shape and the wire together. The text you just committed to the original stays there.
 - Press **Enter** to finish or **Shift Enter** for a line break while editing. For connected sticky notes or a different destination, use [Connect to new shape](#connect-to-a-new-shape).
 
-The editor looks for a gap on the right. It pans when the next object would be off screen. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
+The editor starts on the right. On this development branch, an explicit [Quick create direction](#choose-next-shape) carries forward while you work on the latest step. The editor pans when the next object would be off screen. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
 
 ![Standalone ideas and a connected flow created with the same keyboard shortcut](quick-repeat.png)
 

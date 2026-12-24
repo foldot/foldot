@@ -35,10 +35,17 @@ async function fixture(t) {
   return page;
 }
 async function download(p, name, target) {
-  const pending = p.waitForEvent('download');
   await button(p, 'Export').click();
-  await button(p, name).click();
-  await (await pending).saveAs(target);
+  const item = button(p, name);
+  await item.waitFor();
+  // Give the browser its own download window after the menu is ready.
+  // Keep failures tied to the format even when the click itself fails.
+  const [file] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), item.click()]).catch(
+    (cause) => {
+      throw new Error('Could not start ' + name + ' download', { cause });
+    },
+  );
+  await file.saveAs(target);
   await p.keyboard.press('Escape');
 }
 test('edit, replay, persist, export, re-open offline twice', async (t) => {

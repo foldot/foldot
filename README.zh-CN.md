@@ -10,6 +10,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 一边打字，一边选下一个图形
+
+在本开发分支画一个矩形，输入「接单」。按 **Ctrl/⌘ + Enter**，输入「打样」。再按 **Ctrl/⌘ + Shift + Enter** 打开选形菜单，按 **O** 接一个椭圆。光标已经在椭圆里，可以直接输入「送审」。用 **Shift + 方向键** 在菜单里转向，再按 **Ctrl/⌘ + Enter** 就能沿新方向继续。[查看操作步骤](docs/guide.md#choose-next-shape)
+
+![两个矩形已连到新建的椭圆，光标正在等待输入](docs/choose-next.png)
+
 ## 按上一次的距离复制，或排成网格
 
 在本开发分支打开[贴纸样例](examples/label-sheet.foldot)。选中贴纸，按 **Alt/Option + Shift + M**，切到 **Grid**，填 **5** 份副本和 **3** 列。算上原件，一共两行六张，每张都能单独改。如果只想排成一排，按住 Alt/Option 拖出第一份，再按 **Ctrl/⌘ + D** 就能沿用这次位移。[查看操作说明](docs/guide.md#repeat-copies)

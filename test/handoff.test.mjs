@@ -5700,7 +5700,7 @@ test('quick create follows each side, previews a drag and undoes the new link wi
   const ghost = p.locator('.pr-quick-preview'),
     wires = p.locator('[data-wire]'),
     first = p.locator('[data-kind=rect]').first();
-  const box = await first.boundingBox();
+  const initial = await first.boundingBox();
   for (const [key, side] of [
     ['Up', 'top'],
     ['Down', 'bottom'],
@@ -5714,7 +5714,19 @@ test('quick create follows each side, previews a drag and undoes the new link wi
       await menu.getByRole('menuitemradio', { name: 'Create to ' + side }).getAttribute('aria-checked'),
       'true',
     );
+    // The temporary view may pan to reveal an off-screen neighbor.
+    const box = await first.boundingBox();
     const b = await ghost.boundingBox();
+    const picker = await menu.boundingBox();
+    for (const rect of [box, b]) {
+      assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= 1360 && rect.y + rect.height <= 840);
+      assert.ok(
+        rect.x + rect.width < picker.x ||
+          rect.x > picker.x + picker.width ||
+          rect.y + rect.height < picker.y ||
+          rect.y > picker.y + picker.height,
+      );
+    }
     assert.ok(
       side === 'left'
         ? b.x + b.width <= box.x
@@ -5725,6 +5737,8 @@ test('quick create follows each side, previews a drag and undoes the new link wi
             : b.y >= box.y + box.height,
     );
     await p.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
+    assert.deepEqual(await first.boundingBox(), initial);
     assert.equal(await wires.count(), 0);
   }
   await dragTo(p, startHandle(p, 'right'), [800, 460], false);
@@ -11175,3 +11189,196 @@ test('repeat copies in touch landscape keeps the toolbar off the label and the f
   await p.keyboard.press('Control+z');
   assert.equal(await p.locator('[data-shape]').count(), 8);
 });
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' choose next shape while typing commits the label and continues down until the selection changes',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 65000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await oneStep(p);
+      const d = stepMenu(p),
+        field = editContent(p),
+        wires = p.locator('[data-wire]'),
+        cells = p.locator('[data-shape]');
+      await press('Enter');
+      await field.fill('草稿');
+      await field.evaluate((el) =>
+        el.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            ctrlKey: true,
+            shiftKey: true,
+            isComposing: true,
+            bubbles: true,
+          }),
+        ),
+      );
+      assert.equal(await field.inputValue(), '草稿');
+      assert.equal(await d.count(), 0);
+      await field.press('Shift+Enter');
+      assert.ok((await field.inputValue()).includes('\n'));
+      await field.fill('草稿');
+      await field.press('Control+Shift+Enter');
+      await d.waitFor();
+      await text(p, '草稿').waitFor();
+      assert.equal(await cells.count(), 1);
+      assert.equal(await wires.count(), 0);
+      await press('Shift+ArrowDown');
+      const checked = async (side) =>
+        assert.equal(
+          await d.getByRole('menuitemradio', { name: 'Create to ' + side }).getAttribute('aria-checked'),
+          'true',
+        );
+      await checked('bottom');
+      await press('d');
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await field.fill('评审');
+      await field.press('Meta+Shift+Enter');
+      await checked('bottom');
+      await press('o');
+      await field.fill('送印');
+      await field.press('Control+Enter');
+      await field.fill('发布');
+      await field.press('Enter');
+      await press('Escape');
+      await press('Shift+1');
+      assert.equal(await cells.count(), 4);
+      assert.equal(await wires.count(), 3);
+      const coords = await cells.evaluateAll((ns) =>
+        ns.map((n) => [n.dataset.kind, parseFloat(n.style.left), parseFloat(n.style.top)]),
+      );
+      assert.deepEqual(
+        coords.map((c) => c[0]),
+        ['rect', 'diamond', 'ellipse', 'ellipse'],
+      );
+      assert.ok(
+        coords.every((c, i) => c[1] === coords[0][1] && (!i || c[2] > coords[i - 1][2])),
+        JSON.stringify(coords),
+      );
+      await cells.first().click();
+      await press('Control+Shift+Enter');
+      await checked('right');
+      await press('Escape');
+      await d.waitFor({ state: 'hidden' });
+      assert.equal(await cells.count(), 4);
+      const reopened = await page(await save(p, 'vertical', 'Editable'));
+      await text(reopened, '发布').waitFor();
+      assert.equal(await reopened.locator('[data-wire]').count(), 3);
+    },
+  );
+}
+test('choose next shape on sticky notes supports four directions and leaves no wires or placeholder on undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Delete');
+  await p.keyboard.press('n');
+  await p.mouse.click(640, 355);
+  const f = editContent(p),
+    notes = p.locator('[data-kind=note]');
+  if (!(await f.count())) await p.keyboard.press('Enter');
+  await f.fill('First');
+  await f.press('Control+Shift+Enter');
+  const menu = stepMenu(p);
+  await menu.waitFor();
+  await menu.getByRole('menuitemradio', { name: 'Create to left' }).click();
+  await menu.getByRole('menuitem', { name: 'Sticky note', exact: true }).click();
+  await f.fill('Second');
+  await f.press('Control+Enter');
+  await f.press('Enter');
+  assert.equal(await notes.count(), 3);
+  const xs = await notes.evaluateAll((ns) => ns.map((n) => parseFloat(n.style.left)));
+  assert.ok(xs[0] > xs[1] && xs[1] > xs[2], JSON.stringify(xs));
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await click(p, 'Undo');
+  assert.equal(await notes.count(), 2);
+  await text(p, 'Second').waitFor();
+});
+
+test('choose next shape on a small touch screen keeps both steps clear, restores zoom and edits the approved shape', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await repeatSample(p);
+  const seed = card(p, 'seed');
+  await seed.tap();
+  await action(p, 'Zoom and navigation').tap();
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  const start = await seed.boundingBox();
+  await action(p, 'Quick create').tap();
+  const m = stepMenu(p);
+  const ghost = p.locator('.pr-quick-preview');
+  for (const side of ['bottom', 'left', 'top', 'right']) {
+    await m.getByRole('menuitemradio', { name: 'Create to ' + side }).tap();
+    const options = await m.boundingBox();
+    for (const el of [seed, ghost]) {
+      const r = await el.boundingBox();
+      assert.ok(
+        r.x >= 11 && r.x + r.width <= 309 && r.y >= 80 && r.y + r.height < options.y,
+        JSON.stringify({ r, options }),
+      );
+    }
+    assert.equal(await p.locator('[data-shape]').count(), 2);
+  }
+  await m.getByRole('menuitem', { name: /^Cancel/ }).tap();
+  await m.waitFor({ state: 'hidden' });
+  assert.deepEqual(await seed.boundingBox(), start);
+  await p.getByText('200%', { exact: true }).waitFor();
+  await p.keyboard.press('Control+Shift+Enter');
+  await m.getByRole('menuitemradio', { name: 'Create to bottom' }).tap();
+  await m.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  const f = editContent(p);
+  await f.fill('Team');
+  await f.press('Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  // The label and the action that created the empty step have separate history entries.
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-kind=ellipse]').innerText(), '');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  await p.keyboard.press('Control+z');
+  await p.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+test(
+  'choose next shape shares the text but keeps the choice private until confirmed',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      host = await page();
+    await oneStep(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.locator('[data-kind=rect]').dblclick();
+    const field = editContent(a);
+    await field.fill('Checked');
+    await field.press('Control+Shift+Enter');
+    await stepMenu(a).waitFor();
+    await a.keyboard.press('Shift+ArrowDown');
+    await text(b, 'Checked').waitFor();
+    assert.equal(await b.locator('[data-wire],.pr-quick-preview').count(), 0);
+    await a.keyboard.press('o');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    await field.press('Enter');
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await text(b, 'Checked').waitFor();
+  },
+);
