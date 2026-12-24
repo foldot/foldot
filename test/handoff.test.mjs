@@ -7758,8 +7758,13 @@ for (const engine of [chromium, webkit, firefox])
       await d.waitFor();
       assert.equal(await slider.inputValue(), '50');
       await p.keyboard.press('Escape');
+      // WebKit dispatches native dialog cancellation asynchronously. Wait for
+      // the centered dialog to close before checking the picked position again.
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await action(p, 'Insert step').evaluate((e) => e === document.activeElement));
       await p.keyboard.press('Alt+Shift+Enter');
       await d.waitFor();
+      assert.equal(Number(await slider.inputValue()), value);
       await d.getByRole('button', { name: 'Chevron', exact: true }).click();
       await field.fill('First firing');
       await d.getByRole('img').evaluate((i) => i.decode());
