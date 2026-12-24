@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 工作台底色
+
+在本开发分支，深色界面也能配浅色工作台。按 **Alt/Option + Shift + W**，或打开右下角 **Zoom and navigation → Workspace color**。**Auto** 根据当前页文字和线条选择底色，也可以选跟随界面、浅色或深色。偏好只留在本机，文档指定的画纸颜色优先。[查看图示](docs/guide.md#workspace-color)
+
 ## 界面主题
 
 在 main 版左上角的 **Foldot** 菜单选择 **System**（跟随系统）、**Light**（浅色）或 **Dark**（深色）。同一浏览器的同站点标签页会同步选择。接手人打开离线 HTML 时，默认沿用自己设备的系统主题。画纸设置、对象、撤销历史和导出作品不受影响。[键盘与触摸操作](docs/guide.md#interface-themes) · [走查清单与待办](docs/interface-audit.md)

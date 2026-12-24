@@ -9748,6 +9748,8 @@ for (const engine of [chromium, webkit, firefox])
     async (t) => {
       const { page, save } = await setup(t, engine),
         p = await page();
+      // Keep testing a low-contrast surface even when Auto would choose a light stage.
+      await chooseWorkspace(p, 'theme');
       await oneStep(p);
       await startHandle(p, 'right').click();
       await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
@@ -9830,5 +9832,160 @@ test(
     await next.getByText('检查', { exact: true }).waitFor();
     await click(a, 'Undo');
     await b.waitForFunction(() => document.querySelectorAll('[data-kind=rect]')[1]?.innerText === '');
+  },
+);
+
+const workspaceField = (p) => p.getByRole('combobox', { name: 'Workspace color', exact: true });
+async function chooseWorkspace(p, mode) {
+  await click(p, 'Zoom and navigation');
+  const field = workspaceField(p);
+  await field.selectOption(mode);
+  await field.focus();
+  await field.press('Escape');
+  await field.waitFor({ state: 'hidden' });
+}
+const workspacePaint = (p) => p.locator('.pr-stage').evaluate((el) => getComputedStyle(el).backgroundColor);
+const dayStage = 'rgb(245, 247, 246)',
+  nightStage = 'rgb(14, 27, 41)';
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' workspace color keeps transparent quick steps readable and offline files free of UI preferences',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await p.emulateMedia({ colorScheme: 'dark' });
+      await oneStep(p);
+      await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+      const first = p.locator('[data-kind=rect]').first();
+      assert.equal(await workspacePaint(p), dayStage);
+      assert.equal(await first.getAttribute('data-underlay'), 'light');
+      await startHandle(p, 'right').click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      const input = editContent(p);
+      await input.fill('Publish');
+      await input.press('Enter');
+      await p.keyboard.press('Escape');
+      const styles = () =>
+        p.locator('[data-shape]').evaluateAll((nodes) => nodes.map((el) => el.getAttribute('style')));
+      const before = await styles();
+      const firstFile = await save(p, 'light-stage', 'Editable');
+      await p.keyboard.press('Alt+Shift+w');
+      const field = workspaceField(p);
+      await p.waitForFunction(() => document.activeElement?.tagName === 'SELECT');
+      assert.equal(await field.inputValue(), 'auto');
+      await field.selectOption('theme');
+      assert.equal(await workspacePaint(p), nightStage);
+      await field.press('Escape');
+      assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+      assert.deepEqual(await styles(), before);
+      const next = await save(p, 'dark-stage', 'Editable');
+      assert.ok(readFileSync(firstFile).equals(readFileSync(next)));
+      const offline = await page(next);
+      await offline.emulateMedia({ colorScheme: 'dark' });
+      await offline.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+      await offline.locator('[data-kind=ellipse]').waitFor();
+      assert.equal(await workspacePaint(offline), dayStage);
+      await chooseWorkspace(offline, 'dark');
+      assert.equal(await workspacePaint(offline), nightStage);
+      await offline.reload();
+      await offline.locator('[data-kind=ellipse]').waitFor();
+      assert.equal(await workspacePaint(offline), dayStage);
+      await click(p, 'Undo');
+      await p.locator('[data-kind=ellipse]').getByText('Publish').waitFor({ state: 'detached' });
+      assert.equal(await workspacePaint(p), nightStage);
+      await chooseWorkspace(p, 'auto');
+      assert.equal(await workspacePaint(p), dayStage);
+    },
+  );
+test('workspace color follows this device across tabs and quick actions, preserving an explicit board background', async (t) => {
+  const { page } = await setup(t),
+    independent = await page(),
+    shared = await independent.context().browser().newContext();
+  shared.setDefaultTimeout(7500);
+  const a = await shared.newPage(),
+    b = await shared.newPage();
+  await a.goto(app);
+  await b.goto(app);
+  await oneStep(a);
+  await b.locator('.pr-stage').waitFor();
+  await a.keyboard.press('Control+k');
+  const q = a.getByLabel('Find tools and actions');
+  await q.fill('Workspace color');
+  await q.press('Enter');
+  await a.waitForFunction(() => document.activeElement?.tagName === 'SELECT');
+  await workspaceField(a).selectOption('dark');
+  await b.locator('.pr-stage[data-workspace=dark]').waitFor();
+  await a.reload();
+  await a.locator('.pr-stage[data-workspace=dark]').waitFor();
+  assert.equal(await workspacePaint(a), nightStage);
+  await chooseWorkspace(b, 'light');
+  await a.locator('.pr-stage[data-workspace=light]').waitFor();
+  await openSwap(a);
+  assert.equal(await workspacePaint(a), 'rgb(250, 249, 244)');
+  await click(a, 'Zoom and navigation');
+  assert.ok(await workspaceField(a).isDisabled());
+  assert.equal(await workspaceField(a).inputValue(), 'paper');
+  await chooseWorkspace(b, 'dark');
+  assert.equal(await workspacePaint(a), 'rgb(250, 249, 244)');
+});
+for (const include of [false, true])
+  test(
+    'workspace color stays out of graph, SVG and PNG ' +
+      (include ? 'with canvas color' : 'with transparency'),
+    async (t) => {
+      const { page } = await setup(t),
+        p = await page();
+      await oneStep(p);
+      await p.keyboard.press('Escape');
+      if (include) {
+        await click(p, 'Export');
+        await p.getByRole('checkbox', { name: 'Include canvas color' }).check();
+        await p.keyboard.press('Escape');
+      }
+      const download = async (label) => {
+        await click(p, 'Export');
+        assert.equal(await p.getByRole('checkbox', { name: 'Include canvas color' }).isChecked(), include);
+        const [file] = await Promise.all([p.waitForEvent('download'), click(p, label)]);
+        await p.keyboard.press('Escape');
+        return readFileSync(await file.path());
+      };
+      await chooseWorkspace(p, 'light');
+      const labels = ['Save .foldot', 'Export SVG', 'Export PNG'];
+      const before = [];
+      for (const label of labels) before.push(await download(label));
+      await chooseWorkspace(p, 'dark');
+      for (const [i, label] of labels.entries()) assert.ok(before[i].equals(await download(label)), label);
+    },
+  );
+test(
+  'workspace color remains private when a collaborator edits a label and undoes the change',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await oneStep(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+    }
+    await chooseWorkspace(a, 'dark');
+    assert.equal(await workspacePaint(a), nightStage);
+    assert.equal(await workspacePaint(b), dayStage);
+    await b.locator('[data-kind=rect]').dblclick();
+    await editContent(b).fill('Ready');
+    await editContent(b).press('Enter');
+    await text(a, 'Ready').waitFor();
+    assert.equal(await workspacePaint(a), nightStage);
+    await click(b, 'Undo');
+    await text(a, 'Review brief').waitFor();
+    assert.equal(await workspacePaint(a), nightStage);
+    assert.equal(await workspacePaint(b), dayStage);
   },
 );

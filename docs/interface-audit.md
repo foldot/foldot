@@ -156,6 +156,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - [Quick create](guide.md#quick-create-on-four-sides) focuses the new label. A native placeholder stays local and disappears on input. Small labels omit the hint. The editor uses its existing label field on mixed backgrounds or similar foreground and background tones.
 - Check a blank label after saving, reopening, undo and a peer edit. Compare the authored colors before and after switching themes. Transparent artwork with dark ink can remain hard to see against a dark workspace after editing. Set an explicit paper color for that board. Test hardware keyboards and screen readers separately.
 
+## Workspace color on the development branch
+
+- Checked [Workspace color](guide.md#workspace-color) in Chromium, Firefox and WebKit across both themes and six viewports at 320–1440 px, including 200% canvas zoom. Check keyboard focus, touch targets, automatic contrast, a saved paper color, selection outlines and the grid together.
+- Compare native, SVG, PNG and editable HTML exports across workspace choices. Exercise two tabs, an independent collaborator, offline reload and undo. Confirm the editor never changes the object's own color or the saved paper.
+- Mixed light and dark marks may still need a manual choice. Test custom palettes, hardware touch, pen input and screen readers separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

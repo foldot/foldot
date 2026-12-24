@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Workspace color
+
+On this development branch, keep the controls dark and the drawing surface light. Press **Alt/Option + Shift + W** or open **Zoom and navigation → Workspace color**. Auto considers text and strokes on the current page. Your choice stays on this device. A saved background always wins. [Try the three-step example](docs/guide.md#workspace-color)
+
 ## Interface themes on main
 
 Choose **Foldot → System, Light or Dark**. The browser remembers the choice for this site and updates other tabs. A downloaded HTML file starts with the recipient's system setting. Changing the interface leaves an explicit paper color, objects, undo history and exported artwork intact. [Keyboard access and touch controls](docs/guide.md#interface-themes) · [Coverage and open checks](docs/interface-audit.md)

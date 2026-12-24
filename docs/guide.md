@@ -924,11 +924,24 @@ Press **Alt/Option+O** on the canvas to open Layers, then type a layer name or p
 
 The standard desktop rail uses 40 px buttons. On a short screen the rail can scroll and its popovers stay within the board. Mobile controls use 44 px targets. Embedded applications can request the compact desktop density.
 
+### Workspace color
+
+On this development branch, try [three connected shapes](#quick-create-on-four-sides) on a new board. Choose **Dark** in the Foldot menu. The controls turn dark while the dark labels and outlines stay on a light surface.
+
+![Dark tools and a light workspace behind three outlined steps](workspace-color.png)
+
+1. Press **Alt/Option + Shift + W** or open **Zoom and navigation → Workspace color**. Quick actions also finds **Workspace color**.
+2. **Auto** considers visible top-level text, outlined shapes and strokes on the current page. Dark marks can bring up a light workspace and pale marks a dark one. Empty pages and ties follow the interface. Objects inside frames have their own backing.
+3. Choose **Light** or **Dark** to hold a fixed surface, or **Match UI** to follow the controls. Press Escape to return to the canvas. A single background may leave some mixed colors hard to see.
+4. **Board** means the document already sets its background. This disables the local picker. Changing **Background color** edits the shared document.
+
+The preference applies across tabs in this browser on this site. It stays out of undo, collaboration, exports and offline copies. Editable HTML starts in Auto each time. **Include canvas color** still uses the saved paper or the original export default.
+
 ### Interface themes
 
 On main, open the Foldot menu and choose **System**, **Light** or **Dark**. You can also press Ctrl or Command + K and search for **Theme**. When the menu is open, use the arrow keys to move, Enter to choose and Esc to return to the menu button. The choice applies to other tabs for this browser and site. Offline HTML files use the system preference when opened. You can switch the interface for that session.
 
-A workspace without an explicit paper color follows the interface. Use **Background color** to set the paper for the document. Selection borders respond to the layers beneath them. On an image they use two contrasting strokes. These guides are absent from exports.
+On main, a workspace without an explicit paper color follows the interface. Use **Background color** to set the paper for the document. Selection borders respond to the layers beneath them. On an image they use two contrasting strokes. These guides are absent from exports.
 
 Use **V** for selection, **H** for the hand and **F1** for shortcuts. At 680 CSS pixels or narrower, the tools move to the bottom. **More tools** includes the hand, frames and page management. On the smallest screens it also includes history commands. Zoom stays on a separate row. On touch screens tap a connection port, then tap a destination. After the first tap, the source targets move out of the way.
 
