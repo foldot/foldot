@@ -1964,6 +1964,11 @@
     },
     {
       "from": "shape:copy-13",
+      "kind": "sourceWire",
+      "target": "shape:line-0"
+    },
+    {
+      "from": "shape:copy-13",
       "kind": "parent",
       "target": "shape:copy-0"
     },
@@ -2119,6 +2124,11 @@
     },
     {
       "from": "shape:copy-23",
+      "kind": "sourceWire",
+      "target": "shape:line-1"
+    },
+    {
+      "from": "shape:copy-23",
       "kind": "parent",
       "target": "shape:copy-1"
     },
@@ -2271,6 +2281,11 @@
       "from": "shape:copy-33",
       "kind": "page",
       "target": "page:first"
+    },
+    {
+      "from": "shape:copy-33",
+      "kind": "sourceWire",
+      "target": "shape:line-2"
     },
     {
       "from": "shape:copy-33",
