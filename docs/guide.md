@@ -606,6 +606,16 @@ To link matching fills, choose **+** beside the original swatch and name the sty
 
 The list covers standard fills, text, painted outlines, both gradient stops, line and arrow colors, and closed path interiors. Selecting a frame includes its editable contents. Locked or hidden layers, collapsed topic descendants, images, tables, comments, diagram wires and custom widgets are excluded. Originals that already have instances stay protected here. Edit the original directly for a global update. Recoloring an instance keeps its connection and overrides the changed paint.
 
+### Adjust spacing on the canvas
+
+1. Open [Three steps](../examples/spacing.foldot) on this development branch. Select **Draft** and press **Alt/Option + Shift + C** to select the connected steps. Or Shift-click a row or column of two or more evenly spaced objects with the Select tool.
+2. Drag the **72** under the first gap to adjust every gap. The leftmost step stays in place. In a column the top object stays in place and the control appears beside the column. Hold Shift to snap to multiples of 10. Esc cancels an active drag. Release to commit. Undo returns the entire row to its previous positions.
+3. For keyboard access press **Alt/Option + Shift + G** or find **Adjust spacing** in Quick actions. Right and Up add 1. Left and Down subtract 1. Hold Shift for steps of 10. Enter or Escape leaves the control. For decimals, enter a value in **Properties → Exact spacing**.
+
+![Select the three connected steps to adjust their two equal gaps](adjust-spacing.png)
+
+Use editable siblings in a free layout. The control appears when their rotated boxes share a horizontal or vertical band with equal gaps from 0 to 2,000. For mixed gaps or overlapping layers, start in **Properties**. A peer change cancels a pending drag. Check nearby objects before moving the row. Spacing does not search for an empty area.
+
 ### Exact spacing and grids
 
 Select two or more objects in a free layout and open Properties. Set Horizontal gap or Vertical gap to keep the first edge fixed and move the other objects in order. For a grid, enter the column count and gap, then choose Apply grid. Rotation and layer order are preserved. Undo restores the previous arrangement.

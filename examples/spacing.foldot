@@ -1,0 +1,208 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#FFFFFF",
+        "title": "One gap, three steps",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#245EC7",
+        "ink": "#FFFFFF",
+        "size": 24,
+        "text": "Draft",
+        "z": 1,
+        "radius": 8,
+        "x": 124,
+        "y": 234,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#245EC7",
+        "ink": "#FFFFFF",
+        "size": 24,
+        "text": "Review",
+        "z": 2,
+        "radius": 8,
+        "x": 352,
+        "y": 234,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:publish",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#245EC7",
+        "ink": "#FFFFFF",
+        "size": 24,
+        "text": "Publish",
+        "z": 3,
+        "x": 580,
+        "y": 234,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:link0",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#3657AC",
+        "text": "",
+        "z": 10,
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:link1",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#3657AC",
+        "text": "",
+        "z": 11,
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "size": 34,
+        "text": "One gap, three steps",
+        "z": 21,
+        "align": "left",
+        "x": 124,
+        "y": 50,
+        "angle": 0,
+        "height": 64,
+        "width": 736
+      }
+    },
+    {
+      "id": "shape:hint",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#354A62",
+        "size": 18,
+        "text": "Select Draft. Press Alt / Option + Shift + C, then drag the gap control.",
+        "z": 22,
+        "align": "left",
+        "x": 124,
+        "y": 114,
+        "angle": 0,
+        "height": 62,
+        "width": 736
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:link0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:link0",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:link0",
+      "kind": "to",
+      "target": "shape:review"
+    },
+    {
+      "from": "shape:link1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:link1",
+      "kind": "from",
+      "target": "shape:review"
+    },
+    {
+      "from": "shape:link1",
+      "kind": "to",
+      "target": "shape:publish"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hint",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}

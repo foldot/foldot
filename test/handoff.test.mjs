@@ -8759,3 +8759,237 @@ test(
     assert.deepEqual(await printPositions(b), before);
   },
 );
+
+const spacingHandle = (p, dir = 'horizontal') =>
+  p.getByRole('slider', { name: 'Adjust ' + dir + ' spacing', exact: true });
+async function openSpacingExample(p, vertical = false) {
+  const graph = JSON.parse(readFileSync('examples/spacing.foldot', 'utf8'));
+  if (vertical)
+    for (const e of graph.entities) {
+      if (['shape:draft', 'shape:review', 'shape:publish'].includes(e.id)) {
+        const s = e.properties;
+        s.y = s.x + 64;
+        s.x = 244;
+      }
+    }
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'spacing.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await p.waitForURL((u) => prior !== u.href && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+async function selectSpacing(p, dir = 'horizontal') {
+  await card(p, 'draft').click();
+  await p.keyboard.press('Alt+Shift+c');
+  const grip = spacingHandle(p, dir);
+  await grip.waitFor();
+  return grip;
+}
+async function dragSpacing(p, grip, dx, dy) {
+  const r = await grip.boundingBox();
+  const x = r.x + r.width / 2,
+    y = r.y + r.height / 2;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + dx, y + dy, { steps: 5 });
+  await p.locator('[data-spacing][data-dragging]').waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' adjust spacing drags all gaps in a row, cancels and reopens offline',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 65000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSpacingExample(p);
+      const grip = await selectSpacing(p);
+      const before = await printPositions(p);
+      const gap = () => grip.getAttribute('aria-valuenow');
+      assert.equal(await gap(), '72');
+      await dragSpacing(p, grip, 28, 2);
+      const proposed = await printPositions(p);
+      const value = Number(await gap());
+      assert.ok(value > 72);
+      assert.deepEqual(proposed.draft, before.draft);
+      assert.equal(parseFloat(proposed.review[0]), 280 + value);
+      assert.equal(parseFloat(proposed.publish[0]), 436 + 2 * value);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), before);
+      await dragSpacing(p, grip, 28, 2);
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), proposed);
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), proposed);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'spacing', 'Editable');
+      const next = await page(file);
+      await card(next, 'draft').waitFor();
+      assert.deepEqual(await printPositions(next), proposed);
+      assert.equal(await next.locator('[data-wire]').count(), 2);
+      await next.keyboard.press('v');
+      await next.keyboard.press('Shift+1');
+      assert.equal(await (await selectSpacing(next)).getAttribute('aria-valuenow'), String(value));
+    },
+  );
+test('adjust spacing on a column keeps focus and connects keyboard, quick actions and the inspector', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSpacingExample(p, true);
+  const grip = await selectSpacing(p, 'vertical');
+  const focused = () => p.waitForFunction(() => document.activeElement?.dataset.spacing === 'vertical');
+  await p.keyboard.press('Alt+Shift+g');
+  await focused();
+  await p.keyboard.press('Shift+ArrowUp');
+  await p.keyboard.press('ArrowLeft');
+  assert.equal(await grip.getAttribute('aria-valuenow'), '81');
+  const result = await printPositions(p);
+  assert.equal(result.draft[1], '188px');
+  assert.equal(result.review[1], '425px');
+  assert.equal(result.publish[1], '662px');
+  await p.keyboard.press('Escape');
+  await grip.waitFor();
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Adjust spacing');
+  await query.press('Enter');
+  await focused();
+  await p.keyboard.press('Home');
+  assert.equal(await grip.getAttribute('aria-valuenow'), '0');
+  await p.keyboard.press('Enter');
+  await click(p, 'Properties');
+  const input = p.getByLabel('Vertical gap', { exact: true });
+  assert.equal(await input.inputValue(), '0');
+  await input.fill('42.5');
+  await input.press('Enter');
+  await p.keyboard.press('Escape');
+  await grip.waitFor();
+  assert.equal(await grip.getAttribute('aria-valuenow'), '42.5');
+  await dragSpacing(p, grip, 0, -12);
+  assert.ok(Number(await grip.getAttribute('aria-valuenow')) < 42.5);
+  await p.mouse.up();
+  await click(p, 'Undo');
+  assert.equal(await grip.getAttribute('aria-valuenow'), '42.5');
+});
+test('adjust spacing touch targets stay clear of both toolbars and pointer cancellation restores all three cards', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openSpacingExample(p);
+  const grip = await selectSpacing(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.keyboard.press('Shift+1');
+    await p.waitForFunction(() => {
+      const el = document.querySelector('[data-spacing]');
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return (
+        r.width >= 44 &&
+        r.height >= 44 &&
+        [r.x + 1, r.right - 1].every((x) =>
+          [r.y + 1, r.bottom - 1].every((y) => el.contains(document.elementFromPoint(x, y))),
+        )
+      );
+    });
+  }
+  const initial = await printPositions(p);
+  const cdp = await p.context().newCDPSession(p);
+  const { x, y, width, height } = await grip.boundingBox();
+  const point = { x: x + width / 2, y: y + height / 2 };
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await send('touchStart', [point]);
+  await send('touchMove', [{ ...point, x: point.x + 14 }]);
+  await p.locator('[data-spacing][data-dragging]').waitFor();
+  assert.notDeepEqual(await printPositions(p), initial);
+  await send('touchCancel', []);
+  await p.locator('[data-spacing][data-dragging]').waitFor({ state: 'detached' });
+  assert.deepEqual(await printPositions(p), initial);
+});
+test(
+  'adjust spacing keeps previews private, rejects a stale drag and preserves a peer edit on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSpacingExample(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    const grip = await selectSpacing(a);
+    await dragSpacing(a, grip, 18, 0);
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Adjust spacing again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await card(a, 'review').getByText('Legal', { exact: true }).waitFor();
+    await dragSpacing(a, grip, -18, 0);
+    await a.mouse.up();
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=review]').style.left !== old,
+      before.review[0],
+    );
+    await click(a, 'Undo');
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=review]').style.left === old,
+      before.review[0],
+    );
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'review').innerText(), 'Legal');
+  },
+);
+
+test('adjust spacing leaves every card accessible in a narrow touch column', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openSpacingExample(p, true);
+  const grip = await selectSpacing(p, 'vertical');
+  const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+  await bar.locator('button').first().waitFor();
+  const side = await bar.boundingBox();
+  const control = await grip.boundingBox();
+  for (const id of ['draft', 'review', 'publish']) {
+    const box = await card(p, id).boundingBox();
+    for (const ui of [side, control]) {
+      assert.ok(
+        ui.x + ui.width <= box.x ||
+          ui.y + ui.height <= box.y ||
+          ui.x >= box.x + box.width ||
+          ui.y >= box.y + box.height,
+      );
+    }
+  }
+  await bar.getByRole('button', { name: 'Arrange flow', exact: true }).tap();
+  await layoutDialog(p).waitFor();
+  await p.keyboard.press('Escape');
+  await grip.waitFor();
+  await p.setViewportSize({ width: 1360, height: 840 });
+  await p.keyboard.press('Shift+1');
+  await p.waitForFunction(() => !document.querySelector('.pr-options')?.hasAttribute('data-column'));
+  assert.equal(await grip.getAttribute('aria-valuenow'), '72');
+});

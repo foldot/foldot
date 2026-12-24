@@ -63,6 +63,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
 - Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
 
+## Spacing on the canvas
+
+- Open [Three steps](guide.md#adjust-spacing-on-the-canvas). Check horizontal and vertical grips with uneven sizes, rotation and decimal gaps. Check both themes at 320, 390, 680, 844 and 1360 px. At 200% zoom, verify the gap and source stay in sync.
+- The narrow touch column should leave its middle card accessible. Test toolbar scrolling, all four corners of the grip, touch cancellation, focus return, keyboard increments and a stale drag during a peer edit.
+- After an offline handoff, check that only positions changed. The same row should remain editable after Undo. Physical phones, pens and screen readers remain open checks.
+
 ## Arrange flow
 
 - [Print room](guide.md#arrange-a-flow) covers a single connected step, a custom selection, four directions and two gaps. Check focus return, keyboard increments, IME composition, empty and out-of-range values, reset, Apply and Undo. Keep overlaps opt-in. Pause a stale preview after a peer edit.

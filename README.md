@@ -138,6 +138,10 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Adjust spacing on the canvas
+
+Open [Three steps](examples/spacing.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the **72** beneath the first gap. The other gap follows. To adjust it with the keyboard, press **Alt/Option + Shift + G** and use the arrow keys. [Try a column or set a precise value](docs/guide.md#adjust-spacing-on-the-canvas)
+
 ### Arrange a flow
 
 On this development branch, open [Print room](examples/press-layout.foldot) and select **Draft**. Press **Alt/Option + Shift + A** to preview four directions, set the gaps and check for overlaps. Apply once to move all six steps together. [Walk through the two branches](docs/guide.md#arrange-a-flow)
