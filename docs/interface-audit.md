@@ -63,6 +63,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
 - Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
 
+## Arrange flow
+
+- [Print room](guide.md#arrange-a-flow) covers a single connected step, a custom selection, four directions and two gaps. Check focus return, keyboard increments, IME composition, empty and out-of-range values, reset, Apply and Undo. Keep overlaps opt-in. Pause a stale preview after a peer edit.
+- Exercise 320, 390, 680, 844 and 1360 px in both themes. Check 44 px touch targets, visible focus, the footer in landscape and the context menu at 200% zoom. Compare preview paths with committed wires. Reopen offline and inspect both branches, the anchored comment and the six-screen handoff.
+- Open checks include physical phones, pens, screen readers and very dense flow previews. Check overflow and line crossings by eye. Space search tries one axis at a time.
+
 ## Connected selection
 
 - Try [Wayfinding](../examples/parcel-paths.foldot). Compare upstream, downstream, neighbors, entire flow and the two shortest paths. Repeat from a wire and from two selected cards. Check empty directions, focus return, arrow keys and a peer lock while the dialog is open.

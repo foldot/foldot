@@ -8538,3 +8538,224 @@ test('select connected help ranks an exact phrase above incidental matches and p
   await p.keyboard.press('Enter');
   await home.getByRole('heading', { name: 'Arrange a selection', exact: true }).waitFor();
 });
+
+async function openPrintLayout(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/press-layout.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const layoutDialog = (p) => p.getByRole('dialog', { name: 'Arrange flow', exact: true });
+const printPositions = (p) =>
+  p
+    .locator('.pr-stage [data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((el) => [el.dataset.shape, [el.style.left, el.style.top, el.style.width, el.style.height]]),
+      ),
+    );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' arrange flow previews branches, preserves the source and survives an offline handoff',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openPrintLayout(p);
+      const d = layoutDialog(p),
+        option = (name) => d.getByRole('button', { name, exact: true });
+      const before = await printPositions(p);
+      await card(p, 'draft').click();
+      await p.keyboard.press('Alt+Shift+a');
+      await d.getByText('6 layers · 5 columns', { exact: true }).waitFor();
+      await d.getByLabel('Step gap', { exact: true }).fill('96.5');
+      await d.getByLabel('Branch gap', { exact: true }).fill('72');
+      const img = d.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      assert.doesNotMatch(svg, /Check the page numbers|WEEKLY EDITION/);
+      assert.deepEqual(await printPositions(p), before);
+      await option('Apply layout').click();
+      await d.waitFor({ state: 'detached' });
+      const after = await printPositions(p);
+      assert.notDeepEqual(after, before);
+      assert.equal(after.print[0].replace('px', '') * 1 + 86, after.web[0].replace('px', '') * 1 + 78);
+      assert.deepEqual(after.title, before.title);
+      assert.equal(await p.locator('[data-wire]').count(), 6);
+      for (const path of await p
+        .locator('[data-wire]')
+        .evaluateAll((items) => items.map((el) => el.getAttribute('d'))))
+        assert.ok(svg.includes('d="' + path + '"'));
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), after);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'press-layout', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const original = JSON.parse(readFileSync('examples/press-layout.foldot', 'utf8'));
+      assert.deepEqual(graph.relations, original.relations);
+      assert.deepEqual(
+        graph.entities.map((s) => s.id),
+        original.entities.map((s) => s.id),
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'draft').waitFor();
+      assert.deepEqual(await printPositions(copy), after);
+      await card(copy, 'draft').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const dialog = flowPreview(copy);
+      await dialog.getByText('6 connected steps · 6 new screens').waitFor();
+      await previewAction(dialog, 'Create screens').click();
+      await editorialFrames(copy).nth(5).waitFor();
+      await copy.keyboard.press('Escape');
+      const html = await save(copy, 'press-play', 'Presentation');
+      assert.doesNotMatch(
+        readFileSync(html, 'utf8').split('id="slides">')[1].split('</script>')[0],
+        /Check the page numbers|sourceNote|storySlot/,
+      );
+      const play = await page(html);
+      for (const path of ['Paper', 'Web']) {
+        for (const name of ['Prepare', path, 'Review', 'Publish', 'Restart'])
+          await play.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+        await slideText(play, 'Draft').waitFor();
+      }
+    },
+  );
+test('arrange flow requires an overlap decision and keeps invalid gap edits local', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openPrintLayout(p);
+  const d = layoutDialog(p),
+    option = (name) => d.getByRole('button', { name, exact: true });
+  const positions = await printPositions(p);
+  await card(p, 'draft').click();
+  await p.keyboard.press('Alt+Shift+c');
+  await click(p, 'Arrange flow');
+  await option('Top to bottom').click();
+  await option('Find space').waitFor();
+  assert.ok(await option('Apply layout').isDisabled());
+  await option('Keep overlap').click();
+  assert.ok(await option('Apply layout').isEnabled());
+  const gap = d.getByLabel('Step gap', { exact: true });
+  await gap.fill('2001');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await option('Apply layout').isDisabled());
+  await gap.fill('100');
+  assert.ok(await option('Apply layout').isDisabled());
+  await option('Find space').click();
+  await d.getByText(/Shifted to fit/).waitFor();
+  await option('Reset layout options').click();
+  assert.equal(await gap.inputValue(), '100');
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.ok(await action(p, 'Arrange flow').evaluate((el) => el === document.activeElement));
+  assert.deepEqual(await printPositions(p), positions);
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Arrange flow');
+  await query.press('Enter');
+  await option('Top to bottom').click();
+  await option('Find space').click();
+  await option('Apply layout').click();
+  await d.waitFor({ state: 'detached' });
+  const next = await printPositions(p);
+  assert.deepEqual(next.title, positions.title);
+  assert.notDeepEqual(next.draft, positions.draft);
+  await click(p, 'Undo');
+  assert.deepEqual(await printPositions(p), positions);
+});
+test('arrange flow keeps mobile controls above the footer and cancels without changing the graph', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openPrintLayout(p);
+  const before = await printPositions(p);
+  await card(p, 'draft').tap();
+  await action(p, 'Select connected').tap();
+  await connectedDialog(p).getByRole('button', { name: 'Select steps' }).tap();
+  await action(p, 'Arrange flow').tap();
+  const d = layoutDialog(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+    [680, 420],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await d.getByRole('button', { name: 'Left to right' }).tap();
+    await d.getByRole('img').evaluate((i) => i.decode());
+    const result = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        bottom = el.querySelector('footer').getBoundingClientRect().top;
+      return [
+        body.scrollWidth <= body.clientWidth + 1,
+        [...el.querySelectorAll('button,input')].every(
+          (node) => node.offsetWidth >= 44 && node.offsetHeight >= 44,
+        ),
+        el.querySelector('input').getBoundingClientRect().bottom <= bottom + 1,
+      ];
+    });
+    assert.deepEqual(result, [true, true, true], String(width));
+  }
+  await d.getByRole('button', { name: 'Cancel' }).tap();
+  await d.waitFor({ state: 'detached' });
+  assert.deepEqual(await printPositions(p), before);
+});
+test(
+  'arrange flow refreshes after a peer edit and preserves the peer label on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openPrintLayout(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await card(a, 'draft').click();
+    await a.keyboard.press('Alt+Shift+a');
+    const d = layoutDialog(a);
+    await d.getByLabel('Branch gap', { exact: true }).fill('72');
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'web').dblclick();
+    await editContent(b).fill('Online');
+    await editContent(b).press('Enter');
+    await d.getByText('Preview paused').waitFor();
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    const img = d.getByRole('img');
+    await img.evaluate((i) => i.decode());
+    assert.match(decodeURIComponent(await img.getAttribute('src')), /Online/);
+    assert.equal(await d.getByLabel('Branch gap', { exact: true }).inputValue(), '72');
+    await d.getByRole('button', { name: 'Apply layout' }).click();
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=web]').style.top !== old,
+      before.web[1],
+    );
+    await click(a, 'Undo');
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=web]').style.top === old,
+      before.web[1],
+    );
+    assert.equal(await card(b, 'web').innerText(), 'Online');
+    assert.deepEqual(await printPositions(b), before);
+  },
+);

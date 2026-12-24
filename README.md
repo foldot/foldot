@@ -138,6 +138,10 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Arrange a flow
+
+On this development branch, open [Print room](examples/press-layout.foldot) and select **Draft**. Press **Alt/Option + Shift + A** to preview four directions, set the gaps and check for overlaps. Apply once to move all six steps together. [Walk through the two branches](docs/guide.md#arrange-a-flow)
+
 ### Select connected steps
 
 Open [Wayfinding](examples/parcel-paths.foldot), select **Dispatch** and press **Alt/Option + Shift + R**. Compare upstream, downstream and immediate neighbors. Choose steps to move the group or connectors to restyle lines. [Follow both shortest paths](docs/guide.md#select-connected-steps)

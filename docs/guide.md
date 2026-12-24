@@ -346,6 +346,17 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector) · [Server compatibility](https://github.com/foldot/foldot-server#style-each-end-of-a-connector)
 
+### Arrange a flow
+
+1. On this development branch, open [Print room](../examples/press-layout.foldot). Select **Draft** and press **Alt/Option + Shift + A** for the connected flow. To arrange a smaller section, Shift-click two or more steps and choose **Arrange flow** from the selection toolbar, context menu or Quick actions. **Shift + A** still creates an auto layout.
+2. Choose **Top to bottom**. This would cover part of the heading. **Find space** tries to move the entire flow horizontally or vertically. **Original position** returns to the centered proposal. Use **Keep overlap** only when stacking objects is intentional. **Esc** cancels the preview.
+3. Reset the options, choose **Left to right**, then set **Step gap** to 88 and **Branch gap** to 72. Use the up and down arrows for one pixel or hold Shift for ten. Both fields accept decimals from 0 to 2,000. Select **Apply layout**. Check the comment on **Print**. Undo restores all six positions together.
+4. Select **Draft** and press **Alt/Option + Shift + P**. Test both branches, then create the six screens. Save **Editable HTML** for a teammate who needs the source or **Presentation HTML** for playback.
+
+![Preview a six-step print flow with separate step and branch spacing](arrange-flow.png)
+
+The preview is local. A board change requires a fresh preview. Choose unlocked, ungrouped layers on the same page in the same free layout. Automatic frame layouts and generated screen layers manage their own positions. Rotation counts toward object bounds. The overlap check covers visible sibling boxes. Text overflow and connector crossings may still need manual adjustment. Above 600 selected layers the dialog shows dimensions without the picture.
+
 ### Select connected steps
 
 1. Open [Wayfinding](../examples/parcel-paths.foldot). Select **Dispatch**. Click **Select connected** on the selection toolbar or context menu. The shortcut is **Alt/Option + Shift + R**. Selecting a connector starts from both ends.

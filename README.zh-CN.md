@@ -146,6 +146,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 整理流程
+
+在当前开发分支中，打开[印制间](examples/press-layout.foldot)，选中 **Draft**，按 **Alt/Option + Shift + A**。预览四种方向，调整步骤和分支间距，检查重叠后一次整理六个步骤。[按步骤试用](docs/guide.md#arrange-a-flow)
+
 ### 按连线选择步骤
 
 打开[路径示例](examples/parcel-paths.foldot)，选中 **Dispatch**，按 **Alt/Option + Shift + R**。可以预览整条流程、上游、下游、相邻步骤和最短路径。选步骤能一起移动，选连线能批量改样式。[操作指南](docs/guide.md#select-connected-steps)
