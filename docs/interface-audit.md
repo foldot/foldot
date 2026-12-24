@@ -186,6 +186,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Checked six sizes and both themes in Chromium, Firefox and WebKit. Reopened the four-screen file offline, added a direct collection choice, saved a copy, tested all routes and checked that the presentation omits the editable diagram.
 - Check physical keyboards, screen readers, pens, large destination lists and ambiguous parallel changes after reload separately.
 
+## Tracing prototype buttons on the development branch
+
+- [Choice links](guide.md#trace-a-prototype-button) connect a generated action to a specific diagram wire. Check both jump directions, the selection bar outside the button stack, opt-in binding on older boards, undo, redo and compatibility export.
+- Checked six viewport sizes in Chromium, Firefox and WebKit across both interface themes. Tested a deferred review after renaming and inserting parallel paths, offline editing, a second editor reloading, presentation and read-only projections.
+- Repeat on hardware touch, pen and screen readers. Verify unusually long labels and simultaneous layout changes separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

@@ -10755,3 +10755,190 @@ test(
     assert.equal(await card(b, 'rush').innerText(), 'Peer rush');
   },
 );
+
+async function sourceExample(p, legacy = false) {
+  const data = JSON.parse(readFileSync('examples/choice-links.foldot', 'utf8'));
+  if (legacy) data.relations = data.relations.filter((r) => r.kind !== 'sourceWire');
+  const url = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'press.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await p.waitForURL((u) => u.href !== url && u.hash.startsWith('#local='));
+  await p.waitForFunction(
+    (t) => document.querySelector('input[aria-label="Board name"]')?.value === t,
+    data.entities.find((e) => e.type === 'board').properties.title,
+  );
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  return data;
+}
+const sourceButton = (p, caption) => p.locator('[data-kind=button]').filter({ hasText: caption });
+const sourcePayload = (file) =>
+  JSON.parse(
+    Buffer.from(readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0], 'base64').toString(
+      'utf8',
+    ),
+  );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' choice links survive a deferred review, a parallel label swap and an editable offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const data = await sourceExample(p);
+      const linked = data.relations.filter((r) => r.kind === 'sourceWire');
+      assert.equal(linked.length, 5);
+      const original = await sourceButton(p, 'Rush print').getAttribute('data-shape');
+      assert.ok(linked.some((r) => r.from === 'shape:' + original && r.target === 'shape:rush'));
+      await card(p, 'review').click();
+      await p.keyboard.press('Alt+Shift+t');
+      const d = choicesPanel(p),
+        field = d.getByLabel('Choice label');
+      await field.fill('Rush print');
+      await field.press('Enter');
+      await field.fill('Standard print');
+      await d.getByLabel('Review screens next').uncheck();
+      await previewAction(d, 'Save choices').click();
+      await d.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      const pending = await save(p, 'pending-choices', 'Editable');
+      assert.deepEqual(
+        sourcePayload(pending).relations.filter((r) => r.kind === 'sourceWire'),
+        linked,
+      );
+      const q = await page(pending);
+      await q.locator('.pr-stage [data-shape]').first().waitFor();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, 'review').click();
+      await q.keyboard.press('Shift+f');
+      const review = flowReview(q);
+      await review.getByText('2 changes', { exact: true }).waitFor();
+      await previewAction(review, 'Apply changes').click();
+      await review.waitFor({ state: 'detached' });
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      assert.equal(await sourceButton(q, 'Standard print').getAttribute('data-shape'), original);
+      await sourceButton(q, 'Standard print').click();
+      await q.keyboard.press('Alt+Shift+k');
+      await q.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+      assert.equal(await q.getByLabel('Connector label', { exact: true }).inputValue(), 'Standard print');
+      await q.keyboard.press('Alt+Shift+k');
+      assert.equal(await q.locator('.pr-picked[data-shape]').getAttribute('data-shape'), original);
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      const saved = await save(q, 'linked-copy', 'Editable'),
+        copy = await page(saved);
+      await copy.locator('.pr-stage [data-shape]').first().waitFor();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await sourceButton(copy, 'Standard print').click();
+      await click(copy, 'Go to source connector');
+      await copy.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+      await copy.keyboard.press('Escape');
+      const play = await save(copy, 'linked-play', 'Presentation');
+      const slides = JSON.parse(readFileSync(play, 'utf8').split('id="slides">')[1].split('</script>')[0]);
+      assert.doesNotMatch(JSON.stringify(slides), /sourceWire|storySlot|sourceNote/);
+      const player = await page(play);
+      await link(player, /^Review$/);
+      await link(player, /^Standard print$/);
+      await link(player, /^Restart$/);
+      await link(player, /^Review$/);
+      await link(player, /^Rush print$/);
+      await link(player, /^Restart$/);
+    },
+  );
+test('choice links opt in on an older board, undo in a single step and export a compatible copy', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  const legacy = await sourceExample(p, true);
+  const button = sourceButton(p, 'Rush print');
+  const before = await save(p, 'unlinked', 'Editable');
+  assert.deepEqual(sourcePayload(before), legacy);
+  await button.click();
+  assert.equal(await action(p, 'Go to source connector').count(), 0);
+  await p.keyboard.press('Shift+f');
+  const review = flowReview(p),
+    bind = review.getByRole('checkbox', { name: 'Link 5 buttons to source connectors' });
+  await bind.waitFor();
+  assert.ok(!(await bind.isChecked()));
+  assert.ok(await previewAction(review, 'Apply changes').isDisabled());
+  await bind.check();
+  await previewAction(review, 'Apply changes').click();
+  await review.waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  const after = sourcePayload(await save(p, 'linked', 'Editable'));
+  assert.deepEqual(after.entities, legacy.entities);
+  assert.equal(after.relations.filter((r) => r.kind === 'sourceWire').length, 5);
+  await click(p, 'Export');
+  const dl = p.waitForEvent('download');
+  await click(p, 'Save without choice links');
+  const file = await dl;
+  assert.match(file.suggestedFilename(), /-compatible\.foldot$/);
+  assert.deepEqual(JSON.parse(readFileSync(await file.path(), 'utf8')), legacy);
+  await p.keyboard.press('Escape');
+  await click(p, 'Undo');
+  assert.deepEqual(sourcePayload(await save(p, 'undone', 'Editable')), legacy);
+  await click(p, 'Redo');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), after);
+});
+test('choice links navigate both ways on a narrow touch surface without changing the document', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  const graph = await sourceExample(p);
+  await sourceButton(p, 'Rush print').tap();
+  for (const name of ['Go to source connector', 'Go to linked buttons']) {
+    const btn = action(p, name);
+    const box = await btn.boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44);
+    await btn.tap();
+  }
+  assert.equal(await p.locator('.pr-picked[data-shape]').innerText(), 'Rush print');
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 1100, height: 780 });
+  assert.deepEqual(sourcePayload(await save(p, 'touched', 'Editable')), graph);
+});
+test(
+  'choice links sync an old board upgrade and survive a second editor reloading the room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await sourceExample(owner, true);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await sourceButton(b, 'Rush print').click();
+    assert.equal(await action(b, 'Go to source connector').count(), 0);
+    await card(a, 'review').click();
+    await a.keyboard.press('Shift+f');
+    const review = flowReview(a);
+    await review.getByRole('checkbox', { name: 'Link 5 buttons to source connectors' }).check();
+    await previewAction(review, 'Apply changes').click();
+    await action(b, 'Go to source connector').waitFor();
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await b.keyboard.press('v');
+    await b.keyboard.press('Shift+1');
+    await sourceButton(b, 'Rush print').click();
+    await click(b, 'Go to source connector');
+    await b.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await action(b, 'Go to linked buttons').waitFor({ state: 'detached' });
+    await click(a, 'Redo');
+    await action(b, 'Go to linked buttons').waitFor();
+  },
+);

@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Trace a prototype button
+
+On this development branch, open [the linked print review](examples/choice-links.foldot). Select the **Rush print** button on screen 02. Press **Alt/Option + Shift + K** to jump to its connector and again to return. The link travels in editable HTML and native files. [Try a handoff with parallel choices](docs/guide.md#trace-a-prototype-button)
+
 ## Edit choices
 
 Try [a linked print prototype](examples/edit-choices.foldot) on this development branch. Select **Print run?** and press **Alt/Option + Shift + T**. Rename, move, redirect, add or remove choices in one preview. Save the connectors and review the proposed screen changes separately. [Edit the flow](docs/guide.md#edit-choices)

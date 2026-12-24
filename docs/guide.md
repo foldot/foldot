@@ -24,6 +24,21 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+## Trace a prototype button
+
+Open [the linked print review](../examples/choice-links.foldot) on this development branch. Two choices lead to the same print screen.
+
+1. Select **Rush print** on screen 02. Press **Alt/Option + Shift + K**, choose **Go to source connector** in the selection toolbar or use Quick actions. The editor selects the matching path in the diagram. Press the shortcut again or choose **Go to linked buttons**. If multiple screen sets use the same wire, the editor selects all their available buttons.
+2. Select the **Approved?** diamond. Open **Edit choices**, rename the existing Rush print route to **Same day**, add a new route to **Send to print** called **Rush print** and move it to the top. Clear **Review screens next** and save the choices.
+3. Save **Editable HTML**, open it offline, select **Approved?** and press **Shift F**. Check the changes and apply. The original button is now **Same day** and still points back to its original connector. The new Rush print choice has a different button.
+4. Jump from either button to verify its source. Save a copy for the next editor. A [presentation](#offline-handoff) omits this authoring relationship.
+
+![The Rush print button selects its own curved connector in the source flow](choice-links.png)
+
+**Existing prototypes.** Before changing parallel captions on an older board, select a generated frame and press **Shift F**. If the review can match unchanged buttons, check **Link buttons to source connectors** and apply. This step is optional and can be undone. Check ambiguous or customized actions individually. An implicit reading-order transition, a direct link or a generated Restart button has no source wire.
+
+**Compatibility.** The optional `sourceWire` relation belongs to `foldot.board/1`. Deploy the matching SDK, Canvas and Server together. Older readers may reject this relation. Use **Export → Save without choice links** for a native copy that omits only these bindings. It retains the visible connectors, the buttons and the destinations. It cannot recover connector identity after a later ambiguous edit. Keep the full editable original.
+
 ## Edit choices
 
 Open [The print desk with linked screens](../examples/edit-choices.foldot) on this development branch. The four cards and their prototype are both editable.
@@ -39,7 +54,7 @@ Open [The print desk with linked screens](../examples/edit-choices.foldot) on th
 
 If another editor makes a change, **Reload choices** discards your local draft and reads the latest links. Escape cancels a draft. Saving the wires takes one undo step and applying the screen review takes another. Check custom buttons marked **Keep**. When more than one prototype uses the source, select the relevant generated frame and press **Shift F**. Use **Include connected steps** to add missing screens explicitly.
 
-For a simultaneous rename and insertion on the same path, review immediately. After a reload, older and newly added parallel buttons with the same destination may be indistinguishable. The review then matches captions and destinations. Check the result before applying.
+Newly generated choices keep their [source connectors](#trace-a-prototype-button) across handoffs. For older unlinked buttons, review a simultaneous rename and insertion immediately. After a reload, check the matches by caption and destination.
 
 ## Branch and rejoin
 

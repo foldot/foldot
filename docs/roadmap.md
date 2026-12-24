@@ -6,6 +6,10 @@
 
 Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive work someone else can continue. Developers can build specialist tools on the same board. We use Miro and Figma as reference points for workflows, interaction and quality. Foldot is in alpha and has [known gaps](workflows.md).
 
+## Development branch
+
+The branch includes [source connector navigation](guide.md#trace-a-prototype-button), persistence for parallel choices and an optional upgrade for existing generated buttons. Use matching builds of the three repositories. These changes are awaiting review.
+
 ## What works on main
 
 - [Find space for a layer](guide.md#find-space-for-a-layer). Inspect overlap regions and move incoming artwork around local edits.

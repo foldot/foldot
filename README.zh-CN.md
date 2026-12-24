@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 在原型按钮和来源连线之间跳转
+
+在本开发分支打开[印前审核示例](examples/choice-links.foldot)，点第 02 屏的 **Rush print** 按钮。按 **Alt/Option + Shift + K** 定位来源连线，再按一次返回。原生文件与可编辑 HTML 都会保留关联。已有画板可选择补关联，交给上一版使用时可导出兼容副本。[查看步骤](docs/guide.md#trace-a-prototype-button)
+
 ## 编辑已有分支
 
 在本开发分支打开[带原型的印务台](examples/edit-choices.foldot)，选中 **Print run?**，按 **Alt/Option + Shift + T**。可以集中改名、排序、更换目标、增加或移除选项。保存后先核对待更新的按钮，再决定是否应用到已生成的原型。[图文操作](docs/guide.md#edit-choices)
