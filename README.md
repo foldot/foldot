@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Branch and rejoin
+
+Try [The print desk](examples/print-branches.foldot) on this development branch. Select all four shapes and press **Alt/Option + Shift + I**. Pick **Columns** and **Branch and rejoin**. Name the two choices and follow both to Delivery. [Try the prototype](docs/guide.md#branch-and-rejoin)
+
 ## Connect in order
 
 Turn a pasted list into a clickable flow on this development branch. Select the notes, press **Alt/Option + Shift + I**, choose an order and check **Preview prototype next**. One undo removes the new connectors. [Open the six-note example](examples/sequence.foldot) · [Walk through the handoff](docs/guide.md#connect-in-order)

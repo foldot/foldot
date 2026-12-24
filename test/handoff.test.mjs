@@ -10346,3 +10346,198 @@ test(
     assert.equal(await b.locator('.pr-note').count(), 6);
   },
 );
+
+async function openPrintBranches(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-branches.foldot');
+  await card(p, 'choice').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Control+a');
+}
+async function branchPlan(p, pattern = 'split-join') {
+  await click(p, 'Connect in order');
+  const d = sequenceDialog(p);
+  await d.getByLabel('Step order').selectOption('columns');
+  await d.getByLabel('Connection pattern').selectOption(pattern);
+  return d;
+}
+const branchField = (d, label) => d.getByLabel('Branch label for ' + label, { exact: true });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' branch connections lead through two labelled paths to the same screen and play offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openPrintBranches(p);
+      const before = await printPositions(p);
+      const d = await branchPlan(p);
+      const standard = branchField(d, 'Standard print'),
+        rush = branchField(d, 'Rush print');
+      await standard.fill('This week');
+      await standard.press('Enter');
+      assert.ok(await rush.evaluate((n) => n === document.activeElement));
+      await rush.fill('Today');
+      await d.getByText('4 steps · 4 new connectors').waitFor();
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      const picture = d.getByRole('img');
+      await picture.evaluate((n) => n.decode());
+      const svg = decodeURIComponent(await picture.getAttribute('src'));
+      assert.ok(svg.includes('This week') && svg.includes('Today'));
+      await d.getByLabel('Preview prototype next').check();
+      await p.keyboard.press('Control+Enter');
+      const proto = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await proto.getByText('4 connected steps · 4 new screens').waitFor();
+      assert.deepEqual(await printPositions(p), before);
+      const wires = p.locator('[data-wire]');
+      assert.equal(await wires.count(), 4);
+      for (const path of await wires.evaluateAll((ns) => ns.map((n) => n.getAttribute('d'))))
+        assert.ok(svg.includes('d="' + path + '"'));
+      for (const [label, step] of [
+        ['This week', 'Standard print'],
+        ['Today', 'Rush print'],
+      ]) {
+        await previewAction(proto, label).click();
+        await proto.getByText(new RegExp('Screen 0[23] · ' + step)).waitFor();
+        await previewAction(proto, 'Delivery').click();
+        await proto.getByText('Screen 04 · Delivery', { exact: true }).waitFor();
+        await previewAction(proto, 'Restart').click();
+      }
+      await previewAction(proto, 'Create screens').click();
+      await editorialFrames(p).nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      const editable = await save(p, 'branches', 'Editable'),
+        play = await page(await save(p, 'branches-play', 'Presentation'));
+      for (const [label, step] of [
+        ['Today', 'Rush print'],
+        ['This week', 'Standard print'],
+      ]) {
+        const choose = (name) => play.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+        await choose(label);
+        await slideText(play, step).waitFor();
+        await choose('Delivery');
+        await slideText(play, 'Delivery').waitFor();
+        await choose('Restart');
+      }
+      const copy = await page(editable);
+      await card(copy, 'choice').waitFor();
+      await copy.keyboard.press('Shift+1');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      await click(p, 'Undo');
+      await editorialFrames(p).first().waitFor({ state: 'detached' });
+      assert.equal(await wires.count(), 4);
+      await click(p, 'Undo');
+      assert.equal(await wires.count(), 0);
+      assert.deepEqual(await printPositions(p), before);
+    },
+  );
+test('branch connections keep names with cards, reject long labels, cancel and reuse existing edges', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openPrintBranches(p);
+  const d = await branchPlan(p);
+  const first = branchField(d, 'Standard print'),
+    second = branchField(d, 'Rush print');
+  await first.fill('🚀'.repeat(26));
+  await d.getByRole('alert').waitFor();
+  assert.equal(await first.getAttribute('aria-invalid'), 'true');
+  assert.ok(await previewAction(d, 'Connect').isDisabled());
+  await p.keyboard.press('Control+Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  assert.deepEqual(await sequenceSteps(d), ['Print run?', 'Standard print', 'Rush print', 'Delivery']);
+  await first.fill('This week');
+  await second.fill('Today');
+  await previewAction(d, 'Move step 3 up').click();
+  assert.equal(await first.inputValue(), 'This week');
+  assert.equal(await second.inputValue(), 'Today');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await branchPlan(p, 'branch');
+  await first.fill('Custom');
+  await previewAction(d, 'Straight').click();
+  await previewAction(d, 'Connect').click();
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await branchPlan(p);
+  await d.getByText('2 already linked').waitFor();
+  assert.equal(await first.count(), 0);
+  assert.equal(await d.locator('.pr-branch-field').getByText('Already linked', { exact: true }).count(), 2);
+  await previewAction(d, 'Connect').click();
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+test('branch connections support touch, convergence and keyboard changes of start and end', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await openPrintBranches(p);
+    await action(p, 'Connect in order').tap();
+    const d = sequenceDialog(p);
+    await d.getByLabel('Step order').selectOption('columns');
+    await d.getByLabel('Connection pattern').selectOption('merge');
+    await previewAction(d, 'Reverse order').tap();
+    assert.deepEqual(await sequenceSteps(d), ['Delivery', 'Rush print', 'Standard print', 'Print run?']);
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select,footer label,input[type=text]')].every(
+          (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+        ),
+      ),
+    );
+    await branchField(d, 'Delivery').fill('Return');
+    await previewAction(d, 'Elbow').tap();
+    await previewAction(d, 'Connect').tap();
+    assert.equal(await p.locator('[data-wire]').count(), 3);
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Control+a');
+    await p.keyboard.press('Alt+Shift+i');
+    await d.getByLabel('Step order').selectOption('columns');
+    await d.getByLabel('Connection pattern').selectOption('split-join');
+    await d.locator('.pr-sequence-name').nth(2).focus();
+    await p.keyboard.press('Shift+ArrowDown');
+    assert.deepEqual(await sequenceSteps(d), ['Print run?', 'Standard print', 'Delivery', 'Rush print']);
+    await p.keyboard.press('Escape');
+    await p.close();
+  }
+});
+test(
+  'branch connections refresh stale labels, stay private and publish in a single undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openPrintBranches(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    const d = await branchPlan(a);
+    await branchField(d, 'Rush print').fill('Today');
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await card(b, 'rush').dblclick();
+    await editContent(b).fill('Priority print');
+    await editContent(b).press('Enter');
+    await d.getByText('The board changed. Refresh before connecting.').waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await branchField(d, 'Priority print').inputValue(), 'Today');
+    await previewAction(d, 'Connect').click();
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'attached' });
+    await b.locator('.pr-stage').getByText('Today', { exact: true }).first().waitFor();
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').first().waitFor({ state: 'detached' });
+    assert.equal(await card(b, 'rush').innerText(), 'Priority print');
+  },
+);

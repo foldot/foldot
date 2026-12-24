@@ -1,0 +1,115 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#FAF9F4",
+        "title": "The print desk",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:choice",
+      "type": "diamond",
+      "properties": {
+        "bold": true,
+        "fill": "#ffdc88",
+        "ink": "#102339",
+        "size": 23,
+        "text": "Print run?",
+        "z": 1,
+        "x": 56,
+        "y": 226,
+        "angle": 0,
+        "height": 166,
+        "width": 232
+      }
+    },
+    {
+      "id": "shape:standard",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#c1e6db",
+        "ink": "#102339",
+        "size": 23,
+        "text": "Standard print",
+        "z": 2,
+        "radius": 16,
+        "x": 467,
+        "y": 85,
+        "angle": 0,
+        "height": 134,
+        "width": 230
+      }
+    },
+    {
+      "id": "shape:rush",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#f6cbb8",
+        "ink": "#102339",
+        "size": 23,
+        "text": "Rush print",
+        "z": 3,
+        "radius": 16,
+        "x": 467,
+        "y": 399,
+        "angle": 0,
+        "height": 134,
+        "width": 230
+      }
+    },
+    {
+      "id": "shape:delivery",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#d6e1fe",
+        "ink": "#102339",
+        "size": 23,
+        "text": "Delivery",
+        "z": 4,
+        "x": 866,
+        "y": 240,
+        "angle": 0,
+        "height": 138,
+        "width": 228
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:choice",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:standard",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:rush",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:delivery",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}

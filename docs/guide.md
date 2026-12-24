@@ -24,6 +24,28 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+## Branch and rejoin
+
+[The print desk](../examples/print-branches.foldot) starts with four unconnected cards. Both print options lead to the same delivery screen.
+
+1. Open the example on this development branch. Select all four shapes with **Ctrl/⌘ A**. Choose **Connect in order** or press **Alt/Option + Shift + I**.
+2. Set **Step order** to **Columns** and **Connection pattern** to **Branch and rejoin**. Check that Print run? comes first and Delivery last. Change the order with the up and down controls. Choosing a name moves it to the start.
+3. Type **This week** under Standard print. Press Enter to move to the next label and type **Today** under Rush print. A short label becomes the button text. Leave the field blank to use the destination title in the prototype.
+4. Check **Preview prototype next** and choose **Connect**. Try **This week → Delivery → Restart**, then **Today → Delivery**. Choose **Create screens**. [Export a presentation or hand over the editable source](#offline-handoff).
+
+![A decision with two named choices converging on one delivery step](print-branches.png)
+
+| Pattern | What gets connected |
+| --- | --- |
+| Sequence | Each step to the next one |
+| Branch from first | First step to all others |
+| Merge into last | Each earlier step to the last one |
+| Branch and rejoin | First step to every middle step, then each middle step to the last one |
+
+Branch and merge use at least three steps. A shared end with two alternatives needs four. A merge alone has multiple starting points. Its prototype preview follows the first step and its reachable links. To try a different start, select it and press **Alt/Option + Shift + P**.
+
+Labels allow up to 25 characters. They follow their card when it moves in the list. Existing links keep their text, style and order. Other branches and loops stay connected. A collaborator’s edit pauses the preview until you refresh. One undo removes the new connectors. Creating screens takes a separate undo step.
+
 ## Connect in order
 
 1. On this development branch open [From draft to print](../examples/sequence.foldot) and press **Ctrl/⌘ A**. You can also paste one step per line on a new board. Pasting creates independent notes and leaves them selected.
