@@ -9519,3 +9519,224 @@ test(
     assert.equal(await card(b, 'proof').innerText(), 'First proof');
   },
 );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' grid spacing previews each axis independently and round trips the linked cards offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSwap(p);
+      await pickSequence(p);
+      const h = spacingHandle(p),
+        v = spacingHandle(p, 'vertical');
+      const before = await printPositions(p);
+      const value = async (el) => Number(await el.getAttribute('aria-valuenow'));
+      assert.equal(await value(h), 104);
+      assert.equal(await value(v), 94);
+      await dragSpacing(p, v, 29, -20);
+      const preview = await printPositions(p);
+      assert.equal(await value(h), 104);
+      assert.ok((await value(v)) < 94);
+      assert.deepEqual(preview.bind, before.bind);
+      assert.equal(preview.ink[0], before.ink[0]);
+      assert.notEqual(preview.ink[1], before.ink[1]);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), before);
+      await dragSpacing(p, h, -33, 18);
+      const gap = await value(h);
+      assert.ok(gap < 104 && gap > 0);
+      assert.equal(await value(v), 94);
+      await p.mouse.up();
+      const expected = JSON.parse(readFileSync('examples/grid-order.foldot', 'utf8'));
+      for (const e of expected.entities) {
+        if (['shape:ink', 'shape:bind'].includes(e.id)) e.properties.x = 302 + gap;
+        if (['shape:dry', 'shape:proof'].includes(e.id)) e.properties.x = 540 + 2 * gap;
+      }
+      const after = await printPositions(p);
+      assert.equal(after.ink[0], 302 + gap + 'px');
+      assert.equal(after.ink[1], before.ink[1]);
+      assert.equal(after.proof[0], 540 + 2 * gap + 'px');
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), after);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'spaced', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      assert.deepEqual(graph, expected);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      await q.keyboard.press('Shift+1');
+      assert.deepEqual(await printPositions(q), after);
+      await pickSequence(q);
+      assert.equal(await value(spacingHandle(q)), gap);
+      assert.equal(await value(spacingHandle(q, 'vertical')), 94);
+    },
+  );
+test('grid spacing keyboard switches axes, edits exact decimals and cancels invalid input', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSwap(p);
+  await pickSequence(p);
+  const key = (k) => p.keyboard.press(k),
+    focus = (dir) => p.waitForFunction((d) => document.activeElement?.dataset.spacing === d, dir);
+  await key('Alt+Shift+g');
+  await focus('horizontal');
+  await key('Shift+ArrowLeft');
+  await key('Tab');
+  await focus('vertical');
+  await key('Home');
+  await key('Shift+Tab');
+  await focus('horizontal');
+  await key('Enter');
+  const before = await printPositions(p);
+  assert.equal(before.ink[1], '490px');
+  assert.equal(before.bind[0], '396px');
+  await click(p, 'Properties');
+  const h = p.getByLabel('Horizontal gap', { exact: true }),
+    v = p.getByLabel('Vertical gap', { exact: true });
+  assert.equal(await h.inputValue(), '94');
+  assert.equal(await v.inputValue(), '0');
+  await v.fill('-1');
+  await v.press('Enter');
+  assert.equal(await v.inputValue(), '0');
+  assert.deepEqual(await printPositions(p), before);
+  await v.fill('13.5');
+  await v.press('Enter');
+  await h.fill('22.75');
+  await h.press('Enter');
+  const after = await printPositions(p);
+  assert.equal(after.ink[1], '503.5px');
+  assert.equal(after.proof[0], '585.5px');
+  assert.equal(after.bind[0], '324.75px');
+  assert.equal(after.bind[1], '350px');
+  assert.deepEqual(after.draft, before.draft);
+  await key('Escape');
+  await click(p, 'Undo');
+  await click(p, 'Undo');
+  assert.deepEqual(await printPositions(p), before);
+});
+test('grid spacing handles mixed column gaps without disturbing the rows', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const graph = JSON.parse(readFileSync('examples/grid-order.foldot', 'utf8'));
+  graph.entities.find((s) => s.id === 'shape:bind').properties.x += 32;
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'mixed.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await pickSequence(p);
+  await spacingHandle(p, 'vertical').waitFor();
+  assert.equal(await spacingHandle(p).count(), 0);
+  await click(p, 'Properties');
+  const h = p.getByLabel('Horizontal gap', { exact: true }),
+    v = p.getByLabel('Vertical gap', { exact: true });
+  assert.equal(await h.getAttribute('placeholder'), 'Mixed');
+  await v.fill('40');
+  await v.press('Enter');
+  assert.equal((await printPositions(p)).bind[0], '438px');
+  await h.fill('104');
+  await h.press('Enter');
+  await p.keyboard.press('Escape');
+  await spacingHandle(p).waitFor();
+  const after = await printPositions(p);
+  assert.equal(after.bind[0], '406px');
+  assert.equal(after.ink[1], '530px');
+});
+test('grid spacing touch targets remain separate and roll back a cancelled drag', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await openSwap(p);
+    await card(p, 'draft').tap();
+    await p.keyboard.press('Alt+Shift+c');
+    const v = spacingHandle(p, 'vertical');
+    await v.waitFor();
+    await p.waitForFunction(() => {
+      const els = [...document.querySelectorAll('[data-spacing]')];
+      return (
+        els.length === 2 &&
+        els.every((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            [r.left + 1, r.right - 1].every((x) =>
+              [r.top + 1, r.bottom - 1].every((y) => e.contains(document.elementFromPoint(x, y))),
+            )
+          );
+        })
+      );
+    });
+    const before = await printPositions(p),
+      cdp = await p.context().newCDPSession(p);
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    for (const cancel of [true, false]) {
+      const [x, y] = await middleOf(v);
+      await send('touchStart', [{ x, y }]);
+      await send('touchMove', [{ x, y: y - 12 }]);
+      await p.locator('[data-dragging][data-spacing=vertical]').waitFor();
+      const moved = await printPositions(p);
+      assert.notEqual(moved.ink[1], before.ink[1]);
+      assert.equal(moved.ink[0], before.ink[0]);
+      await send(cancel ? 'touchCancel' : 'touchEnd', []);
+      await p.locator('[data-dragging][data-spacing]').waitFor({ state: 'detached' });
+      assert.deepEqual(await printPositions(p), cancel ? before : moved);
+    }
+    await p.close();
+  }
+});
+test(
+  'grid spacing keeps previews private, rejects stale input and syncs undo without losing a peer edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSwap(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await pickSequence(a);
+    await dragSpacing(a, spacingHandle(a, 'vertical'), 0, -22);
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('First proof');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Adjust spacing again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await dragSpacing(a, spacingHandle(a, 'vertical'), 0, -22);
+    await a.mouse.up();
+    await b.waitForFunction(() => document.querySelector('[data-shape=ink]').style.top !== '584px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=ink]').style.top === '584px');
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'proof').innerText(), 'First proof');
+  },
+);

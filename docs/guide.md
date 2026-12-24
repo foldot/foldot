@@ -619,6 +619,17 @@ To link matching fills, choose **+** beside the original swatch and name the sty
 
 The list covers standard fills, text, painted outlines, both gradient stops, line and arrow colors, and closed path interiors. Selecting a frame includes its editable contents. Locked or hidden layers, collapsed topic descendants, images, tables, comments, diagram wires and custom widgets are excluded. Originals that already have instances stay protected here. Edit the original directly for a global update. Recoloring an instance keeps its connection and overrides the changed paint.
 
+### Adjust grid gaps
+
+1. Start with [Open studio](../examples/grid-order.foldot) on this development branch. Select **Sketch**, press **Alt/Option + Shift + C** and [swap Bind with Ink](#swap-cards-in-a-grid). All six cards stay selected.
+2. Drag **↔ 104** to the left. Each row starts in the same place and gets narrower. Drag **↕ 94** up to bring the rows closer. The top row stays in place. Each new row starts below the tallest card in the previous row. On small screens both controls may sit below the grid.
+3. To set precise values, use **Properties → Grid gaps**. Enter **72** for Horizontal gap and **48** for Vertical gap. An uneven axis displays **Mixed** until you set a value. Changing one axis preserves every gap on the other. **Apply grid** is a separate action that repacks the selection with a shared gap.
+4. Press **Alt/Option + Shift + G** to focus the first available control. Use **Tab** to reach the second. Right or Up adds one unit, Left or Down subtracts one. Hold Shift for ten. Enter or Escape returns focus to the canvas. Escape during a drag discards the preview. Each completed drag or field edit takes one undo.
+
+![Two independent gap controls on the six connected studio cards](grid-spacing.png)
+
+Use unlocked siblings arranged in left-aligned rows in a free layout. Cards in each row share a top edge and cannot overlap. The last row can be shorter. Each axis with a uniform gap from 0 to 2,000 gets a drag control. Use the fields for larger values. Review nearby content and frame edges after widening gaps. Changes by a collaborator cancel an active drag.
+
 ### Swap cards in a grid
 
 1. Open [Open studio](../examples/grid-order.foldot) on this development branch. Select **Sketch** and press **Alt/Option + Shift + C**. The five connectors already lead through all six steps. Two cards sit in the wrong row.

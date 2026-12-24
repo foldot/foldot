@@ -138,6 +138,10 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Adjust grid gaps
+
+On this development branch, select the six cards in [Open studio](examples/grid-order.foldot). Drag the horizontal or vertical number to change one axis at a time. For decimals and mixed gaps, use **Properties → Grid gaps**. [Try the keyboard controls](docs/guide.md#adjust-grid-gaps)
+
 ### Swap cards in a grid
 
 On this development branch, open [Open studio](examples/grid-order.foldot). Select **Sketch** and press **Alt/Option + Shift + C**. Drag **Bind** onto **Ink** to untangle the five links. The comment stays with Bind. [Try the keyboard and touch controls](docs/guide.md#swap-cards-in-a-grid)

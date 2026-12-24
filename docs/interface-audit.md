@@ -146,6 +146,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - The [studio example](guide.md#swap-cards-in-a-grid) covers cross-row dragging, keyboard swaps, undo, peer changes and comment anchors. The toolbar shows row and column numbers. On short and narrow screens it wraps to two rows to keep all four arrows and Finish in view.
 - Checked light and dark interfaces in Chromium, WebKit and Firefox at 320 × 568, 390 × 844, 680 × 820, 844 × 390, 1360 × 840 and 1440 × 900. The last size uses 200% canvas zoom. Checked keyboard focus, disabled directions, touch targets, offline editing and playback. Test physical touchscreens, pens, screen readers and unusually large grids separately.
 
+## Grid spacing on the development branch
+
+- [Adjust grid gaps](guide.md#adjust-grid-gaps) checks independent horizontal and vertical drags, cancellation, touch target separation, mixed gaps, decimal values, focus order, a remote edit during a drag and offline reopening.
+- Checked both themes in Chromium, WebKit and Firefox at the six grid swap sizes above, including 200% canvas zoom. Compared the exported board, artwork and presentation data across themes. Check hardware touch and pen input, screen reader announcements and crowded canvases separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
