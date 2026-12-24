@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 按顺序连接
+
+在本开发分支粘贴多行文字，选中便签，按 **Alt/Option + Shift + I**。按行、列、蛇形或选中顺序预览，可指定起点、反转顺序和微调每一步。勾选 **Preview prototype next**，点 **Connect** 接着预览可点击原型。新连线可以一次撤销。[六张便签示例](examples/sequence.foldot) · [图文步骤](docs/guide.md#connect-in-order)
+
 ## 工作台底色
 
 在本开发分支，深色界面也能配浅色工作台。按 **Alt/Option + Shift + W**，或打开右下角 **Zoom and navigation → Workspace color**。**Auto** 根据当前页文字和线条选择底色，也可以选跟随界面、浅色或深色。偏好只留在本机，文档指定的画纸颜色优先。[查看图示](docs/guide.md#workspace-color)

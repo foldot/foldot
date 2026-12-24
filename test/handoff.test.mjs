@@ -10157,3 +10157,192 @@ test(
     await v.getByText('View link unavailable', { exact: true }).waitFor();
   },
 );
+
+const sequenceDialog = (p) => p.getByRole('dialog', { name: 'Connect in order', exact: true });
+const sequenceSteps = (dialog) => dialog.locator('ol b').allTextContents();
+async function sixNotes(p) {
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () =>
+      document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled' &&
+      !document.querySelector('[data-shape]'),
+  );
+  const root = p.locator('.pr-root');
+  await root.focus();
+  await root.evaluate((el) => {
+    const e = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    e.clipboardData.setData('text/plain', 'Draft\nReview\nProof\nPublish\nBind\nPrint');
+    el.dispatchEvent(e);
+  });
+  await p.locator('.pr-note.pr-picked').nth(5).waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' connect in order previews pasted notes, preserves placement, undoes once and hands off a six-screen flow',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await sixNotes(p);
+      const d = sequenceDialog(p),
+        wires = p.locator('[data-wire]'),
+        before = await printPositions(p);
+      const open = async () => {
+        await p.keyboard.press('Alt+Shift+i');
+        await d.waitFor();
+      };
+      await open();
+      await d.getByLabel('Step order').selectOption('columns');
+      assert.deepEqual(await sequenceSteps(d), ['Draft', 'Publish', 'Review', 'Bind', 'Proof', 'Print']);
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      assert.equal(await wires.count(), 0);
+      assert.ok(await action(p, 'Connect in order').evaluate((el) => document.activeElement === el));
+      await open();
+      await d.getByLabel('Step order').selectOption('snake');
+      assert.deepEqual(await sequenceSteps(d), ['Draft', 'Review', 'Proof', 'Print', 'Bind', 'Publish']);
+      await d.getByRole('img').evaluate((el) => el.decode());
+      const svg = decodeURIComponent(await d.getByRole('img').getAttribute('src'));
+      assert.equal(await wires.count(), 0);
+      await d.getByRole('button', { name: 'Connect', exact: true }).click();
+      await d.waitFor({ state: 'detached' });
+      await wires.nth(4).waitFor({ state: 'attached' });
+      assert.deepEqual(await printPositions(p), before);
+      for (const path of await wires.evaluateAll((nodes) => nodes.map((el) => el.getAttribute('d'))))
+        assert.ok(svg.includes('d="' + path + '"'));
+      await click(p, 'Undo');
+      assert.equal(await wires.count(), 0);
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.equal(await wires.count(), 5);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Control+a');
+      await open();
+      await d.getByLabel('Step order').selectOption('snake');
+      await d.getByText('5 already linked').waitFor();
+      await d.getByLabel('Preview prototype next').check();
+      await d.getByRole('button', { name: 'Preview', exact: true }).click();
+      const proto = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await proto.getByText('6 connected steps · 6 new screens').waitFor();
+      await previewAction(proto, 'Create screens').click();
+      await editorialFrames(p).nth(5).waitFor();
+      await p.keyboard.press('Escape');
+      const editable = await save(p, 'connected', 'Editable'),
+        play = await page(await save(p, 'connected-play', 'Presentation'));
+      for (const name of ['Review', 'Proof', 'Print', 'Bind', 'Publish', 'Restart'])
+        await play.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+      await slideText(play, 'Draft').waitFor();
+      const copy = await page(editable);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-wire]').nth(4).waitFor({ state: 'attached' });
+      assert.equal(await copy.locator('.pr-note').count(), 6);
+    },
+  );
+test('connect in order customizes the route with name buttons, keyboard and reverse, then reuses existing wires', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await sixNotes(p);
+  const d = sequenceDialog(p),
+    key = (k) => p.keyboard.press(k);
+  await key('Control+k');
+  const q = p.getByLabel('Find tools and actions');
+  await q.fill('Connect in order');
+  await q.press('Enter');
+  await d.waitFor();
+  await d.getByRole('button', { name: 'Reverse order' }).click();
+  assert.deepEqual(await sequenceSteps(d), ['Print', 'Bind', 'Publish', 'Proof', 'Review', 'Draft']);
+  await d.getByRole('button', { name: /Start with step 3/ }).click();
+  assert.equal((await sequenceSteps(d))[0], 'Publish');
+  await d.getByRole('button', { name: /Start with step 1/ }).focus();
+  await key('Shift+ArrowDown');
+  assert.equal((await sequenceSteps(d))[1], 'Publish');
+  await d.getByRole('button', { name: 'Elbow' }).click();
+  await key('Control+Enter');
+  await d.waitFor({ state: 'detached' });
+  const links = p.locator('[data-wire]');
+  assert.equal(await links.count(), 5);
+  await click(p, 'Connect in order');
+  await d.getByLabel('Step order').selectOption('selection');
+  assert.deepEqual(await sequenceSteps(d), ['Print', 'Publish', 'Bind', 'Proof', 'Review', 'Draft']);
+  await d.getByText('5 already linked').waitFor();
+  assert.equal(await links.count(), 5);
+  await key('Escape');
+  await key('Control+z');
+  assert.equal(await links.count(), 0);
+});
+test('connect in order keeps all six notes available on narrow touch displays and opens a prototype after one commit', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await sixNotes(p);
+    const d = sequenceDialog(p);
+    await action(p, 'Connect in order').tap();
+    await d.getByLabel('Step order').selectOption('snake');
+    await d.getByRole('button', { name: 'Move step 6 up' }).tap();
+    assert.equal((await sequenceSteps(d))[4], 'Publish');
+    await d.getByRole('button', { name: 'Straight' }).tap();
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select,footer label')].every(
+          (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+        ),
+      ),
+    );
+    await d.getByText('Preview prototype next').tap();
+    await d.getByRole('button', { name: 'Connect', exact: true }).tap();
+    const proto = p.getByRole('dialog', { name: 'Prototype from flow' });
+    await proto.getByText('6 connected steps · 6 new screens').waitFor();
+    await p.keyboard.press('Escape');
+    await proto.waitFor({ state: 'detached' });
+    assert.equal(await p.locator('[data-wire]').count(), 5);
+    await p.close();
+  }
+});
+test(
+  'connect in order keeps drafts private, refreshes after a peer edit and syncs one undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await sixNotes(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await click(a, 'Connect in order');
+    const dialog = sequenceDialog(a);
+    await dialog.getByLabel('Step order').selectOption('snake');
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await b.locator('.pr-note').filter({ hasText: 'Draft' }).dblclick();
+    await editContent(b).fill('First draft');
+    await editContent(b).press('Enter');
+    await dialog.getByText('The board changed. Refresh before connecting.').waitFor();
+    await dialog.getByRole('button', { name: 'Refresh preview' }).click();
+    await dialog.getByText('First draft', { exact: true }).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
+    await b.locator('[data-wire]').nth(4).waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').first().waitFor({ state: 'detached' });
+    await text(b, 'First draft').waitFor();
+    assert.equal(await b.locator('.pr-note').count(), 6);
+  },
+);

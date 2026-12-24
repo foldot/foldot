@@ -24,6 +24,19 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+## Connect in order
+
+1. On this development branch open [From draft to print](../examples/sequence.foldot) and press **Ctrl/⌘ A**. You can also paste one step per line on a new board. Pasting creates independent notes and leaves them selected.
+2. Choose **Connect in order** in the selection toolbar, context menu or Quick actions. The shortcut is **Alt/Option + Shift + I**. Try **Rows**, **Columns** or **Snake**. Snake runs left to right on the first row and right to left on the next. In the example it goes from Draft through Review, Proof, Print and Bind to Publish.
+3. Choose **Selection order** to use the sequence supplied by the selection. Shift-click steps one by one to specify it yourself. Click a name to start there, reverse the list, or move individual steps with the up and down buttons. When a name has focus, use the arrows to travel and Shift with an arrow to move that step. The cards stay in place.
+4. Choose **Curve**, **Straight** or **Elbow**. Check **Preview prototype next** and click **Connect**, or press **Ctrl/⌘ Enter**. Connecting commits the new arrows in one undo step. The next preview starts at the first step. Choose **Create screens** separately, then [hand off the editable file or the presentation](#offline-handoff).
+
+![Six notes in snake order with the next prototype preview enabled](connect-in-order.png)
+
+Before connecting, **Esc** drops the local preview. A board change pauses it until you refresh. Only the new links use the chosen style. Existing links in the same direction count toward the sequence. A hidden link between two consecutive steps must be shown first. Other branches and loops stay connected and may lead to more screens. Check the preview before creating screens. Already linked steps can open the prototype preview without creating duplicate arrows.
+
+Use visible, unlocked notes and diagram shapes on one page. Groups, locked ancestors and generated screen elements are excluded. For more than 300 steps, use the ordered list without a picture. To change the card positions after connecting, try [Arrange flow](#arrange-a-flow).
+
 ## Prototype from flow
 
 1. Open [Editorial flow](../examples/editorial-flow.foldot). Select **Submit the draft**, then click **Prototype from flow** in the selection toolbar, Properties, context menu or quick actions. The shortcut is **Alt/Option + Shift + P**.

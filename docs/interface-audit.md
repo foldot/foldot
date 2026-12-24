@@ -168,6 +168,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Compared the same two live review boards with and without saved paper in both themes at six sizes in Chromium, Firefox and WebKit. Checked zoom, keyboard access, touch sizes and the SVG data. Tested page switches, an editor setting and undoing a paper color, hidden content and link revocation.
 - Check physical touchscreens, screen readers and very long page lists separately.
 
+## Connect in order on the development branch
+
+- [Try the print sequence](guide.md#connect-in-order) from a pasted list or an existing selection. Check the order, routes, keyboard focus, reversal and touch controls before connecting. Verify Escape, private preview, refresh after a collaborator edits a label, one undo and redo with existing branches.
+- Checked Chromium, WebKit and Firefox in both themes across six screen sizes, including 320 px and 200% canvas zoom. Reopened the six-screen handoff offline, edited a note, applied the screen changes and played the saved copy.
+- Check very large mixed-size selections, physical touch, pens and screen readers separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

@@ -1,0 +1,157 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#faf9f5",
+        "title": "From draft to print",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#ffdf88",
+        "ink": "#102339",
+        "size": 25,
+        "text": "Draft",
+        "z": 1,
+        "x": 96,
+        "y": 88,
+        "angle": 0,
+        "height": 192,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#ffc49e",
+        "ink": "#102339",
+        "size": 25,
+        "text": "Review",
+        "z": 2,
+        "x": 391,
+        "y": 88,
+        "angle": 0,
+        "height": 192,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:proof",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#dbd8fc",
+        "ink": "#102339",
+        "size": 25,
+        "text": "Proof",
+        "z": 3,
+        "x": 686,
+        "y": 88,
+        "angle": 0,
+        "height": 192,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:publish",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#b5e7cc",
+        "ink": "#102339",
+        "size": 25,
+        "text": "Publish",
+        "z": 4,
+        "x": 96,
+        "y": 345,
+        "angle": 0,
+        "height": 192,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:bind",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#f4c2db",
+        "ink": "#102339",
+        "size": 25,
+        "text": "Bind",
+        "z": 5,
+        "x": 391,
+        "y": 345,
+        "angle": 0,
+        "height": 192,
+        "width": 192
+      }
+    },
+    {
+      "id": "shape:print",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#c4e6f9",
+        "ink": "#102339",
+        "size": 25,
+        "text": "Print",
+        "z": 6,
+        "x": 686,
+        "y": 345,
+        "angle": 0,
+        "height": 192,
+        "width": 192
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:proof",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:publish",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bind",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:print",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}
