@@ -10942,3 +10942,236 @@ test(
     await action(b, 'Go to linked buttons').waitFor();
   },
 );
+
+async function repeatSample(p) {
+  const seed = {
+    id: 'seed',
+    kind: 'rect',
+    width: 118,
+    height: 96,
+    fill: '#007668',
+    text: 'Proof',
+    ink: '#ffffff',
+    size: 20,
+    z: 1,
+    x: 0,
+    y: 0,
+    angle: 0,
+  };
+  const graph = {
+    version: 1,
+    title: 'Repeat',
+    grid: 'plain',
+    paper: '#f7f6ed',
+    shapes: [seed, { ...seed, id: 'other', text: 'Other', x: 295, y: 220, z: 2, fill: '#7A4B7A' }],
+  };
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'repeat.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await card(p, 'seed').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const repeatDialog = (p) => p.getByRole('dialog', { name: 'Repeat copies' });
+const copyPositions = (p) =>
+  p
+    .locator('[data-kind=rect]')
+    .evaluateAll((nodes) =>
+      nodes.map((el) => [
+        parseFloat(el.style.left),
+        parseFloat(el.style.top),
+        el.classList.contains('pr-picked'),
+      ]),
+    );
+async function pullCopy(p) {
+  const [x, y] = await middleOf(card(p, 'seed'));
+  await p.mouse.move(x, y);
+  await p.keyboard.down('Alt');
+  await p.mouse.down();
+  await p.mouse.move(x + 161, y + 22, { steps: 7 });
+  await p.locator('[data-kind=rect]').nth(2).waitFor();
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' smart duplicate previews the dragged object, cancels on Escape and repeats the final displacement until selection changes',
+    { skip: engine !== chromium && !process.env.COMPAT },
+    async (t) => {
+      const { page } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await repeatSample(p);
+      await click(p, 'Actual size');
+      await card(p, 'other').click();
+      await pullCopy(p);
+      assert.deepEqual(await copyPositions(p), [
+        [0, 0, true],
+        [295, 220, false],
+        [161, 22, false],
+      ]);
+      await press('Escape');
+      await p.mouse.up();
+      await p.keyboard.up('Alt');
+      assert.deepEqual(await copyPositions(p), [
+        [0, 0, true],
+        [295, 220, false],
+      ]);
+      await card(p, 'other').click();
+      await pullCopy(p);
+      await p.mouse.up();
+      await p.keyboard.up('Alt');
+      await press('Control+d');
+      assert.deepEqual((await copyPositions(p)).slice(-2), [
+        [161, 22, false],
+        [322, 44, true],
+      ]);
+      await press('Shift+ArrowDown');
+      await press('Control+d');
+      assert.deepEqual((await copyPositions(p)).at(-1), [483, 86, true]);
+      await press('Alt+Shift+m');
+      const modal = repeatDialog(p);
+      assert.equal(await modal.getByLabel('X offset').inputValue(), '161');
+      assert.equal(await modal.getByLabel('Y offset').inputValue(), '32');
+      await press('Escape');
+      await modal.waitFor({ state: 'hidden' });
+      await card(p, 'other').click();
+      await press('Control+d');
+      assert.deepEqual((await copyPositions(p)).at(-1), [305, 230, true]);
+      await press('Control+z');
+      assert.deepEqual((await copyPositions(p))[1], [295, 220, true]);
+    },
+  );
+  test(
+    engine.name() +
+      ' repeat copies validates offsets, restores the grid selection on redo and survives independent offline edits',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await repeatSample(p);
+      await card(p, 'seed').click();
+      await press('Alt+Shift+m');
+      const d = repeatDialog(p),
+        field = (name) => d.getByLabel(name, { exact: true }),
+        submit = previewAction(d, 'Create copies');
+      await field('Copies').waitFor();
+      assert.ok(await field('Copies').evaluate((el) => el === document.activeElement));
+      await field('Copies').fill('0');
+      await d.getByRole('alert').waitFor();
+      assert.ok(await submit.isDisabled());
+      await field('Copies').fill('2');
+      await field('Rotation').fill('15');
+      await field('X offset').fill('145');
+      await field('X offset').press('Shift+ArrowUp');
+      assert.equal(await field('X offset').inputValue(), '155');
+      await field('X offset').press('Enter');
+      await d.waitFor({ state: 'hidden' });
+      const offset = await copyPositions(p);
+      assert.deepEqual(offset.slice(-2), [
+        [155, 0, false],
+        [310, 0, true],
+      ]);
+      await press('Control+z');
+      await press('Control+Shift+z');
+      assert.deepEqual(await copyPositions(p), offset);
+      await press('Control+z');
+      await click(p, 'Repeat copies');
+      await previewAction(d, 'Grid').click();
+      await field('Copies').fill('5');
+      await field('Columns').fill('3');
+      await d.getByRole('img').evaluate((i) => i.decode());
+      assert.equal((await copyPositions(p)).length, 2);
+      await submit.click();
+      await d.waitFor({ state: 'hidden' });
+      const grid = await copyPositions(p);
+      assert.deepEqual(grid, [
+        [0, 0, true],
+        [295, 220, false],
+        [142, 0, true],
+        [284, 0, true],
+        [0, 120, true],
+        [142, 120, true],
+        [284, 120, true],
+      ]);
+      await press('Control+z');
+      assert.deepEqual(await copyPositions(p), grid.slice(0, 2));
+      await press('Control+Shift+z');
+      assert.deepEqual(await copyPositions(p), grid);
+      const receiver = await page(await save(p, 'labels', 'Editable'));
+      await text(receiver, 'Proof').nth(5).waitFor();
+      await receiver.keyboard.press('v');
+      await card(receiver, 'seed').dblclick();
+      await editContent(receiver).fill('Proof 1');
+      await editContent(receiver).press('Enter');
+      const copy = await page(await save(receiver, 'edited'));
+      await text(copy, 'Proof 1').waitFor();
+      assert.equal(await text(copy, 'Proof').count(), 5);
+      assert.equal(await text(p, 'Proof').count(), 6);
+    },
+  );
+}
+test(
+  'repeat copies keeps its preview private and preserves a peer edit across refresh and undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await repeatSample(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'seed').click();
+    await click(a, 'Repeat copies');
+    const d = repeatDialog(a);
+    await d.getByLabel('Copies', { exact: true }).fill('2');
+    await d.getByRole('img').evaluate((i) => i.decode());
+    assert.equal(await text(b, 'Proof').count(), 1);
+    await card(b, 'seed').dblclick();
+    await editContent(b).fill('Revised');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Create copies').click();
+    await text(b, 'Revised').nth(2).waitFor();
+    await a.keyboard.press('Control+z');
+    await text(b, 'Revised').nth(1).waitFor({ state: 'detached' });
+    assert.equal(await card(b, 'seed').innerText(), 'Revised');
+  },
+);
+
+test('repeat copies in touch landscape keeps the toolbar off the label and the first tap only selects', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/label-sheet.foldot');
+  const name = card(p, 'name');
+  await name.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await name.tap();
+  const toolbar = p.getByRole('toolbar', { name: 'Selection' });
+  await toolbar.waitFor();
+  const rect = await toolbar.boundingBox(),
+    label = await card(p, 'label').boundingBox();
+  assert.ok(rect.x >= label.x + label.width || rect.x + rect.width <= label.x);
+  assert.equal(await p.locator('[data-shape]').count(), 8);
+  await action(p, 'Repeat copies').tap();
+  const d = repeatDialog(p);
+  await previewAction(d, 'Grid').tap();
+  await d.getByLabel('Columns').fill('2');
+  await previewAction(d, 'Create copies').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('[data-shape]').count(), 32);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape]').count(), 8);
+});

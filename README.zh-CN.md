@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 按上一次的距离复制，或排成网格
+
+在本开发分支打开[贴纸样例](examples/label-sheet.foldot)。选中贴纸，按 **Alt/Option + Shift + M**，切到 **Grid**，填 **5** 份副本和 **3** 列。算上原件，一共两行六张，每张都能单独改。如果只想排成一排，按住 Alt/Option 拖出第一份，再按 **Ctrl/⌘ + D** 就能沿用这次位移。[查看操作说明](docs/guide.md#repeat-copies)
+
 ## 在原型按钮和来源连线之间跳转
 
 在本开发分支打开[印前审核示例](examples/choice-links.foldot)，点第 02 屏的 **Rush print** 按钮。按 **Alt/Option + Shift + K** 定位来源连线，再按一次返回。原生文件与可编辑 HTML 都会保留关联。已有画板可选择补关联，交给上一版使用时可导出兼容副本。[查看步骤](docs/guide.md#trace-a-prototype-button)

@@ -1,0 +1,253 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#F6F4EA",
+        "title": "Alpine labels",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "group:sticker",
+      "type": "group",
+      "properties": {}
+    },
+    {
+      "id": "shape:label",
+      "type": "rect",
+      "properties": {
+        "fill": "#152F41",
+        "ink": "#252432",
+        "size": 17,
+        "stroke": "#152F41",
+        "text": "",
+        "z": 1,
+        "radius": 20,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 176,
+        "width": 344
+      }
+    },
+    {
+      "id": "shape:sun",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#FFBE43",
+        "ink": "#252432",
+        "size": 17,
+        "stroke": "#FFBE43",
+        "text": "",
+        "z": 2,
+        "x": 22,
+        "y": 23,
+        "angle": 0,
+        "height": 116,
+        "width": 116
+      }
+    },
+    {
+      "id": "shape:ridge",
+      "type": "triangle",
+      "properties": {
+        "fill": "#EF5A40",
+        "ink": "#252432",
+        "size": 17,
+        "stroke": "#EF5A40",
+        "text": "",
+        "z": 3,
+        "x": 8,
+        "y": 60,
+        "angle": 0,
+        "height": 85,
+        "width": 110
+      }
+    },
+    {
+      "id": "shape:peak",
+      "type": "triangle",
+      "properties": {
+        "fill": "#FFF2D9",
+        "ink": "#252432",
+        "size": 17,
+        "stroke": "#FFF2D9",
+        "text": "",
+        "z": 4,
+        "x": 63,
+        "y": 82,
+        "angle": 0,
+        "height": 63,
+        "width": 87
+      }
+    },
+    {
+      "id": "shape:bar",
+      "type": "rect",
+      "properties": {
+        "fill": "#152F41",
+        "ink": "#252432",
+        "size": 17,
+        "stroke": "#152F41",
+        "text": "",
+        "z": 5,
+        "x": 19,
+        "y": 145,
+        "angle": 0,
+        "height": 5,
+        "width": 125
+      }
+    },
+    {
+      "id": "shape:edition",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#152F41",
+        "ink": "#FFBE43",
+        "size": 16,
+        "stroke": "#152F41",
+        "text": "FIELD NOTES",
+        "z": 6,
+        "align": "left",
+        "x": 161,
+        "y": 27,
+        "angle": 0,
+        "height": 26,
+        "width": 175
+      }
+    },
+    {
+      "id": "shape:name",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#152F41",
+        "ink": "#FFF2D9",
+        "size": 44,
+        "stroke": "#152F41",
+        "text": "Alpine",
+        "z": 7,
+        "align": "left",
+        "x": 160,
+        "y": 53,
+        "angle": 0,
+        "height": 56,
+        "width": 180
+      }
+    },
+    {
+      "id": "shape:issue",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#152F41",
+        "ink": "#FFF2D9",
+        "size": 15,
+        "stroke": "#152F41",
+        "text": "VOL. 01    /    2026",
+        "z": 8,
+        "align": "left",
+        "x": 163,
+        "y": 118,
+        "angle": 0,
+        "height": 28,
+        "width": 171
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:label",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:label",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:sun",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:sun",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:ridge",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ridge",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:peak",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:peak",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:bar",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bar",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:edition",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:edition",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:name",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:name",
+      "kind": "group",
+      "target": "group:sticker"
+    },
+    {
+      "from": "shape:issue",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:issue",
+      "kind": "group",
+      "target": "group:sticker"
+    }
+  ]
+}

@@ -552,6 +552,22 @@ The preview is local. Only confirmation submits the object and connector togethe
 
 ![Previewing a connected ellipse before adding Review](quick-drop.png)
 
+### Repeat copies
+
+On this development branch, [open the Alpine label](../examples/label-sheet.foldot) and click the artwork once. The eight layers form one group.
+
+1. Choose **Repeat copies** from the selection toolbar or Quick actions, or press **Alt/Option + Shift + M**. On a phone, swipe along the selection toolbar to reveal more actions.
+2. Choose **Grid**. Enter **5** in Copies and **3** in Columns. Keep both gaps at **24 px**. The original occupies the first cell. A partial last row is fine. The preview shows the dimensions of the entire sheet.
+3. Choose **Create copies**. The six labels stay selected. Undo once to return to one label. Redo restores the full sheet. Export **Editable HTML**, open the downloaded file offline and double-click the last title to personalize it. Press **Ctrl/⌘ + S** to save another copy. Presentation HTML is for playback only.
+
+![Preview of six Alpine labels arranged in three columns with equal gaps](repeat-copies.png)
+
+**Repeat a move.** Hold Alt/Option while dragging an object or group. Press **Ctrl/⌘ + D** to repeat the last displacement. You can also duplicate first, nudge or drag the copy, then duplicate again. A turn of one supported object repeats too. Selecting something else, undoing, or receiving a board change ends the sequence.
+
+**Enter an exact step.** In **Offset**, enter the extra count and horizontal and vertical distances. Each step begins at the previous copy. Negative numbers go left or up. Try a single rectangle with X set to 150, Y to 0 and Rotation to 10°. Use the up and down arrows in a field to adjust by one, or hold Shift for ten. Press Enter to apply or Escape to cancel. Only the last set stays selected.
+
+Choose unlocked objects in the same free layout. Rotation is unavailable for groups, frames and mind map topics. The grid uses rotated bounds and does not avoid other content. Watch for a warning if copies cross the parent frame. Internal connectors stay inside each new set. A peer edit pauses the private preview until you refresh it.
+
 ### Quick create on four sides
 
 Try a three-step flow on this development branch. Draw a rectangle, type **Draft**, then press **Ctrl/⌘ Enter**. Type **Review** and press Enter. Click the right plus on Review and choose **Ellipse**. Start typing **Publish** immediately. The two arrows stay attached when you move a step.

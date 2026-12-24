@@ -192,6 +192,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Checked six viewport sizes in Chromium, Firefox and WebKit across both interface themes. Tested a deferred review after renaming and inserting parallel paths, offline editing, a second editor reloading, presentation and read-only projections.
 - Repeat on hardware touch, pen and screen readers. Verify unusually long labels and simultaneous layout changes separately.
 
+## Repeating copies on the development branch
+
+- [Repeat copies](guide.md#repeat-copies) covers the selection bar, Quick actions, context menu, shortcut help, a private preview, invalid input, stale previews and undo. The original stays visible during an Alt/Option drag. The landscape touch toolbar can scroll beside the selection. A tap on the canvas cannot activate a newly opened selection button underneath it.
+- Checked the real editor in Chromium, Firefox and WebKit at 320, 390, 680, 844, 1360 and 1440 px in both themes, with touch emulation at the four smaller widths and 200% canvas zoom at 1440. Tested keyboard entry, Escape, Enter, Undo and Redo. Checked the live peer refresh and changed one label in a reopened offline sheet.
+- Still to check on physical devices are virtual keyboards, stylus input, screen readers and gesture navigation. Large selections show dimensions without a thumbnail when the batch exceeds 400 new objects.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
