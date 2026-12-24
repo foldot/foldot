@@ -141,6 +141,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - On Linux Chromium, drag a card quickly in the reorder tool and immediately tap **Move earlier**. The first tap must move the card back. Check cancellation separately. The touch handler only suppresses a single-finger move during reordering.
 - Still to check on physical phones and with a screen reader or pen. Very large previews may have no clear menu position. Automatic layout can change the final child position.
 
+## Grid swaps on the development branch
+
+- The [studio example](guide.md#swap-cards-in-a-grid) covers cross-row dragging, keyboard swaps, undo, peer changes and comment anchors. The toolbar shows row and column numbers. On short and narrow screens it wraps to two rows to keep all four arrows and Finish in view.
+- Checked light and dark interfaces in Chromium, WebKit and Firefox at 320 × 568, 390 × 844, 680 × 820, 844 × 390, 1360 × 840 and 1440 × 900. The last size uses 200% canvas zoom. Checked keyboard focus, disabled directions, touch targets, offline editing and playback. Test physical touchscreens, pens, screen readers and unusually large grids separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

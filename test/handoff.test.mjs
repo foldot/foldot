@@ -9338,3 +9338,184 @@ test('free drop clears the selection toolbar for the second tap and leaves both 
     await p.close();
   }
 });
+
+async function openSwap(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/grid-order.foldot');
+  await p.waitForURL(/#local=/);
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' grid swap previews a cross-row exchange, cancels and hands off the original anchors offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSwap(p);
+      await pickSequence(p);
+      const before = await printPositions(p),
+        after = { ...before, ink: before.bind, bind: before.ink };
+      const paths = () => p.locator('[data-wire]').evaluateAll((ns) => ns.map((n) => n.getAttribute('d')));
+      const wires = await paths();
+      assert.equal(wires.length, 5);
+      for (const cancel of [true, false]) {
+        await dragItem(p, 'bind', 'ink');
+        await p.locator('.pr-order-position').filter({ hasText: 'R2 · C2' }).waitFor();
+        assert.deepEqual(await printPositions(p), after);
+        const draft = await paths();
+        assert.notDeepEqual(draft, wires);
+        if (cancel) await p.keyboard.press('Escape');
+        await p.mouse.up();
+        assert.deepEqual(await printPositions(p), cancel ? before : after);
+        assert.deepEqual(await paths(), cancel ? wires : draft);
+      }
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), after);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'studio', 'Editable');
+      const data = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const expected = JSON.parse(readFileSync('examples/grid-order.foldot', 'utf8'));
+      for (const s of expected.entities) {
+        if (s.id === 'shape:bind') s.properties.y = 584;
+        if (s.id === 'shape:ink') s.properties.y = 350;
+      }
+      assert.deepEqual(data, expected);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      await q.keyboard.press('Shift+1');
+      assert.deepEqual(await printPositions(q), after);
+      await q.locator('.pr-pin').first().click();
+      await q.getByText('Check the binding before the show.', { exact: true }).first().waitFor();
+    },
+  );
+test('grid swap keyboard navigation follows rows and columns, keeps focus and never wraps at edges', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSwap(p);
+  await pickSequence(p);
+  const key = (k) => p.keyboard.press(k),
+    before = await printPositions(p),
+    picker = orderPicker(p);
+  await key('Alt+Shift+o');
+  await picker.waitFor();
+  assert.ok(await action(p, 'Swap left').isDisabled());
+  for (const [k, id] of [
+    ['ArrowUp', 'draft'],
+    ['ArrowRight', 'bind'],
+    ['ArrowDown', 'ink'],
+    ['ArrowRight', 'dry'],
+    ['ArrowRight', 'dry'],
+    ['Home', 'draft'],
+    ['End', 'dry'],
+  ]) {
+    await key(k);
+    assert.equal(await picker.inputValue(), id);
+  }
+  await key('Shift+ArrowRight');
+  assert.deepEqual(await printPositions(p), before);
+  await key('Shift+Home');
+  assert.equal(await picker.inputValue(), 'dry');
+  assert.deepEqual(await printPositions(p), { ...before, dry: before.draft, draft: before.dry });
+  await key('Shift+End');
+  assert.deepEqual(await printPositions(p), before);
+  await key('Enter');
+  await picker.waitFor({ state: 'detached' });
+  assert.ok(await p.locator('.pr-root').evaluate((e) => e === document.activeElement));
+});
+test('grid swap on narrow and landscape touch screens keeps all directions tappable and responds after a quick drag', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await openSwap(p);
+    await card(p, 'draft').tap();
+    await p.keyboard.press('Alt+Shift+c');
+    await action(p, 'Reorder selection').tap();
+    const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+    await orderPicker(p).waitFor();
+    const all = await bar.evaluate((e) => {
+      const box = e.getBoundingClientRect();
+      return [...e.querySelectorAll('button,select')]
+        .filter((t) => {
+          const r = t.getBoundingClientRect();
+          return (
+            r.width < 44 ||
+            r.height < 44 ||
+            r.left < box.left - 1 ||
+            r.right > box.right + 1 ||
+            r.top < box.top - 1 ||
+            r.bottom > box.bottom + 1 ||
+            !t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        })
+        .map((t) => t.getAttribute('aria-label'));
+    });
+    assert.deepEqual(all, []);
+    const before = await printPositions(p);
+    const cdp = await p.context().newCDPSession(p);
+    const dispatch = async (type, id) => {
+      const [x, y] = id ? await middleOf(card(p, id)) : [0, 0];
+      await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: id ? [{ x, y }] : [] });
+    };
+    await dispatch('touchStart', 'bind');
+    await dispatch('touchMove', 'ink');
+    await p.locator('.pr-order-position').filter({ hasText: 'R2 · C2' }).waitFor();
+    await dispatch('touchEnd');
+    await orderPicker(p).waitFor();
+    assert.deepEqual(await printPositions(p), { ...before, ink: before.bind, bind: before.ink });
+    await action(p, 'Swap up').tap();
+    assert.deepEqual(await printPositions(p), before);
+    await action(p, 'Finish reordering').tap();
+    await orderPicker(p).waitFor({ state: 'detached' });
+    await p.close();
+  }
+});
+test(
+  'grid swap keeps previews private, rejects stale input and syncs undo without losing a peer edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSwap(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await pickSequence(a);
+    await dragItem(a, 'bind', 'ink');
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('First proof');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Reorder again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await dragItem(a, 'bind', 'ink');
+    await a.mouse.up();
+    await b.waitForFunction(() => document.querySelector('[data-shape=bind]').style.top === '584px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=bind]').style.top === '350px');
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'proof').innerText(), 'First proof');
+  },
+);

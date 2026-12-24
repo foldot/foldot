@@ -138,6 +138,10 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Swap cards in a grid
+
+On this development branch, open [Open studio](examples/grid-order.foldot). Select **Sketch** and press **Alt/Option + Shift + C**. Drag **Bind** onto **Ink** to untangle the five links. The comment stays with Bind. [Try the keyboard and touch controls](docs/guide.md#swap-cards-in-a-grid)
+
 ### Reorder a selection
 
 Open [Small edition](examples/reorder.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the grip on **Print** past **Review**. The different gaps stay in place. The comment follows Print, and the same three connectors now read left to right. [Try touch or keyboard controls](docs/guide.md#reorder-a-selection)

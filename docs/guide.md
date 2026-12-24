@@ -619,6 +619,18 @@ To link matching fills, choose **+** beside the original swatch and name the sty
 
 The list covers standard fills, text, painted outlines, both gradient stops, line and arrow colors, and closed path interiors. Selecting a frame includes its editable contents. Locked or hidden layers, collapsed topic descendants, images, tables, comments, diagram wires and custom widgets are excluded. Originals that already have instances stay protected here. Edit the original directly for a global update. Recoloring an instance keeps its connection and overrides the changed paint.
 
+### Swap cards in a grid
+
+1. Open [Open studio](../examples/grid-order.foldot) on this development branch. Select **Sketch** and press **Alt/Option + Shift + C**. The five connectors already lead through all six steps. Two cards sit in the wrong row.
+2. With the Select tool, drag the grip on **Bind** onto **Ink**. The preview reads **R2 · C2** for row two, column two. Release to exchange the cards. The comment follows Bind. Escape during a drag cancels it. Undo restores the whole grid in one step.
+3. On a phone, tap **Reorder selection**, choose **Bind** in **Item to move** and tap **Swap down**. You can also drag the card directly in this mode. A disabled arrow means there is no card in that direction.
+4. With the keyboard, press **Alt/Option + Shift + O**. Arrows choose a neighbor. Shift with an arrow swaps the two cards. Home and End choose the first and last cards. Add Shift to exchange with that card. Enter or Escape exits.
+5. Select Sketch and press **Alt/Option + Shift + P**. Preview the six screens. The reading order follows the existing links.
+
+![Swapping Bind and Ink straightens five connectors and keeps the comment on Bind](grid-order.png)
+
+Select unlocked siblings in one free layout. Choose **Properties → Apply grid** to align uneven rows first. Each row needs a common top edge, the same starting edge and no overlap. Only the last row may have fewer cards. Rotated bounds count. Slots keep their gaps. Wider cards can shift later cards in a row and taller ones may move entire rows. Check nearby objects and frame boundaries before releasing. A peer edit cancels a drag. For a single row or column, use [linear reordering](#reorder-a-selection).
+
 ### Reorder a selection
 
 1. Open [Small edition](../examples/reorder.foldot). Select **Draft** and press **Alt/Option + Shift + C**. The arrows already lead from Draft to Review, Print and Send. The two middle cards are out of sequence on the canvas.

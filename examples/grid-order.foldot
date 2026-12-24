@@ -1,0 +1,478 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#FAF9F4",
+        "title": "A day at the print studio",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:mark",
+      "type": "rect",
+      "properties": {
+        "locked": true,
+        "fill": "#115346",
+        "ink": "#152C39",
+        "size": 17,
+        "text": "",
+        "z": 1,
+        "x": 64,
+        "y": 42,
+        "angle": 0,
+        "height": 24,
+        "width": 16
+      }
+    },
+    {
+      "id": "shape:spine",
+      "type": "rect",
+      "properties": {
+        "locked": true,
+        "fill": "#B3401F",
+        "ink": "#152C39",
+        "size": 17,
+        "text": "",
+        "z": 2,
+        "x": 84,
+        "y": 42,
+        "angle": 0,
+        "height": 24,
+        "width": 8
+      }
+    },
+    {
+      "id": "shape:edition",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FAF9F4",
+        "ink": "#152C39",
+        "size": 18,
+        "text": "FOLIO    /    OPEN STUDIO      07",
+        "z": 3,
+        "align": "left",
+        "x": 108,
+        "y": 32,
+        "angle": 0,
+        "height": 44,
+        "width": 921
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FAF9F4",
+        "ink": "#152C39",
+        "size": 42,
+        "text": "A day at the print studio",
+        "z": 4,
+        "align": "left",
+        "x": 62,
+        "y": 88,
+        "angle": 0,
+        "height": 68,
+        "width": 1004
+      }
+    },
+    {
+      "id": "shape:hint",
+      "type": "text",
+      "properties": {
+        "fill": "#FAF9F4",
+        "ink": "#115346",
+        "size": 22,
+        "text": "Select Sketch. Press Alt / Option + Shift + C. Swap Bind and Ink.",
+        "z": 5,
+        "align": "left",
+        "x": 64,
+        "y": 167,
+        "angle": 0,
+        "height": 72,
+        "width": 1020
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#FFDA82",
+        "ink": "#152C39",
+        "size": 27,
+        "text": "Sketch",
+        "z": 6,
+        "x": 64,
+        "y": 350,
+        "angle": 0,
+        "height": 140,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:bind",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#F7C5A7",
+        "ink": "#152C39",
+        "size": 27,
+        "text": "Bind",
+        "z": 7,
+        "radius": 16,
+        "x": 406,
+        "y": 350,
+        "angle": 0,
+        "height": 140,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:proof",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#D9E3FD",
+        "ink": "#152C39",
+        "size": 27,
+        "text": "Proof",
+        "z": 8,
+        "radius": 16,
+        "x": 748,
+        "y": 350,
+        "angle": 0,
+        "height": 140,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:show",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#115346",
+        "ink": "#FFFFFF",
+        "size": 27,
+        "text": "Exhibit",
+        "z": 9,
+        "x": 64,
+        "y": 584,
+        "angle": 0,
+        "height": 140,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:ink",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#CEE9DF",
+        "ink": "#152C39",
+        "size": 27,
+        "text": "Ink",
+        "z": 10,
+        "radius": 16,
+        "x": 406,
+        "y": 584,
+        "angle": 0,
+        "height": 140,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:dry",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#E8DCF6",
+        "ink": "#152C39",
+        "size": 27,
+        "text": "Dry",
+        "z": 11,
+        "radius": 16,
+        "x": 748,
+        "y": 584,
+        "angle": 0,
+        "height": 140,
+        "width": 238
+      }
+    },
+    {
+      "id": "shape:path0",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 12,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:path1",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 13,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:path2",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 14,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:path3",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 15,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:path4",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 16,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:pin",
+      "type": "comment",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "pin": {
+          "u": 0.9243697478991597,
+          "v": 0.12857142857142856
+        },
+        "size": 17,
+        "text": "Check the binding before the show.",
+        "z": 17,
+        "x": 626,
+        "y": 368,
+        "angle": 0,
+        "height": 28,
+        "width": 28
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:mark",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:spine",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:edition",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hint",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bind",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:proof",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:show",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ink",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:dry",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:path0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:path0",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:path0",
+      "kind": "to",
+      "target": "shape:ink"
+    },
+    {
+      "from": "shape:path1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:path1",
+      "kind": "from",
+      "target": "shape:ink"
+    },
+    {
+      "from": "shape:path1",
+      "kind": "to",
+      "target": "shape:proof"
+    },
+    {
+      "from": "shape:path2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:path2",
+      "kind": "from",
+      "target": "shape:proof"
+    },
+    {
+      "from": "shape:path2",
+      "kind": "to",
+      "target": "shape:dry"
+    },
+    {
+      "from": "shape:path3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:path3",
+      "kind": "from",
+      "target": "shape:dry"
+    },
+    {
+      "from": "shape:path3",
+      "kind": "to",
+      "target": "shape:bind"
+    },
+    {
+      "from": "shape:path4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:path4",
+      "kind": "from",
+      "target": "shape:bind"
+    },
+    {
+      "from": "shape:path4",
+      "kind": "to",
+      "target": "shape:show"
+    },
+    {
+      "from": "shape:pin",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:pin",
+      "kind": "anchor",
+      "target": "shape:bind"
+    }
+  ]
+}
