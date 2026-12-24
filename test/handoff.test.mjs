@@ -8800,12 +8800,18 @@ async function selectSpacing(p, dir = 'horizontal') {
 }
 async function dragSpacing(p, grip, dx, dy) {
   const r = await grip.boundingBox();
-  const x = r.x + r.width / 2,
-    y = r.y + r.height / 2;
+  const x = Math.round(r.x + r.width / 2),
+    y = Math.round(r.y + r.height / 2);
+  const axis = await grip.getAttribute('data-spacing');
+  const start = Number(await grip.getAttribute('aria-valuenow'));
+  const zoom = await p.locator('.pr-world').evaluate((el) => new DOMMatrix(el.style.transform).a);
+  const gap = start + Math.round((axis === 'horizontal' ? dx : dy) / zoom);
   await p.mouse.move(x, y);
   await p.mouse.down();
   await p.mouse.move(x + dx, y + dy, { steps: 5 });
-  await p.locator('[data-spacing][data-dragging]').waitFor();
+  // WebKit may still be dispatching the five moves. The dragging flag appears
+  // on the first move, but the assertions compare the last preview to the drop.
+  await p.locator(`[data-spacing="${axis}"][data-dragging][aria-valuenow="${gap}"]`).waitFor();
 }
 for (const engine of [chromium, webkit, firefox])
   test(
