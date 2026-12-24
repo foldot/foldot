@@ -146,6 +146,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 连续画出三个步骤
+
+在当前开发分支画一个矩形，输入「草稿」，按 **Ctrl/⌘ Enter** 接出「评审」。按回车，再点「评审」右侧的加号，选椭圆，直接输入「发布」。两个箭头自动连接。新图形里的 **Add text** 只在编辑时提示输入，也可以保留空白。[查看图示](docs/guide.md#quick-create-on-four-sides)
+
 ### 分别调整行距和列距
 
 在当前开发分支打开[印刷工作室](examples/grid-order.foldot)，点 **Sketch**，按 **Alt/Option + Shift + C** 全选六张卡。拖动横向数字调整同一行的卡片间距，拖动纵向数字调整行距。也可以按 **Alt/Option + Shift + G** 聚焦间距，用 **Tab** 切换方向，再按方向键微调。需要小数值或看到 **Mixed** 时，打开 **Properties → Grid gaps**。[查看步骤](docs/guide.md#adjust-grid-gaps)

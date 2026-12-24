@@ -487,6 +487,12 @@ The preview is local. Only confirmation submits the object and connector togethe
 
 ### Quick create on four sides
 
+Try a three-step flow on this development branch. Draw a rectangle, type **Draft**, then press **Ctrl/⌘ Enter**. Type **Review** and press Enter. Click the right plus on Review and choose **Ellipse**. Start typing **Publish** immediately. The two arrows stay attached when you move a step.
+
+![An empty ellipse is ready for typing after two connected rectangles](quick-label.png)
+
+**Add text** appears only in the active field when there is room. You can leave the label empty. The hint never becomes a label, even after an offline handoff. Typing those words yourself saves them normally.
+
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.
 2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
 3. Click the small plus at the original end of the new line for another branch. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.

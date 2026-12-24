@@ -9740,3 +9740,95 @@ test(
     assert.equal(await card(b, 'proof').innerText(), 'First proof');
   },
 );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create hints disappear on input and stay out of empty labels and offline copies',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await oneStep(p);
+      await startHandle(p, 'right').click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      const input = editContent(p);
+      const shown = (el) =>
+        el.evaluate((node) => node.matches(':placeholder-shown') && node === document.activeElement);
+      assert.equal(await input.getAttribute('placeholder'), 'Add text');
+      assert.equal(await input.inputValue(), '');
+      assert.ok(await shown(input));
+      // The default outlined card and its dark ink sit on the workspace.
+      const artwork = p.locator('[data-kind=ellipse]');
+      const style = () => artwork.evaluate((n) => n.getAttribute('style'));
+      const before = await style();
+      await p.emulateMedia({ colorScheme: 'dark' });
+      await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+      assert.ok(await input.evaluate((n) => getComputedStyle(n).backgroundColor !== 'rgba(0, 0, 0, 0)'));
+      assert.ok(await shown(input));
+      assert.equal(await style(), before);
+      await p.emulateMedia({ colorScheme: 'light' });
+      await p.locator('.pr-root[data-foldot-theme=light]').waitFor();
+      assert.ok(await shown(input));
+      assert.equal(await style(), before);
+      await input.fill('评审');
+      assert.equal(await shown(input), false);
+      await input.fill('');
+      assert.ok(await shown(input));
+      await input.press('Enter');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'empty-label', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      assert.equal(graph.entities.find((s) => s.type === 'ellipse').properties.text, '');
+      assert.ok(!JSON.stringify(graph).includes('Add text'));
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      const target = copy.locator('[data-kind=ellipse]');
+      await target.waitFor();
+      assert.equal(await target.innerText(), '');
+      await copy.keyboard.press('v');
+      await target.dblclick();
+      const edit = editContent(copy);
+      await edit.waitFor();
+      assert.ok(await shown(edit));
+      await edit.fill('Add text');
+      await edit.press('Enter');
+      assert.equal(await target.innerText(), 'Add text');
+      await click(copy, 'Undo');
+      assert.equal(await target.innerText(), '');
+    },
+  );
+test(
+  'quick create hints only appear in the active editor while a peer sees an empty shape',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      p = await page();
+    await oneStep(p);
+    await click(p, 'Share');
+    const url = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const tab of [a, b]) {
+      await tab.goto(url);
+      await tab.getByText('Live', { exact: true }).waitFor();
+      await tab.keyboard.press('v');
+    }
+    await a.locator('[data-kind=rect]').dblclick();
+    await editContent(a).press('Control+Enter');
+    const next = b.locator('[data-kind=rect]').nth(1);
+    await next.waitFor();
+    assert.equal(await editContent(a).getAttribute('placeholder'), 'Add text');
+    assert.equal(await editContent(b).count(), 0);
+    assert.equal(await next.innerText(), '');
+    await editContent(a).fill('检查');
+    await editContent(a).press('Enter');
+    await next.getByText('检查', { exact: true }).waitFor();
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelectorAll('[data-kind=rect]')[1]?.innerText === '');
+  },
+);

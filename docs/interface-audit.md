@@ -151,6 +151,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - [Adjust grid gaps](guide.md#adjust-grid-gaps) checks independent horizontal and vertical drags, cancellation, touch target separation, mixed gaps, decimal values, focus order, a remote edit during a drag and offline reopening.
 - Checked both themes in Chromium, WebKit and Firefox at the six grid swap sizes above, including 200% canvas zoom. Compared the exported board, artwork and presentation data across themes. Check hardware touch and pen input, screen reader announcements and crowded canvases separately.
 
+## Empty shape labels on the development branch
+
+- [Quick create](guide.md#quick-create-on-four-sides) focuses the new label. A native placeholder stays local and disappears on input. Small labels omit the hint. The editor uses its existing label field on mixed backgrounds or similar foreground and background tones.
+- Check a blank label after saving, reopening, undo and a peer edit. Compare the authored colors before and after switching themes. Transparent artwork with dark ink can remain hard to see against a dark workspace after editing. Set an explicit paper color for that board. Test hardware keyboards and screen readers separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
