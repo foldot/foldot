@@ -63,6 +63,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
 - Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
 
+## Connected selection
+
+- Try [Wayfinding](../examples/parcel-paths.foldot). Compare upstream, downstream, neighbors, entire flow and the two shortest paths. Repeat from a wire and from two selected cards. Check empty directions, focus return, arrow keys and a peer lock while the dialog is open.
+- In both themes at 320, 390, 680, 844 and 1360 px, check the picker, footer and zoom. At 200% zoom confirm selection is local. Reopen offline after changing the selected wires. Verify the Invoice branch retains its original paint.
+- Continue checking real pen input, physical devices, screen readers and very dense flows. Counts replace the preview above 600 objects. Direct navigation actions and groups are outside the traversal.
+
 ## Joining independent flows
 
 - Open [Folio dispatch](../examples/dispatch-review.foldot). Try Shift selection and dragging a whole branch, the shortcut, Quick actions and the touch picker. Compare the highlighted paths with the dialog and the committed graph. Try one return, both returns, a closed loop, an existing grid, a nearby obstacle and a stale review in a room.

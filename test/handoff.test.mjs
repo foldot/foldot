@@ -8324,3 +8324,217 @@ test(
     assert.equal(await card(b, 'post').innerText(), 'Local mail');
   },
 );
+
+async function openParcelPaths(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/parcel-paths.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'dispatch').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const connectedDialog = (p) => p.getByRole('dialog', { name: 'Select connected', exact: true });
+const connectedSteps = (p) =>
+  p
+    .locator('.pr-stage .pr-picked[data-shape]')
+    .evaluateAll((nodes) => nodes.map((el) => el.dataset.shape).sort());
+const connectedWires = (p) =>
+  p
+    .locator('[data-wire-selected]')
+    .evaluateAll((nodes) => nodes.map((el) => el.getAttribute('data-wire-selected')).sort());
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' select connected previews shortest paths and hands off only the chosen wire edits offline',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openParcelPaths(p);
+      const d = connectedDialog(p),
+        option = (name) => d.getByRole('button', { name, exact: true });
+      await card(p, 'order').click();
+      await click(p, 'Select connected');
+      await d.getByText('7 steps · 7 connectors').waitFor();
+      await option('Entire flow').press('ArrowDown');
+      await d.getByText('No other steps in this direction.').waitFor();
+      assert.ok(await option('Select steps').isDisabled());
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await action(p, 'Select connected').evaluate((el) => el === document.activeElement));
+      assert.deepEqual(await connectedSteps(p), ['order']);
+      await p.keyboard.press('Alt+Shift+b');
+      await d.getByLabel('Connect to', { exact: true }).selectOption('reader');
+      await d.getByText('6 steps · 6 connectors · 4 hops').waitFor();
+      const img = d.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      assert.doesNotMatch(svg, /Invoice/);
+      assert.match(svg, /By post/);
+      assert.match(svg, /Courier/);
+      assert.deepEqual(await connectedSteps(p), ['order']);
+      await option('Select connectors').click();
+      await d.waitFor({ state: 'detached' });
+      const expected = ['deliver', 'express', 'pack', 'pickup', 'stamp', 'standard'];
+      assert.deepEqual(await connectedWires(p), expected);
+      assert.deepEqual(await connectedSteps(p), []);
+      assert.ok(await action(p, 'Undo').isDisabled());
+      await click(p, 'Line style');
+      const hex = p.getByLabel('Line hex color');
+      await hex.fill('005599');
+      await hex.press('Enter');
+      await p.keyboard.press('Escape');
+      const paint = await paintedWires(p);
+      assert.equal(paint.bill.stroke, '#465F65');
+      for (const id of expected) assert.equal(paint[id].stroke, '#005599');
+      await click(p, 'Undo');
+      const restored = await paintedWires(p);
+      assert.equal(restored.bill.stroke, paint.bill.stroke);
+      for (const id of expected) assert.equal(restored[id].stroke, '#155446');
+      await click(p, 'Redo');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'connected', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const original = JSON.parse(readFileSync('examples/parcel-paths.foldot', 'utf8'));
+      assert.deepEqual(graph.relations, original.relations);
+      assert.deepEqual(
+        graph.entities,
+        original.entities.map((s) =>
+          expected.includes(s.id.slice(6)) ? { ...s, properties: { ...s.properties, stroke: '#005599' } } : s,
+        ),
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'dispatch').click();
+      await copy.keyboard.press('Alt+Shift+u');
+      assert.deepEqual(await connectedSteps(copy), ['dispatch', 'order', 'post', 'route', 'rush']);
+      await copy.keyboard.press('Escape');
+      await card(copy, 'dispatch').click();
+      await copy.keyboard.press('Alt+Shift+d');
+      assert.deepEqual(await connectedSteps(copy), ['dispatch', 'invoice', 'reader']);
+    },
+  );
+test('select connected follows stored directions and both equal paths, and duplicates only a whole component', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openParcelPaths(p);
+  await card(p, 'order').click();
+  await card(p, 'reader').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+Shift+b');
+  assert.deepEqual(await connectedSteps(p), ['dispatch', 'order', 'post', 'reader', 'route', 'rush']);
+  await p.keyboard.press('Escape');
+  await card(p, 'dispatch').click();
+  await p.keyboard.press('Alt+Shift+h');
+  assert.deepEqual(await connectedSteps(p), ['dispatch', 'invoice', 'post', 'reader', 'rush']);
+  await p.keyboard.press('Alt+Shift+c');
+  assert.equal((await connectedSteps(p)).length, 7);
+  await p.keyboard.press('Control+d');
+  assert.equal(await p.locator('[data-wire]').count(), 14);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 7);
+  await p.keyboard.press('Escape');
+  await card(p, 'post').click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Select connected', exact: true }).click();
+  await connectedDialog(p).getByText('7 steps · 7 connectors').waitFor();
+});
+test('select connected touch controls keep steps, connectors and zoom available across small screens', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openParcelPaths(p);
+  await card(p, 'dispatch').tap();
+  await action(p, 'Select connected').tap();
+  const d = connectedDialog(p),
+    opt = (name) => d.getByRole('button', { name, exact: true });
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+    [680, 420],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await opt('Shortest paths').tap();
+    await d.getByLabel('Connect to', { exact: true }).selectOption('order');
+    await d.getByText('5 steps · 5 connectors · 3 hops').waitFor();
+    const metrics = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        bottom = el.querySelector('footer').getBoundingClientRect().top;
+      return [
+        body.scrollWidth <= body.clientWidth + 1,
+        [...el.querySelectorAll('button,select,.pr-connected-zoom')].every(
+          (node) => node.offsetWidth >= 44 && node.offsetHeight >= 44,
+        ),
+        el.querySelector('.pr-connected-zoom').getBoundingClientRect().bottom <= bottom + 1,
+      ];
+    });
+    assert.deepEqual(metrics, [true, true, true], String(width));
+  }
+  await opt('Downstream').tap();
+  await d.getByRole('checkbox').check();
+  await opt('Select steps').tap();
+  await d.waitFor({ state: 'detached' });
+  assert.deepEqual(await connectedSteps(p), ['dispatch', 'invoice', 'reader']);
+});
+test(
+  'select connected preview remains private and refreshes after a remote lock without changing either history',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openParcelPaths(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'post').click();
+    await a.keyboard.press('Alt+Shift+r');
+    const d = connectedDialog(a);
+    await d.getByText('7 steps · 7 connectors').waitFor();
+    assert.deepEqual(await connectedSteps(b), []);
+    await card(b, 'dispatch').click();
+    await b.keyboard.press('Control+Shift+l');
+    await d.getByText('Preview paused').waitFor();
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    await d.getByText('4 steps · 3 connectors').waitFor();
+    await d.getByRole('button', { name: 'Select steps' }).click();
+    assert.deepEqual(await connectedSteps(a), ['order', 'post', 'route', 'rush']);
+    assert.ok(await action(a, 'Undo').isDisabled());
+    assert.deepEqual(await connectedSteps(b), ['dispatch']);
+    await click(b, 'Undo');
+    await a.keyboard.press('Alt+Shift+r');
+    await connectedDialog(a).getByRole('button', { name: 'Close connected selection' }).click();
+  },
+);
+
+test('select connected help ranks an exact phrase above incidental matches and preserves focus on return', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openParcelPaths(p);
+  await p.keyboard.press('/');
+  const home = p.getByRole('dialog', { name: 'Help Center', exact: true });
+  const field = home.getByLabel('Search Help Center');
+  await field.fill('select   connected');
+  await field.press('Enter');
+  await home.getByRole('heading', { name: 'Arrange a selection', exact: true }).waitFor();
+  await home.getByText('Alt Shift R', { exact: false }).first().waitFor();
+  await click(p, 'Help Center');
+  assert.match(await p.locator(':focus').innerText(), /Arrange a selection/);
+  await field.fill('downstream');
+  await field.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  await home.getByRole('heading', { name: 'Arrange a selection', exact: true }).waitFor();
+});

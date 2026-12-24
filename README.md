@@ -138,6 +138,12 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Select connected steps
+
+Open [Wayfinding](examples/parcel-paths.foldot), select **Dispatch** and press **Alt/Option + Shift + R**. Compare upstream, downstream and immediate neighbors. Choose steps to move the group or connectors to restyle lines. [Follow both shortest paths](docs/guide.md#select-connected-steps)
+
+![Preview both equally short paths from Order to Reader](docs/connected-selection.png)
+
 ### Join a delivery flow
 
 Open [Folio dispatch](examples/dispatch-review.foldot), select the green connector and press **Alt/Option + Shift + J**. Check the preview and send both delivery options to **Track order**. Or select the three connected steps and drag them onto the line. One undo restores the original diagram. [Try one return or keep the layout](docs/guide.md#insert-a-connected-flow)

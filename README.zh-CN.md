@@ -146,6 +146,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 按连线选择步骤
+
+打开[路径示例](examples/parcel-paths.foldot)，选中 **Dispatch**，按 **Alt/Option + Shift + R**。可以预览整条流程、上游、下游、相邻步骤和最短路径。选步骤能一起移动，选连线能批量改样式。[操作指南](docs/guide.md#select-connected-steps)
+
+![同时预览从下单到签收的两条最短路径](docs/connected-selection.png)
+
 ### 把一段流程接到另一条线上
 
 打开[发货示例](examples/dispatch-review.foldot)，选中绿色连线，按 **Alt/Option + Shift + J**。确认普通邮寄和加急快递都回到查看物流，再点击 **Insert flow**。也可以选中下面三个步骤，一起拖到绿色连线上。一次撤销恢复原图。[操作指南](docs/guide.md#insert-a-connected-flow)

@@ -346,6 +346,26 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector) · [Server compatibility](https://github.com/foldot/foldot-server#style-each-end-of-a-connector)
 
+### Select connected steps
+
+1. Open [Wayfinding](../examples/parcel-paths.foldot). Select **Dispatch**. Click **Select connected** on the selection toolbar or context menu. The shortcut is **Alt/Option + Shift + R**. Selecting a connector starts from both ends.
+2. Compare **Upstream** and **Downstream**. Use **One hop** for immediate neighbors or **Entire flow** for all connected steps. The preview stays local. Use the arrow keys to switch scopes. Esc returns to the drawing with the original selection.
+3. Choose **Select steps** to move or duplicate cards. Choose **Select connectors** to style only the highlighted links. **Zoom to selection** fits the result. A peer edit pauses the preview until you refresh.
+4. To follow the two shortest paths, select **Order**, choose **Shortest paths** and set **Connect to** to **Reader**. Or Shift-click both endpoints and press **Alt/Option + Shift + B**. The six selected steps have six connecting lines. Both paths use four links and omit Invoice. Choose **Select connectors**, then **Line style**, and change the color. Undo restores those six lines together.
+
+![Two equally short paths without the invoice branch](connected-selection.png)
+
+| Hold Alt/Option + Shift | Result |
+| --- | --- |
+| R | Preview scopes and choose steps or connectors |
+| C | Select the entire connected component |
+| U | Include earlier steps by following incoming arrows |
+| D | Include later steps by following outgoing arrows |
+| H | Include neighbors one connector away |
+| B | Include all equally short paths between two steps, or choose the second step |
+
+All scopes start with the selected steps. Upstream and downstream follow stored wire direction. One hop, Entire flow and Shortest paths ignore direction. Parallel connectors count separately. Traversal stops at hidden, locked or grouped steps and locked or hidden wires. Only notes and diagram shapes on the same page participate. Prototype actions are separate. Selecting steps changes no board data or undo history. Duplicating them copies the internal wires among those steps. To edit only the exact path edges, choose **Select connectors**. Previews above 600 steps and connectors combined show counts only. You can still select the full result.
+
 ### Insert a connected flow
 
 1. Open [Folio dispatch](../examples/dispatch-review.foldot). Select the green line between **Order** and **Track order**. Press **Alt/Option + Shift + J**, or search Quick actions for **Insert flow**. On a phone choose **Insert step → Insert flow**. When loose cards are available, choose **Use existing → Insert a connected flow** instead.
