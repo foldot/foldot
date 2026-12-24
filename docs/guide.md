@@ -346,6 +346,18 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector) · [Server compatibility](https://github.com/foldot/foldot-server#style-each-end-of-a-connector)
 
+### Insert a connected flow
+
+1. Open [Folio dispatch](../examples/dispatch-review.foldot). Select the green line between **Order** and **Track order**. Press **Alt/Option + Shift + J**, or search Quick actions for **Insert flow**. On a phone choose **Insert step → Insert flow**. When loose cards are available, choose **Use existing → Insert a connected flow** instead.
+2. Check both delivery routes. **Continue from** defaults to every terminal step. Choose **By post** to send just that branch back to **Track order**. The other end remains unchanged. A closed loop needs an explicit exit. When more than one start can reach every step, choose **Start at**.
+3. **Keep positions** rewires the drawing without moving it. Otherwise the steps move together around the selected point. Adjust the slider to move the group. If the area is crowded, the preview can move the group to a nearby opening. Check the proposed layout and choose **Insert flow**.
+4. Undo once to restore the diagram. Press **V**, Shift-click to select all three delivery steps, then drag the selection onto the green line. Check the highlighted paths and release to review. Esc cancels the draft. Hold Shift during a drag to move without joining.
+5. After inserting both branches, select **Order** and press **Alt/Option + Shift + P**. Create five screens and export [editable HTML or playback](#offline-handoff). Try **Pack → Standard → Track order** and **Pack → Express → Track order**. The editable file keeps the pinned discussion. The presentation excludes it.
+
+![Review the two returns before inserting a delivery flow](insert-flow.png)
+
+The candidate must be a complete, separate set of visible, unlocked notes and diagram shapes joined by wires. One start must reach all its cards. Locked or hidden links, direct navigation, groups, instances, component masters and generated layers are excluded. Frame layouts can require keeping all positions. The original source-side connector retains its ID, caption and starting attachment. The new returns inherit its line style and destination attachment. Internal links and pinned comments keep their IDs. If a collaborator edits the board, refresh the preview before applying.
+
 ### Drag a note into a flow
 
 1. Open [Folio proofs](../examples/print-check.foldot). Press **V** to select. Drag the yellow **Proofread** note onto the line between Layout and Print. Point at the actual line, away from the endpoints. Release when both proposed links appear. The preview stays in your editor. Hold **Shift** during the drag to move the note without inserting it, or press **Esc** to cancel.

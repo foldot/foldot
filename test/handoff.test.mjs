@@ -8113,3 +8113,214 @@ test('insert step drag waits for grid expansion approval and restores the origin
   assert.deepEqual(await box(), before);
   assert.equal(await p.locator('[data-wire]').count(), 1);
 });
+
+async function openDispatchReview(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/dispatch-review.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'route').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const joinDialog = (p) => p.getByRole('dialog', { name: 'Insert flow', exact: true });
+const joinPoint = (p, portion = 0.5) =>
+  p.locator('[data-wire=send]').evaluate((path, t) => {
+    const point = path.getPointAtLength(path.getTotalLength() * t).matrixTransform(path.getScreenCTM());
+    return [point.x, point.y];
+  }, portion);
+async function dragDelivery(p) {
+  const point = await joinPoint(p);
+  await card(p, 'route').click();
+  for (const id of ['post', 'rush']) await card(p, id).click({ modifiers: ['Shift'] });
+  await p.mouse.move(...(await middleOf(card(p, 'route'))));
+  await p.mouse.down();
+  await p.mouse.move(...point, { steps: 10 });
+  await p.locator('[data-step-drop]').nth(2).waitFor({ state: 'attached' });
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert flow previews and commits both delivery options and plays the joined prototype offline',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 95000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openDispatchReview(p);
+      const original = await wireD(p, 'send'),
+        d = joinDialog(p),
+        wires = p.locator('[data-wire]');
+      const start = await card(p, 'route').boundingBox();
+      await dragDelivery(p);
+      const paths = () => wires.evaluateAll((items) => items.map((s) => s.getAttribute('d')).sort());
+      const before = await paths();
+      assert.equal(before.length, 5);
+      await p.mouse.up();
+      await d.waitFor();
+      assert.equal(await wires.count(), 3);
+      assert.deepEqual(await card(p, 'route').boundingBox(), start);
+      assert.equal(await d.getByLabel('Connected flow').inputValue(), 'route');
+      await d.getByText(/2 returns to Track order/).waitFor();
+      const img = d.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      for (const path of before) assert.ok(svg.includes('d="' + path + '"'));
+      await d.getByRole('button', { name: 'Insert flow', exact: true }).click();
+      await d.waitFor({ state: 'detached' });
+      assert.deepEqual(await paths(), before);
+      await click(p, 'Undo');
+      assert.equal(await wireD(p, 'send'), original);
+      assert.equal(await wires.count(), 3);
+      assert.deepEqual(await card(p, 'route').boundingBox(), start);
+      await click(p, 'Redo');
+      await wires.nth(4).waitFor({ state: 'attached' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'joined', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      assert.ok(
+        graph.relations.some(
+          (r) => r.kind === 'anchor' && r.from === 'shape:pin' && r.target === 'shape:rush',
+        ),
+      );
+      assert.ok(
+        graph.relations.some((r) => r.kind === 'to' && r.from === 'shape:send' && r.target === 'shape:route'),
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'order').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const preview = flowPreview(copy);
+      await preview.getByText('5 connected steps · 5 new screens').waitFor();
+      await previewAction(preview, 'Create screens').click();
+      await editorialFrames(copy).nth(4).waitFor();
+      await copy.keyboard.press('Escape');
+      const html = await save(copy, 'joined-play', 'Presentation');
+      const payload = readFileSync(html, 'utf8').split('id="slides">')[1].split('</script>')[0];
+      assert.doesNotMatch(payload, /Confirm pickup|sourceNote|storySlot|FIELD GUIDE/);
+      const play = await page(html);
+      for (const name of ['Standard', 'Express']) {
+        for (const step of ['Pack', name, 'Track order', 'Restart'])
+          await play.locator('.pr-play').getByRole('button', { name: step, exact: true }).click();
+        await slideText(play, 'Order').waitFor();
+      }
+    },
+  );
+test('insert flow lets one path end, keeps the artwork in place and restores focus on cancel', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openDispatchReview(p);
+  const d = joinDialog(p);
+  const pos = () => card(p, 'post').boundingBox();
+  const before = await pos();
+  await p.mouse.click(...(await joinPoint(p, 0.55)));
+  await p.keyboard.press('Alt+Shift+j');
+  await d.waitFor();
+  assert.ok(Math.abs(Number(await d.getByRole('slider').inputValue()) - 55) < 1);
+  await d.getByLabel('Continue from').selectOption('post');
+  await d.getByRole('checkbox').check();
+  await d.getByText(/Other ends keep/).waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.ok(await action(p, 'Insert step').evaluate((el) => el === document.activeElement));
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Insert flow');
+  await query.press('Enter');
+  await d.getByLabel('Continue from').selectOption('post');
+  await d.getByRole('checkbox').check();
+  await d.getByRole('button', { name: 'Insert flow', exact: true }).click();
+  await d.waitFor({ state: 'detached' });
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  assert.deepEqual(await pos(), before);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+});
+test('insert flow touch controls stay on screen and Shift prevents a join while dragging', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openDispatchReview(p);
+  await p.touchscreen.tap(...(await joinPoint(p, 0.59)));
+  await action(p, 'Insert step').tap();
+  await insertDialog(p).getByRole('button', { name: 'Insert flow', exact: true }).tap();
+  const d = joinDialog(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const result = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        bottom = el.querySelector('footer').getBoundingClientRect().top;
+      return [
+        body.scrollWidth <= body.clientWidth + 1,
+        [...el.querySelectorAll('button,select,input[type=range],.pr-flow-keep')].every(
+          (node) => node.offsetWidth >= 44 && node.offsetHeight >= 44,
+        ),
+        el.querySelector('input[type=range]').getBoundingClientRect().bottom <= bottom + 1,
+      ];
+    });
+    assert.deepEqual(result, [true, true, true], String(width));
+  }
+  await d.getByRole('button', { name: 'Cancel' }).tap();
+  await d.waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 1360, height: 840 });
+  await p.keyboard.press('Shift+1');
+  await dragDelivery(p);
+  await p.keyboard.down('Shift');
+  await p.locator('[data-step-drop]').first().waitFor({ state: 'detached' });
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  assert.equal(await d.count(), 0);
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await click(p, 'Undo');
+});
+test(
+  'insert flow protects a remote change during preview and supports shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openDispatchReview(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await dragDelivery(a);
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+    await a.mouse.up();
+    const d = joinDialog(a);
+    await d.waitFor();
+    await card(b, 'post').dblclick();
+    await editContent(b).fill('Local mail');
+    await editContent(b).press('Enter');
+    await d.getByText('Preview paused').waitFor();
+    assert.equal(await d.getByRole('button', { name: 'Insert flow', exact: true }).count(), 0);
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    await d.getByRole('img').evaluate((i) => i.decode());
+    assert.match(decodeURIComponent(await d.getByRole('img').getAttribute('src')), /Local mail/);
+    await d.getByRole('button', { name: 'Insert flow', exact: true }).click();
+    await b.locator('[data-wire]').nth(4).waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+    assert.equal(await card(b, 'post').innerText(), 'Local mail');
+  },
+);

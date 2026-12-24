@@ -138,6 +138,12 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Join a delivery flow
+
+Open [Folio dispatch](examples/dispatch-review.foldot), select the green connector and press **Alt/Option + Shift + J**. Check the preview and send both delivery options to **Track order**. Or select the three connected steps and drag them onto the line. One undo restores the original diagram. [Try one return or keep the layout](docs/guide.md#insert-a-connected-flow)
+
+![Both delivery branches join the order route in an editable preview](docs/insert-flow.png)
+
 ### Drag a note into a flow
 
 Open [Folio proofs](examples/print-check.foldot). Press **V**, then drag the yellow **Proofread** note onto the connector. Release when the two new links appear. Open its comment, undo once, then try **Alt/Option + Shift + E** with the connector selected. [Reuse an existing step](docs/guide.md#drag-a-note-into-a-flow)

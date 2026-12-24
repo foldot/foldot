@@ -146,6 +146,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 把一段流程接到另一条线上
+
+打开[发货示例](examples/dispatch-review.foldot)，选中绿色连线，按 **Alt/Option + Shift + J**。确认普通邮寄和加急快递都回到查看物流，再点击 **Insert flow**。也可以选中下面三个步骤，一起拖到绿色连线上。一次撤销恢复原图。[操作指南](docs/guide.md#insert-a-connected-flow)
+
+![在接入主线前检查两个寄送分支](docs/insert-flow.png)
+
 ### 拖动已有便签接入流程
 
 打开[校样示例](examples/print-check.foldot)，按 **V**，将黄色的 **Proofread** 便签拖到连线上。看到两段高亮连线后松手，便签的评论、文字和样式都会保留。拖动中按住 **Shift** 可只移动便签。也可先选中连线，按 **Alt/Option + Shift + E** 选择已有对象。[操作说明](docs/guide.md#drag-a-note-into-a-flow)
