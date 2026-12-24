@@ -606,6 +606,17 @@ To link matching fills, choose **+** beside the original swatch and name the sty
 
 The list covers standard fills, text, painted outlines, both gradient stops, line and arrow colors, and closed path interiors. Selecting a frame includes its editable contents. Locked or hidden layers, collapsed topic descendants, images, tables, comments, diagram wires and custom widgets are excluded. Originals that already have instances stay protected here. Edit the original directly for a global update. Recoloring an instance keeps its connection and overrides the changed paint.
 
+### Reorder a selection
+
+1. Open [Small edition](../examples/reorder.foldot). Select **Draft** and press **Alt/Option + Shift + C**. The arrows already lead from Draft to Review, Print and Send. The two middle cards are out of sequence on the canvas.
+2. With the Select tool, hover over **Print** and drag its grip toward **Review**. The position indicator changes to **3 / 4**. Release to place Print third. Check its comment. One undo restores both cards. Hold the pointer down and press Escape to cancel a preview.
+3. On touch, choose **Reorder selection** in the selection toolbar. Tap or drag a selected card, or pick its name from **Item to move**. Use **Move earlier** and **Move later** for a single step. Choose **Finish reordering** when done.
+4. For keyboard access, press **Alt/Option + Shift + O**. Use the arrow keys to choose a card. Hold Shift with an arrow to move it. Home and End choose the first and last cards. Shift with Home or End moves the active card there. Enter or Escape leaves this mode. Quick actions and the context menu also offer **Reorder selection**.
+
+![Moving Print to the third position keeps its comment and straightens the flow](reorder-selection.png)
+
+Choose two or more editable siblings in one free layout. Their rotated bounds must form one row or column with a common band and no overlap. The gaps can differ. The first and last outer edges and each gap stay in place even when widths differ. Only the positions change. Layer order, links and prototype actions stay attached to their original objects. Check nearby objects and line crossings by eye. A board change cancels a drag in progress. For spacing without changing order, see [Adjust spacing](#adjust-spacing-on-the-canvas).
+
 ### Adjust spacing on the canvas
 
 1. Open [Three steps](../examples/spacing.foldot) on this development branch. Select **Draft** and press **Alt/Option + Shift + C** to select the connected steps. Or Shift-click a row or column of two or more evenly spaced objects with the Select tool.

@@ -146,6 +146,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 拖动换位
+
+在当前开发分支打开[小刊物示例](examples/reorder.foldot)。点 **Draft**，按 **Alt/Option + Shift + C** 选中整条流程，把 **Print** 上方的手柄拖到 **Review** 后面。各处间距保持原值，评论跟随 Print，三条连线仍指向原来的对象。[触摸和键盘用法](docs/guide.md#reorder-a-selection)
+
 ### 在画布上直接调间距
 
 在当前开发分支打开[三步示例](examples/spacing.foldot)。点 **Draft**，按 **Alt/Option + Shift + C**，再拖动第一个间隔下的 **72**。另一个间隔会一起变化。键盘可用 **Alt/Option + Shift + G** 聚焦，再按方向键微调。[调整竖排与精确间距](docs/guide.md#adjust-spacing-on-the-canvas)

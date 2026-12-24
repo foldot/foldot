@@ -138,6 +138,10 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Reorder a selection
+
+Open [Small edition](examples/reorder.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the grip on **Print** past **Review**. The different gaps stay in place. The comment follows Print, and the same three connectors now read left to right. [Try touch or keyboard controls](docs/guide.md#reorder-a-selection)
+
 ### Adjust spacing on the canvas
 
 Open [Three steps](examples/spacing.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the **72** beneath the first gap. The other gap follows. To adjust it with the keyboard, press **Alt/Option + Shift + G** and use the arrow keys. [Try a column or set a precise value](docs/guide.md#adjust-spacing-on-the-canvas)

@@ -63,6 +63,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Edit the label from a second browser during a preview. The first client should close the picker and keep the new text. Recheck a changed shape after an offline save, reopen and second save. Compare exported SVG, graph and PNG across themes.
 - Check physical pens and screen readers separately. Very crowded or zoomed views can still obscure neighboring layers. A pointed shape may require a larger text box.
 
+## Reordering a selection
+
+- Try [Small edition](guide.md#reorder-a-selection). Check pointer hover, the position while dragging, Escape, commit, undo and redo. Compare the comment anchor, layer IDs, paint order, directional links and individual gaps. Repeat in a column and with mixed sizes and rotations.
+- At 320, 390, 680, 844 and 1360 px check the item picker, enabled and disabled controls, touch cancellation and key focus in both themes. Inspect the toolbar at 200% zoom. Try a peer rename during a drag and undo only a subsequent move. Reopen offline and play the revised prototype.
+- Physical phone, pen and screen reader checks remain open. Very small cards use the toolbar. Grids and stacked layers are outside this command.
+
 ## Spacing on the canvas
 
 - Open [Three steps](guide.md#adjust-spacing-on-the-canvas). Check horizontal and vertical grips with uneven sizes, rotation and decimal gaps. Check both themes at 320, 390, 680, 844 and 1360 px. At 200% zoom, verify the gap and source stay in sync.

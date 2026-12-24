@@ -8993,3 +8993,234 @@ test('adjust spacing leaves every card accessible in a narrow touch column', asy
   await p.waitForFunction(() => !document.querySelector('.pr-options')?.hasAttribute('data-column'));
   assert.equal(await grip.getAttribute('aria-valuenow'), '72');
 });
+
+async function openOrderExample(p, vertical = false) {
+  const graph = JSON.parse(readFileSync('examples/reorder.foldot', 'utf8'));
+  if (vertical)
+    for (const e of graph.entities) {
+      const i = ['shape:draft', 'shape:print', 'shape:review', 'shape:send'].indexOf(e.id);
+      if (i >= 0) {
+        e.properties.x = 224;
+        e.properties.y = [300, 530, 750, 970][i];
+      }
+    }
+  const prior = p.url();
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'reorder.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await p.waitForURL((u) => prior !== u.href && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const orderPicker = (p) => p.getByRole('combobox', { name: 'Item to move', exact: true });
+async function pickSequence(p) {
+  await card(p, 'draft').click();
+  await p.keyboard.press('Alt+Shift+c');
+  await action(p, 'Reorder selection').waitFor();
+}
+async function dragItem(p, from, to) {
+  await card(p, from).hover();
+  const handle = p.locator('[data-reorder=' + from + ']');
+  await handle.waitFor();
+  const r = await handle.boundingBox(),
+    b = await card(p, to).boundingBox();
+  await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 });
+  await p.locator('.pr-order-position').waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' reorder selection previews mixed gaps and preserves links and the pin through an offline copy',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 65000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openOrderExample(p);
+      await pickSequence(p);
+      const before = await printPositions(p);
+      const grab = async () => dragItem(p, 'print', 'review');
+      await grab();
+      const proposed = await printPositions(p);
+      assert.deepEqual(proposed.review, ['308px', '342px', '211px', '138px']);
+      assert.deepEqual(proposed.print, ['611px', '342px', '207px', '138px']);
+      assert.deepEqual(proposed.draft, before.draft);
+      assert.deepEqual(proposed.send, before.send);
+      assert.equal(await p.locator('.pr-order-position').innerText(), '3 / 4');
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), before);
+      await grab();
+      const path = () => p.locator('[data-wire]').evaluateAll((ns) => ns.map((n) => n.getAttribute('d')));
+      const preview = await path();
+      assert.equal(preview.length, 3);
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), proposed);
+      assert.deepEqual(await path(), preview);
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), proposed);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'reordered', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const original = JSON.parse(readFileSync('examples/reorder.foldot', 'utf8'));
+      for (const item of original.entities) {
+        if (item.id === 'shape:print') item.properties.x = 611;
+        if (item.id === 'shape:review') item.properties.x = 308;
+      }
+      assert.deepEqual(graph, original);
+      const next = await page(file);
+      await card(next, 'print').waitFor();
+      await next.keyboard.press('Shift+1');
+      assert.deepEqual(await printPositions(next), proposed);
+      const pin = next.locator('.pr-pin').first();
+      const box = await card(next, 'print').boundingBox(),
+        r = await pin.boundingBox();
+      assert.ok(r.x + r.width / 2 > box.x && r.x + r.width / 2 < box.x + box.width + 1);
+      await pin.click();
+      await next.getByText('Check the ink before printing.', { exact: true }).first().waitFor();
+    },
+  );
+test('reorder selection keyboard picks a layer without edits, moves it to both ends and restores focus', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openOrderExample(p);
+  await pickSequence(p);
+  const before = await printPositions(p);
+  const press = (k) => p.keyboard.press(k);
+  const picker = orderPicker(p);
+  await press('Alt+Shift+o');
+  await picker.waitFor();
+  assert.equal(await picker.inputValue(), 'draft');
+  assert.ok(await action(p, 'Move earlier').isDisabled());
+  await press('ArrowRight');
+  assert.equal(await picker.inputValue(), 'print');
+  assert.deepEqual(await printPositions(p), before);
+  await press('Shift+End');
+  assert.equal(await picker.inputValue(), 'print');
+  assert.equal((await printPositions(p)).print[0], '907px');
+  assert.ok(await action(p, 'Move later').isDisabled());
+  await press('Shift+Home');
+  assert.equal((await printPositions(p)).print[0], '64px');
+  await press('Shift+ArrowRight');
+  assert.deepEqual(await printPositions(p), before);
+  await picker.selectOption('review');
+  await click(p, 'Move earlier');
+  assert.equal((await printPositions(p)).review[0], '308px');
+  await click(p, 'Finish reordering');
+  await picker.waitFor({ state: 'detached' });
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await press('Control+z');
+  assert.deepEqual(await printPositions(p), before);
+  await press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Reorder selection');
+  await query.press('Enter');
+  await picker.waitFor();
+  await press('Escape');
+  await picker.waitFor({ state: 'detached' });
+  assert.deepEqual(await printPositions(p), before);
+});
+test('reorder selection uses a touch column without hiding cards, supports dragging and rolls back touch cancellation', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openOrderExample(p, true);
+  await pickSequence(p);
+  const initial = await printPositions(p);
+  await action(p, 'Reorder selection').tap();
+  const picker = orderPicker(p);
+  await picker.waitFor();
+  const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+  const ui = await bar.boundingBox();
+  for (const id of ['draft', 'print', 'review', 'send']) {
+    const box = await card(p, id).boundingBox();
+    assert.ok(
+      ui.x + ui.width <= box.x ||
+        ui.y + ui.height <= box.y ||
+        ui.x >= box.x + box.width ||
+        ui.y >= box.y + box.height,
+    );
+  }
+  const targets = await bar
+    .locator('button,select')
+    .evaluateAll((ns) => ns.map((n) => [n.offsetWidth, n.offsetHeight]));
+  assert.deepEqual(
+    targets.filter(([w, h]) => w < 44 || h < 44),
+    [],
+  );
+  const cdp = await p.context().newCDPSession(p);
+  const pt = async (id) => {
+    const r = await card(p, id).boundingBox();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  };
+  const from = await pt('print'),
+    to = await pt('review');
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  for (const end of ['touchCancel', 'touchEnd']) {
+    await send('touchStart', [from]);
+    await send('touchMove', [to]);
+    await p.locator('.pr-order-position').waitFor();
+    assert.equal((await printPositions(p)).review[1], '530px');
+    await send(end, []);
+    await p.locator('.pr-order-position').waitFor({ state: 'detached' });
+    if (end === 'touchCancel') assert.deepEqual(await printPositions(p), initial);
+  }
+  assert.equal((await printPositions(p)).print[1], '750px');
+  assert.equal(await picker.inputValue(), 'print');
+  await action(p, 'Move earlier').tap();
+  assert.deepEqual(await printPositions(p), initial);
+  await action(p, 'Finish reordering').tap();
+  await picker.waitFor({ state: 'detached' });
+});
+test(
+  'reorder selection cancels a stale drag and preserves a peer label when undoing a later move',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openOrderExample(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await pickSequence(a);
+    await dragItem(a, 'print', 'review');
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Reorder again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await dragItem(a, 'print', 'review');
+    await a.mouse.up();
+    await b.waitForFunction(() => document.querySelector('[data-shape=review]').style.left === '308px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=review]').style.left === '607px');
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'review').innerText(), 'Legal');
+  },
+);
