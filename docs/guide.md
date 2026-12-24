@@ -830,6 +830,16 @@ In a shared editing room, right-click an object and choose **Link to selection**
 
 Click **Present** on a view link to explore frame prototypes without editing. Show hotspots reveals clickable destinations. Tab and Enter follow a link, Backspace retraces visited screens, arrows move in reading order, Home and End jump to the first and last frames, and Esc exits.
 
+### Workspace color in review
+
+Open a [view link](#live-review-links) on this development branch. A saved board background appears behind the drawing, even when your controls use a different theme. The viewer keeps the page picker for boards with more than one page.
+
+![A read-only review with dark controls and three outlined steps on a light workspace](review-workspace.png)
+
+With no saved background, **Auto** checks the visible text and strokes on each page. Choose **Light**, **Dark** or **Match UI** from **Workspace color** to adjust your own view. On a phone, look for the contrast icon. With keyboard focus in the review, **Alt/Option + Shift + W** focuses the picker. If the editor sets a background, it takes precedence and the picker disappears. Undoing that edit restores your choice.
+
+The choice lasts for the current review session. A reload starts with Auto. The artwork, other viewers and the editor stay unchanged. These controls do not appear in the presentation.
+
 ### Export for review
 
 Select a frame or objects for Selection SVG or Selection PNG. PNG scale ranges from 1× to 4× (default 2×), capped at 4096 pixels on the longer side. Choose Include canvas color for an opaque PNG or SVG. Both default to transparency. Export PDF uses one flattened image per visible frame in reading order, keeping labeled diagram arrows between visible members and excluding navigation links and items outside those frames. Without frames, it exports the visible page as one sheet. Each image is capped at 4096 pixels on its longest side. Text in PDF is rasterized. Download Editable HTML or Save .foldot for editing. PDF creation runs locally using pdf-lib.

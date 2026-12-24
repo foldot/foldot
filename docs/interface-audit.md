@@ -162,6 +162,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Compare native, SVG, PNG and editable HTML exports across workspace choices. Exercise two tabs, an independent collaborator, offline reload and undo. Confirm the editor never changes the object's own color or the saved paper.
 - Mixed light and dark marks may still need a manual choice. Test custom palettes, hardware touch, pen input and screen readers separately.
 
+## Live review backgrounds on the development branch
+
+- [Read-only reviews](guide.md#workspace-color-in-review) use the saved paper, or automatic contrast on each page. The viewer can change the local surface when paper is unset. The toolbar hides the page selector on a single-page board.
+- Compared the same two live review boards with and without saved paper in both themes at six sizes in Chromium, Firefox and WebKit. Checked zoom, keyboard access, touch sizes and the SVG data. Tested page switches, an editor setting and undoing a paper color, hidden content and link revocation.
+- Check physical touchscreens, screen readers and very long page lists separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

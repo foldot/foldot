@@ -9989,3 +9989,171 @@ test(
     assert.equal(await workspacePaint(b), dayStage);
   },
 );
+
+async function openReview(p, v) {
+  await click(p, 'Share');
+  await click(p, 'Get view link');
+  await v.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+  const image = v.locator('.pr-viewer img');
+  await image.evaluate((el) => el.decode());
+  return image;
+}
+const reviewBackground = (v) =>
+  v.locator('.pr-viewer img').evaluate((el) => getComputedStyle(el.parentElement).backgroundColor);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' review workspace keeps the artwork intact across contrast, zoom and live label edits',
+    { skip: !process.env.SYNC || (engine !== chromium && !process.env.COMPAT), timeout: 85000 },
+    async (t) => {
+      const { page } = await setup(t, engine),
+        owner = await page(),
+        v = await page();
+      await oneStep(owner);
+      await v.emulateMedia({ colorScheme: 'dark' });
+      const img = await openReview(owner, v);
+      const svg = await img.getAttribute('src');
+      assert.equal(await reviewBackground(v), dayStage);
+      assert.equal(await v.locator('.pr-viewer').getAttribute('data-foldot-theme'), 'dark');
+      await v.locator('.pr-viewer').focus();
+      await v.keyboard.press('Alt+Shift+w');
+      const field = workspaceField(v);
+      assert.ok(await field.evaluate((e) => document.activeElement === e));
+      await field.selectOption('theme');
+      assert.equal(await reviewBackground(v), nightStage);
+      await field.selectOption('light');
+      await click(v, 'Zoom in');
+      await click(v, 'Fit');
+      assert.equal(await reviewBackground(v), dayStage);
+      assert.equal(await img.getAttribute('src'), svg);
+      assert.equal(await v.locator('.pr-stage').count(), 0);
+      assert.equal(await v.evaluate(() => localStorage.getItem('foldot:workspace-color')), null);
+      const editor = await page();
+      await editor.goto(await owner.getByLabel('Edit link', { exact: true }).inputValue());
+      await editor.getByText('Live', { exact: true }).waitFor();
+      await editor.keyboard.press('v');
+      await editor.locator('[data-kind=rect]').dblclick();
+      await editContent(editor).fill('Ready to print');
+      await editContent(editor).press('Enter');
+      await v.waitForFunction(() =>
+        decodeURIComponent(document.querySelector('.pr-viewer img')?.src || '').includes('Ready to print'),
+      );
+      assert.equal(await field.inputValue(), 'light');
+      await click(owner, 'Revoke view link');
+      await v.getByText('View link unavailable', { exact: true }).waitFor();
+      assert.equal(await img.count(), 0);
+    },
+  );
+test(
+  'review workspace respects saved paper on a narrow phone and restores the picker with undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page(),
+      v = await page(undefined, true);
+    await v.setViewportSize({ width: 320, height: 568 });
+    await v.emulateMedia({ colorScheme: 'dark' });
+    await oneStep(owner);
+    await openReview(owner, v);
+    assert.equal(await reviewBackground(v), dayStage);
+    const field = workspaceField(v);
+    const zoom = v.getByRole('group', { name: 'Review zoom' }).getByRole('button');
+    const onOneRow = async () => {
+      const positions = await zoom.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      assert.equal(positions.length, 3);
+      assert.equal(new Set(positions).size, 1);
+    };
+    await onOneRow();
+    await field.selectOption('dark');
+    assert.ok(
+      await v
+        .locator('.pr-viewer header')
+        .evaluate((e) =>
+          [...e.querySelectorAll('button,select')].every(
+            (el) =>
+              el.offsetWidth >= 44 && el.offsetHeight >= 44 && el.getBoundingClientRect().right <= innerWidth,
+          ),
+        ),
+    );
+    const editor = await page();
+    await editor.goto(await owner.getByLabel('Edit link', { exact: true }).inputValue());
+    await editor.getByText('Live', { exact: true }).waitFor();
+    await editor.getByLabel('Background color', { exact: true }).evaluate((el) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(el, '#ffeebb');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await field.waitFor({ state: 'detached' });
+    await onOneRow();
+    assert.equal(await reviewBackground(v), 'rgb(255, 238, 187)');
+    await click(editor, 'Undo');
+    await field.waitFor();
+    assert.equal(await field.inputValue(), 'dark');
+    assert.equal(await reviewBackground(v), nightStage);
+    await click(owner, 'Revoke view link');
+    await v.getByText('View link unavailable', { exact: true }).waitFor();
+  },
+);
+test(
+  'review workspace chooses the backing per page and ignores hidden and framed content',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page(),
+      v = await page();
+    const label = {
+      id: 'title',
+      kind: 'text',
+      x: 10,
+      y: 15,
+      width: 175,
+      height: 80,
+      text: 'Black title',
+      ink: '#102339',
+      fill: '#ffffff',
+      size: 20,
+      z: 1,
+      angle: 0,
+    };
+    const data = {
+      title: 'Print examples',
+      version: 1,
+      pages: [
+        { id: 'first', name: 'Day' },
+        { id: 'second', name: 'Night' },
+      ],
+      shapes: [
+        label,
+        { ...label, id: 'unseen', ink: '#ffffff', text: 'Hidden title', hidden: true, z: 2 },
+        { ...label, id: 'night', page: 'second', ink: '#ffffff', text: 'White title', z: 3 },
+        {
+          ...label,
+          id: 'frame',
+          page: 'second',
+          kind: 'frame',
+          x: 15,
+          y: 135,
+          width: 280,
+          height: 125,
+          z: 4,
+        },
+        { ...label, id: 'inside', page: 'second', parent: 'frame', z: 5 },
+      ],
+    };
+    await owner.locator('input[accept*=".foldot,"]').setInputFiles({
+      name: 'contrast.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await card(owner, 'title').waitFor();
+    await v.emulateMedia({ colorScheme: 'light' });
+    const img = await openReview(owner, v);
+    assert.equal(await reviewBackground(v), dayStage);
+    assert.ok(!decodeURIComponent(await img.getAttribute('src')).includes('Hidden title'));
+    await v.getByLabel('View page').selectOption({ label: 'Night' });
+    assert.equal(await reviewBackground(v), nightStage);
+    await v.getByLabel('View page').selectOption({ label: 'Day' });
+    assert.equal(await reviewBackground(v), dayStage);
+    await click(owner, 'Revoke view link');
+    await v.getByText('View link unavailable', { exact: true }).waitFor();
+  },
+);

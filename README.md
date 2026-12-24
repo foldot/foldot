@@ -14,6 +14,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 On this development branch, keep the controls dark and the drawing surface light. Press **Alt/Option + Shift + W** or open **Zoom and navigation → Workspace color**. Auto considers text and strokes on the current page. Your choice stays on this device. A saved background always wins. [Try the three-step example](docs/guide.md#workspace-color)
 
+### View-only links
+
+A live review uses the board’s saved background or checks the visible text and outlines on each page. With no saved paper, adjust your own view using the contrast control. [Review a diagram](docs/guide.md#workspace-color-in-review)
+
 ## Interface themes on main
 
 Choose **Foldot → System, Light or Dark**. The browser remembers the choice for this site and updates other tabs. A downloaded HTML file starts with the recipient's system setting. Changing the interface leaves an explicit paper color, objects, undo history and exported artwork intact. [Keyboard access and touch controls](docs/guide.md#interface-themes) · [Coverage and open checks](docs/interface-audit.md)
