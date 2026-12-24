@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 编辑已有分支
+
+在本开发分支打开[带原型的印务台](examples/edit-choices.foldot)，选中 **Print run?**，按 **Alt/Option + Shift + T**。可以集中改名、排序、更换目标、增加或移除选项。保存后先核对待更新的按钮，再决定是否应用到已生成的原型。[图文操作](docs/guide.md#edit-choices)
+
 ## 分支与汇合
 
 在本开发分支打开[印务台](examples/print-branches.foldot)，全选四张卡片，按 **Alt/Option + Shift + I**。选择 **Columns** 和 **Branch and rejoin**，给两条分支输入「本周」「今天」。勾选 **Preview prototype next** 再连接，就能试走两条路线。它们都会到达交付页。[图文步骤](docs/guide.md#branch-and-rejoin)

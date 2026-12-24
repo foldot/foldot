@@ -10547,3 +10547,211 @@ test(
     assert.equal(await card(b, 'rush').innerText(), 'Priority print');
   },
 );
+
+async function choiceSource(p) {
+  await openPrintBranches(p);
+  const d = await branchPlan(p);
+  await branchField(d, 'Standard print').fill('This week');
+  await branchField(d, 'Rush print').fill('Today');
+  await previewAction(d, 'Connect').click();
+  await d.waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+}
+const choicesPanel = (p) => p.getByRole('dialog', { name: 'Edit choices', exact: true });
+const choiceLabels = (d) => d.getByRole('list', { name: 'Outgoing choices' }).locator('b').allTextContents();
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' edit choices reviews an order change, keeps the same buttons and plays the revised offline flow',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await choiceSource(p);
+      const source = card(p, 'choice');
+      await source.click();
+      await p.keyboard.press('Alt+Shift+p');
+      const preview = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await previewAction(preview, 'Create screens').click();
+      await editorialFrames(p).nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const actions = () =>
+        p
+          .locator('[data-kind=button]')
+          .evaluateAll((ns) =>
+            Object.fromEntries(ns.map((el) => [el.innerText, [el.dataset.shape, el.style.top]])),
+          );
+      const before = await actions();
+      await source.click();
+      await p.keyboard.press('Alt+Shift+t');
+      const d = choicesPanel(p);
+      await d.waitFor();
+      assert.deepEqual(await choiceLabels(d), ['This week', 'Today']);
+      assert.ok(await d.getByLabel('Review screens next').isChecked());
+      await previewAction(d, 'Move choice down').click();
+      assert.deepEqual(await choiceLabels(d), ['Today', 'This week']);
+      assert.deepEqual(await actions(), before);
+      await previewAction(d, 'Save choices').click();
+      const review = flowReview(p);
+      await review.getByText('Today → This week', { exact: true }).waitFor();
+      assert.deepEqual(await actions(), before);
+      await previewAction(review, 'Apply changes').click();
+      await review.waitFor({ state: 'detached' });
+      const sorted = await actions();
+      assert.deepEqual(sorted.Today, [before.Today[0], before['This week'][1]]);
+      assert.deepEqual(sorted['This week'], [before['This week'][0], before.Today[1]]);
+      await click(p, 'Undo');
+      assert.deepEqual(await actions(), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await actions(), sorted);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const edit = await page(await save(p, 'revised', 'Editable'));
+      await card(edit, 'choice').waitFor();
+      await edit.keyboard.press('Shift+1');
+      await edit.keyboard.press('v');
+      await card(edit, 'choice').click();
+      await click(edit, 'Edit choices');
+      const offline = choicesPanel(edit);
+      assert.deepEqual(await choiceLabels(offline), ['Today', 'This week']);
+      await offline.getByLabel('Choice label').fill('Same day');
+      await edit.keyboard.press('Control+Enter');
+      await previewAction(flowReview(edit), 'Apply changes').click();
+      await flowReview(edit).waitFor({ state: 'detached' });
+      await edit.keyboard.press('Escape');
+      await edit.keyboard.press('Shift+1');
+      const copy = await page(await save(edit, 'revised-copy', 'Editable'));
+      await card(copy, 'choice').waitFor();
+      await copy.keyboard.press('Shift+1');
+      const play = await page(await save(copy, 'revised-play', 'Presentation'));
+      const stage = play.locator('.pr-play');
+      for (const [name, screen] of [
+        ['Same day', 'Rush print'],
+        ['This week', 'Standard print'],
+      ]) {
+        await stage.getByRole('button', { name, exact: true }).click();
+        await slideText(play, screen).waitFor();
+        await stage.getByRole('button', { name: 'Delivery', exact: true }).click();
+        await slideText(play, 'Delivery').waitFor();
+        await stage.getByRole('button', { name: 'Restart', exact: true }).click();
+      }
+    },
+  );
+test('edit choices handles focus, keyboard, parallel labels, retargeting and removal without moving any cards', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await choiceSource(p);
+  const before = await printPositions(p),
+    key = (k) => p.keyboard.press(k);
+  await card(p, 'choice').click();
+  await click(p, 'Edit choices');
+  const d = choicesPanel(p),
+    field = d.getByLabel('Choice label'),
+    target = d.getByLabel('Choice destination');
+  await field.waitFor();
+  assert.ok(await field.evaluate((n) => document.activeElement === n));
+  await field.fill('Private');
+  await key('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.ok(await action(p, 'Edit choices').evaluate((n) => document.activeElement === n));
+  await key('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Edit choices');
+  await query.press('Enter');
+  await d.waitFor();
+  assert.deepEqual(await choiceLabels(d), ['This week', 'Today']);
+  await target.selectOption('rush');
+  await field.fill(' Today ');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await previewAction(d, 'Save choices').isDisabled());
+  await field.fill('Express');
+  await field.press('Enter');
+  assert.equal(await field.inputValue(), 'Today');
+  await previewAction(d, 'Add choice').click();
+  await target.selectOption('delivery');
+  await field.fill('Collect');
+  const list = d.getByRole('list', { name: 'Outgoing choices' });
+  await list.getByRole('button').last().focus();
+  await key('Shift+ArrowUp');
+  assert.deepEqual(await choiceLabels(d), ['Express', 'Collect', 'Today']);
+  await previewAction(d, 'Save choices').click();
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await click(p, 'Edit choices');
+  assert.deepEqual(await choiceLabels(d), ['Express', 'Collect', 'Today']);
+  await previewAction(d, 'Remove choice').click();
+  await d.getByText(/Saving will remove 1 connector/).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await previewAction(d, 'Save choices').click();
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  assert.deepEqual(await printPositions(p), before);
+});
+test('edit choices on a narrow phone keeps targets in view and respects an invalid label', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await choiceSource(p);
+  await card(p, 'choice').tap();
+  await action(p, 'Edit choices').tap();
+  const d = choicesPanel(p),
+    field = d.getByLabel('Choice label');
+  await field.fill('🚀'.repeat(26));
+  await d.getByRole('alert').waitFor();
+  await field.press('Control+Enter');
+  assert.ok(await d.isVisible());
+  await field.fill('In 48 hours');
+  await previewAction(d, 'Move choice down').tap();
+  assert.ok(
+    await d.evaluate((el) =>
+      [...el.querySelectorAll('button,input[type=text],select')].every(
+        (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+      ),
+    ),
+  );
+  await previewAction(d, 'Save choices').tap();
+  await d.waitFor({ state: 'detached' });
+  await action(p, 'Edit choices').tap();
+  assert.deepEqual(await choiceLabels(d), ['Today', 'In 48 hours']);
+});
+test(
+  'edit choices refuses a stale draft and synchronizes one undo without erasing the peer label',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await choiceSource(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'choice').click();
+    await click(a, 'Edit choices');
+    const d = choicesPanel(a);
+    await d.getByLabel('Choice label').fill('Draft only');
+    assert.equal(await b.getByText('Draft only', { exact: true }).count(), 0);
+    await card(b, 'rush').dblclick();
+    await editContent(b).fill('Peer rush');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Reload choices').click();
+    assert.equal(await d.getByLabel('Choice label').inputValue(), 'This week');
+    await d.getByLabel('Choice label').fill('Pickup');
+    await previewAction(d, 'Move choice down').click();
+    await previewAction(d, 'Save choices').click();
+    await text(b, 'Pickup').first().waitFor();
+    await click(a, 'Undo');
+    await text(b, 'This week').first().waitFor();
+    assert.equal(await card(b, 'rush').innerText(), 'Peer rush');
+  },
+);

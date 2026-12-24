@@ -180,6 +180,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Checked six viewport sizes in Chromium, Firefox and WebKit in light and dark. Verified both choices in the preview and exported presentation. Opened the editable file offline, changed the source, applied the change and played both branches in the new copy.
 - Check physical keyboards, touch, pens, screen readers and diagrams with many crossing branches separately.
 
+## Editing choices on the development branch
+
+- [Edit choices](guide.md#edit-choices) checks label editing, destinations, parallel wires, keyboard ordering, touch actions, removal, cancellation, stale previews, refresh and one-step undo. An explicit prototype review reorders an untouched button stack while preserving IDs, existing numbers and keyboard order.
+- Checked six sizes and both themes in Chromium, Firefox and WebKit. Reopened the four-screen file offline, added a direct collection choice, saved a copy, tested all routes and checked that the presentation omits the editable diagram.
+- Check physical keyboards, screen readers, pens, large destination lists and ambiguous parallel changes after reload separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

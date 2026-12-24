@@ -24,6 +24,23 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+## Edit choices
+
+Open [The print desk with linked screens](../examples/edit-choices.foldot) on this development branch. The four cards and their prototype are both editable.
+
+1. Select **Print run?** and choose **Edit choices** or press **Alt/Option + Shift + T**. You can also right-click a step or search Quick actions. On a step with no outgoing wire use the shortcut or Quick actions to add a first choice.
+2. Rename **This week** to **In three days**. Press Enter to move to **Today**, enter **Same day** and move it up. When the list has focus, use Up or Down to select a row and hold Shift to move it. The original cards stay put.
+3. Leave **Review screens next** checked. Click **Save choices** or press **Ctrl/⌘ Enter**. Review the navigation order and button text. **Apply changes** updates the generated screens. Cancelling the review keeps the edited connectors. Press **Shift F** on the source or a generated frame to return to the review.
+4. To skip the press, open **Edit choices** again. Choose **Add**, set **Destination** to **Delivery** and type **Collect**. Save and review. Try all three routes in Present. Export **Editable HTML** for the next editor and **Presentation HTML** for playback.
+
+![Editing two outgoing labels and moving Same day above In three days](edit-choices.png)
+
+**Remove** drops a connector from the preview. Saving removes that wire and leaves the cards in place. Choose a destination to redirect an existing wire. This releases its old destination port. Incoming wires, direct links and protected branches stay unchanged. Use distinct labels for parallel choices. New labels can contain up to 25 Unicode code points. A blank label uses the destination name in the prototype.
+
+If another editor makes a change, **Reload choices** discards your local draft and reads the latest links. Escape cancels a draft. Saving the wires takes one undo step and applying the screen review takes another. Check custom buttons marked **Keep**. When more than one prototype uses the source, select the relevant generated frame and press **Shift F**. Use **Include connected steps** to add missing screens explicitly.
+
+For a simultaneous rename and insertion on the same path, review immediately. After a reload, older and newly added parallel buttons with the same destination may be indistinguishable. The review then matches captions and destinations. Check the result before applying.
+
 ## Branch and rejoin
 
 [The print desk](../examples/print-branches.foldot) starts with four unconnected cards. Both print options lead to the same delivery screen.
