@@ -196,6 +196,10 @@ Open [Review desk](examples/shape-labels.foldot), select the diamond and press *
 
 Open the [review flow](examples/review.foldot). Select **Review** and press **Alt/Option + Shift + S**. Hover over **Diamond** to see how the connections move. Press Enter to apply or Esc to cancel. You can also change several shapes at once. [See the steps](docs/guide.md#change-a-shape-in-place)
 
+### Preview a connected shape
+
+On this development branch, open [From draft to release](examples/quick-drop.foldot). Drag the right connection point on Draft to empty space. Preview a shape with the arrow keys and press Enter to start typing. On a phone, tap the point and then the destination. [Try the handoff](docs/guide.md#preview-a-connected-shape)
+
 ### Quick create on four sides
 
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)

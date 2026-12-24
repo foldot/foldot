@@ -204,6 +204,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 打开[审稿流程](examples/review.foldot)，选中 **Review**，按 **Alt/Option + Shift + S**，悬停 **Diamond** 查看连线如何跟随轮廓。按 Enter 确认，按 Esc 取消。支持多选后批量换形和一次撤销。使用共享文字样式时，请同步升级画板、SDK 和协作后端。[操作说明](docs/guide.md#change-a-shape-in-place)
 
+### 拖出下一步，先预览再确认
+
+在当前开发分支打开[从草稿到发布](examples/quick-drop.foldot)，选中 Draft，把右侧连接点拖到空白处。用方向键预览形状，按 Enter 创建并输入文字，按 Esc 取消。手机上先点连接点，再点目标位置。预览只有自己可见，确认后新图形和连线可一起撤销。[试做可编辑的离线交接](docs/guide.md#preview-a-connected-shape)
+
 ### 四向快速创建
 
 在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。在选择器里悬停预览形状，按 **Shift + 方向键** 保留形状并切换方向，按 **Enter** 插入。[操作说明](docs/guide.md#quick-create-on-four-sides)

@@ -134,6 +134,13 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Change a wide host to 320 px in a single frame, without waiting for a resize observer. Check the gap between the board and collaboration controls and the six visible creation buttons. Repeat at 327, 328, 375, 376, 576, 577 and 680 px in both densities.
 - The editor uses container queries for the first paint. Controls that move into More or the zoom bar should disappear at their old locations immediately. A browser window can be wider than its embedded editor.
 
+## Free drops and fast touch reordering on the development branch
+
+- Open [From draft to release](../examples/quick-drop.foldot). Drag a port to empty canvas and switch between the note, diamond and ellipse with a pointer and the arrow keys. Check that the picker stays put, the arrow meets the outline and confirmation matches the preview. Cancel, lock from a peer and reopen an editable file. No preview should be saved or shared.
+- Checked both themes in Chromium, WebKit and Firefox at 320 × 568, 390 × 844, 680 × 820, 844 × 390, 1360 × 840 and 1440 × 900. The last size uses 200% canvas zoom. For the example drop points, both endpoints stay clear of the menu. The selection toolbar steps aside until a destination is chosen.
+- On Linux Chromium, drag a card quickly in the reorder tool and immediately tap **Move earlier**. The first tap must move the card back. Check cancellation separately. The touch handler only suppresses a single-finger move during reordering.
+- Still to check on physical phones and with a screen reader or pen. Very large previews may have no clear menu position. Automatic layout can change the final child position.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

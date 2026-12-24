@@ -23,9 +23,10 @@ for (const engine of [firefox, webkit]) {
       page.on('pageerror', (e) => errors.push(e.message));
       page.setDefaultTimeout(8500);
       const click = (name) => page.getByRole('button', { name, exact: true }).click();
-      await page.goto(app);
+      await page.goto(app, { waitUntil: 'domcontentloaded', timeout: 20000 });
       await page.locator('.pr-stage').waitFor();
-      await click('Present');
+      // On a cold WebKit launch the first painted frame can lag behind the stage DOM.
+      await page.getByRole('button', { name: 'Present', exact: true }).click({ timeout: 20000 });
       await page.locator('.pr-play .pr-button').click();
       await page.locator('.pr-play').getByText('A day in the Alps').waitFor();
       await click('Exit presentation');

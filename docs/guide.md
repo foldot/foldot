@@ -472,6 +472,19 @@ The eight diagram shapes share this picker. Sticky notes, text, template slots, 
 
 A peer edit closes the picker. Inspect the latest board before retrying. Upgrade the editor, SDK and sync service together for linked typography on polygon shapes. Older builds can reject those links. [SDK example](https://github.com/foldot/foldot-sdk#change-diagram-shapes)
 
+### Preview a connected shape
+
+Try [From draft to release](../examples/quick-drop.foldot) on this development branch.
+
+1. Select **Draft**, then drag its right connection point to empty space. On touch screens, tap the point and then the destination. The selection toolbar steps aside.
+2. Move over **Ellipse** or use the arrow keys. The preview shows the size, position and connection before you add anything. The menu stays still as you explore the choices. Press Esc to cancel.
+3. Press Enter or choose the tile, then type **Review**. Press Enter to finish. Drag from Review to add **Release**. On a free canvas, dragging from a port between ordinary diagram shapes keeps the starting dimensions and paint. Switching between a sticky note and a diagram shape uses the target tool’s defaults.
+4. Select Draft and press **Alt/Option + Shift + P** to preview all three steps. Export editable HTML to hand off the sources, or presentation HTML for playback.
+
+The preview is local. Only confirmation submits the object and connector together. A peer lock can prevent the edit. A layout frame can reposition a newly added child.
+
+![Previewing a connected ellipse before adding Review](quick-drop.png)
+
 ### Quick create on four sides
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.

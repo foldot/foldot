@@ -3513,7 +3513,12 @@ test('Bézier quick create supports two taps, a narrow viewport and a precise st
   await p.touchscreen.tap(302, 628);
   const menu = stepMenu(p);
   await menu.waitFor();
+  const ghost = p.locator('.pr-quick-preview');
+  await ghost.waitFor();
+  nearEdge(await middleOf(ghost), [302, 628], 2);
   const r = await menu.boundingBox();
+  const draft = await ghost.boundingBox();
+  assert.ok(r.y + r.height <= draft.y || r.y >= draft.y + draft.height);
   assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= 390 && r.y + r.height <= 844);
   await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
   await editContent(p).fill('Monitor');
@@ -3571,10 +3576,13 @@ test(
     await card(a, 'synth').click();
     await a.keyboard.press('Alt+Shift+n');
     await stepMenu(a).waitFor();
+    await a.locator('.pr-quick-preview').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview').count(), 0);
     assert.equal(await links.count(), 5);
     await card(b, 'synth').click();
     await click(b, 'Lock');
     await startHandle(a, 'right').waitFor({ state: 'detached' });
+    await a.locator('.pr-quick-preview').waitFor({ state: 'detached' });
     await a.keyboard.press('n');
     await a.getByText('This starting object is no longer available.').waitFor();
     assert.equal(await links.count(), 5);
@@ -9224,3 +9232,109 @@ test(
     assert.equal(await card(b, 'review').innerText(), 'Legal');
   },
 );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' free drop keeps the size, outline and connector preview through keyboard and pointer changes',
+    { skip: engine !== chromium && !process.env.COMPAT },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await oneStep(p);
+      const ghost = p.locator('.pr-quick-preview');
+      const source = await p.locator('[data-kind=rect]').boundingBox();
+      const menu = stepMenu(p);
+      const path = p.locator('[data-quick-path]');
+      const point = [755, 510];
+      await dragTo(p, startHandle(p, 'right'), point, false);
+      await ghost.waitFor();
+      await p.mouse.up();
+      await menu.waitFor();
+      await p.locator('.pr-quick-preview.pr-rect').waitFor();
+      const before = await menu.boundingBox();
+      const hover = async (kind) => {
+        await menu.locator('[data-kind-choice=' + kind + ']').hover();
+        await p.locator('.pr-quick-preview.pr-' + kind).waitFor();
+        assert.deepEqual(await menu.boundingBox(), before);
+        const box = await ghost.boundingBox();
+        nearEdge(await middleOf(ghost), point);
+        assert.ok(
+          before.x > box.x + box.width ||
+            before.x + before.width < box.x ||
+            before.y > box.y + box.height ||
+            before.y + before.height < box.y,
+        );
+      };
+      await hover('note');
+      const note = await path.getAttribute('d');
+      await hover('diamond');
+      // An ellipse and a diamond of equal width can share the same inlet.
+      await p.keyboard.press('ArrowLeft');
+      await p.locator('.pr-quick-preview.pr-ellipse').waitFor();
+      const ellipse = await path.getAttribute('d');
+      assert.notEqual(ellipse, note);
+      assert.ok(await path.getAttribute('marker-end'));
+      assert.ok(await path.getAttribute('stroke-dashoffset'));
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      assert.equal(await p.locator('[data-shape]').count(), 1);
+      const draft = await ghost.boundingBox();
+      nearEdge([draft.width, draft.height], [source.width, source.height]);
+      await p.keyboard.press('Enter');
+      await editContent(p).waitFor();
+      assert.ok(await editContent(p).evaluate((el) => el === document.activeElement));
+      assert.equal(await ghost.count(), 0);
+      const added = p.locator('[data-kind=ellipse]');
+      const committed = await added.boundingBox();
+      nearEdge([committed.width, committed.height], [draft.width, draft.height]);
+      nearEdge(await middleOf(added), point);
+      assert.equal(await p.locator('[data-wire]').getAttribute('d'), ellipse);
+      await editContent(p).fill('Release');
+      await editContent(p).press('Enter');
+      const copy = await page(await save(p, 'free-drop', 'Editable'));
+      await text(copy, 'Release').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 1);
+      assert.equal(await copy.locator('.pr-quick-preview,[data-quick-path]').count(), 0);
+    },
+  );
+
+test('free drop clears the selection toolbar for the second tap and leaves both ends visible on phones', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height, x, y] of [
+    [844, 390, 599, 205],
+    [320, 568, 237, 253],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-drop.foldot');
+    const source = card(p, 'idea');
+    await source.waitFor();
+    await p.keyboard.press('v');
+    await p.keyboard.press('Shift+1');
+    await source.tap();
+    const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+    await bar.waitFor();
+    await startHandle(p, 'right').tap();
+    await bar.waitFor({ state: 'detached' });
+    await p.touchscreen.tap(x, y);
+    const menu = stepMenu(p);
+    await menu.waitFor();
+    const r = await menu.boundingBox();
+    for (const item of [source, p.locator('.pr-quick-preview')]) {
+      const g = await item.boundingBox();
+      assert.ok(
+        r.x + r.width <= g.x || r.x >= g.x + g.width || r.y + r.height <= g.y || r.y >= g.y + g.height,
+      );
+    }
+    assert.ok(
+      await menu
+        .locator('button')
+        .evaluateAll((nodes) => nodes.every((n) => n.offsetWidth >= 44 && n.offsetHeight >= 44)),
+    );
+    await menu.getByRole('menuitem', { name: /Cancel/ }).tap();
+    await menu.waitFor({ state: 'detached' });
+    assert.equal(await p.locator('[data-wire]').count(), 0);
+    await bar.waitFor();
+    await p.close();
+  }
+});
