@@ -96,11 +96,23 @@ async function auditInterface(t, colorScheme) {
   await p.locator('[data-shape=copy-22]').click();
   await click('Properties');
   const resetFont = p.getByRole('button', { name: /^Font size .*Reset to design$/ });
+  await click('Compare screen styles');
+  const styleReview = p.getByRole('dialog', { name: 'Compare screen styles' });
+  await styleReview.waitFor();
+  await audit('Compare linked screen styles');
+  await click('Select matches (1)');
+  await audit('Selected local style');
+  await p.keyboard.press('Escape');
+  await styleReview.waitFor({ state: 'detached' });
   await resetFont.focus();
   await audit('Local style and layout values');
   await resetFont.press('Enter');
   await resetFont.waitFor({ state: 'detached' });
   await audit('Restored style with local layout');
+  await click('Compare screen styles');
+  await styleReview.getByText('No local styles to reset on visible layers.').waitFor();
+  await audit('No local styles');
+  await click('Close style review');
   await click('Close properties');
   // Both boards have a Screen 02. Wait for the new document before installing axe.
   const layoutURL = p.url();

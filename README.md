@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Compare linked screens
+
+On this development branch, select a linked headline and press **Ctrl/⌘ + Alt/Option + L**. [Compare the same property across screens](docs/guide.md#compare-screen-styles), preview the result and reset just the checked fields in one undo step.
+
 ## Restore one design property
 
 On this development branch, [reset just the headline size](docs/guide.md#reset-a-single-style) on a linked screen. Other edits stay local, including color, opacity and placement. Try it offline with [Ridge Club](examples/ridge-layout.foldot).

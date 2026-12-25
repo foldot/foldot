@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[跨屏对比样式](guide.md#compare-screen-styles)支持按关联屏幕或属性筛选，预览恢复效果，一次应用和撤销。画板和 SDK 复用同一套操作。
+
 [单独恢复样式](guide.md#reset-a-single-style)可以让字号、颜色等属性重新跟随原稿，保留其他本地修改。React SDK 提供相同的字段查询与恢复操作。
 
 [选择相似对象](guide.md#select-matching-objects)可以在本页、当前画框或同级图层中组合条件，逐项核对后再批量编辑。React SDK 提供相同的查询能力。

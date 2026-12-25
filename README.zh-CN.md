@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 跨屏对比样式
+
+在本开发分支选中关联屏幕里的标题，按 **Ctrl/⌘ + Alt/Option + L**，即可[对比多屏样式](docs/guide.md#compare-screen-styles)。按属性筛选，核对前后效果后再恢复勾选的字段。整批修改可以一次撤销。
+
 ## 单独恢复样式
 
 在本开发分支打开[山径俱乐部](examples/ridge-layout.foldot)，选中第二屏标题 **Choose a date**。在属性面板点[字号 26 → 32](docs/guide.md#reset-a-single-style)，让字号重新跟随原稿，同时保留当前颜色、不透明度和排版。离线文件也能继续编辑。

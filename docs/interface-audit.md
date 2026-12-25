@@ -294,6 +294,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - At 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406, verify touch targets and scrolling. Reopen a saved copy offline, change one field and compare the presentation with the design links removed. Check the layout values and the remaining style overrides after undo.
 - Hardware keyboards, assistive technology and physical devices need independent checks.
 
+## Comparing screen styles on the development branch
+
+- In [Compare screen styles](guide.md#compare-screen-styles), compare two different headline sizes, check a locked third title and keep the other overrides. Verify selection outside filters, Selected only, empty results, long names, a second batch of 40, Escape, focus return and keyboard confirmation.
+- Test both themes at 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406. Check touch targets, scrolling, 200% zoom, automated accessibility and the current and proposed thumbnails. Physical phones, pens and screen readers still need separate checks.
+- Open the review in a live room and lock a layer on a second client. Refresh and reselect only the eligible layers. Undo the batch. Reopen editable HTML offline and confirm that design edits still propagate. Presentation HTML should omit design links and overrides.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

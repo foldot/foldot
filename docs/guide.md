@@ -206,6 +206,18 @@ On this development branch, open [Ridge Club with layout links](../examples/ridg
 
 Resetting one field checks that layer and its parents. A locked sibling can stay locked. A whole-screen reset still requires all linked layers to be visible and unlocked. Text content, note bindings and navigation stay local. A field stops appearing in the list once it follows the design again.
 
+### Compare screen styles
+
+On this development branch, open [Ridge Club with layout links](../examples/ridge-layout.foldot). Select **Find a trail** in Screen 01 and set its font size to 23 in **Properties**. Screen 02 already has a local size of 26. Both headlines come from the same design.
+
+1. Select either headline or the original design frame. Open **Compare screen styles** from Properties, the right-click menu or Quick actions. The shortcut is **Ctrl + Alt + L** on Windows and Linux or **⌘ + Option + L** on macOS.
+2. Choose **Font size** and click **Select matches**. Click a screen name to compare its current artwork and the proposed result. Locked rows stay unchecked. Filter by screen to narrow the list. Changing filters keeps earlier picks. **Selected only** shows everything that will change, including picks outside the filters. **Clear all** empties the selection.
+3. Choose **Reset styles** or press **Ctrl/⌘ + Enter**. Both sizes return to 32 and follow future edits to the design. Local text, positions and other styles stay intact. Undo once to restore both sizes.
+
+![Reviewing two selected headline sizes and one locked layer in a four-screen prototype](compare-screen-styles.png)
+
+The preview stays local until you apply. It covers visible top-level screens from one design, even across pages. Hidden layers and note-controlled colors are omitted. **Show more** reveals the next 40 entries. Select matches includes all available matches, even those beyond the visible list. If a collaborator edits the board, refresh and choose again. **Esc** closes the review without applying changes. Editable HTML keeps the links for offline editing.
+
 ## Follow screen layout
 
 On main, select **Link appearance**, then **Follow layout** in the frame design picker. Open [Ridge Club with layout links](../examples/ridge-layout.foldot) to try it without setup.

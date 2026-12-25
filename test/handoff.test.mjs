@@ -14723,3 +14723,178 @@ test(
     assert.equal((await fieldValues(a))[1], '26px');
   },
 );
+
+const compareDialog = (p) => p.getByRole('dialog', { name: 'Compare screen styles' });
+const screenSizes = (p) =>
+  p.evaluate(() =>
+    [12, 22, 32].map((i) => document.querySelector('[data-shape=copy-' + i + ']')?.style.fontSize),
+  );
+async function openStyleScreens(p) {
+  const graph = JSON.parse(readFileSync('examples/ridge-layout.foldot', 'utf8'));
+  for (const [id, patch] of [
+    ['copy-12', { size: 23, ink: '#97435C' }],
+    ['copy-22', { opacity: 0.85 }],
+    ['copy-32', { size: 25 }],
+    ['copy-43', { fill: '#843F59' }],
+  ]) {
+    const item = graph.entities.find((s) => s.id === 'shape:' + id).properties;
+    Object.assign(item, patch);
+    item.overrides.push(...Object.keys(patch));
+    if (id === 'copy-32') item.locked = true;
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Style.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'copy-22').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' compare screen styles previews across frames and preserves locked layers, layout and offline links',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openStyleScreens(p);
+      const before = await fieldValues(p);
+      await card(p, 'copy-22').click();
+      await p.keyboard.press('Control+Alt+l');
+      const d = compareDialog(p);
+      const filter = d.getByLabel('Filter by property');
+      await filter.waitFor();
+      assert.ok(await d.getByLabel('Filter by screen').evaluate((el) => el === document.activeElement));
+      assert.ok(await action(p, 'Reset styles').isDisabled());
+      await filter.selectOption('size');
+      const locked = d.getByRole('checkbox', { name: /Locked/ });
+      assert.ok(await locked.isDisabled());
+      const preview = d.getByRole('img', { name: 'After reset · Screen 02' });
+      const image = await preview.getAttribute('src');
+      await click(p, 'Select matches (2)');
+      await d.getByText('2 selected · 2 screens').waitFor();
+      assert.notEqual(await preview.getAttribute('src'), image);
+      assert.equal(await locked.isChecked(), false);
+      assert.deepEqual(await screenSizes(p), ['23px', '26px', '25px']);
+      await filter.selectOption('opacity');
+      await d.getByText(/2 outside filter/).waitFor();
+      await click(p, 'Selected only');
+      assert.equal(await d.getByRole('checkbox').count(), 2);
+      await click(p, 'Back to matches');
+      assert.equal(await d.getByRole('checkbox').count(), 1);
+      await click(p, 'Clear all');
+      await p.keyboard.press('Control+Enter');
+      assert.ok(await d.isVisible());
+      await filter.selectOption('size');
+      await click(p, 'Select matches (2)');
+      await p.keyboard.press('Control+Enter');
+      await d.waitFor({ state: 'detached' });
+      const sizes = ['32px', '32px', '25px'];
+      assert.deepEqual(await screenSizes(p), sizes);
+      assert.deepEqual(
+        await fieldValues(p),
+        before.map((value, i) => (i === 1 ? '32px' : value)),
+      );
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await screenSizes(p), ['23px', '26px', '25px']);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await screenSizes(p), sizes);
+      const q = await page(await save(p, 'style-checked', 'Editable'));
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      assert.deepEqual(await screenSizes(q), sizes);
+      await inspectRidge(q, card(q, 'copy-22'));
+      await click(q, 'Go to design');
+      await card(q, 'title').waitFor();
+      await setRidgeNumber(q, 'Font size', 29);
+      await click(q, 'Compare screen styles');
+      const review = compareDialog(q);
+      await review.getByLabel('Filter by property').selectOption('size');
+      assert.equal(await review.getByRole('checkbox').count(), 1);
+      assert.ok(await action(q, 'Select matches (0)').isDisabled());
+      await q.keyboard.press('Escape');
+      assert.ok(await action(q, 'Compare screen styles').evaluate((el) => el === document.activeElement));
+      await q.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(q, 'Go to design').waitFor();
+      await ridgeOverview(q);
+      assert.deepEqual(await screenSizes(q), ['29px', '29px', '25px']);
+      const result = await save(q, 'style-show', 'Presentation');
+      const data = JSON.parse(readFileSync(result, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(data.graph), /overrides|layoutLink|instanceOf|storySlot/);
+    },
+  );
+test('compare screen styles on touch restores focus, handles empty filters and cancels from Quick actions', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openStyleScreens(p);
+  await card(p, 'copy-22').tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Compare screen styles').tap();
+  const d = compareDialog(p);
+  await d.getByLabel('Filter by screen').selectOption('copy-3');
+  await d.getByLabel('Filter by property').selectOption('size');
+  await d.getByText('No local styles match these filters.').waitFor();
+  await d.getByLabel('Filter by property').selectOption('fill');
+  assert.ok(
+    await d
+      .locator('button,select,label')
+      .evaluateAll((nodes) => nodes.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
+  );
+  await d.getByRole('checkbox').tap();
+  await action(p, 'Cancel').tap();
+  assert.ok(await action(p, 'Compare screen styles').evaluate((el) => el === document.activeElement));
+  await action(p, 'Close properties').tap();
+  await p.keyboard.press('Control+k');
+  await p.keyboard.type('Compare screen styles');
+  await p.keyboard.press('Enter');
+  await d.waitFor();
+  assert.ok(await action(p, 'Reset styles').isDisabled());
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  assert.deepEqual(await screenSizes(p), ['23px', '26px', '25px']);
+});
+test(
+  'compare screen styles keeps previews private and rejects a stale selection after a peer lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openStyleScreens(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'copy-22').click();
+    await a.keyboard.press('Control+Alt+l');
+    const d = compareDialog(a);
+    await d.getByLabel('Filter by property').selectOption('size');
+    await click(a, 'Select matches (2)');
+    assert.equal(await compareDialog(b).count(), 0);
+    assert.deepEqual(await screenSizes(b), ['23px', '26px', '25px']);
+    await card(b, 'copy-12').click();
+    await click(b, 'Lock');
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.equal(await action(a, 'Reset styles').count(), 0);
+    await click(a, 'Refresh preview');
+    assert.ok(await action(a, 'Reset styles').isDisabled());
+    await d.getByLabel('Filter by property').selectOption('size');
+    await click(a, 'Select matches (1)');
+    await click(a, 'Reset styles');
+    await b.waitForFunction(() => document.querySelector('[data-shape=copy-22]')?.style.fontSize === '32px');
+    assert.deepEqual(await screenSizes(b), ['23px', '32px', '25px']);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=copy-22]')?.style.fontSize === '26px');
+    assert.deepEqual(await screenSizes(b), ['23px', '26px', '25px']);
+  },
+);
