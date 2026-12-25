@@ -5880,6 +5880,99 @@ test('shape library keyboard filtering isolates canvas commands and restores foc
   await text(p, 'Review brief').waitFor();
 });
 
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create keeps labels legible at overview scale without resizing the artwork',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 55000 },
+    async (t) => {
+      const { page } = await setup(t, engine);
+      for (const percent of [25, 10]) {
+        const p = await page(undefined, true);
+        await click(p, 'Board menu');
+        await click(p, 'New board');
+        await p.waitForURL(/#local=/);
+        await p.waitForFunction(
+          () => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled',
+        );
+        await click(p, 'Zoom and navigation');
+        const zoom = p.getByLabel('Zoom percentage');
+        await zoom.fill(String(percent));
+        await zoom.press('Enter');
+        await p.locator('.pr-root').focus();
+        await p.keyboard.press('r');
+        await p.touchscreen.tap(195, 422);
+        await p.keyboard.press('Enter');
+        const field = editContent(p);
+        await field.fill('Draft');
+        await field.press('Control+Shift+Enter');
+        await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).tap();
+        await field.fill('审核发布');
+        const card = p.locator('[data-kind=ellipse]');
+        const before = await card.getAttribute('style');
+        const body = await card.boundingBox();
+        const box = await field.boundingBox();
+        assert.ok(box.height >= 43.9 && box.width >= 44);
+        assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844);
+        if (percent === 10) assert.ok(box.y > body.y + body.height);
+        assert.equal(await p.locator('[data-port]').count(), percent === 10 ? 0 : 4);
+        assert.ok(
+          await field.evaluate((input) => {
+            const a = input.getBoundingClientRect();
+            const clear = [...document.querySelectorAll('[data-port],.pr-options,.pr-zoom')].every(
+              (control) => {
+                const b = control.getBoundingClientRect();
+                return a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom;
+              },
+            );
+            return clear && input === document.activeElement && input.scrollHeight <= input.clientHeight + 1;
+          }),
+        );
+        await p.emulateMedia({ colorScheme: 'dark' });
+        await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+        if (engine === chromium) await shot(p, 'quick-label-' + percent);
+        await field.press('End');
+        await field.press('Shift+Enter');
+        await field.pressSequentially('Proof');
+        await field.press('Control+Alt+Enter');
+        await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).tap();
+        await field.fill('Skip?');
+        await field.press('Enter');
+        assert.equal(await p.locator('[data-wire]').count(), 2);
+        assert.equal(await card.getAttribute('style'), before);
+        await p.keyboard.press('Escape');
+        await p.keyboard.press('Shift+1');
+        await card.dblclick();
+        assert.equal(await field.inputValue(), '审核发布\nProof');
+        await p.close();
+      }
+    },
+  );
+
+test('quick create moves formatting controls clear of a small label near the top edge', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await p.setViewportSize({ width: 1256, height: 768 });
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  await click(p, 'Zoom and navigation');
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('10');
+  await zoom.press('Enter');
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('r');
+  await p.mouse.click(628, 114);
+  await p.keyboard.press('Enter');
+  const field = editContent(p);
+  await field.fill('Ready');
+  const a = await field.boundingBox();
+  const b = await p.locator('.pr-options').boundingBox();
+  assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+  await field.click();
+  assert.ok(await field.evaluate((n) => n === document.activeElement));
+});
+
 test('quick create touch ports stay on screen and tap through to a chosen destination', async (t) => {
   const { page } = await setup(t);
   for (const [width, height] of [

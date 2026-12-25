@@ -628,6 +628,8 @@ Try a three-step flow on this development branch. Draw a rectangle and press Ent
 
 **Add text** appears only in the active field when there is room. You can leave the label empty. The hint never becomes a label, even after an offline handoff. Typing those words yourself saves them normally.
 
+When the canvas is zoomed out and the label would be smaller than 12 px on screen, Foldot enlarges the active field. Press Enter to return to the original appearance. At very small scales the points disappear to avoid overlapping targets. Use **Ctrl/⌘ + Shift + Enter** for the next shape or **Ctrl/⌘ + Alt/Option + Enter** for a sibling branch.
+
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.
 2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
 3. When space allows, click the small plus at the original end of the new line for another branch. You can also select the new step and choose **Add sibling branch**. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.
