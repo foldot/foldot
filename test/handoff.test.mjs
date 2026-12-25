@@ -12766,3 +12766,256 @@ test(
     assert.equal((await reviewWires(b)).length, 3);
   },
 );
+
+async function blankForBulk(p) {
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () =>
+      document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled' &&
+      !document.querySelector('[data-shape]'),
+  );
+  await p.locator('.pr-root').focus();
+}
+const bulkDialog = (p) => p.getByRole('dialog', { name: 'Bulk create', exact: true });
+const bulkExample = readFileSync('examples/bulk-create.txt', 'utf8').trim();
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' bulk create turns a list into a named decision, opens the prototype preview and replays both branches after an offline edit',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await blankForBulk(p);
+      const keys = (k) => p.keyboard.press(k),
+        d = bulkDialog(p),
+        field = d.getByLabel('Card text');
+      await keys('Alt+Shift+z');
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await previewAction(d, 'Try a decision').click();
+      assert.equal(await field.inputValue(), bulkExample);
+      await d.getByText('4 cards · 4 connectors').waitFor();
+      const img = d.getByRole('img', { name: 'Proposed cards' });
+      await img.evaluate((el) => el.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      assert.match(svg, /Delivery/);
+      assert.equal(await p.locator('[data-wire],[data-shape]').count(), 0);
+      await previewAction(d, 'Expand preview').click();
+      await previewAction(d, '100%').click();
+      await keys('Escape');
+      assert.ok(await previewAction(d, 'Expand preview').evaluate((n) => n === document.activeElement));
+      await d.getByLabel('Preview prototype next').check();
+      await keys('Control+Enter');
+      const create = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await create.getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(create, 'Create screens').click();
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await keys('Escape');
+      await keys('Shift+1');
+      const file = await save(p, 'bulk', 'Editable'),
+        original = sourcePayload(file);
+      assert.equal(
+        original.entities.filter((s) => s.type === 'wire' && s.properties.routing === 'curve').length,
+        4,
+      );
+      assert.equal(original.entities.filter((s) => s.type === 'diamond').length, 1);
+      assert.equal(original.relations.filter((r) => r.kind === 'sourceWire').length, 4);
+      assert.equal(original.relations.filter((r) => r.kind === 'sourceNote').length, 4);
+      const item = original.entities.find((s) => s.type === 'note' && s.properties.text === 'Choose a store');
+      const q = await page(file);
+      await card(q, item.id.slice(6)).waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, item.id.slice(6)).dblclick();
+      const edit = q.getByLabel('Edit content', { exact: true });
+      await edit.fill('Choose a store and time');
+      await edit.press('Enter');
+      await q.keyboard.press('Shift+f');
+      const update = q.getByRole('dialog', { name: 'Update from flow' });
+      await previewAction(update, 'Apply changes').click();
+      await update.waitFor({ state: 'hidden' });
+      await q.keyboard.press('Escape');
+      const copy = sourcePayload(await save(q, 'copy', 'Editable'));
+      assert.deepEqual(copy.relations, original.relations);
+      assert.equal(copy.entities.find((s) => s.id === item.id).properties.text, 'Choose a store and time');
+      const show = await save(q, 'viewer', 'Presentation');
+      const payload = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /sourceNote|sourceWire|Pickup \|/);
+      const player = await page(show);
+      for (const [label, title] of [
+        ['Pickup', 'Choose a store and time'],
+        ['Delivery', 'Enter address'],
+      ]) {
+        await link(player, new RegExp('^' + label + '$'));
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+        await link(player, /^Confirm order$/);
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+test('bulk create on touch handles a spreadsheet and invalid columns, cancels locally and undoes the whole batch', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await blankForBulk(p);
+  const note = p.locator('[data-flyout=note]').first(),
+    d = bulkDialog(p),
+    field = d.getByLabel('Card text');
+  await note.tap();
+  await action(p, 'Bulk create').tap();
+  assert.ok(await previewAction(d, 'Create cards').isDisabled());
+  await field.fill('a'.repeat(257));
+  await d.getByRole('alert').waitFor();
+  await field.fill('1. 雾\t2. 风\n3. 晴\t4. 雪');
+  await d.getByLabel('Split by').selectOption('cells');
+  await d.getByLabel('Remove bullets and numbering').check();
+  await d.getByLabel('Columns').fill('0');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await previewAction(d, 'Create cards').isDisabled());
+  await d.getByLabel('Columns').fill('2');
+  await d.getByText('4 cards', { exact: true }).waitFor();
+  await previewAction(d, 'Cancel').tap();
+  assert.equal(await p.locator('[data-shape]').count(), 0);
+  assert.ok(await note.evaluate((n) => n === document.activeElement));
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Alt+Shift+z');
+  await field.fill('1. 雾\t2. 风\n3. 晴\t4. 雪');
+  await d.getByLabel('Split by').selectOption('cells');
+  await d.getByLabel('Remove bullets and numbering').check();
+  await d.getByLabel('Card type').selectOption('ellipse');
+  await d.getByRole('button', { name: 'Use #bad6ff' }).tap();
+  await previewAction(d, 'Create cards').tap();
+  await p.locator('[data-kind=ellipse]').nth(3).waitFor();
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'cells', 'Editable'));
+  assert.deepEqual(
+    graph.entities
+      .filter((s) => s.type === 'ellipse' && s.properties.fill === '#bad6ff')
+      .map((s) => s.properties.text),
+    ['雾', '风', '晴', '雪'],
+  );
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape]').count(), 0);
+  await p.keyboard.press('Control+Shift+z');
+  assert.equal(await p.locator('[data-kind=ellipse]').count(), 4);
+});
+test('bulk create respects IME, literal pipes and multiline paragraphs from Quick actions', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await blankForBulk(p);
+  await p.keyboard.press('Control+k');
+  const q = p.getByLabel('Find tools and actions');
+  await q.fill('Bulk create');
+  await q.press('Enter');
+  const d = bulkDialog(p),
+    field = d.getByLabel('Card text');
+  await field.fill('第一段\n下一行\n\nA | B\n\n最后');
+  await d.getByLabel('Split by').selectOption('paragraphs');
+  await d.getByLabel('Layout', { exact: true }).selectOption('chain');
+  await d.getByLabel('Columns').fill('2');
+  await previewAction(d, 'Elbow').click();
+  await field.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', ctrlKey: true, isComposing: true }),
+    ),
+  );
+  await d.getByText('3 cards · 2 connectors').waitFor();
+  assert.equal(await p.locator('[data-shape]').count(), 0);
+  await previewAction(d, 'Create flow').click();
+  await d.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'paragraphs', 'Editable'));
+  assert.deepEqual(
+    graph.entities.filter((s) => s.type === 'note').map((s) => s.properties.text),
+    ['第一段\n下一行', 'A | B', '最后'],
+  );
+  assert.equal(graph.entities.filter((s) => s.type === 'wire' && s.properties.routing === 'elbow').length, 2);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape],[data-wire]').count(), 0);
+});
+test(
+  'bulk create keeps the draft private and refreshes after a remote change before one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await loadGallery(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Alt+Shift+z');
+    const d = bulkDialog(a);
+    await previewAction(d, 'Try a decision').click();
+    await d.getByText(/Placed to the right/).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+    await card(b, 'check').dblclick();
+    const edit = b.getByLabel('Edit content', { exact: true });
+    await edit.fill('New label');
+    await edit.press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await d.getByLabel('Card text').inputValue(), bulkExample);
+    await previewAction(d, 'Create flow').click();
+    await b.locator('[data-wire]').nth(6).waitFor({ state: 'attached' });
+    // New cards are placed beyond the occupied region. Verify the full document
+    // before fitting the receiver's viewport to include the new cards.
+    const graph = sourcePayload(await save(b, 'from-room', 'Editable'));
+    assert.equal(graph.entities.filter((e) => e.type === 'note' || e.type === 'diamond').length, 8);
+    assert.equal(graph.entities.filter((e) => e.type === 'wire').length, 7);
+    await b.locator('.pr-root').focus();
+    await b.keyboard.press('Shift+1');
+    assert.equal(await b.locator('[data-shape]').count(), 8);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-shape]').count(), 4);
+    assert.equal(await card(b, 'check').innerText(), 'New label');
+    const after = sourcePayload(await save(b, 'after-undo', 'Editable'));
+    const expected = JSON.parse(readFileSync('examples/gallery-check.foldot', 'utf8'));
+    expected.entities.find((e) => e.id === 'shape:check').properties.text = 'New label';
+    assert.deepEqual(after, expected);
+  },
+);
+test('bulk create previews every entry in a merge and keeps separate buttons for the common destination', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await blankForBulk(p);
+  await p.keyboard.press('Alt+Shift+z');
+  const panel = bulkDialog(p);
+  await panel.getByLabel('Card text').fill('Email | Receipt\nPrint | Paper order\nComplete');
+  await panel.getByLabel('Layout', { exact: true }).selectOption('merge');
+  await panel.getByLabel('Use label | title').check();
+  await panel.getByLabel('Preview all entries next').check();
+  await previewAction(panel, 'Create flow').click();
+  const preview = p.getByRole('dialog', { name: 'Use frame design' });
+  await previewAction(preview, 'Create screens').click();
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'multi-start', 'Editable'));
+  const steps = graph.relations.filter((r) => r.kind === 'sourceNote');
+  assert.equal(steps.length, 3);
+  const target = graph.entities.find((s) => s.type === 'note' && s.properties.text === 'Complete');
+  const end = steps.find((r) => r.target === target.id).from;
+  const choices = graph.entities.filter(
+    (s) => s.type === 'button' && ['Email', 'Print'].includes(s.properties.text),
+  );
+  assert.equal(choices.length, 2);
+  for (const choice of choices)
+    assert.ok(graph.relations.some((r) => r.from === choice.id && r.kind === 'to' && r.target === end));
+  assert.equal(graph.relations.filter((r) => r.kind === 'sourceWire').length, 2);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-stage .pr-frame').count(), 0);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape],[data-wire]').count(), 0);
+});

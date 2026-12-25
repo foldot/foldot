@@ -242,6 +242,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Verify all nine tiles and Cancel at 320, 390, 680, 844, 1360 and 1440 px in both themes. Check a long prompt and 200% canvas zoom. Compare the selection bounds and the viewport before and after closing. Check the three allowed choices on a variable display.
 - Compare the saved graph with the SDK example. Generate four screens, convert the source back to a note offline, edit its text and review the changes. Verify both routes and compare all source links. Confirmation uses a single undo step. Test physical pens, mobile keyboards and screen readers separately.
 
+## Bulk creation on the development branch
+
+- Test [Bulk create](guide.md#bulk-create) with an empty board and a crowded one. Use the sticky note menu, context menu, Quick actions and the keyboard. Check focus return from the expanded preview, 100% scrolling, Esc, IME input, long text, color, empty or invalid input, branch labels, blocked connections and the alternate entry paths of a merge.
+- Verify preview and confirmation on light and dark workspaces at 320, 390, 680, 844, 1360 and 1440 px. Include a short landscape viewport, touch targets, keyboard and 200% canvas zoom. Check the diagram appears near the input on narrow screens.
+- Compare card geometry and wire endpoints against the SDK. Verify undo and redo, refresh after a remote edit, and a complete offline copy with two playable branches and the same source links. Physical keyboards, software keyboards, pens and screen readers still need checks on devices.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

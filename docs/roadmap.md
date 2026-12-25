@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Bulk create](guide.md#bulk-create) turns a list, paragraphs or pasted cells into editable cards and optional connections. A decision can open the prototype preview after one commit. Hosts use the same SDK planner and connection rules.
+
 [Switching between notes and shapes](guide.md#turn-a-sticky-note-into-a-decision) preserves object identity, comments, connector endpoints and prototype sources. A matching server build handles simultaneous changes to the object type and diagram settings.
 
 [Rename layers](guide.md#rename-layers) previews names and their effect on Smart animate. The editor and React SDK share the same matching rules and undo step.

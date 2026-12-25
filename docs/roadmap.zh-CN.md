@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[批量创建](guide.md#bulk-create)能把文字列表、段落或粘贴的单元格变成可编辑的卡片，也可同时生成连线，接着预览原型。画板和第三方应用共用 SDK 的布局与连线规则。
+
 [便签和图形双向转换](guide.md#turn-a-sticky-note-into-a-decision)保留对象 ID、评论、连线端点和原型来源。配套服务支持合并同时发生的换形和图形参数修改。
 
 [批量重命名图层](guide.md#rename-layers)支持预览名称和智能动画配对变化。编辑器和 React SDK 共用同一套匹配规则，整批修改可一次撤销。

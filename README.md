@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Bulk create
+
+On this development branch, press **Alt/Option + Shift + Z**, then choose **Try a decision**. Four lines become a pickup or delivery flow. Turn on **Preview prototype next** and press **Ctrl/⌘ + Enter**. Both routes lead to the same confirmation screen. [Try your own list or spreadsheet](docs/guide.md#bulk-create).
+
 ## Turn a sticky note into a decision
 
 On this development branch, open [Gallery check](examples/gallery-check.foldot) and select the yellow **Level?** note. Press **Alt/Option + Shift + S**, then **D**. The note becomes a diamond. Both branches and the artist’s comment stay attached. Choose **N** in the same menu to switch back. [Try the four-screen handoff](docs/guide.md#turn-a-sticky-note-into-a-decision).

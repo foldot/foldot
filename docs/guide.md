@@ -526,6 +526,35 @@ The check compares the outer frame with visible top-level objects on the same pa
 
 Fitting is optional for eight diagram shapes. Existing labels keep their original layout. Quick create and Paste style carry the setting between diagram shapes. Text uses the fonts available on the viewing device, so line breaks can vary. In each browser, SVG, PNG, playback and the editor use the same fitting algorithm. Upgrade Canvas, SDK and Server together before sharing files with this setting.
 
+### Bulk create
+
+On the development branch, choose **Sticky note → Bulk create** or press **Alt/Option + Shift + Z**. You can also use Quick actions or right-click an empty spot on the canvas. Your text stays in the dialog until you create the cards. Ordinary canvas paste still creates notes or a table directly.
+
+#### Make a decision from four lines
+
+1. Choose **Try a decision** in the empty dialog. To enter the same example yourself, paste [these four lines](../examples/bulk-create.txt), choose **Branch and rejoin**, and enable **First card as diamond** and **Use label | title**.
+
+   ```text
+   Pickup method?
+   Pickup | Choose a store
+   Delivery | Enter address
+   Confirm order
+   ```
+
+2. The first and last lines become the start and finish. The optional prefix before the first vertical bar names the branch connector. Without this option the bar stays in the card text. Select a Bézier curve, a straight line or an elbow. Select the preview to enlarge it. **100%** lets you scroll across a large drawing. **Esc** returns to the settings.
+3. Check **Preview prototype next**, then choose **Create flow** or press **Ctrl/⌘ + Enter**. You now have four cards and four connected lines. Cancel the prototype preview to keep just the flow, or choose **Create screens** to add the four linked screens. Creating the flow and generating the screens each take one undo step.
+4. Export **Editable HTML** and reopen it offline. Change **Choose a store** to **Choose a store and time** on the original card. Press **Shift + F** to review and apply the update. Save a new editable copy, then export **Presentation HTML** to play both routes.
+
+![Bulk create previews four cards with Pickup and Delivery paths to one confirmation](bulk-create.png)
+
+#### Start with your own text
+
+- **One per line** works for lists. **Blank lines** keeps line breaks inside each paragraph. **Spreadsheet cells** uses tabs and line breaks to separate plain text cells. Turn on **Remove bullets and numbering** to strip one leading list marker. Repeated entries stay separate.
+- **Grid**, **Row** and **Column** create independent cards. **Sequence** connects items in input order and reverses the direction of alternate rows to keep the path continuous. Leave Columns on Auto or enter a number. Pick a card type and color. The batch starts at the view center or the right-click position. It shifts right as a unit if visible objects occupy that space.
+- **Branch from first** gives one step several destinations. **Merge into last** gives several entries one destination. Choose **Preview all entries next** to include all of them when creating screens. With **Branch and rejoin**, enter at least four items. The first card can be a diamond while the remaining cards keep your chosen type.
+- Create up to 500 nonempty items of up to 256 characters each. Branch labels allow 25 characters. The diagram preview is available for up to 250 cards. Larger batches still show counts and keep the draft editable. Plain text cell splitting does not parse quoted spreadsheet fields.
+- Another edit pauses the preview. Refresh to review the placement again. A rejected connection rule cancels the batch. The operation adds top-level cards on one page. It does not reorder existing objects or place cards inside frames.
+
 ### Turn a sticky note into a decision
 
 [Gallery check](../examples/gallery-check.foldot) starts with four sticky notes, a comment and two ways out of the yellow note. Try this on the development branch.
