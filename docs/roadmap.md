@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Rename layers](guide.md#rename-layers) previews names and their effect on Smart animate. The editor and React SDK share the same matching rules and undo step.
+
 [Match size](guide.md#match-size) reuses the alignment reference to resize a selection and preserve gaps. The editor and React SDK use the same geometry and undo operation.
 
 [Key object alignment](guide.md#align-to-a-key-object) is available on this development branch. Align to a fixed object or move a selection together to its parent frame.

@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Rename layers
+
+Open [Harbor signals](examples/harbor-signals.foldot) on this development branch. Press **Alt/Option + O**, search for `ellipse` and choose **Rename matches (6)**. Enter `Signal {nn}` and turn on **Restart per frame**. Three pairs now match across the two screens. Apply the names and play the prototype. [Try the offline handoff](docs/guide.md#rename-layers).
+
 ## Match size
 
 On this development branch, open [Print run](examples/match-size.foldot). Select all three steps, press **Alt/Option + Shift + Q** and choose **Proof** under **Match to**. Keep both gaps and compare the result before applying. [Try width, height and proportional resizing](docs/guide.md#match-size).

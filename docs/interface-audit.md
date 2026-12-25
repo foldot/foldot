@@ -229,6 +229,13 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check all controls in Chromium, Firefox and WebKit at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include long reference names, invalid numbers, a short landscape window, simulated touch, keyboard navigation and 200% canvas zoom. Inspect the 680 px WebKit selector for horizontal overflow.
 - Compare the exported geometry and relations with the SDK example. In the offline file, generate the three screens, revise the proof title and play both presentations. Confirm a single undo restores the original dimensions and unequal gaps. Hardware keyboards, assistive technology and physical touch screens still need separate verification.
 
+## Renaming layers on the development branch
+
+- In [Harbor signals](guide.md#rename-layers), compare the search results with the selection. Test Shift across frame boundaries in both directions. Verify that Ctrl/⌘ + A inside search selects the query. Check focus on cancel and changing a single name through the touch menu.
+- Test the layer list and dialog at 320, 390, 680, 844, 1360 and 1440 px in both themes. Check long labels, a 161-character name, IME composition, 200% canvas zoom, touch targets and a warning visible next to the submit button in landscape.
+- Compare the graph and both rendered exports before and after naming. Change a layer on a second client, refresh, apply and undo on the first. Open the saved editable file offline. Confirm that the presentation keeps three anonymous pairs and that unmatched titles and buttons disappear before the next labels appear.
+- Physical touch devices, screen readers and virtual keyboards still need checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

@@ -12301,3 +12301,234 @@ test(
     assert.deepEqual(await sizeBoxes(b), before);
   },
 );
+
+async function harborLayers(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/harbor-signals.foldot');
+  await card(p, 'morning-dot0').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Alt+o');
+  await p.getByLabel('Search layers').fill('ellipse');
+}
+const namePanel = (p) => p.getByRole('dialog', { name: 'Rename layers' });
+const nameRow = (p, id) => p.locator('[data-layer-key="' + id + '"]');
+async function renameSignals(p) {
+  const search = p.getByLabel('Search layers');
+  await search.press('Alt+Shift+x');
+  const d = namePanel(p);
+  await d.getByLabel('Name pattern').fill('Private motion {nn}');
+  await d.getByText('0 → 0 matches').waitFor();
+  await d.getByLabel('Restart per frame').check();
+  await d.getByText('0 → 3 matches').waitFor();
+  await previewAction(d, 'Apply names').click();
+  await d.waitFor({ state: 'hidden' });
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' rename layers numbers search results per frame and animates without leaking names into offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await harborLayers(p);
+      await renameSignals(p);
+      const q = p.getByLabel('Search layers');
+      await q.fill('Private motion');
+      assert.equal(await p.locator('.pr-layer-name').count(), 8);
+      for (const id of ['morning', 'evening'])
+        for (let i = 0; i < 3; i++)
+          assert.equal(await nameRow(p, id + '-dot' + i).innerText(), 'Private motion 0' + (i + 1));
+      await q.press('Escape');
+      await p.keyboard.press('Control+z');
+      const original = JSON.parse(readFileSync('examples/harbor-signals.foldot', 'utf8'));
+      assert.deepEqual(sourcePayload(await save(p, 'before-renaming', 'Editable')), original);
+      await p.keyboard.press('Control+Shift+z');
+      const source = await save(p, 'author-labels', 'Editable');
+      const graph = sourcePayload(source);
+      for (const item of original.entities.filter((e) => e.type === 'ellipse'))
+        item.properties.name = 'Private motion 0' + (Number(item.id.at(-1)) + 1);
+      assert.deepEqual(graph, original);
+      const edit = await page(source);
+      await card(edit, 'morning-dot0').waitFor();
+      const show = await save(edit, 'author-play', 'Presentation');
+      const payload = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /Private motion|morning-dot|evening-dot/);
+      assert.equal(Object.keys(payload.layerKeys).length, 6);
+      assert.equal(new Set(Object.values(payload.layerKeys)).size, 3);
+      const player = await page(show);
+      await player.emulateMedia({ reducedMotion: 'no-preference' });
+      await freezePlayback(player);
+      const dots = player.locator('[data-active-screen] .pr-ellipse');
+      const before = await dots.first().boundingBox();
+      await player.getByRole('button', { name: /See evening/ }).click();
+      // Unmatched titles and buttons must never render on top of one another.
+      const opacity = (side) =>
+        player
+          .locator('[' + side + '] :is(.pr-text,.pr-button)')
+          .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
+      await animateTime(player, 210);
+      assert.deepEqual(await opacity('data-active-screen'), [0, 0, 0]);
+      assert.ok((await opacity('data-leaving')).every((v) => v > 0));
+      await animateTime(player, 640);
+      assert.deepEqual(await opacity('data-leaving'), [0, 0, 0]);
+      assert.ok((await opacity('data-active-screen')).every((v) => v > 0));
+      await animateTime(player, 425);
+      assert.deepEqual(
+        await dots.evaluateAll((ns) =>
+          ns.map((n) => n.getAnimations().map((a) => a.effect.getTiming().duration)),
+        ),
+        [[850], [850], [850]],
+      );
+      const mid = await dots.first().boundingBox();
+      await finishMotion(player);
+      const end = await dots.first().boundingBox();
+      assert.ok(before.width > mid.width && mid.width > end.width);
+      await player.getByRole('button', { name: /Back to morning/ }).click();
+      await finishMotion(player);
+      await player.getByRole('button', { name: /See evening/ }).waitFor();
+    },
+  );
+}
+test('rename layers flags lost matches, supports literal replacement and guards empty, long and composing drafts', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await harborLayers(p);
+  await renameSignals(p);
+  const q = p.getByLabel('Search layers');
+  await q.fill('Private motion');
+  await click(p, 'Rename matches (6)');
+  const d = namePanel(p),
+    pattern = d.getByLabel('Name pattern');
+  await pattern.fill('x'.repeat(161));
+  await d.getByRole('alert').waitFor();
+  assert.ok(await previewAction(d, 'Apply names').isDisabled());
+  await pattern.fill('Shared');
+  await d.getByText(/You will lose 3 existing animation matches/).waitFor();
+  await previewAction(d, 'Rename anyway').waitFor();
+  await pattern.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true }),
+    ),
+  );
+  assert.equal(await d.count(), 1);
+  await previewAction(d, 'Replace').click();
+  await d.getByLabel('Find in layer names').fill('Private motion');
+  await d.getByLabel('Replace with').fill('Sign $&');
+  await d.getByText('3 → 3 matches').waitFor();
+  await previewAction(d, 'Apply names').click();
+  await q.fill('Sign $&');
+  assert.equal(await nameRow(p, 'morning-dot0').innerText(), 'Sign $& 01');
+  await q.press('Escape');
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Alt+o');
+  await p.getByLabel('Search layers').fill('Private motion');
+  assert.equal(await nameRow(p, 'morning-dot0').innerText(), 'Private motion 01');
+});
+test('rename layers on touch selects exact rows, skips contextual parents and cancels without changing the selection', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await harborLayers(p);
+  await action(p, 'Select layers').tap();
+  await action(p, 'Select all').tap();
+  assert.equal(await p.locator('[data-layer-key][aria-pressed=true]').count(), 6);
+  assert.equal(await nameRow(p, 'morning').getAttribute('aria-pressed'), 'false');
+  await nameRow(p, 'morning-dot1').tap();
+  await action(p, 'Rename selected (5)').tap();
+  const d = namePanel(p);
+  await d.getByLabel('Name pattern').fill('Dot {nn}');
+  await d.getByLabel('Start at').fill('7');
+  await d.getByLabel('Reverse order').check();
+  await d.getByText('Dot 07').waitFor();
+  await previewAction(d, 'Cancel').tap();
+  assert.equal(await p.locator('[data-layer-key][aria-pressed=true]').count(), 5);
+  assert.equal(await nameRow(p, 'morning-dot1').innerText(), 'ellipse');
+  assert.equal(await action(p, 'Deselect all').count(), 0);
+  await action(p, 'Select layers').tap();
+  await nameRow(p, 'morning-dot1')
+    .locator('..')
+    .getByRole('button', { name: /Layer actions for/ })
+    .tap();
+  await nameRow(p, 'morning-dot1')
+    .locator('..')
+    .getByRole('button', { name: /Rename layer/ })
+    .tap();
+  const edit = p.getByLabel('Layer name', { exact: true });
+  await edit.fill('New dot');
+  await edit.press('Enter');
+  assert.equal(await nameRow(p, 'morning-dot1').innerText(), 'New dot');
+});
+test(
+  'rename layers keeps a preview private and refreshes after a peer rename before one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await harborLayers(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('Alt+o');
+      await p.getByLabel('Search layers').fill('ellipse');
+    }
+    await click(a, 'Rename matches (6)');
+    const d = namePanel(a);
+    await d.getByLabel('Name pattern').fill('Review · {name} {nn}');
+    assert.equal(await nameRow(b, 'morning-dot0').innerText(), 'ellipse');
+    await nameRow(b, 'morning-dot0')
+      .locator('..')
+      .getByRole('button', { name: /Rename layer/ })
+      .click();
+    const field = b.getByLabel('Layer name', { exact: true });
+    await field.fill('Edited');
+    await field.press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    await d.getByText('Review · Edited 01', { exact: true }).waitFor();
+    await previewAction(d, 'Apply names').click();
+    await nameRow(b, 'morning-dot0').filter({ hasText: 'Review · Edited 01' }).waitFor();
+    await a.keyboard.press('Escape');
+    await a.keyboard.press('Control+z');
+    await nameRow(b, 'morning-dot0')
+      .filter({ hasText: /^Edited$/ })
+      .waitFor();
+    assert.equal(await nameRow(b, 'evening-dot2').innerText(), 'ellipse');
+  },
+);
+test('rename layers extends and shrinks a filtered keyboard range across frames and limits select all to matches', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await harborLayers(p);
+  const search = p.getByLabel('Search layers'),
+    keys = p.locator('[data-layer-key][aria-pressed=true]');
+  await search.press('ArrowDown');
+  const key = (x) => p.keyboard.press(x);
+  await key('Shift+ArrowDown');
+  assert.equal(await keys.count(), 2);
+  await key('Shift+ArrowDown');
+  await key('Shift+ArrowDown');
+  assert.equal(await keys.count(), 4);
+  assert.equal(await nameRow(p, 'morning').getAttribute('aria-pressed'), 'false');
+  await key('Shift+ArrowUp');
+  assert.equal(await keys.count(), 3);
+  await key('Control+a');
+  assert.equal(await keys.count(), 6);
+  await key('Alt+Shift+x');
+  const d = namePanel(p);
+  await d.getByText('6 of 6 to rename').waitFor();
+  await d.getByLabel('Name pattern').press('Escape');
+  assert.ok(await action(p, 'Rename selected (6)').evaluate((n) => n === document.activeElement));
+  await key('Escape');
+  assert.equal(await search.count(), 0);
+  await key('Alt+Shift+x');
+  await namePanel(p).waitFor();
+  await namePanel(p).getByText('6 of 6 to rename').waitFor();
+});

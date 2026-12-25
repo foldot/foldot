@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 批量重命名图层
+
+在本开发分支打开[海湾信号](examples/harbor-signals.foldot)。按 **Alt/Option + O**，搜索 `ellipse`，点 **Rename matches (6)**。输入 `信号 {nn}`，勾选 **Restart per frame**。预览会显示两屏之间新增了三对动画匹配。应用后播放原型，就能看到圆点从早晨到傍晚的变化。[试试离线交接](docs/guide.md#rename-layers)。
+
 ## 统一尺寸
 
 在本开发分支打开[印刷排期](examples/match-size.foldot)，全选三个步骤，按 **Alt/Option + Shift + Q**，在 **Match to** 中选择 **Proof**。左右两张卡会匹配中间的尺寸，两个间距保持不变。[查看等宽、等高与等比缩放操作](docs/guide.md#match-size)。

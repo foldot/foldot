@@ -799,6 +799,23 @@ Choose two or more editable siblings in one free layout. Their rotated bounds mu
 
 Use editable siblings in a free layout. The control appears when their rotated boxes share a horizontal or vertical band with equal gaps from 0 to 2,000. For mixed gaps or overlapping layers, start in **Properties**. A peer change cancels a pending drag. Check nearby objects before moving the row. Spacing does not search for an empty area.
 
+### Rename layers
+
+On this development branch, [Harbor signals](../examples/harbor-signals.foldot) has two frames connected with Smart animate. Each contains three unnamed dots. Make the left dot in each frame share a name, then do the same for the middle and right dots.
+
+1. Press **Alt/Option + O** to open Layers. Search for `ellipse` and choose **Rename matches (6)**. The two frame rows show where the dots live. Only the six dots will change.
+2. Enter `Signal {nn}` in **Name pattern**. With **By row**, the six names run from Signal 01 to Signal 06. Turn on **Restart per frame**. Both frames now have Signal 01 through Signal 03. Check **0 → 3 matches** before choosing **Apply names**.
+3. Close Layers, present the morning frame and click **See evening**. The circles change size and color. Click **Back to morning** to reverse the trip. A reduced motion preference skips the transition.
+4. Export **Editable HTML**, open it offline and repeat the search. Choose **Replace**, find `Signal` and replace it with `Beacon`. The preview keeps all three pairs. Save another editable file for the next person. **Presentation HTML** keeps anonymous animation keys and omits the authoring names.
+
+![Six dot names restart in each frame and create three Smart animate matches](rename-layers.png)
+
+For a selection, use **Alt/Option + Shift + X**, Quick actions or the context menu. In Layers, choose **Select layers** to pick individual rows on touch. Ctrl/⌘-click toggles a row. Hold Shift to extend a range. With a row focused, Shift and the arrow keys adjust the range and Ctrl/⌘ + A selects all editable matches. In the search field, Ctrl/⌘ + A selects the query. **Esc** cancels a preview. Undo rolls back the whole batch. If a collaborator edits the board, refresh the preview and check the new names before applying.
+
+**Pattern** accepts `{name}` for the current label, `{text}` for visible text, `{type}` for the shape kind and `{parent}` for the enclosing frame. Use `{n}` through `{nnnnnn}` for one to six digits of minimum padding. Choose a starting number, order by rows, columns, selection or front to back, and optionally reverse. Numbering restarts in each immediate parent when enabled. **Replace** matches literal, case-sensitive text. A layer without an explicit name uses its text or kind as the starting label. Both methods leave the visible text intact.
+
+Check duplicate names and lost pairs even if the total stays the same. A different dot may inherit a match. Matching follows the player’s hierarchy and type rules. The preview lists up to four linked screen pairs and includes losses across all pairs in its warning. Locked and hidden layers are excluded from the search action.
+
 ### Match size
 
 Open [Print run](../examples/match-size.foldot) on this development branch. Draft, Proof and Print have different dimensions and the same 116 px gaps. Use Proof as the reference to match the other two cards.
