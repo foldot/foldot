@@ -180,6 +180,8 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 从便签更新原型
 
+在开发分支里打开 [Island pass](examples/island-pass.foldot)，选择 **Export → Review Island pass**。交付前可以核对便签和原型的差异，保留原来的三屏演示，或加入新步骤后导出四屏演示。[导出前检查](docs/guide.md#review-before-export)
+
 在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。
 
 ![将第四张便签加入已有原型](docs/island-pass.png)

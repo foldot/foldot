@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Review before export](guide.md#review-before-export) shows pending prototype changes, protected edits and new steps for the selected presentation scope. The SDK exposes the same comparison through `prototypeUpdates`.
+
 [Choose a starting step](guide.md#choose-a-starting-step) opens the prototype preview from a final label. Hosts can use `prototypeStarts` to find upstream entries, including independent routes that merge.
 
 [Bulk create](guide.md#bulk-create) turns a list, paragraphs or pasted cells into editable cards and optional connections. A decision can open the prototype preview after one commit. Hosts use the same SDK planner and connection rules.

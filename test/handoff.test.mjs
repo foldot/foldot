@@ -7646,6 +7646,149 @@ test(
   },
 );
 
+const linkedUpdates = (p) => p.getByRole('region', { name: 'Linked prototypes' });
+const reviewExport = (p) => linkedUpdates(p).getByRole('button').first();
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' export review keeps the current presentation until confirmed and updates the offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openIsland(p);
+      await click(p, 'Export');
+      await linkedUpdates(p).getByText('4 changes · 1 new step · 1 kept').waitFor();
+      assert.equal(await scope(p).inputValue(), 'screen-0');
+      const before = await presentation(p, dir, 'island-original-' + engine.name());
+      assert.match(JSON.stringify(before.payload), /Pick a time/);
+      assert.doesNotMatch(
+        JSON.stringify(before.payload),
+        /Check departures|View tide times|sourceNote|storySlot/,
+      );
+      await reviewExport(p).press('Enter');
+      const d = storyReview(p);
+      await d.getByText('4 changes', { exact: true }).waitFor();
+      await d.getByText('Edited manually', { exact: true }).waitFor();
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      await p.waitForFunction(() => document.activeElement?.closest('.pr-source-updates'));
+      assert.equal(await scope(p).inputValue(), 'screen-0');
+      assert.equal(await editorialFrames(p).count(), 3);
+      await reviewExport(p).click();
+      await previewAction(d, 'Include connected steps').click();
+      await previewAction(d, 'Apply changes').click();
+      await d.waitFor({ state: 'detached' });
+      await p.getByText('4 of 4 frames included', { exact: true }).waitFor();
+      assert.equal(await scope(p).inputValue(), 'screen-0');
+      await linkedUpdates(p).getByText('1 kept', { exact: true }).waitFor();
+      const after = await presentation(p, dir, 'island-updated-' + engine.name());
+      const payload = JSON.stringify(after.payload);
+      assert.match(payload, /Your boarding pass/);
+      assert.match(payload, /Choose a sailing/);
+      assert.doesNotMatch(payload, /Pick a time|sourceNote|storyRoot|storySlot|Linked prototypes/);
+      const playback = await page(after.file);
+      for (const label of [/Check departures/, /Show ticket/, /Plan return/, /Restart$/])
+        await link(playback, label);
+      await p.keyboard.press('Escape');
+      await click(p, 'Undo');
+      await text(p, 'Pick a time').waitFor();
+      assert.equal(await editorialFrames(p).count(), 3);
+      await click(p, 'Redo');
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      const copy = await page(await save(p, 'island-reviewed', 'Editable'));
+      await click(copy, 'Export');
+      await linkedUpdates(copy).getByText('1 kept', { exact: true }).waitFor();
+      await reviewExport(copy).click();
+      await storyReview(copy).getByText('No changes to apply', { exact: true }).waitFor();
+      assert.ok(await action(copy, 'Apply changes').isDisabled());
+    },
+  );
+
+test('export review works on short touch screens and returns focus to scope once all changes are applied', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await sourceExample(p);
+  await card(p, 'draft').dblclick();
+  await editContent(p).fill('Approve the print run');
+  await editContent(p).press('Enter');
+  await p.keyboard.press('Escape');
+  await action(p, 'Export').tap();
+  const initial = await scope(p).inputValue();
+  await linkedUpdates(p).getByText('1 change', { exact: true }).waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await reviewExport(p).scrollIntoViewIfNeeded();
+    const box = await reviewExport(p).boundingBox();
+    assert.ok(
+      box.x >= 0 &&
+        box.y >= 0 &&
+        box.x + box.width <= width &&
+        box.y + box.height <= height &&
+        box.height >= 44,
+    );
+    assert.ok(await p.locator('.pr-export').evaluate((n) => n.scrollWidth <= n.clientWidth));
+    await reviewExport(p).tap();
+    await flowReview(p).getByText('Approve the print run', { exact: true }).waitFor();
+    await previewAction(flowReview(p), 'Cancel').tap();
+    assert.equal(await scope(p).inputValue(), initial);
+  }
+  await reviewExport(p).tap();
+  await previewAction(flowReview(p), 'Apply changes').tap();
+  await linkedUpdates(p).waitFor({ state: 'detached' });
+  await p.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Presentation scope');
+  assert.equal(await scope(p).inputValue(), initial);
+  await p.keyboard.press('Escape');
+  await click(p, 'Undo');
+  await click(p, 'Export');
+  await linkedUpdates(p).getByText('1 change', { exact: true }).waitFor();
+});
+
+test(
+  'export review refreshes after a peer edit and does not publish draft changes',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const host = await page();
+    await openIsland(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await click(a, 'Export');
+    await scope(a).selectOption('');
+    await reviewExport(a).click();
+    const d = storyReview(a);
+    await previewAction(d, 'Include connected steps').click();
+    assert.equal(await editorialFrames(b).count(), 3);
+    await card(b, 'idea-1').dblclick();
+    await editContent(b).fill('Choose a later boat');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').waitFor();
+    assert.equal(await previewAction(d, 'Apply changes').count(), 0);
+    await previewAction(d, 'Refresh preview').click();
+    await d.getByText('Choose a later boat', { exact: true }).waitFor();
+    await previewAction(d, 'Apply changes').click();
+    await b.locator('.pr-stage .pr-text').getByText('Choose a later boat', { exact: true }).waitFor();
+    assert.equal(await scope(a).inputValue(), '');
+    assert.equal(await editorialFrames(b).count(), 3);
+    await a.keyboard.press('Escape');
+    await click(a, 'Undo');
+    await text(b, 'Pick a time').waitFor();
+    await text(b, 'Choose a later boat').waitFor();
+  },
+);
+
 test('prototype from flow keeps the full parallel choice group above the phone footer', async (t) => {
   const { page } = await setup(t);
   const p = await page(undefined, true);

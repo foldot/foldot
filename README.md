@@ -174,6 +174,8 @@ Keep a custom headline where you put it. On main, open the [review example](exam
 
 ## Update from notes
 
+On the development branch, open [Island pass](examples/island-pass.foldot) and choose **Export → Review Island pass**. Compare the original three screens with the updated four-screen route before sharing. [Review before export](docs/guide.md#review-before-export)
+
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
 
 ![Island pass after the fourth note becomes a linked screen](docs/island-pass.png)

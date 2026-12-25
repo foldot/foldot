@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Reviewing linked screens before export
+
+- Use [Island pass](../examples/island-pass.foldot) in both themes. Verify scope selection, pending counts, protected text, keyboard focus after Cancel or Apply, the updated frame count and one-step undo. Export both versions and play the four-screen route offline.
+- Check the export panel at 320 × 568, 390 × 844, 844 × 390, 640 × 406 at double pixel density and a desktop size. Keep the review button and scope picker reachable. Refresh the review after another editor changes a note and confirm that the discarded draft never reached the room.
+- Physical keyboards, screen readers and touch devices still need hardware checks.
+
 ## Starting a prototype from the last step
 
 - In [Two ways to launch](../examples/launch-routes.foldot), select Publish. Check the disabled create button, choose both entries and switch to Review. Verify the first preview resets, action labels match, and the footer and start selector remain usable at 320 × 568 and 844 × 390.

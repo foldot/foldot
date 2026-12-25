@@ -140,6 +140,17 @@ async function auditInterface(t, colorScheme) {
   await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/island-pass.foldot');
   await p.locator('[data-shape=idea-1]').waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await click('Export');
+  const checks = p.getByRole('region', { name: 'Linked prototypes' });
+  await checks.getByRole('button').waitFor();
+  await audit('Linked prototype changes in Export');
+  await checks.getByRole('button').press('Enter');
+  await p.getByRole('dialog', { name: 'Update from notes' }).waitFor();
+  await audit('Review linked screens from Export');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(() => document.activeElement?.closest('.pr-source-updates'));
+  await p.keyboard.press('Escape');
+  await checks.waitFor({ state: 'detached' });
   await p.keyboard.press('v');
   await p.locator('[data-shape=idea-1]').click();
   await p.keyboard.press('Shift+f');

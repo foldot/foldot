@@ -24,6 +24,18 @@ Click **Present** and follow a button. Press Escape, double-click a title to edi
 
 Use a [live view link](#live-review-links) for ongoing review and revocation. A downloaded file cannot be recalled.
 
+### Review before export
+
+On the development branch, **Export → Linked prototypes** lists differences for the linked prototypes represented in **Include**. Each check covers the entire prototype. A flow can use only some of its screens. Changes stay private until you apply them.
+
+1. Open [Island pass](../examples/island-pass.foldot) and choose **Export**. **Review Island pass** shows four proposed changes, one connected step without a screen and one protected edit. **Presentation HTML** still exports the existing three screens.
+2. Choose **Review Island pass**. Compare **Pick a time** with **Choose a sailing**. The manually edited title **Your boarding pass** is marked **Keep**. Choose **Include connected steps** to add **View tide times**, then **Apply changes**. Cancel or Esc returns without writing to the board.
+3. Check the updated count of four included frames. Use **Preview presentation** to try **Check departures → Show ticket → Plan return**. Save **Presentation HTML** for playback or **Editable HTML** to let someone else revise the sources offline.
+
+A single Undo reverts the applied review. If someone edits the board, refresh the preview before applying. If a source is locked or unavailable, open the review to see why. You can still export the current screens. A protected difference can remain in the list after all applicable changes are complete.
+
+![Island pass showing the pending changes beside the presentation controls](export-review.png)
+
 ## Trace a prototype button
 
 Open [the linked print review](../examples/choice-links.foldot) on this development branch. Two choices lead to the same print screen.
