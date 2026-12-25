@@ -14232,3 +14232,302 @@ test(
     assert.equal(await gridOverlay(b, 'cover').locator('rect').count(), 8);
   },
 );
+
+async function weekend(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/weekend-escapes.foldot');
+  await p.waitForFunction(
+    () => document.querySelector('[aria-label="Board name"]')?.value === 'Weekend escapes',
+  );
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await card(p, 'coast-book').waitFor();
+}
+const similarDialog = (p) => p.getByRole('dialog', { name: 'Select similar' });
+const selectedIds = (p) =>
+  p.locator('.pr-picked[data-shape]').evaluateAll((nodes) => nodes.map((el) => el.dataset.shape).sort());
+for (const engine of [chromium, firefox, webkit])
+  test(
+    engine.name() +
+      ' select similar filters across nested frames, keeps selection local and undoes one batch offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await weekend(p);
+      const initial = await save(p, 'weekend-before', 'Editable');
+      const ref = card(p, 'coast-book');
+      await ref.click();
+      await p.keyboard.press('Control+Alt+a');
+      const d = similarDialog(p);
+      const choose = (name) => d.getByRole('button', { name, exact: true }).click();
+      const count = async (expected) => d.getByRole('status').filter({ hasText: expected }).waitFor();
+      await count('6 of 6 selected');
+      const scope = d.getByRole('button', { name: 'Page', exact: true });
+      assert.ok(await scope.evaluate((el) => el === document.activeElement));
+      await choose('Type');
+      await count('Choose a property');
+      assert.ok(await d.getByRole('button', { name: 'Select', exact: true }).isDisabled());
+      await choose('Type');
+      await choose('Fill');
+      await count('4 of 4 selected');
+      await choose('Size');
+      await count('3 of 3 selected');
+      await choose('Frame');
+      await count('2 of 2 selected');
+      await choose('Siblings');
+      await count('1 of 1 selected');
+      await choose('Page');
+      await choose('Clear');
+      await count('0 of 3 selected');
+      await p.keyboard.press('Control+Enter');
+      assert.ok(await d.isVisible());
+      await choose('All');
+      await d.getByLabel(/Add cruise/).uncheck();
+      await count('2 of 3 selected');
+      await d.getByLabel('Zoom to fit').check();
+      if (engine === chromium) await shot(p, 'similar-filter');
+      await p.keyboard.press('Control+Enter');
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+      assert.deepEqual(await selectedIds(p), ['coast-book', 'valley-book']);
+      const file = await save(p, 'weekend-after', 'Editable');
+      const graph = (file) =>
+        JSON.parse(
+          Buffer.from(
+            readFileSync(file, 'utf8').match(/id="board">([^<]+)<\/script>/)[1],
+            'base64',
+          ).toString(),
+        );
+      assert.deepEqual(graph(file), graph(initial));
+      const copy = await page(file);
+      assert.deepEqual(await selectedIds(copy), []);
+      await copy.keyboard.press('v');
+      await card(copy, 'coast-book').click();
+      await click(copy, 'Select similar');
+      await similarDialog(copy).getByRole('button', { name: 'Fill', exact: true }).click();
+      await similarDialog(copy).getByRole('button', { name: 'Size', exact: true }).click();
+      await similarDialog(copy)
+        .getByLabel(/Add cruise/)
+        .uncheck();
+      await similarDialog(copy).getByRole('button', { name: 'Select', exact: true }).click();
+      assert.deepEqual(await selectedIds(copy), ['coast-book', 'valley-book']);
+      await copy.keyboard.press('Delete');
+      for (const id of ['coast-book', 'valley-book']) assert.equal(await card(copy, id).count(), 0);
+      for (const id of ['extras-book', 'coast-map', 'valley-share']) await card(copy, id).waitFor();
+      await copy.keyboard.press('Control+z');
+      for (const id of ['coast-book', 'valley-book']) await card(copy, id).waitFor();
+      assert.ok(await action(copy, 'Undo').isDisabled());
+    },
+  );
+
+test('select similar cancels from touch, context menu and Quick actions and protects typing', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await weekend(p);
+  const ref = card(p, 'coast-book'),
+    d = similarDialog(p);
+  await ref.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: /Select similar/ }).click();
+  await d.waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.deepEqual(await selectedIds(p), ['coast-book']);
+  assert.ok(await action(p, 'Select similar').evaluate((el) => el === document.activeElement));
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Control+k');
+  await p.keyboard.type('Select similar');
+  await p.keyboard.press('Enter');
+  await d.waitFor();
+  await click(p, 'Close selection preview');
+  await ref.dblclick();
+  const field = editContent(p);
+  await field.fill('星期六');
+  await field.press('Control+Alt+a');
+  assert.equal(await d.count(), 0);
+  assert.equal(await field.inputValue(), '星期六');
+  const q = await page(undefined, true);
+  await weekend(q);
+  await card(q, 'coast-book').tap();
+  await action(q, 'Select similar').tap();
+  const modal = similarDialog(q);
+  await modal.getByRole('button', { name: 'Fill', exact: true }).tap();
+  assert.ok(
+    await modal
+      .locator('button,label')
+      .evaluateAll((els) => els.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
+  );
+  await modal.getByRole('button', { name: 'Cancel' }).tap();
+  assert.deepEqual(await selectedIds(q), ['coast-book']);
+});
+
+test(
+  'select similar requires a fresh preview after a peer lock and blocks an unavailable reference',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await weekend(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'coast-book').click();
+    await a.keyboard.press('Control+Alt+a');
+    const d = similarDialog(a);
+    await d.getByLabel(/Add cruise/).uncheck();
+    assert.equal(await similarDialog(b).count(), 0);
+    await card(b, 'valley-book').click();
+    await click(b, 'Lock');
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    await d.getByRole('button', { name: 'Refresh' }).click();
+    await d.getByText('4 of 5 selected').waitFor();
+    assert.equal(await d.getByLabel(/Join waitlist/).count(), 0);
+    assert.equal(await d.getByLabel(/Add cruise/).isChecked(), false);
+    await card(b, 'coast-book').click();
+    await click(b, 'Lock');
+    await d.getByRole('button', { name: 'Refresh' }).click();
+    await d.getByRole('alert').filter({ hasText: 'reference layer' }).waitFor();
+    assert.ok(await d.getByRole('button', { name: 'Select', exact: true }).isDisabled());
+    await a.keyboard.press('Control+Enter');
+    assert.ok(await d.isVisible());
+    await a.keyboard.press('Escape');
+    await d.waitFor({ state: 'detached' });
+  },
+);
+
+test('select similar can restyle a quick create chain across kinds without losing its connectors', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  const shape = {
+    kind: 'rect',
+    id: 'step',
+    x: 40,
+    y: 120,
+    width: 156,
+    height: 156,
+    radius: 12,
+    text: 'Step',
+    z: 1,
+    angle: 0,
+    fill: '#176AC4',
+    ink: '#ffffff',
+    size: 22,
+  };
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'Chain.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Quick create', grid: 'dots', shapes: [shape] })),
+  });
+  const ref = card(p, 'step');
+  await ref.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await ref.click();
+  await p.keyboard.press('Control+Enter');
+  await editContent(p).fill('by');
+  await startHandle(p, 'right').click();
+  await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+  const field = editContent(p);
+  assert.equal(await field.inputValue(), '');
+  assert.ok(await field.evaluate((el) => el === document.activeElement));
+  const end = await p.locator('[data-kind=ellipse]').boundingBox();
+  assert.equal(end.width, end.height);
+  await shot(p, 'quick-create-chain');
+  await field.fill('step');
+  await field.press('Enter');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await ref.click();
+  await p.keyboard.press('Control+Alt+a');
+  const d = similarDialog(p);
+  await d.getByRole('button', { name: 'Fill', exact: true }).click();
+  await d.getByRole('button', { name: 'Type', exact: true }).click();
+  await d.getByText('3 of 3 selected').waitFor();
+  await d.getByRole('button', { name: 'Select', exact: true }).click();
+  assert.equal((await selectedIds(p)).length, 3);
+  const fills = () =>
+    p.locator('[data-shape]').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  const before = await fills();
+  await click(p, 'Color');
+  await click(p, 'Color #5346df');
+  assert.deepEqual(await fills(), Array(3).fill('rgb(83, 70, 223)'));
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+  await shot(p, 'quick-create-recolored');
+  await click(p, 'Undo');
+  assert.deepEqual(await fills(), before);
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+});
+
+test('select similar pages long names, protects IME and finds an offscreen layer at 200% zoom', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  const shapes = Array.from({ length: 82 }, (_, i) => ({
+    id: 'item-' + i,
+    kind: 'rect',
+    name: i === 81 ? '预订入口 / ' + 'Summer itinerary · '.repeat(7) : 'Other ' + i,
+    x: 185 * (i % 10),
+    y: 185 * Math.floor(i / 10),
+    width: 156,
+    height: 156,
+    radius: 12,
+    text: 'Step',
+    z: i + 1,
+    angle: 0,
+    fill: '#176AC4',
+    ink: '#ffffff',
+    size: 22,
+  }));
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Long.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Long labels', shapes })),
+    });
+  const ref = card(p, 'item-81');
+  await ref.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await ref.click();
+  await click(p, 'Zoom and navigation');
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  await p.getByText('200%', { exact: true }).waitFor();
+  const root = p.locator('.pr-root');
+  await root.focus();
+  await root.dispatchEvent('keydown', {
+    key: 'a',
+    code: 'KeyA',
+    altKey: true,
+    ctrlKey: true,
+    isComposing: true,
+    bubbles: true,
+  });
+  const d = similarDialog(p);
+  assert.equal(await d.count(), 0);
+  await p.keyboard.press('Control+Alt+a');
+  await d.getByText('82 of 82 selected').waitFor();
+  const list = d.getByRole('group', { name: 'Matching layers' });
+  const rows = list.getByRole('checkbox');
+  assert.equal(await rows.count(), 40);
+  assert.match(await list.locator('label').first().innerText(), /Reference/);
+  for (const count of [80, 82]) {
+    await d.getByRole('button', { name: 'Show more' }).click();
+    assert.equal(await rows.count(), count);
+  }
+  assert.equal(await list.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+  await d.getByRole('button', { name: 'Clear', exact: true }).click();
+  await rows.last().check();
+  await d.getByLabel('Zoom to fit').check();
+  await d.getByRole('button', { name: 'Select', exact: true }).click();
+  await card(p, 'item-80').waitFor();
+  assert.deepEqual(await selectedIds(p), ['item-80']);
+});

@@ -696,6 +696,10 @@ On this development branch, you can switch shapes and turn a corner without reac
 
 You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. The picker temporarily fits both steps beside or above the menu. The next label opens at your original zoom. Consecutive notes stay independent when the connector label is empty.
 
+To recolor a [quickly created flow](#quick-create-on-four-sides), start with a filled square and make a second square followed by a circle. Finish typing, select the first square and open [Select similar](#select-matching-objects). Check **Fill** and uncheck **Type** to include the circle. Choose **Select**, then **Color**. The three shapes change together and keep both connectors.
+
+![Two squares and a circle recolored together after Quick create](quick-create-recolored.png)
+
 ### Keep typing
 
 Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or selecting an unlocked object. This works with a single ordinary sticky note, rectangle, ellipse or built-in polygon.
@@ -1202,6 +1206,18 @@ Select a shape and open Properties → Color styles. Name its fill and click Sav
 Select one unlocked object. Right-click it or press Ctrl/⌘ K and type **Select same**. Choose a type, fill, text style or component when available. The selection includes visible, editable matches across frames on this page. Press Shift+2 to see the selection. Locked layers, hidden layers and collapsed branches stay out.
 
 Fill compares colors and gradients. Text style compares base size, font, weight, alignment, ink, line height and tracking on text layers. Inline emphasis and actual words do not affect matching. Component selection includes the source and its instances. Copy style transfers line height and tracking along with the rest of the appearance.
+
+On this development branch, use **Select similar** in the selection toolbar, right-click menu or Quick actions for a preview. You can also press **Ctrl + Alt + A** on Windows and Linux or **⌘ + Option + A** on macOS.
+
+1. Open [Weekend escapes](../examples/weekend-escapes.foldot) and select **Reserve**. **Type** starts with six editable rectangles. Add **Fill** and **Size** to find three green buttons of the same size.
+2. **Page** searches the reference page. **Frame** searches its nearest parent frame, including the nested Extras frame. **Siblings** stays at the same level under the same parent. This example gives three, two and one result respectively.
+3. Go back to **Page**. Uncheck **Add cruise**, check **Zoom to fit** and press **Ctrl/⌘ + Enter**. Change **Color** to edit the two remaining buttons. One Undo restores their fills. Press **Esc** in a preview to leave your current selection alone.
+
+![Two matching buttons selected across frames with a third excluded](select-similar.png)
+
+The list includes the reference. Every checked property must match. **Size** compares layout width and height before rotation. **Text** compares exact words and case, **Layer name** uses an explicit name, and **Stroke color** uses the visible stroke. Completely transparent layers, connectors and comments stay out. **Show more** reveals 40 more rows at a time. The count and selection include matches beyond the displayed rows. Use **Shift + 2** to find an offscreen selection if you kept your current zoom.
+
+A board edit pauses the preview. Choose **Refresh** to recalculate while keeping your exclusions. If a collaborator locks or removes the reference, close the preview and choose another layer. The preview adds no undo step and leaves the saved board unchanged.
 
 ### Cluster workshop notes
 

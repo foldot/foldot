@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[选择相似对象](guide.md#select-matching-objects)可以在本页、当前画框或同级图层中组合条件，逐项核对后再批量编辑。React SDK 提供相同的查询能力。
+
 [导出前检查](guide.md#review-before-export)会列出当前演示范围涉及的原型更新、保留的修改和新增步骤。SDK 提供相同的 `prototypeUpdates` 接口。
 
 [选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。

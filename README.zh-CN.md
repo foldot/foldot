@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 选择相似对象
+
+在本开发分支打开[周末旅行](examples/weekend-escapes.foldot)，选中 **Reserve**，按 **Ctrl/⌘ + Alt/Option + A**，再勾选填充和尺寸。取消勾选 **Add cruise**，就能一起修改两个页面设计中的主按钮。[试试按画框筛选和批量修改流程图配色](docs/guide.md#select-matching-objects)。
+
 ## 画框布局网格
 
 在本开发分支打开[海岸漫步](examples/coast-grid.foldot)，选中两个画框，按 **Alt/Option + G**。设置四列并保留相同的边距、间隔，宽封面每列为 132 个画板单位，窄路线卡每列为 60。可以分别预览，一次应用。[试试行、方格和吸附](docs/guide.md#layout-grids)。

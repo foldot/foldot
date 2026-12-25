@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Select similar layers
+
+On this development branch, open [Weekend escapes](examples/weekend-escapes.foldot). Select **Reserve**, press **Ctrl/⌘ + Alt/Option + A**, then add **Fill** and **Size**. Uncheck **Add cruise** to edit just the two matching buttons across screens. [Try different scopes and restyle a flow](docs/guide.md#select-matching-objects).
+
 ## Layout grids
 
 On this development branch, open [Coast walks](examples/coast-grid.foldot). Select both frames and press **Alt/Option + G**. Four columns with the same margins and gutters span 132 units each on the cover and 60 on the narrow route card. Preview both, then apply in one edit. [Try rows, squares and snapping](docs/guide.md#layout-grids).

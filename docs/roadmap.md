@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Select similar](guide.md#select-matching-objects) combines properties within a page, frame or sibling set. Review individual matches before editing. Host applications can use the same queries through the React SDK.
+
 [Review before export](guide.md#review-before-export) shows pending prototype changes, protected edits and new steps for the selected presentation scope. The SDK exposes the same comparison through `prototypeUpdates`.
 
 [Choose a starting step](guide.md#choose-a-starting-step) opens the prototype preview from a final label. Hosts can use `prototypeStarts` to find upstream entries, including independent routes that merge.

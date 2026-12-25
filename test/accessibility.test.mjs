@@ -341,4 +341,16 @@ async function auditInterface(t, colorScheme) {
   await audit('Choose a starting step at a merge');
   await start.selectOption('proof');
   await audit('Prototype preview from a chosen entry');
+  await p.keyboard.press('Escape');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/weekend-escapes.foldot');
+  await p.locator('[data-shape=coast-book]').waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.keyboard.press('v');
+  await p.locator('[data-shape=coast-book]').click();
+  await p.keyboard.press('Control+Alt+a');
+  const similar = p.getByRole('dialog', { name: 'Select similar' });
+  await similar.getByRole('button', { name: 'Fill', exact: true }).click();
+  await audit('Select similar preview');
+  await similar.getByRole('button', { name: 'Clear', exact: true }).click();
+  await audit('No similar layers selected');
 }

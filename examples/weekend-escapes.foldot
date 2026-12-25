@@ -1,0 +1,558 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#F5F7F6",
+        "title": "Weekend escapes",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:coast",
+      "type": "frame",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#16344C",
+        "size": 18,
+        "text": "Coast",
+        "z": 1,
+        "radius": 24,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 496,
+        "width": 470
+      }
+    },
+    {
+      "id": "shape:coast-region",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#006D60",
+        "size": 14,
+        "text": "01    /    PACIFIC",
+        "z": 2,
+        "align": "left",
+        "x": 36,
+        "y": 36,
+        "angle": 0,
+        "height": 22,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:coast-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#16344C",
+        "size": 38,
+        "text": "Along the coast",
+        "z": 3,
+        "align": "left",
+        "x": 36,
+        "y": 68,
+        "angle": 0,
+        "height": 56,
+        "width": 395
+      }
+    },
+    {
+      "id": "shape:coast-duration",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#FFFFFF",
+        "ink": "#486078",
+        "size": 19,
+        "text": "3 nights  ·  Ferry included",
+        "z": 4,
+        "align": "left",
+        "x": 36,
+        "y": 130,
+        "angle": 0,
+        "height": 38,
+        "width": 396
+      }
+    },
+    {
+      "id": "shape:coast-book",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#126A5C",
+        "ink": "#FFFFFF",
+        "size": 18,
+        "stroke": "#126A5C",
+        "name": "Reserve",
+        "text": "Reserve",
+        "z": 5,
+        "radius": 12,
+        "x": 36,
+        "y": 202,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:coast-map",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#E6F4EF",
+        "ink": "#006D60",
+        "size": 18,
+        "stroke": "#E6F4EF",
+        "text": "View map",
+        "z": 6,
+        "radius": 12,
+        "x": 246,
+        "y": 202,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:coast-share",
+      "type": "rect",
+      "properties": {
+        "locked": false,
+        "bold": true,
+        "fill": "#126A5C",
+        "ink": "#FFFFFF",
+        "size": 18,
+        "stroke": "#126A5C",
+        "text": "Invite a friend",
+        "z": 7,
+        "radius": 12,
+        "x": 36,
+        "y": 278,
+        "angle": 0,
+        "height": 60,
+        "width": 398
+      }
+    },
+    {
+      "id": "shape:extras",
+      "type": "frame",
+      "properties": {
+        "bold": true,
+        "fill": "#E6F4EF",
+        "ink": "#16344C",
+        "size": 18,
+        "text": "Extras",
+        "z": 8,
+        "radius": 16,
+        "x": 24,
+        "y": 376,
+        "angle": 0,
+        "height": 100,
+        "width": 422
+      }
+    },
+    {
+      "id": "shape:extras-info",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#006D60",
+        "size": 21,
+        "text": "Sunset cruise",
+        "z": 9,
+        "x": 12,
+        "y": 20,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:extras-book",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#126A5C",
+        "ink": "#FFFFFF",
+        "size": 18,
+        "stroke": "#126A5C",
+        "text": "Add cruise",
+        "z": 10,
+        "radius": 12,
+        "x": 222,
+        "y": 20,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:valley",
+      "type": "frame",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#16344C",
+        "size": 18,
+        "text": "Valley",
+        "z": 11,
+        "radius": 24,
+        "x": 510,
+        "y": 0,
+        "angle": 0,
+        "height": 496,
+        "width": 470
+      }
+    },
+    {
+      "id": "shape:valley-region",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#2255AB",
+        "size": 14,
+        "text": "02    /    ALPINE",
+        "z": 12,
+        "align": "left",
+        "x": 36,
+        "y": 36,
+        "angle": 0,
+        "height": 22,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:valley-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FFFFFF",
+        "ink": "#16344C",
+        "size": 38,
+        "text": "Into the valley",
+        "z": 13,
+        "align": "left",
+        "x": 36,
+        "y": 68,
+        "angle": 0,
+        "height": 56,
+        "width": 395
+      }
+    },
+    {
+      "id": "shape:valley-duration",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#FFFFFF",
+        "ink": "#486078",
+        "size": 19,
+        "text": "5 nights  ·  Rail included",
+        "z": 14,
+        "align": "left",
+        "x": 36,
+        "y": 130,
+        "angle": 0,
+        "height": 38,
+        "width": 396
+      }
+    },
+    {
+      "id": "shape:valley-book",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#126A5C",
+        "ink": "#FFFFFF",
+        "size": 18,
+        "stroke": "#126A5C",
+        "name": "Join waitlist",
+        "text": "Join waitlist",
+        "z": 15,
+        "radius": 12,
+        "x": 36,
+        "y": 202,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:valley-map",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#EBF1FC",
+        "ink": "#2255AB",
+        "size": 18,
+        "stroke": "#EBF1FC",
+        "text": "Travel guide",
+        "z": 16,
+        "radius": 12,
+        "x": 246,
+        "y": 202,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:valley-share",
+      "type": "rect",
+      "properties": {
+        "locked": true,
+        "bold": true,
+        "fill": "#126A5C",
+        "ink": "#FFFFFF",
+        "size": 18,
+        "stroke": "#126A5C",
+        "text": "Members only",
+        "z": 17,
+        "radius": 12,
+        "x": 36,
+        "y": 278,
+        "angle": 0,
+        "height": 60,
+        "width": 398
+      }
+    },
+    {
+      "id": "shape:hidden",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#126A5C",
+        "ink": "#FFFFFF",
+        "size": 18,
+        "stroke": "#126A5C",
+        "text": "Early access",
+        "z": 18,
+        "hidden": true,
+        "radius": 12,
+        "x": 36,
+        "y": 376,
+        "angle": 0,
+        "height": 60,
+        "width": 188
+      }
+    },
+    {
+      "id": "shape:access",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#FFFFFF",
+        "ink": "#2255AB",
+        "size": 19,
+        "text": "Member bookings open in April.",
+        "z": 19,
+        "x": 36,
+        "y": 394,
+        "angle": 0,
+        "height": 62,
+        "width": 398
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:coast",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-region",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-region",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:coast-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-title",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:coast-duration",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-duration",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:coast-book",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-book",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:coast-map",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-map",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:coast-share",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:coast-share",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:extras",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:extras",
+      "kind": "parent",
+      "target": "shape:coast"
+    },
+    {
+      "from": "shape:extras-info",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:extras-info",
+      "kind": "parent",
+      "target": "shape:extras"
+    },
+    {
+      "from": "shape:extras-book",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:extras-book",
+      "kind": "parent",
+      "target": "shape:extras"
+    },
+    {
+      "from": "shape:valley",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-region",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-region",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:valley-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-title",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:valley-duration",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-duration",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:valley-book",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-book",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:valley-map",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-map",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:valley-share",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:valley-share",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:hidden",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hidden",
+      "kind": "parent",
+      "target": "shape:valley"
+    },
+    {
+      "from": "shape:access",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:access",
+      "kind": "parent",
+      "target": "shape:valley"
+    }
+  ]
+}

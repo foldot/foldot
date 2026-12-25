@@ -280,6 +280,13 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Verify all controls at 320, 390, 680, 844, 1360 and 1440 px in light and dark themes, including touch, 200% canvas zoom, long names and invalid settings. On a small portrait screen scroll the fields while keeping the frame preview visible. Check keyboard focus and Ctrl/⌘ + Enter.
 - Confirm that a child snaps its outside edge to the first margin even when a nearby column boundary is closer to its center. Compare before and after PNG, SVG and presentation bytes. Check both screens after offline editing. Physical devices and screen readers still need independent checks.
 
+## Selecting similar layers on the development branch
+
+- On [Weekend escapes](guide.md#select-matching-objects), verify the Page, Frame and Siblings counts, individual exclusions, no selected properties, Clear, All, Zoom to fit and Escape. A lock on another client requires a refresh. Locking the reference disables confirmation. Cancel returns focus to the tool when available. Apply returns it to the canvas.
+- Check both themes at 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406 at double density for the last viewport. Verify 44 px touch targets, stable filter positions, scrolling in landscape, long labels, IME, 200% canvas zoom and multiple batches. Recheck focus, collaboration and automated contrast after changing controls.
+- Verify keyboard and offline selection in Chromium, Firefox and WebKit. Compare editable file graphs before and after selecting. Undo a batch removal offline. Recolor two squares and a circle made with Quick create and check the two connectors after undo.
+- Physical phones, pen input, platform shortcut conflicts and screen readers still need independent checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
