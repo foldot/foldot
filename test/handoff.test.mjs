@@ -11587,3 +11587,289 @@ test(
     }
   },
 );
+
+const labelDialog = (p) => p.getByRole('dialog', { name: 'Arrange labels' });
+const captionAt = (p, id) => p.locator('[data-wire-label="' + id + '"]');
+const labelPoint = (locator) =>
+  locator.evaluate((n) => [Number(n.getAttribute('x')), Number(n.getAttribute('y'))]);
+async function openMuseum(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/museum-arrivals.foldot');
+  await captionAt(p, 'orange').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' arrange labels separates crossing captions, preserves routes and reopens an editable file offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openMuseum(p);
+      const pos = () => Promise.all(['blue', 'orange'].map((id) => labelPoint(captionAt(p, id))));
+      const paths = () =>
+        p.locator('[data-wire]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')));
+      const before = await pos(),
+        curves = await paths();
+      assert.ok(Math.abs(before[0][1] - before[1][1]) < 0.001);
+      const press = (k) => p.keyboard.press(k);
+      await press('Alt+Shift+y');
+      const d = labelDialog(p),
+        btn = (name) => previewAction(d, name);
+      await d.getByText('2 of 2 to move').waitFor();
+      const picture = async () =>
+        d.getByRole('img').evaluate(async (img) => {
+          await img.decode();
+          return img.src;
+        });
+      const proposed = await picture();
+      await btn('Before').click();
+      assert.notEqual(await picture(), proposed);
+      await btn('After').click();
+      assert.equal(await picture(), proposed);
+      await btn('Show full flow').click();
+      assert.notEqual(await picture(), proposed);
+      await btn('Start').click();
+      assert.ok((await d.getByRole('group', { name: 'Position changes' }).innerText()).includes('25%'));
+      await press('Escape');
+      await d.waitFor({ state: 'hidden' });
+      assert.deepEqual(await pos(), before);
+      await press('Alt+Shift+y');
+      await btn('Apply positions').click();
+      await d.waitFor({ state: 'hidden' });
+      const after = await pos();
+      assert.ok(Math.abs(after[0][1] - after[1][1]) > 28);
+      assert.deepEqual(await paths(), curves);
+      await press('Control+z');
+      assert.deepEqual(await pos(), before);
+      await press('Control+Shift+z');
+      assert.deepEqual(await pos(), after);
+      const offline = await save(p, 'museum', 'Editable');
+      const original = JSON.parse(readFileSync('examples/museum-arrivals.foldot', 'utf8'));
+      const graph = sourcePayload(offline);
+      for (const id of ['blue', 'orange']) {
+        const item = graph.entities.find((e) => e.id === 'shape:' + id);
+        assert.ok(item.properties.labelPercent > 5 && item.properties.labelPercent < 50);
+        delete item.properties.labelPercent;
+      }
+      assert.deepEqual(graph, original);
+      const q = await page(offline);
+      for (const [i, id] of ['blue', 'orange'].entries())
+        assert.deepEqual(await labelPoint(captionAt(q, id)), after[i]);
+      const pending = q.waitForEvent('download', { timeout: 15000 });
+      await click(q, 'Export');
+      await click(q, 'Export SVG');
+      const svg = readFileSync(await (await pending).path(), 'utf8');
+      for (const path of curves) assert.ok(svg.includes('d="' + path + '"'));
+      for (const [x, y] of after) assert.ok(svg.includes('x="' + x + '" y="' + y + '"'));
+    },
+  );
+}
+test('arrange labels on touch keeps selection scope, respects custom positions and returns focus to the toolbar', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openMuseum(p);
+  const orange = captionAt(p, 'orange'),
+    blue = captionAt(p, 'blue'),
+    before = await labelPoint(blue);
+  await orange.tap();
+  const open = action(p, 'Arrange labels');
+  await open.tap();
+  const d = labelDialog(p),
+    btn = (name) => previewAction(d, name);
+  await d.getByText('1 of 1 to move').waitFor();
+  assert.equal(await btn('Selection').getAttribute('aria-pressed'), 'true');
+  await btn('This page').tap();
+  await d.getByText('2 of 2 to move').waitFor();
+  await btn('Selection').tap();
+  await btn('End').tap();
+  await btn('Apply positions').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(await labelPoint(blue), before);
+  const placed = await labelPoint(orange);
+  assert.ok(placed[0] > before[0]);
+  await open.tap();
+  await btn('Start').tap();
+  assert.ok(await btn('Apply positions').isDisabled());
+  await d.getByLabel('Include positioned labels').tap();
+  assert.ok(await btn('Apply positions').isEnabled());
+  await btn('Cancel').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.ok(await open.evaluate((el) => el === document.activeElement));
+  assert.deepEqual(await labelPoint(orange), placed);
+  await open.tap();
+  await btn('Start').tap();
+  await d.getByLabel('Include positioned labels').tap();
+  await btn('Apply positions').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.ok((await labelPoint(orange))[0] < before[0]);
+});
+test(
+  'arrange labels keeps previews private and refreshes after a peer edit without losing it on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      host = await page();
+    await openMuseum(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const peer = captionAt(b, 'blue'),
+      before = await labelPoint(peer);
+    await a.keyboard.press('Alt+Shift+y');
+    const d = labelDialog(a);
+    await d.getByText('2 of 2 to move').waitFor();
+    assert.deepEqual(await labelPoint(peer), before);
+    await card(b, 'school').dblclick();
+    await editContent(b).fill('Classes');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Apply positions').click();
+    await b.waitForFunction(
+      (x) => Number(document.querySelector('[data-wire-label=blue]').getAttribute('x')) !== x,
+      before[0],
+    );
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(
+      (x) => Number(document.querySelector('[data-wire-label=blue]').getAttribute('x')) === x,
+      before[0],
+    );
+    assert.equal(await card(b, 'school').innerText(), 'Classes');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' arrange labels includes long captions in fit view, SVG and PNG without changing their text',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 70000 },
+    async (t) => {
+      const { page } = await setup(t, engine);
+      const p = await page(undefined, true);
+      const caption = 'Use the accessible entrance on the east side';
+      const a = {
+        kind: 'ellipse',
+        id: 'a',
+        text: 'Meet',
+        fill: '#7DE8D2',
+        ink: '#102339',
+        size: 18,
+        x: 50,
+        y: 0,
+        width: 92,
+        height: 72,
+        angle: 0,
+        z: 1,
+      };
+      const wire = {
+        ...a,
+        id: 'entry',
+        kind: 'wire',
+        text: caption,
+        from: 'a',
+        to: 'b',
+        width: 1,
+        height: 1,
+        z: 3,
+      };
+      const board = {
+        version: 1,
+        title: 'Arrival',
+        grid: 'plain',
+        shapes: [a, { ...a, id: 'b', y: 330, z: 2, text: 'Venue' }, wire],
+      };
+      await p.locator('input[accept*=".foldot,"]').setInputFiles({
+        name: 'museum.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(board)),
+      });
+      const label = captionAt(p, 'entry');
+      await label.waitFor();
+      await p.evaluate(() => document.fonts.ready);
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('Shift+1');
+      assert.ok(
+        await label.evaluate((el) => {
+          const b = el.getBoundingClientRect();
+          return b.left >= 12 && b.right <= innerWidth - 12;
+        }),
+      );
+      const exported = async (name) => {
+        await action(p, 'Export').tap();
+        const [download] = await Promise.all([
+          p.waitForEvent('download', { timeout: 15000 }),
+          action(p, name).tap(),
+        ]);
+        const bytes = readFileSync(await download.path());
+        await p.keyboard.press('Escape');
+        return bytes;
+      };
+      const svg = (await exported('Export SVG')).toString('utf8');
+      assert.ok(svg.includes('>' + caption + '</text>'));
+      const [left, top, width, height] = svg
+        .match(/viewBox="([^"]+)"/)[1]
+        .split(' ')
+        .map(Number);
+      assert.ok(left < 0 && width > 300 && left + width > 250);
+      const pixels = await exported('Export PNG');
+      const rendered = await p.evaluate(
+        async ({ encoded, captionY }) => {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + encoded;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0);
+          const row = ctx.getImageData(0, Math.round(image.height * captionY), image.width, 1).data;
+          const ink = [];
+          for (let i = 0; i < row.length; i += 4) if (row[i + 3]) ink.push(i / 4);
+          return [ink[0], ink.at(-1), image.width];
+        },
+        { encoded: pixels.toString('base64'), captionY: ((await labelPoint(label))[1] - top) / height },
+      );
+      assert.ok(
+        rendered[0] > 0 && rendered[1] < rendered[2] - 1 && rendered[1] - rendered[0] > rendered[2] * 0.5,
+        JSON.stringify(rendered),
+      );
+    },
+  );
+}
+
+test('arrange labels warns when the gap cannot fit a single caption and leaves the graph intact', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  const board = JSON.parse(readFileSync('examples/museum-arrivals.foldot', 'utf8'));
+  for (const e of board.entities) {
+    if (e.type === 'rect' && e.properties.x > 500) e.properties.x = 283;
+    if (e.type === 'wire') e.properties.text = 'No space for this long branch label';
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'short.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(board)),
+    });
+  await captionAt(p, 'blue').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Alt+Shift+y');
+  const d = labelDialog(p);
+  await d.getByText(/still overlap/).waitFor();
+  assert.ok(await previewAction(d, 'Apply positions').isDisabled());
+  await previewAction(d, 'Cancel').click();
+  assert.deepEqual(sourcePayload(await save(p, 'unchanged', 'Editable')), board);
+});

@@ -210,6 +210,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - At 844 × 390 the compact picker uses two rows of shapes and leaves the zoom toolbar accessible. At 320 px check the error text and Cancel together. Check the full font name in the text toolbar. Use both themes in Chromium, Firefox and WebKit and repeat at 200% canvas zoom.
 - The SDK example and UI should produce equivalent coordinates, styles, text and relations. The two outgoing labels should survive offline editing and playback. Continue device checks for actual IME candidates, external keyboards, screen readers and the visible area above a software keyboard.
 
+## Connector label layout on the development branch
+
+- [Arrange labels](guide.md#arrange-labels) covers whole-page and selected-wire scope, before and after, zoom, row inspection, exact preferences, protected labels, no available positions and peer edits. Escape returns focus to the toolbar. Check that neither the selection nor document geometry changes during the preview.
+- Check Chromium, WebKit and Firefox in both themes at 320, 390, 680, 844, 1360 and 1440 px, including 200% canvas zoom and simulated touch. The museum example should show two distinct captions, retain every connector path and export readable text. Compare the text coordinates with SVG and check long captions in the PNG itself.
+- Continue checking physical devices, screen readers, unusually wide fonts, self-intersecting paths and densely overlapping diagrams.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

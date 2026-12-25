@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Arrange labels](guide.md#arrange-labels) previews changes to connector text positions without rerouting the lines. It uses the existing board format and is available for review on the development branch.
+
 [Named branches](guide.md#named-branches) lets you add labels while drawing a decision. The labels become buttons when you generate a prototype. The SDK can validate a proposed label before inserting the step and connection.
 
 [Choose next shape](guide.md#choose-next-shape) and [Repeat copies](guide.md#repeat-copies) cover two ways to build a diagram quickly. Continue a connected flow as you type, or duplicate existing artwork with exact offsets and grid gaps. Both are available for review on the development branch.

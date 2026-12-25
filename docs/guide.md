@@ -678,12 +678,29 @@ For a new link, choose a curve or elbow in **Shapes and lines**, then click the 
 
 - Turning Auto on keeps the earlier bend and waypoint list. Turning it off restores them. Editing a bend or inserting a waypoint while Auto is on starts a new manual route. Undo restores the previous settings.
 - Dragging a label keeps Auto enabled. Reversing the wire mirrors its label position. Moving an obstacle changes the displayed route without adding points or extra history entries to the document.
-- The router checks visible object bounds, including rotated cards. It ignores other wires, comments, freehand paths, lines, arrows and very thin rules. A shared frame limits the search to that frame. Labels and other connectors can overlap.
+- The router checks visible object bounds, including rotated cards. It ignores other wires, comments, freehand paths, lines, arrows and very thin rules. A shared frame limits the search to that frame. If labels overlap, try [Arrange labels](#arrange-labels) on the development branch.
 - The search travels forward along the main axis. It looks up to 320 board units beyond the endpoint span and considers at most 64 obstacles in a blocked corridor. If it cannot find a passage, the ordinary path remains visible. Select the connector for a warning. Move a card or add a waypoint to resolve it.
 
 Use matching main builds of Canvas, SDK and Server. Older versions can reject files containing the new property. Editable HTML contains its own compatible editor.
 
 ![Automatic paths between orders, fulfillment and delivery](dispatch.png)
+
+### Arrange labels
+
+On this development branch, open [Museum arrivals](../examples/museum-arrivals.foldot). The blue and orange routes cross in the middle. One label hides the other.
+
+1. Press **Alt/Option + Shift + Y** with the canvas focused. You can also search Quick actions for **Arrange labels**. If a connector is selected, use the tags icon on the connector toolbar.
+2. Use **This page** for both routes. If you selected labelled connectors, the dialog starts with **Selection**. Other visible labels and lines still count as obstacles.
+3. Compare **Before** and **After** in the same view. Click a row to inspect that label. The magnifier switches between the close-up and the full route.
+4. Choose **Apply positions**. Undo once to restore both labels. Press **Esc** to cancel a preview. If a collaborator edits the board before confirmation, refresh the preview first.
+
+![Close-up of two separated labels with the original curves still crossing](arrange-labels.png)
+
+**Auto** only moves labels that overlap. **Start**, **Center** and **End** aim for 25%, 50% and 75% along the path, then look for nearby space. The search considers visible cards, other diagram wires, arrowheads and labels. It runs once when you apply the preview. Rerun it after rearranging the flow.
+
+Locked connectors stay put. A label already placed by dragging, keyboard or an earlier arrangement is protected unless you check **Include positioned labels**. A label with no clear position remains unchanged. Drag it by hand, add space between cards or [reroute the line](#waypoints-and-labels). Very large pages show the change list without a diagram preview.
+
+The label positions travel in native files and editable HTML. Automatic SVG and PNG bounds allow for long captions. Explicit frame crops keep their chosen dimensions.
 
 ### Waypoints and labels
 
