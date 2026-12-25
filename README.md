@@ -74,7 +74,7 @@ In 0.1.0, keep the controls dark and the drawing surface light. Press **Alt/Opti
 
 A live review uses the board’s saved background or checks the visible text and outlines on each page. With no saved paper, adjust your own view using the contrast control. [Review a diagram](docs/guide.md#workspace-color-in-review)
 
-## Interface themes on main
+## Interface themes
 
 Choose **Foldot → System, Light or Dark**. The browser remembers the choice for this site and updates other tabs. A downloaded HTML file starts with the recipient's system setting. Changing the interface leaves an explicit paper color, objects, undo history and exported artwork intact. [Keyboard access and touch controls](docs/guide.md#interface-themes) · [Coverage and open checks](docs/interface-audit.md)
 
@@ -116,7 +116,7 @@ Try [A book from pitch to print](examples/press-run.foldot). Select **Pitch**, p
 
 ## Use a frame design
 
-On main, turn workshop notes into screens that follow your own design. Open **Templates → Prototype → [Ridge Club](examples/ridge-club.foldot)**. Select the first three notes and press **Shift H**. On a phone, select one note and open **Properties → Use frame design** to choose the rest.
+In 0.1.0, turn workshop notes into screens that follow your own design. Open **Templates → Prototype → [Ridge Club](examples/ridge-club.foldot)**. Select the first three notes and press **Shift H**. On a phone, select one note and open **Properties → Use frame design** to choose the rest.
 
 Choose **Design / Summit card**, set **Step number** to **Step** and **Note color** to **Sky**, then preview each screen and choose **Create screens**. The design stays on its own page. The new layers are editable and the buttons follow the notes.
 
@@ -126,7 +126,7 @@ Choose **Design / Summit card**, set **Step number** to **Step** and **Note colo
 
 ## Link screen appearance
 
-On main, choose **Link appearance** before creating screens. Open the [linked Ridge Club board](examples/ridge-linked.foldot) to try four screens with one local edit. Select a screen title and open **Properties → Go to design**. Change the original title’s font size. Screen 02 keeps its own size while the other screens follow the design.
+In 0.1.0, choose **Link appearance** before creating screens. Open the [linked Ridge Club board](examples/ridge-linked.foldot) to try four screens with one local edit. Select a screen title and open **Properties → Go to design**. Change the original title’s font size. Screen 02 keeps its own size while the other screens follow the design.
 
 ![A linked screen with a local edit and controls to reset or detach it](docs/linked-screen.png)
 
@@ -134,7 +134,7 @@ On main, choose **Link appearance** before creating screens. Open the [linked Ri
 
 ## Follow screen layout
 
-On main, choose **Link appearance → Follow layout** to keep existing layers aligned with the design. Open the [layout example](examples/ridge-layout.foldot) and select **Choose a date** on Screen 02. Open **Properties** and reset **X**. The headline moves back to the design’s left margin while its vertical position and width stay local.
+In 0.1.0, choose **Link appearance → Follow layout** to keep existing layers aligned with the design. Open the [layout example](examples/ridge-layout.foldot) and select **Choose a date** on Screen 02. Open **Properties** and reset **X**. The headline moves back to the design’s left margin while its vertical position and width stay local.
 
 ![Reset one coordinate of the second headline](docs/layout-fields.png)
 
@@ -144,7 +144,7 @@ Use matching 0.1.0 builds for collaboration. Older builds cannot read the option
 
 ## Review design layers
 
-On main, compare a design change across linked screens before applying it. Open the [review example](examples/ridge-review.foldot), select **Screen 02** and press **Alt/Option Shift L**. Choose **Include all 4 screens**. The new meeting time overlaps a local headline on the second screen, so only the other three screens get it by default. Check the previews, keep or remove the old artwork, then undo the batch in one step.
+In 0.1.0, compare a design change across linked screens before applying it. Open the [review example](examples/ridge-review.foldot), select **Screen 02** and press **Alt/Option Shift L**. Choose **Include all 4 screens**. The new meeting time overlaps a local headline on the second screen, so only the other three screens get it by default. Check the previews, keep or remove the old artwork, then undo the batch in one step.
 
 ![Compare a new meeting time with a locally positioned headline](docs/layer-review.png)
 
@@ -152,7 +152,7 @@ On main, compare a design change across linked screens before applying it. Open 
 
 ## Find space for a layer
 
-Keep a custom headline where you put it. On main, open the [review example](examples/ridge-review.foldot), select **Screen 02**, press **Alt/Option Shift L** and choose **Find space** beside the meeting time. Check the proposed position above the headline. Apply the change to this screen or include all four screens.
+Keep a custom headline where you put it. In 0.1.0, open the [review example](examples/ridge-review.foldot), select **Screen 02**, press **Alt/Option Shift L** and choose **Find space** beside the meeting time. Check the proposed position above the headline. Apply the change to this screen or include all four screens.
 
 ![A proposed position above the custom headline](docs/find-space.png)
 
@@ -160,7 +160,7 @@ Keep a custom headline where you put it. On main, open the [review example](exam
 
 ## Update from notes
 
-On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
+In 0.1.0, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
 
 ![Island pass after the fourth note becomes a linked screen](docs/island-pass.png)
 
@@ -176,17 +176,17 @@ Try **Templates → Diagram → [Print desk](examples/print-desk.foldot)**. Sele
 
 ![Print desk with two-way review links and an editable approval curve](docs/print-desk.png)
 
-**Line style** controls the pattern, weight, color and arrowheads independently of the route. Try a short dash on a straight link, then drag the midpoint to turn it into a curve. Undo returns to the straight path. On main, the [live preview](docs/guide.md#style-a-line) stays visible as you scroll through the options.
+**Line style** controls the pattern, weight, color and arrowheads independently of the route. Try a short dash on a straight link, then drag the midpoint to turn it into a curve. Undo returns to the straight path. In 0.1.0, the [live preview](docs/guide.md#style-a-line) stays visible as you scroll through the options.
 
-The lower-right **Help** button opens the offline [Help Center](docs/guide.md#help-center) on main. Search for **bezier** to see a guide and matching shortcuts together. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
+The lower-right **Help** button opens the offline [Help Center](docs/guide.md#help-center) in 0.1.0. Search for **bezier** to see a guide and matching shortcuts together. Press **F1** to search shortcuts, **F2** for letter hints on visible controls or **Ctrl/⌘ K** to run a command. [Keyboard guide](docs/guide.md#keyboard-menus)
 
 ### Select matching connectors
 
-On main, select a line, then open **Line style → Select same**. Choose color, weight, pattern, tips, path type or the full appearance. Press **Shift J** to match the appearance directly. Enter a precise weight such as **3.25 px** and press Enter to change every selected line in one step. [Try the workflow](docs/guide.md#select-matching-connectors) · [SDK example](https://github.com/foldot/foldot-sdk#select-matching-connectors)
+In 0.1.0, select a line, then open **Line style → Select same**. Choose color, weight, pattern, tips, path type or the full appearance. Press **Shift J** to match the appearance directly. Enter a precise weight such as **3.25 px** and press Enter to change every selected line in one step. [Try the workflow](docs/guide.md#select-matching-connectors) · [SDK example](https://github.com/foldot/foldot-sdk#select-matching-connectors)
 
 ### Edit multiple connectors
 
-On main, Shift-click lines or their labels to add or remove a connector. On touch screens, tap a line, turn on **Select multiple connectors** in its toolbar and tap the other lines. **Shift K** selects all visible, unlocked diagram connectors on the current page.
+In 0.1.0, Shift-click lines or their labels to add or remove a connector. On touch screens, tap a line, turn on **Select multiple connectors** in its toolbar and tap the other lines. **Shift K** selects all visible, unlocked diagram connectors on the current page.
 
 ![Three selected rail services with different colors and stroke patterns](docs/connector-selection.png)
 
@@ -194,7 +194,7 @@ Choose **Line style** to see mixed values, paste an appearance or enter a hex co
 
 ### Style each end of a connector
 
-Open **Templates → Diagram → [Rail services](examples/rail-services.foldot)** on main. Select the Express line and open **Line style**. Try a circle at the start and a solid arrow at the end. **Shift Y** swaps just the tips. **Shift R** reverses the underlying connection.
+Open **Templates → Diagram → [Rail services](examples/rail-services.foldot)** in 0.1.0. Select the Express line and open **Line style**. Try a circle at the start and a solid arrow at the end. **Shift Y** swaps just the tips. **Shift R** reverses the underlying connection.
 
 ![Four rail services with independent tips and stroke patterns](docs/rail-services.png)
 
@@ -248,13 +248,13 @@ Open [Kiln notes](examples/kiln-route.foldot). Click or tap the line a little pa
 
 ### Insert into auto layout
 
-Open [Studio release grid](examples/studio-lane.foldot) on main. Select the connection and choose **Insert step**. Type **Review**. The preview shows Publish wrapping onto a new row. Check **Expand frame** and insert. A single undo restores the old frame size and connection. [Try other layouts](docs/guide.md#insert-into-auto-layout)
+Open [Studio release grid](examples/studio-lane.foldot) in 0.1.0. Select the connection and choose **Insert step**. Type **Review**. The preview shows Publish wrapping onto a new row. Check **Expand frame** and insert. A single undo restores the old frame size and connection. [Try other layouts](docs/guide.md#insert-into-auto-layout)
 
 ![Previewing a new row and the proposed frame size before inserting a review](docs/layout-step.png)
 
 ### Review nested frame sizes
 
-Open [Editorial studio](examples/release-stack.foldot) on main. Select the connection and choose **Insert step**. Type **Review**. Check how the new row changes the three frames, approve the fixed sizes and insert. Undo once to restore the full stack. [Walkthrough](docs/guide.md#review-nested-frame-sizes)
+Open [Editorial studio](examples/release-stack.foldot) in 0.1.0. Select the connection and choose **Insert step**. Type **Review**. Check how the new row changes the three frames, approve the fixed sizes and insert. Undo once to restore the full stack. [Walkthrough](docs/guide.md#review-nested-frame-sizes)
 
 ![Three proposed sizes for the review lane, production section and studio](docs/nested-step.png)
 
@@ -274,17 +274,17 @@ In 0.1.0, open [From draft to release](examples/quick-drop.foldot). Drag the rig
 
 ### Quick create on four sides
 
-On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
+In 0.1.0, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
 
 ![A new branch preview beside its source, with the shape picker open](docs/quick-create.png)
 
 ### Keep typing
 
-On main, press **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while typing. The cursor moves into a fresh object on the right. Sticky notes stay separate for brainstorming. A flowchart shape gets a connector to the next shape. Press Enter to finish. [Keyboard guide](docs/guide.md#keep-typing)
+In 0.1.0, press **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while typing. The cursor moves into a fresh object on the right. Sticky notes stay separate for brainstorming. A flowchart shape gets a connector to the next shape. Press Enter to finish. [Keyboard guide](docs/guide.md#keep-typing)
 
 ### Connect to a new shape
 
-On main, drag a connection port from a selected note to empty space. Choose a sticky note, rectangle, ellipse or diamond and type its text. Press Escape before choosing to cancel. One undo removes the new object and its connector together.
+In 0.1.0, drag a connection port from a selected note to empty space. Choose a sticky note, rectangle, ellipse or diamond and type its text. Press Escape before choosing to cancel. One undo removes the new object and its connector together.
 
 ![Two notes linked on the canvas with the menu for the next step open](docs/quick-connect.png)
 
@@ -292,7 +292,7 @@ Prefer the keyboard? Select a note and press **Alt / Option + Shift + N**, then 
 
 ### Connect anywhere on a shape
 
-On main, open **Templates → Diagram → [Signal flow](examples/signal-flow.foldot)** and press **L**. Drag from the edge of Synth to a point on the left of Mix bus. Each input can have its own attachment. The ends follow their shapes as you move, resize and rotate them.
+In 0.1.0, open **Templates → Diagram → [Signal flow](examples/signal-flow.foldot)** and press **L**. Drag from the edge of Synth to a point on the left of Mix bus. Each input can have its own attachment. The ends follow their shapes as you move, resize and rotate them.
 
 ![A fourth connection snapping to a custom position on a mixing bus](docs/signal-flow.png)
 
@@ -302,7 +302,7 @@ This feature needs matching 0.1.0 builds of all three components. For an older i
 
 ### Connect from a side
 
-On main, open **Templates → Diagram → [Review loop](examples/review-loop.foldot)** and select Brief. Drag a connection port to the left edge of Revise. The connector previews its route before you release. On a phone, tap the dot and then the destination.
+In 0.1.0, open **Templates → Diagram → [Review loop](examples/review-loop.foldot)** and select Brief. Drag a connection port to the left edge of Revise. The connector previews its route before you release. On a phone, tap the dot and then the destination.
 
 ![The selected Brief card and a new connection snapping to the rotated Revise card](docs/review-loop.png)
 
@@ -312,7 +312,7 @@ Use matching 0.1.0 builds of Canvas, SDK and Server. Alpha.80 predates pinned si
 
 ### Automatic connector routing
 
-On main, open **Templates → Diagram → [Dispatch](examples/dispatch.foldot)**. Move the Warehouse card down and watch the express route shift above the other card. Select a link and press **Shift Q** or click **Auto** to compare paths.
+In 0.1.0, open **Templates → Diagram → [Dispatch](examples/dispatch.foldot)**. Move the Warehouse card down and watch the express route shift above the other card. Select a link and press **Shift Q** or click **Auto** to compare paths.
 
 ![Dispatch diagram showing the Auto switch, a smooth curve and a dashed elbow avoiding four cards](docs/dispatch.png)
 
@@ -336,7 +336,7 @@ Try [Side A records](examples/side-a.foldot). Select **Shop as member** and add 
 
 ## Remember a choice across screens
 
-Try **Templates → Pulp juice bar** on main. Pick Berry, add a bottle, toggle Cold and find your counter. Restart with Citrus. The same order form now takes you to a different counter. Use [prototype variables](docs/guide.md#prototype-variables) to edit the rules or open the [example file](examples/pulp.foldot).
+Try **Templates → Pulp juice bar** in 0.1.0. Pick Berry, add a bottle, toggle Cold and find your counter. Restart with Citrus. The same order form now takes you to a different counter. Use [prototype variables](docs/guide.md#prototype-variables) to edit the rules or open the [example file](examples/pulp.foldot).
 
 Drag the dashed endpoint to change the alternative destination. Both paths appear in live review and static exports and work in offline presentations. Back keeps the current choices. Restart restores defaults. Each visitor has an independent session. Share sample values only, since the playback file contains the rules and defaults.
 
@@ -344,7 +344,7 @@ Drag the dashed endpoint to change the alternative destination. Both paths appea
 
 ## Recolor a selection
 
-Open **Templates → Design → Seed swap** on main. Select the left frame, open **Properties → Selection colors** and replace `#EB5732` with `#B11F5B`. Compare the ten petals with the original, apply the new colors and undo in one step. The poster on the right keeps its own palette.
+Open **Templates → Design → Seed swap** in 0.1.0. Select the left frame, open **Properties → Selection colors** and replace `#EB5732` with `#B11F5B`. Compare the ten petals with the original, apply the new colors and undo in one step. The poster on the right keeps its own palette.
 
 ![Previewing a new palette on the left poster while keeping the other poster unchanged](docs/selection-colors.png)
 
@@ -352,7 +352,7 @@ Open **Templates → Design → Seed swap** on main. Select the left frame, open
 
 ## Bring in a spreadsheet
 
-On main, drop [field-day.csv](examples/field-day.csv) onto the canvas or use **Foldot → Insert CSV or TSV**. The first row supplies column names. Edit cells directly, double-click the header for the table view and use **Download CSV** to get all the rows in their original order. Undo removes a fresh import in one step.
+In 0.1.0, drop [field-day.csv](examples/field-day.csv) onto the canvas or use **Foldot → Insert CSV or TSV**. The first row supplies column names. Edit cells directly, double-click the header for the table view and use **Download CSV** to get all the rows in their original order. Undo removes a fresh import in one step.
 
 ![Workshop schedule imported from CSV as a native Foldot table](docs/field-day.png)
 
@@ -378,7 +378,7 @@ Open **Templates → Prototype → Night ferry** or [download the board](example
 
 [Download the standalone HTML from GitHub Releases](https://github.com/foldot/foldot/releases). Open the HTML attachment in a modern desktop browser. It works offline. Use Ctrl/⌘ S to keep your edits in a new file. For automatic local saves or collaboration, use the options below.
 
-Open the **Foldot** menu for a blank board or choose **Templates**. On main, search twenty-three templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
+Open the **Foldot** menu for a blank board or choose **Templates**. In 0.1.0, search twenty-three templates or use the eye button to preview a board and play its prototype. Try **Little Kiln** for component variants, **Studio schedule** for nested layouts, **Jetty print shop** for overlays or **Launch mind map** to organize ideas. Choose **Insert on this page** to add a template to your current board in one undoable step.
 
 1. Choose **Present** and follow the Alpine Club trip from discovery to a trail pass.
 2. Return to the canvas. Double-click a title to change it. Select a button and change its color to restyle all three buttons.
@@ -403,7 +403,7 @@ Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and ch
 
 ![Little Kiln component set and linked booking buttons](docs/ceramics.png)
 
-**On main** · Try [Solstice](examples/observatory.foldot) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. For collaboration use alpha.80 or matching builds from main.
+**In 0.1.0** · Try [Solstice](examples/observatory.foldot) with [frame color modes](docs/guide.md#frame-color-modes). Edit Midnight while keeping the daytime design beside it. For collaboration use alpha.80 or matching builds from main.
 
 ## Choose a workflow
 
@@ -432,18 +432,18 @@ Open [localhost:4100](http://127.0.0.1:4100). The app works without an account o
 ## Self-host with collaboration
 
 ~~~sh
-git clone https://github.com/foldot/foldot.git
+git clone --branch v0.1.0 https://github.com/foldot/foldot.git
 cd foldot
 docker compose up -d --build --wait
 ~~~
 
 Open [localhost:4100](http://127.0.0.1:4100) and choose **Share → Open shared copy**. Open the same link in another browser. The original local board stays separate. Anyone with the link can edit the copy. Save the link to revisit that room.
 
-The SDK and sync service are pinned to public Git commits. The initial build needs network access. Compose exposes only the web service on loopback. SQLite lives in the boards volume. Run `docker compose down` to stop without deleting it. For shared deployments read the [server security notes](https://github.com/foldot/foldot-server#deployment-boundary) first. Use TLS and access control. This alpha is intended for trusted collaborators.
+The SDK and sync service are pinned to public Git commits. The initial build needs network access. Compose exposes only the web service on loopback. SQLite lives in the boards volume. Run `docker compose down` to stop without deleting it. For shared deployments read the [server security notes](https://github.com/foldot/foldot-server#deployment-boundary) first. Use TLS and access control. Use shared rooms only with trusted collaborators.
 
 ## Storage and limits
 
-Main uses `.foldot`, `.foldot-backup`, `foldot.board/1` and the `@foldot/react` package. Upgrade the SDK, server and editor together. Existing Compose users should retain the same project name and volume after changing the checkout directory. Back up data before upgrading.
+Foldot 0.1.0 uses `.foldot`, `.foldot-backup`, `foldot.board/1` and the `@foldot/react` package. Upgrade the SDK, server and editor together. Existing Compose users should retain the same project name and volume after changing the checkout directory. Back up data before upgrading.
 
 Keep earlier version-one files and backups under their original extensions when importing. Choose All files in the system picker if necessary. To import an earlier board, use **Open .foldot**, then **Save .foldot**. When the current workspace is empty, browsers supporting IndexedDB database enumeration can copy a compatible v3 or v4 workspace on the same origin. The previous database remains untouched. Restore a backup manually if you changed device, hostname or port.
 

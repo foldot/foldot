@@ -160,7 +160,7 @@ By default, Foldot copies visible artwork and other text into independent layers
 
 Use **Link appearance** in **Use frame design** if several screens should share typography, colors and corner radii. Without it, each screen is independent. A linked screen can still override one field, such as a headline size, and receive other changes to the same layer.
 
-1. Open [Ridge Club with linked screens](../examples/ridge-linked.foldot) on main. Select the title **Screen 02** above its frame and open **Properties**. The design has eleven linked layers and one local change.
+1. Open [Ridge Club with linked screens](../examples/ridge-linked.foldot) in 0.1.0. Select the title **Screen 02** above its frame and open **Properties**. The design has eleven linked layers and one local change.
 2. Choose **Go to design**. Select the **Choose a trail** text layer inside the original frame and set **Font size** to **28**. Use **Go to linked screen** to return to Screen 02. Three screens now use 28. Screen 02 still uses 26.
 3. Choose **Reset appearance** on Screen 02 to follow the design again. Undo restores 26. Choose **Detach design** instead to keep the current appearance and stop receiving changes. Both operations affect just that screen. Unlock and show the linked layers first.
 4. To add a screen, press **Shift F** on a linked screen and include another eligible note. The picker reuses the source design and bindings when available. Check the preview and navigation before applying.
@@ -173,7 +173,7 @@ Links follow existing original layers. Text content, images, internal diagram pa
 
 ## Follow screen layout
 
-On main, select **Link appearance**, then **Follow layout** in the frame design picker. Open [Ridge Club with layout links](../examples/ridge-layout.foldot) to try it without setup.
+In 0.1.0, select **Link appearance**, then **Follow layout** in the frame design picker. Open [Ridge Club with layout links](../examples/ridge-layout.foldot) to try it without setup.
 
 1. Click **Choose a date** inside Screen 02 and open **Properties**. Local values are X 44, Y 330 and width 270. Select **X** under **Reset a field to follow the design**. The left edge returns to 24. Y and width stay at 330 and 270. Undo to bring back 44.
 2. Click **Go to design**. On the original headline, change Y to 300 and width to 280. Use **Go to linked screen** to return. Three screens now follow those values. Screen 02 keeps the fields you edited.
@@ -355,7 +355,7 @@ Choose Formats → Mind map and click to place a topic. Press Enter to finish it
 
 ### Style a line
 
-On main, the preview stays at the top as you scroll. Try **Dash dot**, **Start → Diamond** and **End → Open arrow**. The sample updates with each choice. Its background contrasts with the selected color, and the pattern buttons stay legible in either theme. Strokes over 4 px are shown at 4 px in the sample only. When the selection has mixed styles, each section shows its own values instead. Click the close button or press Esc outside a field to return to the toolbar.
+In 0.1.0, the preview stays at the top as you scroll. Try **Dash dot**, **Start → Diamond** and **End → Open arrow**. The sample updates with each choice. Its background contrasts with the selected color, and the pattern buttons stay legible in either theme. Strokes over 4 px are shown at 4 px in the sample only. When the selection has mixed styles, each section shows its own values instead. Click the close button or press Esc outside a field to return to the toolbar.
 
 ![A dash-dot connector with a diamond start and an open arrow, previewed in the dark inspector](connector-preview.png)
 
@@ -367,7 +367,7 @@ With a wire selected, press **1** for straight, **2** for curve or **3** for elb
 
 ### Select matching connectors
 
-1. Open **Templates → Diagram → Rail services** on main. Select **Express**, then open **Line style → Select same**. Choose **Path type**. Express and Shuttle both use straight connectors.
+1. Open **Templates → Diagram → Rail services** in 0.1.0. Select **Express**, then open **Line style → Select same**. Choose **Path type**. Express and Shuttle both use straight connectors.
 2. Open **Line style** again and enter **3.25** in **Weight**. Press Enter to apply or Escape to cancel. The field accepts values from 1 to 40 px, including decimals. Use Up or Down to adjust the draft by 0.25 px, or Shift with either key for 1 px. Undo restores both previous widths.
 3. For a keyboard-only search after selecting a line, open Quick actions and enter **Select same line color** or **Select same line pattern**. Press **Shift J** to match the full appearance.
 
@@ -381,7 +381,7 @@ The weight field shows the chosen value even when an extremely short connector d
 
 ### Edit multiple connectors
 
-1. Open **Templates → Diagram → Rail services** on main. Select **Local**. Hold Shift and click **Shuttle** and **Night train**. Shift-click again to remove a line. You can click the label or the stroke. On touch screens, tap one line and turn on **Select multiple connectors** in the floating toolbar. Tap other lines to toggle them. Turn the button off to return to single selection.
+1. Open **Templates → Diagram → Rail services** in 0.1.0. Select **Local**. Hold Shift and click **Shuttle** and **Night train**. Shift-click again to remove a line. You can click the label or the stroke. On touch screens, tap one line and turn on **Select multiple connectors** in the floating toolbar. Tap other lines to toggle them. Turn the button off to return to single selection.
 2. Open **Line style**. The weight is 4. Pattern, tips and color show **Mixed**. Enter `#285fb8` or `285fb8` in the hex field and press Enter. Three-digit shorthand works too. Escape discards the draft. Changing only color keeps each line’s weight, route, tips and text. The Express service stays untouched.
 3. Press Escape to close the panel. **Shift Y** swaps each line’s own tips. One undo restores every pair. **Shift 2** fits the selected routes and their objects. **Shift K** selects all editable diagram connectors on this page. Escape clears the selection.
 
@@ -395,7 +395,7 @@ Use **1**, **2** or **3** to switch every selected route to straight, curve or e
 
 ### Style each end of a connector
 
-Open **Templates → Diagram → Rail services** on main. Click the **Express** label, open **Line style**, then choose one icon in each of the **Start** and **End** rows. The small preview above the panel shows both choices. On a short screen, scroll the style panel to reach the lower rows.
+Open **Templates → Diagram → Rail services** in 0.1.0. Click the **Express** label, open **Line style**, then choose one icon in each of the **Start** and **End** rows. The small preview above the panel shows both choices. On a short screen, scroll the style panel to reach the lower rows.
 
 ![The start circle and solid end arrow selected in Line style](wire-tips.png)
 
@@ -528,7 +528,7 @@ Fitting is optional for eight diagram shapes. Existing labels keep their origina
 
 ### Bulk create
 
-On the development branch, choose **Sticky note → Bulk create** or press **Alt/Option + Shift + Z**. You can also use Quick actions or right-click an empty spot on the canvas. Your text stays in the dialog until you create the cards. Ordinary canvas paste still creates notes or a table directly.
+In 0.1.0, choose **Sticky note → Bulk create** or press **Alt/Option + Shift + Z**. You can also use Quick actions or right-click an empty spot on the canvas. Your text stays in the dialog until you create the cards. Ordinary canvas paste still creates notes or a table directly.
 
 #### Make a decision from four lines
 
@@ -557,7 +557,7 @@ On the development branch, choose **Sticky note → Bulk create** or press **Alt
 
 ### Turn a sticky note into a decision
 
-[Gallery check](../examples/gallery-check.foldot) starts with four sticky notes, a comment and two ways out of the yellow note. Try this on the development branch.
+[Gallery check](../examples/gallery-check.foldot) starts with four sticky notes, a comment and two ways out of the yellow note. Try this in 0.1.0.
 
 1. Select **Level?** and open **Change shape** on the selection toolbar. On a keyboard, press **Alt/Option + Shift + S**. Hover over **Diamond** to preview the result. The check mark stays on **Sticky note** until you commit. Press **Esc** to leave the original untouched.
 2. Open the menu again and press **D**, click or tap **Diamond**. Both branches, the incoming connector and the comment stay on the same object. A narrow screen temporarily makes space for the picker. Closing it restores the original view.
@@ -702,7 +702,7 @@ A connection keeps its relative position through rotation, resizing, duplication
 
 Select an unlocked card, sticky note, text block, image or shape with enough space to show its handles. Drag from a connection port to another object. The target shows its available sides. Release close to a dot to fix the attachment there. Release in the middle to let that end choose its side automatically. Tap a dot and then a destination for the same interaction without holding the pointer down. Escape cancels. Dropping a new connector on empty space lets you [add the next step](#connect-to-a-new-shape).
 
-Open **Templates → Diagram → Review loop** on main. Drag from the bottom of Brief to the left of the rotated Revise card. Select the new link, drag the arrowhead to the bottom of Revise and undo. To change the other end, drag the small white circle. Reversing the connector swaps the fixed sides, waypoints and label direction.
+Open **Templates → Diagram → Review loop** in 0.1.0. Drag from the bottom of Brief to the left of the rotated Revise card. Select the new link, drag the arrowhead to the bottom of Revise and undo. To change the other end, drag the small white circle. Reversing the connector swaps the fixed sides, waypoints and label direction.
 
 ![Start side and End side controls in the connector style menu](connection-sides.png)
 
@@ -716,13 +716,13 @@ Use main builds of all three components. Existing files without fixed sides reta
 
 ### Automatic connector routing
 
-Open **Templates → Diagram → Dispatch** on main. Move the Warehouse card down, then undo. The purple curve changes sides as the available space changes. The green elbow avoids the rotated Inspection card. Straight links keep their straight segments.
+Open **Templates → Diagram → Dispatch** in 0.1.0. Move the Warehouse card down, then undo. The purple curve changes sides as the available space changes. The green elbow avoids the rotated Inspection card. Straight links keep their straight segments.
 
 For a new link, choose a curve or elbow in **Shapes and lines**, then click the source and destination. The editor enables **Auto** on new connections. For an older connector, select it and press **Shift Q** or click **Auto**. You can also search Quick actions for Auto route.
 
 - Turning Auto on keeps the earlier bend and waypoint list. Turning it off restores them. Editing a bend or inserting a waypoint while Auto is on starts a new manual route. Undo restores the previous settings.
 - Dragging a label keeps Auto enabled. Reversing the wire mirrors its label position. Moving an obstacle changes the displayed route without adding points or extra history entries to the document.
-- The router checks visible object bounds, including rotated cards. It ignores other wires, comments, freehand paths, lines, arrows and very thin rules. A shared frame limits the search to that frame. If labels overlap, try [Arrange labels](#arrange-labels) on the development branch.
+- The router checks visible object bounds, including rotated cards. It ignores other wires, comments, freehand paths, lines, arrows and very thin rules. A shared frame limits the search to that frame. If labels overlap, try [Arrange labels](#arrange-labels) in 0.1.0.
 - The search travels forward along the main axis. It looks up to 320 board units beyond the endpoint span and considers at most 64 obstacles in a blocked corridor. If it cannot find a passage, the ordinary path remains visible. Select the connector for a warning. Move a card or add a waypoint to resolve it.
 
 Use matching 0.1.0 builds of Canvas, SDK and Server. Older versions can reject files containing the new property. Editable HTML contains its own compatible editor.
@@ -785,7 +785,7 @@ Select an object and open Properties to edit coordinates, dimensions, fill, type
 
 ### Selection colors
 
-Open **Templates → Design → Seed swap** on main. Select the left poster by clicking the frame margin. Open **Properties → Selection colors**. Each row represents one displayed color. The number on the right selects all matching editable layers within the selection. A layer counts once per color even if both its fill and stroke match.
+Open **Templates → Design → Seed swap** in 0.1.0. Select the left poster by clicking the frame margin. Open **Properties → Selection colors**. Each row represents one displayed color. The number on the right selects all matching editable layers within the selection. A layer counts once per color even if both its fill and stroke match.
 
 1. Replace `#EB5732` with `#B11F5B` to recolor the ten petals. Try `#FFA78B` for the yellow background and centers, and `#19726D` for the green leaves. The right poster keeps its own palette.
 2. While previewing, the small square shows the original color. Use the eye to compare, the arrow to restore one swatch, or **Cancel** to discard all changes. The preview stays on your device. Closing Properties also cancels it. Only committed changes reach exports, saved files, collaborators and reviews.
@@ -1018,7 +1018,7 @@ One click accepts up to 16 ordered writes followed by one flat group of up to 16
 
 ### Prototype variables
 
-Open **Templates → Prototype → Pulp juice bar** on main. Press **Present**, choose Berry, add a bottle and toggle Cold. Find my counter opens Counter B with two bottles. Choose Edit order to go back without losing those choices. Restart the prototype and select Citrus. This time you get one bottle at Counter A.
+Open **Templates → Prototype → Pulp juice bar** in 0.1.0. Press **Present**, choose Berry, add a bottle and toggle Cold. Find my counter opens Counter B with two bottles. Choose Edit order to go back without losing those choices. Restart the prototype and select Citrus. This time you get one bottle at Counter A.
 
 ![Two choices lead to the same order form. The solid and dashed links go to separate counters.](pulp.png)
 
@@ -1100,7 +1100,7 @@ For a React host, start with the [typed widget example](https://github.com/foldo
 
 ### Help Center
 
-On main, click **Help** in the lower-right toolbar or press **?** or **/** on the canvas. Search for a task or key. Try **bezier**, **frame design**, **offline** or **Cmd + K**. Use ↑ and ↓ to move between results, Enter to open one and Esc to close Help. Returning from a guide restores your query and focus.
+In 0.1.0, click **Help** in the lower-right toolbar or press **?** or **/** on the canvas. Search for a task or key. Try **bezier**, **frame design**, **offline** or **Cmd + K**. Use ↑ and ↓ to move between results, Enter to open one and Esc to close Help. Returning from a guide restores your query and focus.
 
 Select a note before opening **Design screens from notes** to jump directly from the guide to **Use frame design**. The six guides and shortcut search work inside editable HTML without a network connection. The GitHub link opens the project online.
 
@@ -1177,9 +1177,9 @@ The preference applies across tabs in this browser on this site. It stays out of
 
 ### Interface themes
 
-On main, open the Foldot menu and choose **System**, **Light** or **Dark**. You can also press Ctrl or Command + K and search for **Theme**. When the menu is open, use the arrow keys to move, Enter to choose and Esc to return to the menu button. The choice applies to other tabs for this browser and site. Offline HTML files use the system preference when opened. You can switch the interface for that session.
+In 0.1.0, open the Foldot menu and choose **System**, **Light** or **Dark**. You can also press Ctrl or Command + K and search for **Theme**. When the menu is open, use the arrow keys to move, Enter to choose and Esc to return to the menu button. The choice applies to other tabs for this browser and site. Offline HTML files use the system preference when opened. You can switch the interface for that session.
 
-On main, a workspace without an explicit paper color follows the interface. Use **Background color** to set the paper for the document. Selection borders respond to the layers beneath them. On an image they use two contrasting strokes. These guides are absent from exports.
+In 0.1.0, a workspace without an explicit paper color follows the interface. Use **Background color** to set the paper for the document. Selection borders respond to the layers beneath them. On an image they use two contrasting strokes. These guides are absent from exports.
 
 Use **V** for selection, **H** for the hand and **F1** for shortcuts. At 680 CSS pixels or narrower, the tools move to the bottom. **More tools** includes the hand, frames and page management. On the smallest screens it also includes history commands. Zoom stays on a separate row. On touch screens tap a connection port, then tap a destination. After the first tap, the source targets move out of the way.
 

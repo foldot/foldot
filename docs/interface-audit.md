@@ -1,6 +1,6 @@
 # Foldot interface audit
 
-This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
+This checklist tracks the Canvas app and the React SDK in 0.1.0. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
 ## Checked in the first pass
 
@@ -134,115 +134,115 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Change a wide host to 320 px in a single frame, without waiting for a resize observer. Check the gap between the board and collaboration controls and the six visible creation buttons. Repeat at 327, 328, 375, 376, 576, 577 and 680 px in both densities.
 - The editor uses container queries for the first paint. Controls that move into More or the zoom bar should disappear at their old locations immediately. A browser window can be wider than its embedded editor.
 
-## Free drops and fast touch reordering on the development branch
+## Free drops and fast touch reordering in 0.1.0
 
 - Open [From draft to release](../examples/quick-drop.foldot). Drag a port to empty canvas and switch between the note, diamond and ellipse with a pointer and the arrow keys. Check that the picker stays put, the arrow meets the outline and confirmation matches the preview. Cancel, lock from a peer and reopen an editable file. No preview should be saved or shared.
 - Checked both themes in Chromium, WebKit and Firefox at 320 × 568, 390 × 844, 680 × 820, 844 × 390, 1360 × 840 and 1440 × 900. The last size uses 200% canvas zoom. For the example drop points, both endpoints stay clear of the menu. The selection toolbar steps aside until a destination is chosen.
 - On Linux Chromium, drag a card quickly in the reorder tool and immediately tap **Move earlier**. The first tap must move the card back. Check cancellation separately. The touch handler only suppresses a single-finger move during reordering.
 - Still to check on physical phones and with a screen reader or pen. Very large previews may have no clear menu position. Automatic layout can change the final child position.
 
-## Grid swaps on the development branch
+## Grid swaps in 0.1.0
 
 - The [studio example](guide.md#swap-cards-in-a-grid) covers cross-row dragging, keyboard swaps, undo, peer changes and comment anchors. The toolbar shows row and column numbers. On short and narrow screens it wraps to two rows to keep all four arrows and Finish in view.
 - Checked light and dark interfaces in Chromium, WebKit and Firefox at 320 × 568, 390 × 844, 680 × 820, 844 × 390, 1360 × 840 and 1440 × 900. The last size uses 200% canvas zoom. Checked keyboard focus, disabled directions, touch targets, offline editing and playback. Test physical touchscreens, pens, screen readers and unusually large grids separately.
 
-## Grid spacing on the development branch
+## Grid spacing in 0.1.0
 
 - [Adjust grid gaps](guide.md#adjust-grid-gaps) checks independent horizontal and vertical drags, cancellation, touch target separation, mixed gaps, decimal values, focus order, a remote edit during a drag and offline reopening.
 - Checked both themes in Chromium, WebKit and Firefox at the six grid swap sizes above, including 200% canvas zoom. Compared the exported board, artwork and presentation data across themes. Check hardware touch and pen input, screen reader announcements and crowded canvases separately.
 
-## Empty shape labels on the development branch
+## Empty shape labels in 0.1.0
 
 - [Quick create](guide.md#quick-create-on-four-sides) focuses the new label. A native placeholder stays local and disappears on input. Small labels omit the hint. The editor uses its existing label field on mixed backgrounds or similar foreground and background tones.
 - Check a blank label after saving, reopening, undo and a peer edit. Compare the authored colors before and after switching themes. Transparent artwork with dark ink can remain hard to see against a dark workspace after editing. Set an explicit paper color for that board. Test hardware keyboards and screen readers separately.
 
-## Workspace color on the development branch
+## Workspace color in 0.1.0
 
 - Checked [Workspace color](guide.md#workspace-color) in Chromium, Firefox and WebKit across both themes and six viewports at 320–1440 px, including 200% canvas zoom. Check keyboard focus, touch targets, automatic contrast, a saved paper color, selection outlines and the grid together.
 - Compare native, SVG, PNG and editable HTML exports across workspace choices. Exercise two tabs, an independent collaborator, offline reload and undo. Confirm the editor never changes the object's own color or the saved paper.
 - Mixed light and dark marks may still need a manual choice. Test custom palettes, hardware touch, pen input and screen readers separately.
 
-## Live review backgrounds on the development branch
+## Live review backgrounds in 0.1.0
 
 - [Read-only reviews](guide.md#workspace-color-in-review) use the saved paper, or automatic contrast on each page. The viewer can change the local surface when paper is unset. The toolbar hides the page selector on a single-page board.
 - Compared the same two live review boards with and without saved paper in both themes at six sizes in Chromium, Firefox and WebKit. Checked zoom, keyboard access, touch sizes and the SVG data. Tested page switches, an editor setting and undoing a paper color, hidden content and link revocation.
 - Check physical touchscreens, screen readers and very long page lists separately.
 
-## Connect in order on the development branch
+## Connect in order in 0.1.0
 
 - [Try the print sequence](guide.md#connect-in-order) from a pasted list or an existing selection. Check the order, routes, keyboard focus, reversal and touch controls before connecting. Verify Escape, private preview, refresh after a collaborator edits a label, one undo and redo with existing branches.
 - Checked Chromium, WebKit and Firefox in both themes across six screen sizes, including 320 px and 200% canvas zoom. Reopened the six-screen handoff offline, edited a note, applied the screen changes and played the saved copy.
 - Check very large mixed-size selections, physical touch, pens and screen readers separately.
 
-## Branch and rejoin on the development branch
+## Branch and rejoin in 0.1.0
 
 - [The print desk](guide.md#branch-and-rejoin) covers choosing a start and shared end, editing labels, cancelling changes, restoring a preview after a peer edit and reusing links. Keyboard users can press Enter to advance between labels. Errors keep their field and order.
 - Checked six viewport sizes in Chromium, Firefox and WebKit in light and dark. Verified both choices in the preview and exported presentation. Opened the editable file offline, changed the source, applied the change and played both branches in the new copy.
 - Check physical keyboards, touch, pens, screen readers and diagrams with many crossing branches separately.
 
-## Editing choices on the development branch
+## Editing choices in 0.1.0
 
 - [Edit choices](guide.md#edit-choices) checks label editing, destinations, parallel wires, keyboard ordering, touch actions, removal, cancellation, stale previews, refresh and one-step undo. An explicit prototype review reorders an untouched button stack while preserving IDs, existing numbers and keyboard order.
 - Checked six sizes and both themes in Chromium, Firefox and WebKit. Reopened the four-screen file offline, added a direct collection choice, saved a copy, tested all routes and checked that the presentation omits the editable diagram.
 - Check physical keyboards, screen readers, pens, large destination lists and ambiguous parallel changes after reload separately.
 
-## Tracing prototype buttons on the development branch
+## Tracing prototype buttons in 0.1.0
 
 - [Choice links](guide.md#trace-a-prototype-button) connect a generated action to a specific diagram wire. Check both jump directions, the selection bar outside the button stack, opt-in binding on older boards, undo, redo and compatibility export.
 - Checked six viewport sizes in Chromium, Firefox and WebKit across both interface themes. Tested a deferred review after renaming and inserting parallel paths, offline editing, a second editor reloading, presentation and read-only projections.
 - Repeat on hardware touch, pen and screen readers. Verify unusually long labels and simultaneous layout changes separately.
 
-## Repeating copies on the development branch
+## Repeating copies in 0.1.0
 
 - [Repeat copies](guide.md#repeat-copies) covers the selection bar, Quick actions, context menu, shortcut help, a private preview, invalid input, stale previews and undo. The original stays visible during an Alt/Option drag. The landscape touch toolbar can scroll beside the selection. A tap on the canvas cannot activate a newly opened selection button underneath it.
 - Checked the real editor in Chromium, Firefox and WebKit at 320, 390, 680, 844, 1360 and 1440 px in both themes, with touch emulation at the four smaller widths and 200% canvas zoom at 1440. Tested keyboard entry, Escape, Enter, Undo and Redo. Checked the live peer refresh and changed one label in a reopened offline sheet.
 - Still to check on physical devices are virtual keyboards, stylus input, screen readers and gesture navigation. Large selections show dimensions without a thumbnail when the batch exceeds 400 new objects.
 
-## Choosing a shape while typing on the development branch
+## Choosing a shape while typing in 0.1.0
 
 - [Choose next shape](guide.md#choose-next-shape) covers switching shape and direction, continuing from the last card, changing the selection, text composition, separate notes, cancellation and undo. The picker fits the source and preview together. Handles return after dismissal.
 - Check the three browser engines at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include 200% canvas zoom, touch emulation, collision with a previous card, arrow navigation and Escape restoring the original view. Cover live text commitment before the private preview, followed by a shared insertion and undo.
 - The offline check creates four connected steps, builds four screens, plays the delivery, revises a label on the editable copy, reviews the prototype and plays it again. Native IME candidate windows, physical phones and assistive technology still need device checks.
 
-## Named branches on the development branch
+## Named branches in 0.1.0
 
 - [Named branches](guide.md#named-branches) checks Quick create, the line label shortcut, long input, composition events, a branch from a previous step, undo, cancellation, a peer deleting an incoming wire and handoff. With the label field focused, text keys edit the label. Enter restores the active shape. Escape returns to the step where a sibling branch started.
 - At 844 × 390 the compact picker uses two rows of shapes and leaves the zoom toolbar accessible. At 320 px check the error text and Cancel together. Check the full font name in the text toolbar. Use both themes in Chromium, Firefox and WebKit and repeat at 200% canvas zoom.
 - The SDK example and UI should produce equivalent coordinates, styles, text and relations. The two outgoing labels should survive offline editing and playback. Continue device checks for actual IME candidates, external keyboards, screen readers and the visible area above a software keyboard.
 
-## Connector label layout on the development branch
+## Connector label layout in 0.1.0
 
 - [Arrange labels](guide.md#arrange-labels) covers whole-page and selected-wire scope, before and after, zoom, row inspection, exact preferences, protected labels, no available positions and peer edits. Escape returns focus to the toolbar. Check that neither the selection nor document geometry changes during the preview.
 - Check Chromium, WebKit and Firefox in both themes at 320, 390, 680, 844, 1360 and 1440 px, including 200% canvas zoom and simulated touch. The museum example should show two distinct captions, retain every connector path and export readable text. Compare the text coordinates with SVG and check long captions in the PNG itself.
 - Continue checking physical devices, screen readers, unusually wide fonts, self-intersecting paths and densely overlapping diagrams.
 
-## Aligning to a key object on the development branch
+## Aligning to a key object in 0.1.0
 
 - In [Studio handoff](guide.md#align-to-a-key-object), switch references by selecting a key on the canvas or in the dropdown. The extra dashed outline, focus and reference choice are private. Check peer locks and undo after a remote rename.
 - Check the six commands at 320, 390, 680, 844, 1360 and 1440 px in light and dark across Chromium, Firefox and WebKit. Use touch emulation on the four smaller sizes and 200% canvas zoom on the largest. All buttons and the selector should be reachable, including in short landscape windows.
 - Verify nested frame coordinates, rotated bounds, preserved groups and comment pins. The offline exercise keeps the same connector IDs, turns the three aligned steps into screens and updates the review title in the handoff.
 - Physical devices, browser-reserved shortcuts and assistive technologies still need independent checks.
 
-## Matching sizes on the development branch
+## Matching sizes in 0.1.0
 
 - [Match size](guide.md#match-size) covers a private preview, key handoff from Alignment tools, custom fields, arrow increments, focus return, both dimension modes, proportional resizing and warnings. A remote change pauses the preview until the user refreshes it.
 - Check all controls in Chromium, Firefox and WebKit at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include long reference names, invalid numbers, a short landscape window, simulated touch, keyboard navigation and 200% canvas zoom. Inspect the 680 px WebKit selector for horizontal overflow.
 - Compare the exported geometry and relations with the SDK example. In the offline file, generate the three screens, revise the proof title and play both presentations. Confirm a single undo restores the original dimensions and unequal gaps. Hardware keyboards, assistive technology and physical touch screens still need separate verification.
 
-## Renaming layers on the development branch
+## Renaming layers in 0.1.0
 
 - In [Harbor signals](guide.md#rename-layers), compare the search results with the selection. Test Shift across frame boundaries in both directions. Verify that Ctrl/⌘ + A inside search selects the query. Check focus on cancel and changing a single name through the touch menu.
 - Test the layer list and dialog at 320, 390, 680, 844, 1360 and 1440 px in both themes. Check long labels, a 161-character name, IME composition, 200% canvas zoom, touch targets and a warning visible next to the submit button in landscape.
 - Compare the graph and both rendered exports before and after naming. Change a layer on a second client, refresh, apply and undo on the first. Open the saved editable file offline. Confirm that the presentation keeps three anonymous pairs and that unmatched titles and buttons disappear before the next labels appear.
 - Physical touch devices, screen readers and virtual keyboards still need checks.
 
-## Sticky notes and diagram shapes on the development branch
+## Sticky notes and diagram shapes in 0.1.0
 
 - [Gallery check](guide.md#turn-a-sticky-note-into-a-decision) covers a note with an anchored comment, an incoming connector and two labeled branches. Check a preview and cancellation, click, tap, keyboard selection, a mixed selection, undo and redo. While hovering, the original kind keeps the check mark. Test a peer label edit during preview and a shared undo after confirmation.
 - Verify all nine tiles and Cancel at 320, 390, 680, 844, 1360 and 1440 px in both themes. Check a long prompt and 200% canvas zoom. Compare the selection bounds and the viewport before and after closing. Check the three allowed choices on a variable display.
 - Compare the saved graph with the SDK example. Generate four screens, convert the source back to a note offline, edit its text and review the changes. Verify both routes and compare all source links. Confirmation uses a single undo step. Test physical pens, mobile keyboards and screen readers separately.
 
-## Bulk creation on the development branch
+## Bulk creation in 0.1.0
 
 - Test [Bulk create](guide.md#bulk-create) with an empty board and a crowded one. Use the sticky note menu, context menu, Quick actions and the keyboard. Check focus return from the expanded preview, 100% scrolling, Esc, IME input, long text, color, empty or invalid input, branch labels, blocked connections and the alternate entry paths of a merge.
 - Verify preview and confirmation on light and dark workspaces at 320, 390, 680, 844, 1360 and 1440 px. Include a short landscape viewport, touch targets, keyboard and 200% canvas zoom. Check the diagram appears near the input on narrow screens.

@@ -12,63 +12,63 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 批量创建
 
-在0.1.0 版按 **Alt/Option + Shift + Z**，选择 **Try a decision**。四行文字会生成自取和寄送两条路线。勾选 **Preview prototype next**，按 **Ctrl/⌘ + Enter**，即可预览四屏原型。两个选项最后都进入确认订单页。[试试自己的列表或表格](docs/guide.md#bulk-create)。
+在 0.1.0 版按 **Alt/Option + Shift + Z**，选择 **Try a decision**。四行文字会生成自取和寄送两条路线。勾选 **Preview prototype next**，按 **Ctrl/⌘ + Enter**，即可预览四屏原型。两个选项最后都进入确认订单页。[试试自己的列表或表格](docs/guide.md#bulk-create)。
 
 ## 把便签变成判断节点
 
-在0.1.0 版打开[画展开幕](examples/gallery-check.foldot)，选中黄色的 **Level?** 便签。按 **Alt/Option + Shift + S**，再按 **D**，原便签就变成菱形。两条分支和评论仍连在原来的对象上。在同一菜单里按 **N** 可以换回便签。[试试交接四屏原型](docs/guide.md#turn-a-sticky-note-into-a-decision)。
+在 0.1.0 版打开[画展开幕](examples/gallery-check.foldot)，选中黄色的 **Level?** 便签。按 **Alt/Option + Shift + S**，再按 **D**，原便签就变成菱形。两条分支和评论仍连在原来的对象上。在同一菜单里按 **N** 可以换回便签。[试试交接四屏原型](docs/guide.md#turn-a-sticky-note-into-a-decision)。
 
 ## 批量重命名图层
 
-在0.1.0 版打开[海湾信号](examples/harbor-signals.foldot)。按 **Alt/Option + O**，搜索 `ellipse`，点 **Rename matches (6)**。输入 `信号 {nn}`，勾选 **Restart per frame**。预览会显示两屏之间新增了三对动画匹配。应用后播放原型，就能看到圆点从早晨到傍晚的变化。[试试离线交接](docs/guide.md#rename-layers)。
+在 0.1.0 版打开[海湾信号](examples/harbor-signals.foldot)。按 **Alt/Option + O**，搜索 `ellipse`，点 **Rename matches (6)**。输入 `信号 {nn}`，勾选 **Restart per frame**。预览会显示两屏之间新增了三对动画匹配。应用后播放原型，就能看到圆点从早晨到傍晚的变化。[试试离线交接](docs/guide.md#rename-layers)。
 
 ## 统一尺寸
 
-在0.1.0 版打开[印刷排期](examples/match-size.foldot)，全选三个步骤，按 **Alt/Option + Shift + Q**，在 **Match to** 中选择 **Proof**。左右两张卡会匹配中间的尺寸，两个间距保持不变。[查看等宽、等高与等比缩放操作](docs/guide.md#match-size)。
+在 0.1.0 版打开[印刷排期](examples/match-size.foldot)，全选三个步骤，按 **Alt/Option + Shift + Q**，在 **Match to** 中选择 **Proof**。左右两张卡会匹配中间的尺寸，两个间距保持不变。[查看等宽、等高与等比缩放操作](docs/guide.md#match-size)。
 
 ## 对齐到基准对象
 
-在0.1.0 版打开[设计交付示例](examples/align-key.foldot)，全选三个步骤。按 **Alt/Option + Shift + V** 后点击 **Review**，再按 **Alt/Option + V**。中间的菱形保持原位，左右两步会移到同一水平线上。[查看六种对齐操作](docs/guide.md#align-to-a-key-object)。
+在 0.1.0 版打开[设计交付示例](examples/align-key.foldot)，全选三个步骤。按 **Alt/Option + Shift + V** 后点击 **Review**，再按 **Alt/Option + V**。中间的菱形保持原位，左右两步会移到同一水平线上。[查看六种对齐操作](docs/guide.md#align-to-a-key-object)。
 
 ## 分开交叉线上的标签
 
-在0.1.0 版打开[博物馆入馆路线](examples/museum-arrivals.foldot)。两条线的文字叠在交叉点。按 **Alt/Option + Shift + Y**，对比整理前后，再点 **Apply positions**。文字会沿线移动，曲线和箭头保持原位。[查看操作说明](docs/guide.md#arrange-labels)
+在 0.1.0 版打开[博物馆入馆路线](examples/museum-arrivals.foldot)。两条线的文字叠在交叉点。按 **Alt/Option + Shift + Y**，对比整理前后，再点 **Apply positions**。文字会沿线移动，曲线和箭头保持原位。[查看操作说明](docs/guide.md#arrange-labels)
 
 ## 画分支时直接给箭头命名
 
-在0.1.0 版打开[印前评审示例](examples/named-branches.foldot)，选中 **Ready?**。按 **Ctrl/⌘ + Shift + Enter** 打开快速创建，按 **L**，输入「通过」并按 Enter。按 **R** 接一个矩形，输入「印刷」。再按 **Ctrl/⌘ + Alt/Option + Enter**，就能从同一个判断节点接出「退回」分支。[用两条线的标签生成原型按钮](docs/guide.md#named-branches)
+在 0.1.0 版打开[印前评审示例](examples/named-branches.foldot)，选中 **Ready?**。按 **Ctrl/⌘ + Shift + Enter** 打开快速创建，按 **L**，输入「通过」并按 Enter。按 **R** 接一个矩形，输入「印刷」。再按 **Ctrl/⌘ + Alt/Option + Enter**，就能从同一个判断节点接出「退回」分支。[用两条线的标签生成原型按钮](docs/guide.md#named-branches)
 
 ![预览从判断节点接出的第二条分支](docs/named-branches.png)
 
 ## 一边打字，一边选下一个图形
 
-在0.1.0 版画一个矩形，输入「接单」。按 **Ctrl/⌘ + Enter**，输入「打样」。再按 **Ctrl/⌘ + Shift + Enter** 打开选形菜单，按 **O** 接一个椭圆。光标已经在椭圆里，可以直接输入「送审」。用 **Shift + 方向键** 在菜单里转向，再按 **Ctrl/⌘ + Enter** 就能沿新方向继续。[查看操作步骤](docs/guide.md#choose-next-shape)
+在 0.1.0 版画一个矩形，输入「接单」。按 **Ctrl/⌘ + Enter**，输入「打样」。再按 **Ctrl/⌘ + Shift + Enter** 打开选形菜单，按 **O** 接一个椭圆。光标已经在椭圆里，可以直接输入「送审」。用 **Shift + 方向键** 在菜单里转向，再按 **Ctrl/⌘ + Enter** 就能沿新方向继续。[查看操作步骤](docs/guide.md#choose-next-shape)
 
 ![两个矩形已连到新建的椭圆，光标正在等待输入](docs/choose-next.png)
 
 ## 按上一次的距离复制，或排成网格
 
-在0.1.0 版打开[贴纸样例](examples/label-sheet.foldot)。选中贴纸，按 **Alt/Option + Shift + M**，切到 **Grid**，填 **5** 份副本和 **3** 列。算上原件，一共两行六张，每张都能单独改。如果只想排成一排，按住 Alt/Option 拖出第一份，再按 **Ctrl/⌘ + D** 就能沿用这次位移。[查看操作说明](docs/guide.md#repeat-copies)
+在 0.1.0 版打开[贴纸样例](examples/label-sheet.foldot)。选中贴纸，按 **Alt/Option + Shift + M**，切到 **Grid**，填 **5** 份副本和 **3** 列。算上原件，一共两行六张，每张都能单独改。如果只想排成一排，按住 Alt/Option 拖出第一份，再按 **Ctrl/⌘ + D** 就能沿用这次位移。[查看操作说明](docs/guide.md#repeat-copies)
 
 ## 在原型按钮和来源连线之间跳转
 
-在0.1.0 版打开[印前审核示例](examples/choice-links.foldot)，点第 02 屏的 **Rush print** 按钮。按 **Alt/Option + Shift + K** 定位来源连线，再按一次返回。原生文件与可编辑 HTML 都会保留关联。已有画板可选择补关联，交给上一版使用时可导出兼容副本。[查看步骤](docs/guide.md#trace-a-prototype-button)
+在 0.1.0 版打开[印前审核示例](examples/choice-links.foldot)，点第 02 屏的 **Rush print** 按钮。按 **Alt/Option + Shift + K** 定位来源连线，再按一次返回。原生文件与可编辑 HTML 都会保留关联。已有画板可选择补关联，交给上一版使用时可导出兼容副本。[查看步骤](docs/guide.md#trace-a-prototype-button)
 
 ## 编辑已有分支
 
-在0.1.0 版打开[带原型的印务台](examples/edit-choices.foldot)，选中 **Print run?**，按 **Alt/Option + Shift + T**。可以集中改名、排序、更换目标、增加或移除选项。保存后先核对待更新的按钮，再决定是否应用到已生成的原型。[图文操作](docs/guide.md#edit-choices)
+在 0.1.0 版打开[带原型的印务台](examples/edit-choices.foldot)，选中 **Print run?**，按 **Alt/Option + Shift + T**。可以集中改名、排序、更换目标、增加或移除选项。保存后先核对待更新的按钮，再决定是否应用到已生成的原型。[图文操作](docs/guide.md#edit-choices)
 
 ## 分支与汇合
 
-在0.1.0 版打开[印务台](examples/print-branches.foldot)，全选四张卡片，按 **Alt/Option + Shift + I**。选择 **Columns** 和 **Branch and rejoin**，给两条分支输入「本周」「今天」。勾选 **Preview prototype next** 再连接，就能试走两条路线。它们都会到达交付页。[图文步骤](docs/guide.md#branch-and-rejoin)
+在 0.1.0 版打开[印务台](examples/print-branches.foldot)，全选四张卡片，按 **Alt/Option + Shift + I**。选择 **Columns** 和 **Branch and rejoin**，给两条分支输入「本周」「今天」。勾选 **Preview prototype next** 再连接，就能试走两条路线。它们都会到达交付页。[图文步骤](docs/guide.md#branch-and-rejoin)
 
 ## 按顺序连接
 
-在0.1.0 版粘贴多行文字，选中便签，按 **Alt/Option + Shift + I**。按行、列、蛇形或选中顺序预览，可指定起点、反转顺序和微调每一步。勾选 **Preview prototype next**，点 **Connect** 接着预览可点击原型。新连线可以一次撤销。[六张便签示例](examples/sequence.foldot) · [图文步骤](docs/guide.md#connect-in-order)
+在 0.1.0 版粘贴多行文字，选中便签，按 **Alt/Option + Shift + I**。按行、列、蛇形或选中顺序预览，可指定起点、反转顺序和微调每一步。勾选 **Preview prototype next**，点 **Connect** 接着预览可点击原型。新连线可以一次撤销。[六张便签示例](examples/sequence.foldot) · [图文步骤](docs/guide.md#connect-in-order)
 
 ## 工作台底色
 
-在0.1.0 版，深色界面也能配浅色工作台。按 **Alt/Option + Shift + W**，或打开右下角 **Zoom and navigation → Workspace color**。**Auto** 根据当前页文字和线条选择底色，也可以选跟随界面、浅色或深色。偏好只留在本机，文档指定的画纸颜色优先。[查看图示](docs/guide.md#workspace-color)
+在 0.1.0 版，深色界面也能配浅色工作台。按 **Alt/Option + Shift + W**，或打开右下角 **Zoom and navigation → Workspace color**。**Auto** 根据当前页文字和线条选择底色，也可以选跟随界面、浅色或深色。偏好只留在本机，文档指定的画纸颜色优先。[查看图示](docs/guide.md#workspace-color)
 
 ### 只读分享
 
@@ -212,27 +212,27 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ### 连续画出三个步骤
 
-在0.1.0 版画一个矩形，输入「草稿」，按 **Ctrl/⌘ Enter** 接出「评审」。按回车，再点「评审」右侧的加号，选椭圆，直接输入「发布」。两个箭头自动连接。新图形里的 **Add text** 只在编辑时提示输入，也可以保留空白。[查看图示](docs/guide.md#quick-create-on-four-sides)
+在 0.1.0 版画一个矩形，输入「草稿」，按 **Ctrl/⌘ Enter** 接出「评审」。按回车，再点「评审」右侧的加号，选椭圆，直接输入「发布」。两个箭头自动连接。新图形里的 **Add text** 只在编辑时提示输入，也可以保留空白。[查看图示](docs/guide.md#quick-create-on-four-sides)
 
 ### 分别调整行距和列距
 
-在0.1.0 版打开[印刷工作室](examples/grid-order.foldot)，点 **Sketch**，按 **Alt/Option + Shift + C** 全选六张卡。拖动横向数字调整同一行的卡片间距，拖动纵向数字调整行距。也可以按 **Alt/Option + Shift + G** 聚焦间距，用 **Tab** 切换方向，再按方向键微调。需要小数值或看到 **Mixed** 时，打开 **Properties → Grid gaps**。[查看步骤](docs/guide.md#adjust-grid-gaps)
+在 0.1.0 版打开[印刷工作室](examples/grid-order.foldot)，点 **Sketch**，按 **Alt/Option + Shift + C** 全选六张卡。拖动横向数字调整同一行的卡片间距，拖动纵向数字调整行距。也可以按 **Alt/Option + Shift + G** 聚焦间距，用 **Tab** 切换方向，再按方向键微调。需要小数值或看到 **Mixed** 时，打开 **Properties → Grid gaps**。[查看步骤](docs/guide.md#adjust-grid-gaps)
 
 ### 网格换位
 
-在0.1.0 版打开[印刷工作室](examples/grid-order.foldot)，选中 **Sketch**，按 **Alt/Option + Shift + C**。把 **Bind** 的手柄拖到 **Ink** 上。两个对象交换位置，五条连线随之理顺，评论仍跟着 Bind。手机上点 **Reorder selection**，选 Bind，再点 **Swap down**。键盘按 **Alt/Option + Shift + O**，用方向键选对象，按住 Shift 再用方向键换位。[查看步骤](docs/guide.md#swap-cards-in-a-grid)
+在 0.1.0 版打开[印刷工作室](examples/grid-order.foldot)，选中 **Sketch**，按 **Alt/Option + Shift + C**。把 **Bind** 的手柄拖到 **Ink** 上。两个对象交换位置，五条连线随之理顺，评论仍跟着 Bind。手机上点 **Reorder selection**，选 Bind，再点 **Swap down**。键盘按 **Alt/Option + Shift + O**，用方向键选对象，按住 Shift 再用方向键换位。[查看步骤](docs/guide.md#swap-cards-in-a-grid)
 
 ### 拖动换位
 
-在0.1.0 版打开[小刊物示例](examples/reorder.foldot)。点 **Draft**，按 **Alt/Option + Shift + C** 选中整条流程，把 **Print** 上方的手柄拖到 **Review** 后面。各处间距保持原值，评论跟随 Print，三条连线仍指向原来的对象。[触摸和键盘用法](docs/guide.md#reorder-a-selection)
+在 0.1.0 版打开[小刊物示例](examples/reorder.foldot)。点 **Draft**，按 **Alt/Option + Shift + C** 选中整条流程，把 **Print** 上方的手柄拖到 **Review** 后面。各处间距保持原值，评论跟随 Print，三条连线仍指向原来的对象。[触摸和键盘用法](docs/guide.md#reorder-a-selection)
 
 ### 在画布上直接调间距
 
-在0.1.0 版打开[三步示例](examples/spacing.foldot)。点 **Draft**，按 **Alt/Option + Shift + C**，再拖动第一个间隔下的 **72**。另一个间隔会一起变化。键盘可用 **Alt/Option + Shift + G** 聚焦，再按方向键微调。[调整竖排与精确间距](docs/guide.md#adjust-spacing-on-the-canvas)
+在 0.1.0 版打开[三步示例](examples/spacing.foldot)。点 **Draft**，按 **Alt/Option + Shift + C**，再拖动第一个间隔下的 **72**。另一个间隔会一起变化。键盘可用 **Alt/Option + Shift + G** 聚焦，再按方向键微调。[调整竖排与精确间距](docs/guide.md#adjust-spacing-on-the-canvas)
 
 ### 整理流程
 
-在0.1.0 版中，打开[印制间](examples/press-layout.foldot)，选中 **Draft**，按 **Alt/Option + Shift + A**。预览四种方向，调整步骤和分支间距，检查重叠后一次整理六个步骤。[按步骤试用](docs/guide.md#arrange-a-flow)
+在 0.1.0 版中，打开[印制间](examples/press-layout.foldot)，选中 **Draft**，按 **Alt/Option + Shift + A**。预览四种方向，调整步骤和分支间距，检查重叠后一次整理六个步骤。[按步骤试用](docs/guide.md#arrange-a-flow)
 
 ### 按连线选择步骤
 
@@ -282,7 +282,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ### 拖出下一步，先预览再确认
 
-在0.1.0 版打开[从草稿到发布](examples/quick-drop.foldot)，选中 Draft，把右侧连接点拖到空白处。用方向键预览形状，按 Enter 创建并输入文字，按 Esc 取消。手机上先点连接点，再点目标位置。预览只有自己可见，确认后新图形和连线可一起撤销。[试做可编辑的离线交接](docs/guide.md#preview-a-connected-shape)
+在 0.1.0 版打开[从草稿到发布](examples/quick-drop.foldot)，选中 Draft，把右侧连接点拖到空白处。用方向键预览形状，按 Enter 创建并输入文字，按 Esc 取消。手机上先点连接点，再点目标位置。预览只有自己可见，确认后新图形和连线可一起撤销。[试做可编辑的离线交接](docs/guide.md#preview-a-connected-shape)
 
 ### 四向快速创建
 
@@ -405,9 +405,9 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 直接试用
 
-从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载预发布版本的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
+从 [GitHub Releases](https://github.com/foldot/foldot/releases) 下载 0.1.0 版的 HTML 附件，浏览器打开即可使用。断网也能编辑，按 Ctrl/⌘ S 另存文件。想让浏览器自动保存，请按下面的单机方式启动。
 
-点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 main 源码版中搜索 23 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
+点左上角 **Foldot → New board** 创建空白画板，或打开 **Templates**，在 0.1.0 版中搜索 23 个内置模板。点击右上角的眼睛图标可以先预览并播放原型。选 Insert on this page 可把模板插入当前页，保留原有内容，一次撤销即可移除。
 
 打开[Jetty 版画店示例](examples/print-shop.foldot)，点击 **Present → Choose a size → About the paper**，可以体验底部弹层、嵌套详情和尺寸切换。画面由可编辑图形组成，不产生真实订单。选中画框里的按钮，在 **Properties → Prototype** 中设置点击动作。[查看 SDK 生成代码](https://github.com/foldot/foldot-sdk/blob/v0.1.0/examples/print-shop.mjs)。
 
@@ -452,7 +452,7 @@ npm run dev
 ## 多人协作
 
 ~~~sh
-git clone https://github.com/foldot/foldot.git
+git clone --branch v0.1.0 https://github.com/foldot/foldot.git
 cd foldot
 docker compose up -d --build --wait
 ~~~
@@ -467,7 +467,7 @@ docker compose up -d --build --wait
 
 只读链接也可以点 Present 演示原型。Show hotspots 标出可点击区域，Tab 和 Enter 打开链接，Backspace 返回上一访问位置，方向键按画框顺序切换，Home 和 End 跳到首尾，Esc 退出。
 
-当前为 Alpha 版本。画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出可编辑 HTML 会包含整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/foldot/foldot-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
+画框支持多层嵌套，静态导出与编辑界面可能存在排版差异。单张图片最大 3.5 MB，协作快照连同历史最大 16 MiB。导出可编辑 HTML 会包含整张画板和图片，不含房间密钥或撤销历史。请等待 Saved 后再关闭页面，重要内容请另存备份。共享部署前请阅读[服务端说明](https://github.com/foldot/foldot-server#deployment-boundary)，配置 HTTPS、身份验证和流量限制。
 
 ## 画布操作
 
@@ -581,6 +581,6 @@ docker compose up -d --build --wait
 
 ### 画框颜色模式
 
-main 源码版已加入 [Solstice 天文台示例](examples/observatory.foldot)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。协作时请一起升级到 alpha.80 或配套的 0.1.0 版本。
+0.1.0 版已加入 [Solstice 天文台示例](examples/observatory.foldot)。在 Templates → Design 中打开它，选择 Midnight 画框，在 Properties 里改 Heading 色值，左侧日间画框保持原色。嵌套画框默认继承上层模式。同一画板可以保存多套配色。协作时请一起升级到 alpha.80 或配套的 0.1.0 版本。
 
 组件实例使用所在画框的配色。原件位于深色模式画框时，画框外的实例仍用基础色。删除共享颜色或复制到另一张画板，实例保留当前外观，其他字段继续跟随原件。在同一张画板上想保留色板关联时请使用 Duplicate。
