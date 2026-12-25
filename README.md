@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Rulers and guides
+
+On this development branch, open [Carousel](examples/print-guides.foldot). Press **Shift + R** and drag from the left ruler to the left edge of the first dark bar. Drag **Daylight** to that guide. The title now shares the poster's 40-unit left margin. [Set exact margins, lock guides and hand off the file](docs/guide.md#rulers-and-guides).
+
 ## Bulk create
 
 On this development branch, press **Alt/Option + Shift + Z**, then choose **Try a decision**. Four lines become a pickup or delivery flow. Turn on **Preview prototype next** and press **Ctrl/⌘ + Enter**. Both routes lead to the same confirmation screen. [Try your own list or spreadsheet](docs/guide.md#bulk-create).

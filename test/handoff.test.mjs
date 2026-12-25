@@ -13019,3 +13019,264 @@ test('bulk create previews every entry in a merge and keeps separate buttons for
   await p.keyboard.press('Control+z');
   assert.equal(await p.locator('[data-shape],[data-wire]').count(), 0);
 });
+
+async function loadPosters(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-guides.foldot');
+  await card(p, 'day-title').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.evaluate(() => document.fonts.ready);
+}
+const rulerPanel = (p) => p.getByRole('dialog', { name: 'Manage guides' });
+const rulerMark = (p, name) => p.locator('.pr-rulers').getByRole('button', { name, exact: true });
+async function addPageGuide(p, axis, value) {
+  const d = rulerPanel(p);
+  await d.getByLabel('Direction').selectOption(axis);
+  const field = d.getByLabel('Guide position');
+  await field.fill(String(value));
+  await field.press('Enter');
+  await d
+    .getByRole('button', {
+      name: (axis === 'x' ? 'Vertical' : 'Horizontal') + ' ' + value,
+      exact: true,
+    })
+    .waitFor();
+}
+async function rulerDrag(p, x, y, a, b) {
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(a, b, { steps: 8 });
+  await p.locator('[data-guide-draft]').waitFor();
+  await p.mouse.up();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' page guides drag from rulers, snap a title, undo and reopen without overlay or metadata in presentation',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadPosters(p);
+      const original = JSON.parse(readFileSync('examples/print-guides.foldot', 'utf8'));
+      const key = (k) => p.keyboard.press(k);
+      await key('Shift+r');
+      const rail = p.locator('.pr-ruler-y .pr-ruler-strip');
+      await rail.waitFor();
+      const frame = await card(p, 'day').boundingBox();
+      const z = frame.width / 432;
+      const title = card(p, 'day-title');
+      const before = await title.boundingBox();
+      const left = frame.x + 40 * z;
+      await rulerDrag(p, 12, 350, left + 2, 350);
+      const marker = rulerMark(p, 'Vertical guide at 40');
+      await marker.waitFor();
+      const center = before.x + before.width / 2,
+        mid = before.y + before.height / 2;
+      await p.mouse.move(center, mid);
+      await p.mouse.down();
+      await p.mouse.move(center - 24 * z + 3, mid, { steps: 7 });
+      await p.mouse.up();
+      const moved = await title.boundingBox();
+      assert.ok(Math.abs(moved.x - left) < 0.1, JSON.stringify({ left, moved }));
+      await key('Control+z');
+      assert.deepEqual(await title.boundingBox(), before);
+      await key('Control+Shift+z');
+      await key('Escape');
+      await key('Shift+r');
+      await rail.waitFor({ state: 'hidden' });
+      const editable = await save(p, 'guided-posters', 'Editable');
+      const graph = sourcePayload(editable);
+      const sheet = graph.entities.find((s) => s.type === 'page');
+      assert.equal(sheet.properties.guides.length, 1);
+      const guide = sheet.properties.guides[0];
+      assert.equal(guide.axis, 'x');
+      assert.equal(guide.position, 40);
+      const expected = structuredClone(original);
+      expected.entities.find((s) => s.id === 'shape:day-title').properties.x = 40;
+      expected.entities.find((s) => s.type === 'page').properties.guides = [guide];
+      assert.deepEqual(graph, expected);
+      const q = await page(editable);
+      await card(q, 'day-title').waitFor();
+      assert.equal(await q.locator('.pr-rulers').count(), 0);
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('Shift+1');
+      await q.keyboard.press('Shift+r');
+      await rulerMark(q, 'Vertical guide at 40').waitFor();
+      const player = await save(q, 'poster-show', 'Presentation');
+      const payload = JSON.parse(readFileSync(player, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /guides/);
+      assert.ok(!JSON.stringify(payload).includes(guide.id));
+      const show = await page(player);
+      await link(show, /^Evening$/);
+      await link(show, /^Matinee$/);
+      assert.equal(await show.locator('.pr-rulers').count(), 0);
+    },
+  );
+test('page guides support negative decimals, keyboard nudge, lock, cancel and clear only unlocked lines', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await p.keyboard.press('Shift+Semicolon');
+  const d = rulerPanel(p);
+  await addPageGuide(p, 'x', -36.5);
+  await addPageGuide(p, 'y', 236);
+  const locked = d.getByRole('button', { name: 'Lock Horizontal guide at 236' });
+  await locked.click();
+  assert.ok(await d.getByRole('button', { name: 'Remove Horizontal guide at 236' }).isDisabled());
+  await previewAction(d, 'Done').click();
+  const line = rulerMark(p, 'Vertical guide at -36.5');
+  await line.focus();
+  await line.press('Shift+ArrowRight');
+  await rulerMark(p, 'Vertical guide at -26.5').press('ArrowLeft');
+  await rulerMark(p, 'Vertical guide at -27.5').waitFor();
+  await p.locator('.pr-ruler-corner').click();
+  await previewAction(d, 'Clear unlocked').click();
+  await previewAction(d, 'Cancel').click();
+  assert.equal(await d.locator('.pr-guide-row').count(), 2);
+  await previewAction(d, 'Clear unlocked').click();
+  await previewAction(d, 'Remove unlocked').click();
+  assert.equal(await d.locator('.pr-guide-row').count(), 1);
+  await previewAction(d, 'Done').click();
+  await p.keyboard.press('Control+z');
+  const restored = sourcePayload(await save(p, 'two', 'Editable')).entities.find((e) => e.type === 'page')
+    .properties.guides;
+  assert.deepEqual(
+    restored.map((g) => g.position).sort((a, b) => a - b),
+    [-27.5, 236],
+  );
+  assert.ok(restored.find((g) => g.axis === 'y').locked);
+});
+test('page guides on touch use selection edges and centers and undo just the last batch', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await loadPosters(p);
+  await card(p, 'day-title').tap();
+  await action(p, 'Zoom and navigation').tap();
+  await action(p, 'Manage guides').tap();
+  const d = rulerPanel(p);
+  await previewAction(d, 'Edges').tap();
+  assert.equal(await d.locator('.pr-guide-row').count(), 4);
+  await previewAction(d, 'Centers').tap();
+  assert.equal(await d.locator('.pr-guide-row').count(), 6);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await previewAction(d, 'Done').tap();
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 6);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 4);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 0);
+});
+test(
+  'page guides keep drags local, refuse a stale move and propagate undo after a peer adds a line',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await loadPosters(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await p.keyboard.press('Shift+r');
+      await p.locator('.pr-ruler-corner').waitFor();
+    }
+    await a.mouse.move(12, 280);
+    await a.mouse.down();
+    await a.mouse.move(300, 280, { steps: 5 });
+    await a.locator('[data-guide-draft]').waitFor();
+    assert.equal(await b.locator('[data-ruler-guide]').count(), 0);
+    await b.locator('.pr-ruler-corner').click();
+    await addPageGuide(b, 'y', 275);
+    await previewAction(rulerPanel(b), 'Done').click();
+    await rulerMark(a, 'Horizontal guide at 275').waitFor();
+    await a.mouse.up();
+    assert.equal(await a.locator('[data-ruler-guide]').count(), 1);
+    await a.locator('.pr-ruler-corner').click();
+    await addPageGuide(a, 'x', 88);
+    await previewAction(rulerPanel(a), 'Done').click();
+    await rulerMark(b, 'Vertical guide at 88').waitFor();
+    await a.keyboard.press('Control+z');
+    await rulerMark(b, 'Vertical guide at 88').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-ruler-guide]').count(), 1);
+    await rulerMark(b, 'Horizontal guide at 275').waitFor();
+  },
+);
+test('page guides snap a resize edge precisely, toggle independently and leave artwork untouched on clear', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await p.keyboard.press('Shift+Semicolon');
+  const d = rulerPanel(p);
+  await addPageGuide(p, 'x', 406);
+  await previewAction(d, 'Done').click();
+  const frame = await card(p, 'day').boundingBox(),
+    z = frame.width / 432;
+  const item = card(p, 'day-title');
+  const stretch = async () => {
+    await item.click();
+    const rect = await p.locator('[data-resize=e]').first().boundingBox();
+    const a = rect.x + rect.width / 2,
+      b = rect.y + rect.height / 2;
+    await p.mouse.move(a, b);
+    await p.mouse.down();
+    await p.mouse.move(a + 27 * z - 3, b, { steps: 6 });
+    await p.mouse.up();
+    await p.keyboard.press('Escape');
+    return (await item.boundingBox()).width / z;
+  };
+  const w = await stretch();
+  assert.ok(Math.abs(w - 342) < 0.05, String(w));
+  await p.keyboard.press('Control+z');
+  await p.locator('.pr-ruler-corner').click();
+  await d.getByLabel('Snap to guides').uncheck();
+  await previewAction(d, 'Done').click();
+  const free = await stretch();
+  assert.ok(free < 341 && free > 330, String(free));
+  await p.keyboard.press('Control+z');
+  await p.locator('.pr-ruler-corner').click();
+  await previewAction(d, 'Clear unlocked').click();
+  await previewAction(d, 'Remove unlocked').click();
+  await previewAction(d, 'Done').click();
+  assert.deepEqual(
+    sourcePayload(await save(p, 'clear', 'Editable')),
+    JSON.parse(readFileSync('examples/print-guides.foldot', 'utf8')),
+  );
+});
+test('page guides can be copied, dragged by the line, cancelled and returned to a ruler without moving nearby objects', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await p.keyboard.press('Shift+Semicolon');
+  const d = rulerPanel(p);
+  await addPageGuide(p, 'x', 474);
+  await previewAction(d, 'Done').click();
+  const frame = await card(p, 'day').boundingBox();
+  const x = frame.x + (474 * frame.width) / 432,
+    y = frame.y + 105;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + 22, y, { steps: 5 });
+  await p.locator('[data-guide-draft]').waitFor();
+  await p.keyboard.press('Escape');
+  await p.mouse.up();
+  await rulerMark(p, 'Vertical guide at 474').waitFor();
+  await p.keyboard.down('Alt');
+  await rulerDrag(p, x, y, x + 120, y);
+  await p.keyboard.up('Alt');
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 2);
+  await rulerDrag(p, x, y, x - 96, y);
+  await rulerMark(p, 'Vertical guide at 474').waitFor({ state: 'detached' });
+  const first = await p.locator('[data-guide]').first().boundingBox();
+  await rulerDrag(p, first.x + first.width / 2, first.y + first.height / 2, 8, 12);
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 1);
+  assert.deepEqual(await card(p, 'day').boundingBox(), frame);
+});

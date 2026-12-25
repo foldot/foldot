@@ -1,0 +1,677 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#EDF1F3",
+        "title": "Carousel · Poster study",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:day",
+      "type": "frame",
+      "properties": {
+        "fill": "#FFEAC0",
+        "ink": "#252432",
+        "size": 17,
+        "text": "01 · Matinee",
+        "z": 1,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 548,
+        "width": 432
+      }
+    },
+    {
+      "id": "shape:day-program",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#202F44",
+        "size": 15,
+        "text": "CAROUSEL   /   LIVE",
+        "z": 2,
+        "align": "left",
+        "x": 40,
+        "y": 30,
+        "angle": 0,
+        "height": 30,
+        "width": 352
+      }
+    },
+    {
+      "id": "shape:day-bar0",
+      "type": "rect",
+      "properties": {
+        "fill": "#202F44",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "radius": 26,
+        "x": 40,
+        "y": 103,
+        "angle": 0,
+        "height": 210,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:day-bar1",
+      "type": "rect",
+      "properties": {
+        "fill": "#EF673E",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 4,
+        "radius": 26,
+        "x": 100,
+        "y": 125,
+        "angle": 0,
+        "height": 188,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:day-bar2",
+      "type": "rect",
+      "properties": {
+        "fill": "#EF673E",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "radius": 26,
+        "x": 160,
+        "y": 147,
+        "angle": 0,
+        "height": 166,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:day-bar3",
+      "type": "rect",
+      "properties": {
+        "fill": "#202F44",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 6,
+        "radius": 26,
+        "x": 220,
+        "y": 169,
+        "angle": 0,
+        "height": 144,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:day-bar4",
+      "type": "rect",
+      "properties": {
+        "fill": "#EF673E",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 7,
+        "radius": 26,
+        "x": 280,
+        "y": 191,
+        "angle": 0,
+        "height": 122,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:day-bar5",
+      "type": "rect",
+      "properties": {
+        "fill": "#EF673E",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 8,
+        "radius": 26,
+        "x": 340,
+        "y": 213,
+        "angle": 0,
+        "height": 100,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:day-orb",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#5282C5",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "",
+        "z": 9,
+        "x": 295,
+        "y": 84,
+        "angle": 0,
+        "height": 94,
+        "width": 94
+      }
+    },
+    {
+      "id": "shape:day-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#202F44",
+        "size": 56,
+        "text": "Daylight",
+        "z": 10,
+        "align": "left",
+        "x": 64,
+        "y": 345,
+        "angle": 0,
+        "height": 72,
+        "width": 315
+      }
+    },
+    {
+      "id": "shape:day-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#202F44",
+        "size": 17,
+        "text": "14:00    /    STUDIO A",
+        "z": 11,
+        "align": "left",
+        "x": 40,
+        "y": 415,
+        "angle": 0,
+        "height": 28,
+        "width": 350
+      }
+    },
+    {
+      "id": "shape:day-next",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#202F44",
+        "ink": "#FFEAC0",
+        "size": 18,
+        "text": "Evening",
+        "z": 12,
+        "radius": 10,
+        "x": 40,
+        "y": 474,
+        "angle": 0,
+        "height": 45,
+        "width": 352
+      }
+    },
+    {
+      "id": "shape:night",
+      "type": "frame",
+      "properties": {
+        "fill": "#202F44",
+        "ink": "#252432",
+        "size": 17,
+        "text": "02 · Evening",
+        "z": 13,
+        "x": 516,
+        "y": 0,
+        "angle": 0,
+        "height": 548,
+        "width": 432
+      }
+    },
+    {
+      "id": "shape:night-program",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#FFEAC0",
+        "size": 15,
+        "text": "CAROUSEL   /   LIVE",
+        "z": 14,
+        "align": "left",
+        "x": 40,
+        "y": 30,
+        "angle": 0,
+        "height": 30,
+        "width": 352
+      }
+    },
+    {
+      "id": "shape:night-bar0",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFEAC0",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 15,
+        "radius": 26,
+        "x": 40,
+        "y": 213,
+        "angle": 0,
+        "height": 100,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:night-bar1",
+      "type": "rect",
+      "properties": {
+        "fill": "#BFB2FF",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 16,
+        "radius": 26,
+        "x": 100,
+        "y": 191,
+        "angle": 0,
+        "height": 122,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:night-bar2",
+      "type": "rect",
+      "properties": {
+        "fill": "#BFB2FF",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 17,
+        "radius": 26,
+        "x": 160,
+        "y": 169,
+        "angle": 0,
+        "height": 144,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:night-bar3",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFEAC0",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 18,
+        "radius": 26,
+        "x": 220,
+        "y": 147,
+        "angle": 0,
+        "height": 166,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:night-bar4",
+      "type": "rect",
+      "properties": {
+        "fill": "#BFB2FF",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 19,
+        "radius": 26,
+        "x": 280,
+        "y": 125,
+        "angle": 0,
+        "height": 188,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:night-bar5",
+      "type": "rect",
+      "properties": {
+        "fill": "#BFB2FF",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 20,
+        "radius": 26,
+        "x": 340,
+        "y": 103,
+        "angle": 0,
+        "height": 210,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:night-orb",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#E79760",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "",
+        "z": 21,
+        "x": 42,
+        "y": 84,
+        "angle": 0,
+        "height": 94,
+        "width": 94
+      }
+    },
+    {
+      "id": "shape:night-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#FFEAC0",
+        "size": 56,
+        "text": "Nightfall",
+        "z": 22,
+        "align": "left",
+        "x": 40,
+        "y": 345,
+        "angle": 0,
+        "height": 72,
+        "width": 315
+      }
+    },
+    {
+      "id": "shape:night-time",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#FFEAC0",
+        "size": 17,
+        "text": "20:30    /    STUDIO B",
+        "z": 23,
+        "align": "left",
+        "x": 40,
+        "y": 415,
+        "angle": 0,
+        "height": 28,
+        "width": 350
+      }
+    },
+    {
+      "id": "shape:night-next",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#FFEAC0",
+        "ink": "#202F44",
+        "size": 18,
+        "text": "Matinee",
+        "z": 24,
+        "radius": 10,
+        "x": 40,
+        "y": 474,
+        "angle": 0,
+        "height": 45,
+        "width": 352
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:day",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-program",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-program",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-bar0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-bar0",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-bar1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-bar1",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-bar2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-bar2",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-bar3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-bar3",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-bar4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-bar4",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-bar5",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-bar5",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-orb",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-orb",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-title",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-time",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-next",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:day-next",
+      "kind": "parent",
+      "target": "shape:day"
+    },
+    {
+      "from": "shape:day-next",
+      "kind": "to",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-program",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-program",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-bar0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-bar0",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-bar1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-bar1",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-bar2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-bar2",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-bar3",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-bar3",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-bar4",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-bar4",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-bar5",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-bar5",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-orb",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-orb",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-title",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-time",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-time",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-next",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:night-next",
+      "kind": "parent",
+      "target": "shape:night"
+    },
+    {
+      "from": "shape:night-next",
+      "kind": "to",
+      "target": "shape:day"
+    }
+  ]
+}

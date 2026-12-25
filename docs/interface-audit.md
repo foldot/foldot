@@ -248,6 +248,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Verify preview and confirmation on light and dark workspaces at 320, 390, 680, 844, 1360 and 1440 px. Include a short landscape viewport, touch targets, keyboard and 200% canvas zoom. Check the diagram appears near the input on narrow screens.
 - Compare card geometry and wire endpoints against the SDK. Verify undo and redo, refresh after a remote edit, and a complete offline copy with two playable branches and the same source links. Physical keyboards, software keyboards, pens and screen readers still need checks on devices.
 
+## Rulers and guides on the development branch
+
+- [Carousel](guide.md#rulers-and-guides) exercises ruler ticks, negative coordinates, page margins, selection edges and centers, keyboard nudges, guide locks and precise decimal input. Check a line drag on blank canvas, Alt/Option-drag, Escape, delete by returning to the ruler and one-step undo. Check a group move, a resize and snapping turned off.
+- Check both themes on desktop, 200% canvas zoom and simulated touch at 320, 390, 680 and 844 px. Check the menu, locked, empty, error and focus states. Fit to screen must reserve space for rulers. Keyboard users should be able to enter the same positions without dragging.
+- Verify two clients adding lines and undoing their own changes, cancellation on a peer edit, duplicate pages and offline re-editing. Compare PNG, SVG and presentation bytes before and after adding guides to the same work. Check the live review projection separately. Physical pens, phone keyboards and screen readers still need checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

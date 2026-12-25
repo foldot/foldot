@@ -12,6 +12,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 [便签和图形双向转换](guide.md#turn-a-sticky-note-into-a-decision)保留对象 ID、评论、连线端点和原型来源。配套服务支持合并同时发生的换形和图形参数修改。
 
+[标尺与参考线](guide.md#rulers-and-guides)可以为同一页的作品设置共享边距。可编辑文件保留参考线，演示和图片不显示。画框内的独立分栏网格仍待实现。
+
 [批量重命名图层](guide.md#rename-layers)支持预览名称和智能动画配对变化。编辑器和 React SDK 共用同一套匹配规则，整批修改可一次撤销。
 
 [统一尺寸](guide.md#match-size)可以沿用对齐时选定的基准对象，调整一组图层并保留原间距。编辑器和 React SDK 共用同一套尺寸计算和撤销操作。

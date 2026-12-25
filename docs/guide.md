@@ -843,6 +843,22 @@ Choose two or more editable siblings in one free layout. Their rotated bounds mu
 
 Use editable siblings in a free layout. The control appears when their rotated boxes share a horizontal or vertical band with equal gaps from 0 to 2,000. For mixed gaps or overlapping layers, start in **Properties**. A peer change cancels a pending drag. Check nearby objects before moving the row. Spacing does not search for an empty area.
 
+### Rulers and guides
+
+Open [Carousel](../examples/print-guides.foldot) on this development branch. The two posters use the same layout except for the **Daylight** title, which starts 24 units too far to the right.
+
+1. Press **Shift + R** with no connector selected. When a connector is selected, the same shortcut still reverses it. On touch screens use **Zoom and navigation → Rulers**.
+2. Drag from the left ruler to the left edge of the first dark bar. The new vertical guide is at X = 40. The top ruler creates horizontal guides. Hold Shift for increments of ten, or Ctrl/⌘ to bypass object snapping and place a guide at a fractional coordinate. Esc cancels the drag.
+3. Drag the Daylight title toward the line. Its left edge snaps into place. Moving a selection snaps its outer edges or center within five screen pixels. Straight, unrotated resize handles can also snap during free resizing. Locked guides still attract objects. **Snap to guides** can be disabled independently of grid and object snapping.
+4. Click the ruler corner or press **Shift + ;** for **Manage guides**. Choose a direction, enter an exact position and select **Add**. With a selection, use **Edges** or **Centers** to add several guides at once. Undo restores the entire batch. Choose a guide to move it numerically. The lock protects it from moves, removal and **Clear unlocked**.
+5. Export **Editable HTML**, open it offline, then press **Shift + R** to see the saved guides. Export **Presentation HTML** to share playback. The guides also stay out of view-only links and PNG or SVG artwork.
+
+![Two Carousel posters with Daylight aligned at the 40-unit margin](rulers.png)
+
+**Moving guides.** Drag a triangular marker along the ruler. In Select mode you can also drag the line on blank canvas. Alt/Option-drag copies it. Return it to its edge to delete it. With a marker focused, press the corresponding arrow keys to nudge, add Shift for steps of ten, or press Delete. Closely spaced lines can share limited marker space. The full list remains available in Manage guides.
+
+**Storage.** Each page can have 512 guides. Edits are shared, while ruler visibility and snapping are local to each editor. A board change during a drag cancels that draft. Duplicating a page copies its guides with fresh IDs. Older readers may discard guides when saving. Upgrade the editor, SDK and server together for shared boards.
+
 ### Rename layers
 
 On this development branch, [Harbor signals](../examples/harbor-signals.foldot) has two frames connected with Smart animate. Each contains three unnamed dots. Make the left dot in each frame share a name, then do the same for the middle and right dots.
