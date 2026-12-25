@@ -4,7 +4,7 @@
 
 **Unfold your ideas.** The open-source canvas you can build on.
 
-Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成可交互、可交接的作品，也让开发者在同一张画布上构建专业工具。我们以 Miro 和 Figma 的工作流、交互和完成度为参照。产品仍处于 Alpha 阶段，[这些差距](workflows.md)还需要补齐。
+Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成可交互、可交接的作品，也让开发者在同一张画布上构建专业工具。我们以 Miro 和 Figma 的工作流、交互和完成度为参照。采用 Foldot 前请查看[尚待补齐的工作流](workflows.md)。
 
 ## 开发分支
 
@@ -24,7 +24,7 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 开发分支可以试用[连续选形](guide.md#choose-next-shape)和[批量复制](guide.md#repeat-copies)。画流程时，输入文字后能直接选下一个图形和方向。做排版时，可以沿用上一次拖动的距离，或指定份数和网格间距。
 
-本开发分支已支持[原型按钮与连线双向定位](guide.md#trace-a-prototype-button)、并行选项关联持久化和旧原型按需补关联。三个仓库请使用配套版本。这些变更仍在等待合并。
+0.1.0 版已支持[原型按钮与连线双向定位](guide.md#trace-a-prototype-button)、并行选项关联持久化和旧原型按需补关联。三个仓库请使用配套版本。这些变更仍在等待合并。
 
 ## main 已支持
 

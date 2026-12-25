@@ -14,7 +14,7 @@ services:
       retries: 10
   sync:
     build:
-      context: https://github.com/foldot/foldot-server.git#f22cbda45ed547f222ead16b896c32fdcd5617cd
+      context: https://github.com/foldot/foldot-server.git#920770e8a0a0e121bba023b39b75a07a9795fbeb
     volumes:
       - boards:/app/data
 volumes:

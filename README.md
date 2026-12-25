@@ -4,71 +4,71 @@
 
 Start with sticky notes, connect a flow, then turn frames into a clickable prototype. Send one **editable HTML file**. The next person can open it offline, change the design and save a new copy.
 
-[Build main](#try-it-locally) · [Download HTML](https://github.com/foldot/foldot/releases) · [Canvas guide](docs/guide.md) · [Roadmap and licensing](docs/roadmap.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/foldot/foldot-sdk) · [Server](https://github.com/foldot/foldot-server) · [简体中文](README.zh-CN.md) · MIT · Alpha
+[Build main](#try-it-locally) · [Download HTML](https://github.com/foldot/foldot/releases) · [Canvas guide](docs/guide.md) · [Roadmap and licensing](docs/roadmap.md) · [Workflows and gaps](docs/workflows.md) · [React SDK](https://github.com/foldot/foldot-sdk) · [Server](https://github.com/foldot/foldot-server) · [简体中文](README.zh-CN.md) · MIT · 0.1.0
 
 ![Three editable frames from the Alpine Club trip planner connected on the Foldot canvas](docs/board.png)
 
-**[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
+**[Get Foldot 0.1.0](https://github.com/foldot/foldot/releases/tag/v0.1.0)**. Open `foldot-0.1.0.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
 ## Bulk create
 
-On this development branch, press **Alt/Option + Shift + Z**, then choose **Try a decision**. Four lines become a pickup or delivery flow. Turn on **Preview prototype next** and press **Ctrl/⌘ + Enter**. Both routes lead to the same confirmation screen. [Try your own list or spreadsheet](docs/guide.md#bulk-create).
+In 0.1.0, press **Alt/Option + Shift + Z**, then choose **Try a decision**. Four lines become a pickup or delivery flow. Turn on **Preview prototype next** and press **Ctrl/⌘ + Enter**. Both routes lead to the same confirmation screen. [Try your own list or spreadsheet](docs/guide.md#bulk-create).
 
 ## Turn a sticky note into a decision
 
-On this development branch, open [Gallery check](examples/gallery-check.foldot) and select the yellow **Level?** note. Press **Alt/Option + Shift + S**, then **D**. The note becomes a diamond. Both branches and the artist’s comment stay attached. Choose **N** in the same menu to switch back. [Try the four-screen handoff](docs/guide.md#turn-a-sticky-note-into-a-decision).
+In 0.1.0, open [Gallery check](examples/gallery-check.foldot) and select the yellow **Level?** note. Press **Alt/Option + Shift + S**, then **D**. The note becomes a diamond. Both branches and the artist’s comment stay attached. Choose **N** in the same menu to switch back. [Try the four-screen handoff](docs/guide.md#turn-a-sticky-note-into-a-decision).
 
 ## Rename layers
 
-Open [Harbor signals](examples/harbor-signals.foldot) on this development branch. Press **Alt/Option + O**, search for `ellipse` and choose **Rename matches (6)**. Enter `Signal {nn}` and turn on **Restart per frame**. Three pairs now match across the two screens. Apply the names and play the prototype. [Try the offline handoff](docs/guide.md#rename-layers).
+Open [Harbor signals](examples/harbor-signals.foldot) in 0.1.0. Press **Alt/Option + O**, search for `ellipse` and choose **Rename matches (6)**. Enter `Signal {nn}` and turn on **Restart per frame**. Three pairs now match across the two screens. Apply the names and play the prototype. [Try the offline handoff](docs/guide.md#rename-layers).
 
 ## Match size
 
-On this development branch, open [Print run](examples/match-size.foldot). Select all three steps, press **Alt/Option + Shift + Q** and choose **Proof** under **Match to**. Keep both gaps and compare the result before applying. [Try width, height and proportional resizing](docs/guide.md#match-size).
+In 0.1.0, open [Print run](examples/match-size.foldot). Select all three steps, press **Alt/Option + Shift + Q** and choose **Proof** under **Match to**. Keep both gaps and compare the result before applying. [Try width, height and proportional resizing](docs/guide.md#match-size).
 
 ## Align to a key object
 
-On this development branch, open [Studio handoff](examples/align-key.foldot). Select all three steps, press **Alt/Option + Shift + V**, then click **Review**. Press **Alt/Option + V**. Design and Deliver move onto the same horizontal line as Review. [Try the six alignment controls](docs/guide.md#align-to-a-key-object).
+In 0.1.0, open [Studio handoff](examples/align-key.foldot). Select all three steps, press **Alt/Option + Shift + V**, then click **Review**. Press **Alt/Option + V**. Design and Deliver move onto the same horizontal line as Review. [Try the six alignment controls](docs/guide.md#align-to-a-key-object).
 
 ## Separate overlapping labels
 
-Open [Museum arrivals](examples/museum-arrivals.foldot) on this development branch. Two route names cover each other. Press **Alt/Option + Shift + Y**, compare **Before** and **After**, then apply. [Arrange labels](docs/guide.md#arrange-labels) moves the text along its connector and keeps each curve and arrowhead in place.
+Open [Museum arrivals](examples/museum-arrivals.foldot) in 0.1.0. Two route names cover each other. Press **Alt/Option + Shift + Y**, compare **Before** and **After**, then apply. [Arrange labels](docs/guide.md#arrange-labels) moves the text along its connector and keeps each curve and arrowhead in place.
 
 ## Draw a decision with named branches
 
-On this development branch, open [Print review](examples/named-branches.foldot) and select **Ready?**. Press **Ctrl/⌘ + Shift + Enter** to open Quick create. Press **L**, type **Yes**, press **Enter**, then **R** and type **Print**. Press **Ctrl/⌘ + Alt/Option + Enter** to add the **No** branch from the same decision. [Turn both labels into clickable buttons](docs/guide.md#named-branches)
+In 0.1.0, open [Print review](examples/named-branches.foldot) and select **Ready?**. Press **Ctrl/⌘ + Shift + Enter** to open Quick create. Press **L**, type **Yes**, press **Enter**, then **R** and type **Print**. Press **Ctrl/⌘ + Alt/Option + Enter** to add the **No** branch from the same decision. [Turn both labels into clickable buttons](docs/guide.md#named-branches)
 
 ![Preview of a No branch beside the existing Yes route in Print review](docs/named-branches.png)
 
 ## Choose the next shape as you type
 
-On this development branch, type **Step** in a rectangle. Press **Ctrl/⌘ + Enter**, type **by**, then press **Ctrl/⌘ + Shift + Enter** and **O**. The new ellipse is connected and ready for text. [Turn a corner or keep going](docs/guide.md#choose-next-shape)
+In 0.1.0, type **Step** in a rectangle. Press **Ctrl/⌘ + Enter**, type **by**, then press **Ctrl/⌘ + Shift + Enter** and **O**. The new ellipse is connected and ready for text. [Turn a corner or keep going](docs/guide.md#choose-next-shape)
 
 ![Two blue rectangles labeled Step and by connect to an ellipse ready for typing](docs/choose-next.png)
 
 ## Repeat copies
 
-On this development branch, try [a sheet of Alpine labels](examples/label-sheet.foldot). Select the label and press **Alt/Option + Shift + M**. Choose **Grid**, enter **5** copies and **3** columns, then check the preview. Each label stays editable. For a quick row, Alt/Option-drag once and press **Ctrl/⌘ + D** to repeat that move. [See the controls](docs/guide.md#repeat-copies)
+In 0.1.0, try [a sheet of Alpine labels](examples/label-sheet.foldot). Select the label and press **Alt/Option + Shift + M**. Choose **Grid**, enter **5** copies and **3** columns, then check the preview. Each label stays editable. For a quick row, Alt/Option-drag once and press **Ctrl/⌘ + D** to repeat that move. [See the controls](docs/guide.md#repeat-copies)
 
 ## Trace a prototype button
 
-On this development branch, open [the linked print review](examples/choice-links.foldot). Select the **Rush print** button on screen 02. Press **Alt/Option + Shift + K** to jump to its connector and again to return. The link travels in editable HTML and native files. [Try a handoff with parallel choices](docs/guide.md#trace-a-prototype-button)
+In 0.1.0, open [the linked print review](examples/choice-links.foldot). Select the **Rush print** button on screen 02. Press **Alt/Option + Shift + K** to jump to its connector and again to return. The link travels in editable HTML and native files. [Try a handoff with parallel choices](docs/guide.md#trace-a-prototype-button)
 
 ## Edit choices
 
-Try [a linked print prototype](examples/edit-choices.foldot) on this development branch. Select **Print run?** and press **Alt/Option + Shift + T**. Rename, move, redirect, add or remove choices in one preview. Save the connectors and review the proposed screen changes separately. [Edit the flow](docs/guide.md#edit-choices)
+Try [a linked print prototype](examples/edit-choices.foldot) in 0.1.0. Select **Print run?** and press **Alt/Option + Shift + T**. Rename, move, redirect, add or remove choices in one preview. Save the connectors and review the proposed screen changes separately. [Edit the flow](docs/guide.md#edit-choices)
 
 ## Branch and rejoin
 
-Try [The print desk](examples/print-branches.foldot) on this development branch. Select all four shapes and press **Alt/Option + Shift + I**. Pick **Columns** and **Branch and rejoin**. Name the two choices and follow both to Delivery. [Try the prototype](docs/guide.md#branch-and-rejoin)
+Try [The print desk](examples/print-branches.foldot) in 0.1.0. Select all four shapes and press **Alt/Option + Shift + I**. Pick **Columns** and **Branch and rejoin**. Name the two choices and follow both to Delivery. [Try the prototype](docs/guide.md#branch-and-rejoin)
 
 ## Connect in order
 
-Turn a pasted list into a clickable flow on this development branch. Select the notes, press **Alt/Option + Shift + I**, choose an order and check **Preview prototype next**. One undo removes the new connectors. [Open the six-note example](examples/sequence.foldot) · [Walk through the handoff](docs/guide.md#connect-in-order)
+Turn a pasted list into a clickable flow in 0.1.0. Select the notes, press **Alt/Option + Shift + I**, choose an order and check **Preview prototype next**. One undo removes the new connectors. [Open the six-note example](examples/sequence.foldot) · [Walk through the handoff](docs/guide.md#connect-in-order)
 
 ## Workspace color
 
-On this development branch, keep the controls dark and the drawing surface light. Press **Alt/Option + Shift + W** or open **Zoom and navigation → Workspace color**. Auto considers text and strokes on the current page. Your choice stays on this device. A saved background always wins. [Try the three-step example](docs/guide.md#workspace-color)
+In 0.1.0, keep the controls dark and the drawing surface light. Press **Alt/Option + Shift + W** or open **Zoom and navigation → Workspace color**. Auto considers text and strokes on the current page. Your choice stays on this device. A saved background always wins. [Try the three-step example](docs/guide.md#workspace-color)
 
 ### View-only links
 
@@ -140,7 +140,7 @@ On main, choose **Link appearance → Follow layout** to keep existing layers al
 
 [Freeze or reset one screen](docs/guide.md#follow-screen-layout) · [SDK example](https://github.com/foldot/foldot-sdk#follow-screen-layout) · [Server storage](https://github.com/foldot/foldot-server#follow-screen-layout)
 
-Use matching main builds for collaboration. Older builds cannot read the optional layout field.
+Use matching 0.1.0 builds for collaboration. Older builds cannot read the optional layout field.
 
 ## Review design layers
 
@@ -166,7 +166,7 @@ On main, keep the screens you designed when the workshop changes. Open **Templat
 
 [Review changes](docs/guide.md#update-from-notes) · [SDK example](https://github.com/foldot/foldot-sdk#update-from-notes) · [Storage](https://github.com/foldot/foldot-server#update-from-notes)
 
-New prototypes keep authoring links in the editable board. Use matching main builds for collaboration. Alpha.80 predates these links. Older screens remain editable without a source association.
+New prototypes keep authoring links in the editable board. Use matching 0.1.0 builds for collaboration. Alpha.80 predates these links. Older screens remain editable without a source association.
 
 ## Draw connected flows
 
@@ -200,27 +200,27 @@ Open **Templates → Diagram → [Rail services](examples/rail-services.foldot)*
 
 Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [Controls and shortcuts](docs/guide.md#style-each-end-of-a-connector) · [SDK example](https://github.com/foldot/foldot-sdk#style-each-end-of-a-connector)
 
-Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
+Use matching 0.1.0 builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
 ### Adjust grid gaps
 
-On this development branch, select the six cards in [Open studio](examples/grid-order.foldot). Drag the horizontal or vertical number to change one axis at a time. For decimals and mixed gaps, use **Properties → Grid gaps**. [Try the keyboard controls](docs/guide.md#adjust-grid-gaps)
+In 0.1.0, select the six cards in [Open studio](examples/grid-order.foldot). Drag the horizontal or vertical number to change one axis at a time. For decimals and mixed gaps, use **Properties → Grid gaps**. [Try the keyboard controls](docs/guide.md#adjust-grid-gaps)
 
 ### Swap cards in a grid
 
-On this development branch, open [Open studio](examples/grid-order.foldot). Select **Sketch** and press **Alt/Option + Shift + C**. Drag **Bind** onto **Ink** to untangle the five links. The comment stays with Bind. [Try the keyboard and touch controls](docs/guide.md#swap-cards-in-a-grid)
+In 0.1.0, open [Open studio](examples/grid-order.foldot). Select **Sketch** and press **Alt/Option + Shift + C**. Drag **Bind** onto **Ink** to untangle the five links. The comment stays with Bind. [Try the keyboard and touch controls](docs/guide.md#swap-cards-in-a-grid)
 
 ### Reorder a selection
 
-Open [Small edition](examples/reorder.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the grip on **Print** past **Review**. The different gaps stay in place. The comment follows Print, and the same three connectors now read left to right. [Try touch or keyboard controls](docs/guide.md#reorder-a-selection)
+Open [Small edition](examples/reorder.foldot) in 0.1.0. Select **Draft**, press **Alt/Option + Shift + C**, then drag the grip on **Print** past **Review**. The different gaps stay in place. The comment follows Print, and the same three connectors now read left to right. [Try touch or keyboard controls](docs/guide.md#reorder-a-selection)
 
 ### Adjust spacing on the canvas
 
-Open [Three steps](examples/spacing.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the **72** beneath the first gap. The other gap follows. To adjust it with the keyboard, press **Alt/Option + Shift + G** and use the arrow keys. [Try a column or set a precise value](docs/guide.md#adjust-spacing-on-the-canvas)
+Open [Three steps](examples/spacing.foldot) in 0.1.0. Select **Draft**, press **Alt/Option + Shift + C**, then drag the **72** beneath the first gap. The other gap follows. To adjust it with the keyboard, press **Alt/Option + Shift + G** and use the arrow keys. [Try a column or set a precise value](docs/guide.md#adjust-spacing-on-the-canvas)
 
 ### Arrange a flow
 
-On this development branch, open [Print room](examples/press-layout.foldot) and select **Draft**. Press **Alt/Option + Shift + A** to preview four directions, set the gaps and check for overlaps. Apply once to move all six steps together. [Walk through the two branches](docs/guide.md#arrange-a-flow)
+In 0.1.0, open [Print room](examples/press-layout.foldot) and select **Draft**. Press **Alt/Option + Shift + A** to preview four directions, set the gaps and check for overlaps. Apply once to move all six steps together. [Walk through the two branches](docs/guide.md#arrange-a-flow)
 
 ### Select connected steps
 
@@ -270,7 +270,7 @@ Open the [review flow](examples/review.foldot). Select **Review** and press **Al
 
 ### Preview a connected shape
 
-On this development branch, open [From draft to release](examples/quick-drop.foldot). Drag the right connection point on Draft to empty space. Preview a shape with the arrow keys and press Enter to start typing. On a phone, tap the point and then the destination. [Try the handoff](docs/guide.md#preview-a-connected-shape)
+In 0.1.0, open [From draft to release](examples/quick-drop.foldot). Drag the right connection point on Draft to empty space. Preview a shape with the arrow keys and press Enter to start typing. On a phone, tap the point and then the destination. [Try the handoff](docs/guide.md#preview-a-connected-shape)
 
 ### Quick create on four sides
 
@@ -298,7 +298,7 @@ On main, open **Templates → Diagram → [Signal flow](examples/signal-flow.fol
 
 Hold **Alt / Option** to skip midpoint snapping. Use **Line style → Custom** to enter coordinates. [Position controls](docs/guide.md#connect-anywhere-on-a-shape) · [SDK example](https://github.com/foldot/foldot-sdk#connect-anywhere-on-a-shape)
 
-This feature needs matching main builds of all three components. For an older installation, send editable HTML exported from main. Alpha.80 predates custom attachments.
+This feature needs matching 0.1.0 builds of all three components. For an older installation, send editable HTML exported from main. Alpha.80 predates custom attachments.
 
 ### Connect from a side
 
@@ -308,7 +308,7 @@ On main, open **Templates → Diagram → [Review loop](examples/review-loop.fol
 
 Move or rotate either card to see the connection follow its edge. Drag the endpoint to another side of the same card or another object. **Line style → Start side / End side** also lets you choose where the link meets each shape. Press **Shift U** to let both attachments move automatically. [Editing guide](docs/guide.md#connect-from-a-side) · [SDK example](https://github.com/foldot/foldot-sdk#connect-from-a-side)
 
-Use matching main builds of Canvas, SDK and Server. Alpha.80 predates pinned sides. Export editable HTML from main when the recipient needs a compatible editor.
+Use matching 0.1.0 builds of Canvas, SDK and Server. Alpha.80 predates pinned sides. Export editable HTML from main when the recipient needs a compatible editor.
 
 ### Automatic connector routing
 
@@ -318,7 +318,7 @@ On main, open **Templates → Diagram → [Dispatch](examples/dispatch.foldot)**
 
 New curves and elbows from the editor default to automatic routing. Older files keep their original paths. Manual bends and waypoints take control when edited. [How routing works](docs/guide.md#automatic-connector-routing) · [SDK example](https://github.com/foldot/foldot-sdk#automatic-connector-routing)
 
-Use matching main builds of all three components for automatic paths. For offline handoff, export editable HTML from main. The alpha.80 release predates this feature.
+Use matching 0.1.0 builds of all three components for automatic paths. For offline handoff, export editable HTML from main. The alpha.80 release predates this feature.
 
 ### Route around an object on main
 
@@ -326,7 +326,7 @@ Open **Templates → Diagram → [Release routes](examples/route-map.foldot)**. 
 
 ![Release routes with the selected curve, draggable points and the dashed print route](docs/route-map.png)
 
-Waypoints and movable labels require matching main builds of Canvas, SDK and Server. Alpha.80 supports the original single bend. For a recipient on an older build, send the editable HTML exported from main.
+Waypoints and movable labels require matching 0.1.0 builds of Canvas, SDK and Server. Alpha.80 supports the original single bend. For a recipient on an older build, send the editable HTML exported from main.
 
 ## Test a prototype with multiple actions
 
@@ -370,7 +370,7 @@ To build your own, select an unlinked button inside a frame. Choose **Properties
 
 Open **Templates → Prototype → Night ferry** or [download the board](examples/night-ferry.foldot). In **Present**, switch between Passenger and Crew. In **Export**, choose Passenger, expand the list of included frames and preview it. The resulting **Presentation HTML** includes the boarding pass and gate overlay. The crew screens stay out of the file.
 
-[How to make a named flow](docs/guide.md#prototype-flows) · [Edit prototype transitions](docs/guide.md#prototype-transitions) · [Build the Night ferry sample](https://github.com/foldot/foldot-sdk/blob/main/examples/night-ferry.mjs)
+[How to make a named flow](docs/guide.md#prototype-flows) · [Edit prototype transitions](docs/guide.md#prototype-transitions) · [Build the Night ferry sample](https://github.com/foldot/foldot-sdk/blob/v0.1.0/examples/night-ferry.mjs)
 
 ![Passenger and crew journeys on the Night ferry board](docs/ferry.png)
 
@@ -387,19 +387,19 @@ Open the **Foldot** menu for a blank board or choose **Templates**. On main, sea
 
 Only open executable HTML from trusted authors. Exchange plain **.foldot** data with others when you want to open a document inside your own installation. Editable HTML includes the entire current board and its embedded images. It omits room credentials, undo history and the collaboration log.
 
-Open [Jetty print shop](examples/print-shop.foldot) to explore a bottom sheet, a nested details panel and two checkout paths. Choose **Present → Choose a size → About the paper**. The illustration is built from editable shapes. [Build the example with the SDK](https://github.com/foldot/foldot-sdk/blob/main/examples/print-shop.mjs).
+Open [Jetty print shop](examples/print-shop.foldot) to explore a bottom sheet, a nested details panel and two checkout paths. Choose **Present → Choose a size → About the paper**. The illustration is built from editable shapes. [Build the example with the SDK](https://github.com/foldot/foldot-sdk/blob/v0.1.0/examples/print-shop.mjs).
 
 ![Print shop, size sheet and paper details in the prototype player](docs/print-shop.png)
 
 In **Studio schedule**, select the outer frame, open Properties and change its width. Each row fills the available space. Session names stretch and room labels stay fixed. Use **Shift+A** on your own selection to create an auto-layout frame.
 
-Open [Northline](examples/weekend-guide.foldot) and press **Present → See all stops**. This [scrolling prototype](docs/guide.md#scrolling-a-prototype) has fixed navigation, section links and three overlays. Generate the board with the [SDK example](https://github.com/foldot/foldot-sdk/blob/main/examples/weekend-guide.mjs).
+Open [Northline](examples/weekend-guide.foldot) and press **Present → See all stops**. This [scrolling prototype](docs/guide.md#scrolling-a-prototype) has fixed navigation, section links and three overlays. Generate the board with the [SDK example](https://github.com/foldot/foldot-sdk/blob/v0.1.0/examples/weekend-guide.mjs).
 
 ![Northline route guide and detail sheet](docs/weekend-guide.png)
 
 Download [Tide Cinema](examples/tide.foldot) with the raw file button and open it from the Foldot menu. Press **Present** to follow three linked screens. The sunset, ticket and barcode illustration are editable shapes. This is a prototype with no real bookings.
 
-Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and change State and Glaze in Properties. The instance follows the selected original while keeping its own label. See [component variants](docs/guide.md#component-variants) and [the SDK generator](https://github.com/foldot/foldot-sdk/blob/main/examples/ceramics.mjs).
+Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and change State and Glaze in Properties. The instance follows the selected original while keeping its own label. See [component variants](docs/guide.md#component-variants) and [the SDK generator](https://github.com/foldot/foldot-sdk/blob/v0.1.0/examples/ceramics.mjs).
 
 ![Little Kiln component set and linked booking buttons](docs/ceramics.png)
 
@@ -413,7 +413,7 @@ Open [Little Kiln](examples/ceramics.foldot), select the **10:00** button and ch
 | Plan a process | [Mind maps and diagram connectors](docs/guide.md#mind-maps) |
 | Design a flow | [Frames, components and auto layout](docs/guide.md#design-and-layout) |
 | Review work | [Read-only links and prototype playback](docs/guide.md#live-review-links) |
-| Build a custom tool | [Offline SDK demo](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.80) and [source](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx) |
+| Build a custom tool | [Offline SDK demo](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0) and [source](https://github.com/foldot/foldot-sdk/blob/v0.1.0/examples/workspace.tsx) |
 | Move between devices | [Local backups and recovery](docs/guide.md#board-library-and-backups) |
 
 ![Template gallery with Seed swap, Pulp and Night ferry](docs/templates.png)

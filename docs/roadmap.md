@@ -4,7 +4,7 @@
 
 **Unfold your ideas.** The open-source canvas you can build on.
 
-Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive work someone else can continue. Developers can build specialist tools on the same board. We use Miro and Figma as reference points for workflows, interaction and quality. Foldot is in alpha and has [known gaps](workflows.md).
+Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive work someone else can continue. Developers can build specialist tools on the same board. We use Miro and Figma as reference points for workflows, interaction and quality. See [known workflow gaps](workflows.md) before adopting Foldot.
 
 ## Development branch
 
@@ -16,7 +16,7 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 [Match size](guide.md#match-size) reuses the alignment reference to resize a selection and preserve gaps. The editor and React SDK use the same geometry and undo operation.
 
-[Key object alignment](guide.md#align-to-a-key-object) is available on this development branch. Align to a fixed object or move a selection together to its parent frame.
+[Key object alignment](guide.md#align-to-a-key-object) is available in 0.1.0. Align to a fixed object or move a selection together to its parent frame.
 
 [Arrange labels](guide.md#arrange-labels) previews changes to connector text positions without rerouting the lines. It uses the existing board format and is available for review on the development branch.
 

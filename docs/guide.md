@@ -26,7 +26,7 @@ Use a [live view link](#live-review-links) for ongoing review and revocation. A 
 
 ## Trace a prototype button
 
-Open [the linked print review](../examples/choice-links.foldot) on this development branch. Two choices lead to the same print screen.
+Open [the linked print review](../examples/choice-links.foldot) in 0.1.0. Two choices lead to the same print screen.
 
 1. Select **Rush print** on screen 02. Press **Alt/Option + Shift + K**, choose **Go to source connector** in the selection toolbar or use Quick actions. The editor selects the matching path in the diagram. Press the shortcut again or choose **Go to linked buttons**. If multiple screen sets use the same wire, the editor selects all their available buttons.
 2. Select the **Approved?** diamond. Open **Edit choices**, rename the existing Rush print route to **Same day**, add a new route to **Send to print** called **Rush print** and move it to the top. Clear **Review screens next** and save the choices.
@@ -41,7 +41,7 @@ Open [the linked print review](../examples/choice-links.foldot) on this developm
 
 ## Edit choices
 
-Open [The print desk with linked screens](../examples/edit-choices.foldot) on this development branch. The four cards and their prototype are both editable.
+Open [The print desk with linked screens](../examples/edit-choices.foldot) in 0.1.0. The four cards and their prototype are both editable.
 
 1. Select **Print run?** and choose **Edit choices** or press **Alt/Option + Shift + T**. You can also right-click a step or search Quick actions. On a step with no outgoing wire use the shortcut or Quick actions to add a first choice.
 2. Rename **This week** to **In three days**. Press Enter to move to **Today**, enter **Same day** and move it up. When the list has focus, use Up or Down to select a row and hold Shift to move it. The original cards stay put.
@@ -60,7 +60,7 @@ Newly generated choices keep their [source connectors](#trace-a-prototype-button
 
 [The print desk](../examples/print-branches.foldot) starts with four unconnected cards. Both print options lead to the same delivery screen.
 
-1. Open the example on this development branch. Select all four shapes with **Ctrl/⌘ A**. Choose **Connect in order** or press **Alt/Option + Shift + I**.
+1. Open the example in 0.1.0. Select all four shapes with **Ctrl/⌘ A**. Choose **Connect in order** or press **Alt/Option + Shift + I**.
 2. Set **Step order** to **Columns** and **Connection pattern** to **Branch and rejoin**. Check that Print run? comes first and Delivery last. Change the order with the up and down controls. Choosing a name moves it to the start.
 3. Type **This week** under Standard print. Press Enter to move to the next label and type **Today** under Rush print. A short label becomes the button text. Leave the field blank to use the destination title in the prototype.
 4. Check **Preview prototype next** and choose **Connect**. Try **This week → Delivery → Restart**, then **Today → Delivery**. Choose **Create screens**. [Export a presentation or hand over the editable source](#offline-handoff).
@@ -80,7 +80,7 @@ Labels allow up to 25 characters. They follow their card when it moves in the li
 
 ## Connect in order
 
-1. On this development branch open [From draft to print](../examples/sequence.foldot) and press **Ctrl/⌘ A**. You can also paste one step per line on a new board. Pasting creates independent notes and leaves them selected.
+1. In 0.1.0, open [From draft to print](../examples/sequence.foldot) and press **Ctrl/⌘ A**. You can also paste one step per line on a new board. Pasting creates independent notes and leaves them selected.
 2. Choose **Connect in order** in the selection toolbar, context menu or Quick actions. The shortcut is **Alt/Option + Shift + I**. Try **Rows**, **Columns** or **Snake**. Snake runs left to right on the first row and right to left on the next. In the example it goes from Draft through Review, Proof, Print and Bind to Publish.
 3. Choose **Selection order** to use the sequence supplied by the selection. Shift-click steps one by one to specify it yourself. Click a name to start there, reverse the list, or move individual steps with the up and down buttons. When a name has focus, use the arrows to travel and Shift with an arrow to move that step. The cards stay in place.
 4. Choose **Curve**, **Straight** or **Elbow**. Check **Preview prototype next** and click **Connect**, or press **Ctrl/⌘ Enter**. Connecting commits the new arrows in one undo step. The next preview starts at the first step. Choose **Create screens** separately, then [hand off the editable file or the presentation](#offline-handoff).
@@ -184,7 +184,7 @@ On main, select **Link appearance**, then **Follow layout** in the frame design 
 
 Outer frames keep their positions and follow the design’s dimensions. Existing layers follow the original’s resolved position, size and rotation, including placement from auto layout. Path vertices and path dimensions, text, navigation and note colors remain independent. Extra buttons stack above the original. Leave room for branches and for larger frames. Check for overlaps after major layout changes.
 
-Use [Review design layers](#review-design-layers) to apply structural changes explicitly. A deleted source leaves the last displayed geometry in place. Editable HTML keeps the links. Presentation HTML contains the resulting geometry without the editing metadata. Use matching main builds of Canvas, SDK and Server before sharing a board that uses this feature.
+Use [Review design layers](#review-design-layers) to apply structural changes explicitly. A deleted source leaves the last displayed geometry in place. Editable HTML keeps the links. Presentation HTML contains the resulting geometry without the editing metadata. Use matching 0.1.0 builds of Canvas, SDK and Server before sharing a board that uses this feature.
 
 ## Review design layers
 
@@ -202,7 +202,7 @@ The review matches original layers by ID. It copies visible artwork and text, om
 
 Removals are off by default. An explicit removal deletes that copy and its local changes. **Keep as local** preserves it and dismisses the notice. Copies with children, comments, actions or references are protected from removal. Unchecked changes remain available for later review. The board may change while you are reviewing. Refresh the preview to see the latest decisions before applying.
 
-Overlap warnings compare incoming shapes with local artwork, edited layers and prototype controls. You can [find space for a layer](#find-space-for-a-layer) without moving an existing title. They do not detect every visual collision. Check each preview, especially when artwork intentionally overlaps. Editable HTML keeps pending decisions. Presentation HTML omits the editing metadata. Use matching main builds of all three repositories before sharing boards with pending changes.
+Overlap warnings compare incoming shapes with local artwork, edited layers and prototype controls. You can [find space for a layer](#find-space-for-a-layer) without moving an existing title. They do not detect every visual collision. Check each preview, especially when artwork intentionally overlaps. Editable HTML keeps pending decisions. Presentation HTML omits the editing metadata. Use matching 0.1.0 builds of all three repositories before sharing boards with pending changes.
 
 ## Find space for a layer
 
@@ -291,7 +291,7 @@ Names are case-sensitive and must be unique among siblings. Types must match. Ne
 
 Overlays and swaps support the other transition options. A navigation with no matching layers or a gradient destination background uses a fade. Unmatched layers, different text, gradient layers, changed images, custom widgets and tables fade. Paths change their placement and paint. The individual path points do not interpolate.
 
-Editable HTML keeps layer names. Presentation HTML replaces matching names with local numbers. As with other exports, the playback data and full source images can be read. Use matching main builds of the app, SDK and server.
+Editable HTML keeps layer names. Presentation HTML replaces matching names with local numbers. As with other exports, the playback data and full source images can be read. Use matching 0.1.0 builds of the app, SDK and server.
 
 ## Try a template
 
@@ -415,7 +415,7 @@ Short connectors reduce their displayed stroke when there is too little space fo
 
 ### Arrange a flow
 
-1. On this development branch, open [Print room](../examples/press-layout.foldot). Select **Draft** and press **Alt/Option + Shift + A** for the connected flow. To arrange a smaller section, Shift-click two or more steps and choose **Arrange flow** from the selection toolbar, context menu or Quick actions. **Shift + A** still creates an auto layout.
+1. In 0.1.0, open [Print room](../examples/press-layout.foldot). Select **Draft** and press **Alt/Option + Shift + A** for the connected flow. To arrange a smaller section, Shift-click two or more steps and choose **Arrange flow** from the selection toolbar, context menu or Quick actions. **Shift + A** still creates an auto layout.
 2. Choose **Top to bottom**. This would cover part of the heading. **Find space** tries to move the entire flow horizontally or vertically. **Original position** returns to the centered proposal. Use **Keep overlap** only when stacking objects is intentional. **Esc** cancels the preview.
 3. Reset the options, choose **Left to right**, then set **Step gap** to 88 and **Branch gap** to 72. Use the up and down arrows for one pixel or hold Shift for ten. Both fields accept decimals from 0 to 2,000. Select **Apply layout**. Check the comment on **Print**. Undo restores all six positions together.
 4. Select **Draft** and press **Alt/Option + Shift + P**. Test both branches, then create the six screens. Save **Editable HTML** for a teammate who needs the source or **Presentation HTML** for playback.
@@ -585,7 +585,7 @@ A peer edit closes the picker. Inspect the latest board before retrying. Upgrade
 
 ### Preview a connected shape
 
-Try [From draft to release](../examples/quick-drop.foldot) on this development branch.
+Try [From draft to release](../examples/quick-drop.foldot) in 0.1.0.
 
 1. Select **Draft**, then drag its right connection point to empty space. On touch screens, tap the point and then the destination. The selection toolbar steps aside.
 2. Move over **Ellipse** or use the arrow keys. The preview shows the size, position and connection before you add anything. The menu stays still as you explore the choices. Press Esc to cancel.
@@ -598,7 +598,7 @@ The preview is local. Only confirmation submits the object and connector togethe
 
 ### Repeat copies
 
-On this development branch, [open the Alpine label](../examples/label-sheet.foldot) and click the artwork once. The eight layers form one group.
+In 0.1.0, [open the Alpine label](../examples/label-sheet.foldot) and click the artwork once. The eight layers form one group.
 
 1. Choose **Repeat copies** from the selection toolbar or Quick actions, or press **Alt/Option + Shift + M**. On a phone, swipe along the selection toolbar to reveal more actions.
 2. Choose **Grid**. Enter **5** in Copies and **3** in Columns. Keep both gaps at **24 px**. The original occupies the first cell. A partial last row is fine. The preview shows the dimensions of the entire sheet.
@@ -614,7 +614,7 @@ Choose unlocked objects in the same free layout. Rotation is unavailable for gro
 
 ### Quick create on four sides
 
-Try a three-step flow on this development branch. Draw a rectangle, type **Draft**, then press **Ctrl/⌘ Enter**. Type **Review** and press Enter. Click the right plus on Review and choose **Ellipse**. Start typing **Publish** immediately. The two arrows stay attached when you move a step.
+Try a three-step flow in 0.1.0. Draw a rectangle, type **Draft**, then press **Ctrl/⌘ Enter**. Type **Review** and press Enter. Click the right plus on Review and choose **Ellipse**. Start typing **Publish** immediately. The two arrows stay attached when you move a step.
 
 ![An empty ellipse is ready for typing after two connected rectangles](quick-label.png)
 
@@ -631,7 +631,7 @@ For repeated drawing, open **Shapes and lines → More shapes**. The library sta
 
 ### Named branches
 
-On this development branch, open [Print review](../examples/named-branches.foldot). The example starts with one decision. Give each route a short name so readers know where to go.
+In 0.1.0, open [Print review](../examples/named-branches.foldot). The example starts with one decision. Give each route a short name so readers know where to go.
 
 1. Select **Ready?** and press **Ctrl/⌘ + Shift + Enter**. Press **L** in Quick create, type **Yes** and press **Enter** to return to the shapes. Press **R** and type **Print**.
 2. While typing, press **Ctrl/⌘ + Alt/Option + Enter**. The editor finishes **Print** and starts another branch from **Ready?**. Type **No** in the connector label field. Press **Enter**, then **O** to insert an ellipse. Type **Revise** and press **Enter**.
@@ -648,7 +648,7 @@ The sibling shortcut needs one visible, unlocked incoming connector between elig
 
 ### Choose next shape
 
-On this development branch, you can switch shapes and turn a corner without reaching for the mouse.
+In 0.1.0, you can switch shapes and turn a corner without reaching for the mouse.
 
 1. Draw a rectangle, type **Step** and press **Ctrl/⌘ + Enter**. Type **by** in the second rectangle.
 2. Press **Ctrl/⌘ + Shift + Enter**. This saves the current label and opens Quick create. Press the right arrow to preview an ellipse, then Enter to accept. You can also press **O** directly. The connector and new object share one undo step.
@@ -667,7 +667,7 @@ Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or
 - On a diagram shape, the shortcut starts a blank shape of the same kind with a connector. Undo removes the new shape and the wire together. The text you just committed to the original stays there.
 - Press **Enter** to finish or **Shift Enter** for a line break while editing. For connected sticky notes or a different destination, use [Connect to new shape](#connect-to-a-new-shape).
 
-The editor starts on the right. On this development branch, an explicit [Quick create direction](#choose-next-shape) carries forward while you work on the latest step. The editor pans when the next object would be off screen. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
+The editor starts on the right. In 0.1.0, an explicit [Quick create direction](#choose-next-shape) carries forward while you work on the latest step. The editor pans when the next object would be off screen. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
 
 ![Standalone ideas and a connected flow created with the same keyboard shortcut](quick-repeat.png)
 
@@ -696,7 +696,7 @@ Try **Templates → Diagram → Signal flow**. The inputs share the Mix bus but 
 
 For keyboard or numeric placement, select the wire, choose **Line style**, then choose **Custom** under Start side or End side. X and Y range from 0 to 100 percent in the shape’s unrotated bounds. For example, X 0 and Y 18 targets the left side, 18% from the top. The editor uses the closest outline point. A rounded corner follows the actual arc. Enter commits a value and Escape discards a draft. Press **Shift U** on the canvas to free both ends.
 
-A connection keeps its relative position through rotation, resizing, duplication and reversal. The closest point can change when a corner radius or polygon changes. Freehand paths, compound paths and standalone arrows or lines have no custom snap targets on their drawn strokes. Controls for unsupported outlines use their bounding boxes. Use matching main builds or hand off editable HTML.
+A connection keeps its relative position through rotation, resizing, duplication and reversal. The closest point can change when a corner radius or polygon changes. Freehand paths, compound paths and standalone arrows or lines have no custom snap targets on their drawn strokes. Controls for unsupported outlines use their bounding boxes. Use matching 0.1.0 builds or hand off editable HTML.
 
 ### Connect from a side
 
@@ -725,13 +725,13 @@ For a new link, choose a curve or elbow in **Shapes and lines**, then click the 
 - The router checks visible object bounds, including rotated cards. It ignores other wires, comments, freehand paths, lines, arrows and very thin rules. A shared frame limits the search to that frame. If labels overlap, try [Arrange labels](#arrange-labels) on the development branch.
 - The search travels forward along the main axis. It looks up to 320 board units beyond the endpoint span and considers at most 64 obstacles in a blocked corridor. If it cannot find a passage, the ordinary path remains visible. Select the connector for a warning. Move a card or add a waypoint to resolve it.
 
-Use matching main builds of Canvas, SDK and Server. Older versions can reject files containing the new property. Editable HTML contains its own compatible editor.
+Use matching 0.1.0 builds of Canvas, SDK and Server. Older versions can reject files containing the new property. Editable HTML contains its own compatible editor.
 
 ![Automatic paths between orders, fulfillment and delivery](dispatch.png)
 
 ### Arrange labels
 
-On this development branch, open [Museum arrivals](../examples/museum-arrivals.foldot). The blue and orange routes cross in the middle. One label hides the other.
+In 0.1.0, open [Museum arrivals](../examples/museum-arrivals.foldot). The blue and orange routes cross in the middle. One label hides the other.
 
 1. Press **Alt/Option + Shift + Y** with the canvas focused. You can also search Quick actions for **Arrange labels**. If a connector is selected, use the tags icon on the connector toolbar.
 2. Use **This page** for both routes. If you selected labelled connectors, the dialog starts with **Selection**. Other visible labels and lines still count as obstacles.
@@ -748,7 +748,7 @@ The label positions travel in native files and editable HTML. Automatic SVG and 
 
 ### Waypoints and labels
 
-Build main to use these controls. The alpha.80 release predates multi-point routes. With **Shapes and lines** open, the first row starts a curved, straight or elbow connector. Click the source and destination. Press L to start with a curve.
+These controls are available in 0.1.0. The alpha.80 release predates multi-point routes. With **Shapes and lines** open, the first row starts a curved, straight or elbow connector. Click the source and destination. Press L to start with a curve.
 
 1. Open **Templates → Diagram → Release routes**. Click the purple path and drag a blue point to reroute it. Drag a hollow plus between two points to insert one. Double-click a solid point to remove it. On a short span, select the preceding point and use **Add waypoint** in the toolbar.
 2. Drag the Web edition label along the path. It stays between 5% and 95% of the path length. Double-click to edit the text. Reversing the connector keeps the label in place.
@@ -772,7 +772,7 @@ Open **Templates → Diagram → Print desk** and select **Approved**. Drag the 
 
 **Bend** accepts an offset in board units. A positive value moves the midpoint down or right. Use **Reset connector bend** to restore automatic routing. Zero keeps the midpoint centered even if another link runs in the opposite direction. Switching to Straight or Elbow keeps the bend for the next time you choose Curve.
 
-Arrow tips follow rotated rectangles, ellipses and built-in polygons. Links share space along an edge. Try [Decision flow](decision.png) to see how outgoing branches work. A bend can steer a link around another object. Foldot does not automatically avoid every obstacle. Frame exports and presentations clip at the frame edge. Use matching main builds of the editor and server to share a manually bent link.
+Arrow tips follow rotated rectangles, ellipses and built-in polygons. Links share space along an edge. Try [Decision flow](decision.png) to see how outgoing branches work. A bend can steer a link around another object. Foldot does not automatically avoid every obstacle. Frame exports and presentations clip at the frame edge. Use matching 0.1.0 builds of the editor and server to share a manually bent link.
 
 ![Print desk with the Approved curve selected, its blue handle and Bend field visible](print-desk.png)
 
@@ -801,7 +801,7 @@ The list covers standard fills, text, painted outlines, both gradient stops, lin
 
 ### Adjust grid gaps
 
-1. Start with [Open studio](../examples/grid-order.foldot) on this development branch. Select **Sketch**, press **Alt/Option + Shift + C** and [swap Bind with Ink](#swap-cards-in-a-grid). All six cards stay selected.
+1. Start with [Open studio](../examples/grid-order.foldot) in 0.1.0. Select **Sketch**, press **Alt/Option + Shift + C** and [swap Bind with Ink](#swap-cards-in-a-grid). All six cards stay selected.
 2. Drag **↔ 104** to the left. Each row starts in the same place and gets narrower. Drag **↕ 94** up to bring the rows closer. The top row stays in place. Each new row starts below the tallest card in the previous row. On small screens both controls may sit below the grid.
 3. To set precise values, use **Properties → Grid gaps**. Enter **72** for Horizontal gap and **48** for Vertical gap. An uneven axis displays **Mixed** until you set a value. Changing one axis preserves every gap on the other. **Apply grid** is a separate action that repacks the selection with a shared gap.
 4. Press **Alt/Option + Shift + G** to focus the first available control. Use **Tab** to reach the second. Right or Up adds one unit, Left or Down subtracts one. Hold Shift for ten. Enter or Escape returns focus to the canvas. Escape during a drag discards the preview. Each completed drag or field edit takes one undo.
@@ -812,7 +812,7 @@ Use unlocked siblings arranged in left-aligned rows in a free layout. Cards in e
 
 ### Swap cards in a grid
 
-1. Open [Open studio](../examples/grid-order.foldot) on this development branch. Select **Sketch** and press **Alt/Option + Shift + C**. The five connectors already lead through all six steps. Two cards sit in the wrong row.
+1. Open [Open studio](../examples/grid-order.foldot) in 0.1.0. Select **Sketch** and press **Alt/Option + Shift + C**. The five connectors already lead through all six steps. Two cards sit in the wrong row.
 2. With the Select tool, drag the grip on **Bind** onto **Ink**. The preview reads **R2 · C2** for row two, column two. Release to exchange the cards. The comment follows Bind. Escape during a drag cancels it. Undo restores the whole grid in one step.
 3. On a phone, tap **Reorder selection**, choose **Bind** in **Item to move** and tap **Swap down**. You can also drag the card directly in this mode. A disabled arrow means there is no card in that direction.
 4. With the keyboard, press **Alt/Option + Shift + O**. Arrows choose a neighbor. Shift with an arrow swaps the two cards. Home and End choose the first and last cards. Add Shift to exchange with that card. Enter or Escape exits.
@@ -835,7 +835,7 @@ Choose two or more editable siblings in one free layout. Their rotated bounds mu
 
 ### Adjust spacing on the canvas
 
-1. Open [Three steps](../examples/spacing.foldot) on this development branch. Select **Draft** and press **Alt/Option + Shift + C** to select the connected steps. Or Shift-click a row or column of two or more evenly spaced objects with the Select tool.
+1. Open [Three steps](../examples/spacing.foldot) in 0.1.0. Select **Draft** and press **Alt/Option + Shift + C** to select the connected steps. Or Shift-click a row or column of two or more evenly spaced objects with the Select tool.
 2. Drag the **72** under the first gap to adjust every gap. The leftmost step stays in place. In a column the top object stays in place and the control appears beside the column. Hold Shift to snap to multiples of 10. Esc cancels an active drag. Release to commit. Undo returns the entire row to its previous positions.
 3. For keyboard access press **Alt/Option + Shift + G** or find **Adjust spacing** in Quick actions. Right and Up add 1. Left and Down subtract 1. Hold Shift for steps of 10. Enter or Escape leaves the control. For decimals, enter a value in **Properties → Exact spacing**.
 
@@ -845,7 +845,7 @@ Use editable siblings in a free layout. The control appears when their rotated b
 
 ### Rename layers
 
-On this development branch, [Harbor signals](../examples/harbor-signals.foldot) has two frames connected with Smart animate. Each contains three unnamed dots. Make the left dot in each frame share a name, then do the same for the middle and right dots.
+In 0.1.0, [Harbor signals](../examples/harbor-signals.foldot) has two frames connected with Smart animate. Each contains three unnamed dots. Make the left dot in each frame share a name, then do the same for the middle and right dots.
 
 1. Press **Alt/Option + O** to open Layers. Search for `ellipse` and choose **Rename matches (6)**. The two frame rows show where the dots live. Only the six dots will change.
 2. Enter `Signal {nn}` in **Name pattern**. With **By row**, the six names run from Signal 01 to Signal 06. Turn on **Restart per frame**. Both frames now have Signal 01 through Signal 03. Check **0 → 3 matches** before choosing **Apply names**.
@@ -862,7 +862,7 @@ Check duplicate names and lost pairs even if the total stays the same. A differe
 
 ### Match size
 
-Open [Print run](../examples/match-size.foldot) on this development branch. Draft, Proof and Print have different dimensions and the same 116 px gaps. Use Proof as the reference to match the other two cards.
+Open [Print run](../examples/match-size.foldot) in 0.1.0. Draft, Proof and Print have different dimensions and the same 116 px gaps. Use Proof as the reference to match the other two cards.
 
 1. Press **V**, then **Ctrl/⌘ + A**. Choose **Match size** in the selection toolbar, Properties, the context menu or Quick actions. The shortcut is **Alt/Option + Shift + Q**. On a phone, swipe along the selection toolbar if needed.
 2. In **Match to**, choose **Proof**. If you already chose a key object in [Alignment tools](#align-to-a-key-object), use the shortcut while those tools are open to reuse that object.
@@ -878,7 +878,7 @@ Open [Print run](../examples/match-size.foldot) on this development branch. Draf
 
 ### Align to a key object
 
-Open [Studio handoff](../examples/align-key.foldot) on this development branch. Keep the Review diamond in place and bring the other steps to its center line.
+Open [Studio handoff](../examples/align-key.foldot) in 0.1.0. Keep the Review diamond in place and bring the other steps to its center line.
 
 1. Press **V** to select, then **Ctrl/⌘ + A** to select the three steps. Choose **Alignment tools** in the selection toolbar, the context menu or Quick actions. The shortcut is **Alt/Option + Shift + V**.
 2. Click **Review**. An extra dashed outline marks the key object. You can also pick **Review** from **Align to**. Click the same object again to return to **Selection**.
@@ -1038,7 +1038,7 @@ Select the button on the canvas. Drag the solid handle to change the matching de
 
 A conditional link needs two different destination frames. Removing either target or its test variable clears the whole conditional link. Undo restores it. Hiding a target removes the link from presentation exports and live review.
 
-**Before sharing** check both outcomes. A single-flow export includes both reachable paths even when one is unreachable with the initial value. Defaults, comparisons, assignment values and visible content are readable. Use synthetic data. Editable HTML contains all pages, author names for variables, hidden layers and comments. Only open HTML from a trusted source. Use matching main builds of the app, SDK and server.
+**Before sharing** check both outcomes. A single-flow export includes both reachable paths even when one is unreachable with the initial value. Defaults, comparisons, assignment values and visible content are readable. Use synthetic data. Editable HTML contains all pages, author names for variables, hidden layers and comments. Only open HTML from a trusted source. Use matching 0.1.0 builds of the app, SDK and server.
 
 ### Scrolling a prototype
 
@@ -1060,7 +1060,7 @@ Click **Present** on a view link to explore frame prototypes without editing. Sh
 
 ### Workspace color in review
 
-Open a [view link](#live-review-links) on this development branch. A saved board background appears behind the drawing, even when your controls use a different theme. The viewer keeps the page picker for boards with more than one page.
+Open a [view link](#live-review-links) in 0.1.0. A saved board background appears behind the drawing, even when your controls use a different theme. The viewer keeps the page picker for boards with more than one page.
 
 ![A read-only review with dark controls and three outlined steps on a light workspace](review-workspace.png)
 
@@ -1164,7 +1164,7 @@ The standard desktop rail uses 40 px buttons. On a short screen the rail can scr
 
 ### Workspace color
 
-On this development branch, try [three connected shapes](#quick-create-on-four-sides) on a new board. Choose **Dark** in the Foldot menu. The controls turn dark while the dark labels and outlines stay on a light surface.
+In 0.1.0, try [three connected shapes](#quick-create-on-four-sides) on a new board. Choose **Dark** in the Foldot menu. The controls turn dark while the dark labels and outlines stay on a light surface.
 
 ![Dark tools and a light workspace behind three outlined steps](workspace-color.png)
 
