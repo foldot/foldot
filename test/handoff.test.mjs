@@ -5693,6 +5693,41 @@ test('quick create shows a persistent shapes library, recent shapes and a touch 
   await text(q, 'Touch input').waitFor();
   assert.equal(await q.locator('[data-wire]').count(), 6);
 });
+
+test('shape library search filters shapes and connectors without changing the board', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await action(p, 'Shapes and lines').click();
+  await action(p, 'More shapes').click();
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  await library.waitFor();
+  const search = library.getByLabel('Search shapes');
+  await search.fill('ellipse');
+  await library.getByRole('button', { name: 'Ellipse (O)', exact: true }).waitFor();
+  assert.equal(await library.getByRole('button', { name: 'Rectangle (R)', exact: true }).count(), 0);
+  await search.fill('curve');
+  await library.getByRole('button', { name: 'Draw curve connector', exact: true }).waitFor();
+  assert.equal(await library.getByRole('button', { name: 'Ellipse (O)', exact: true }).count(), 0);
+  await search.fill('no such shape');
+  await library.getByText('No matching shapes', { exact: true }).waitFor();
+  await library.getByRole('button', { name: 'Clear shape search', exact: true }).click();
+  await library.getByRole('button', { name: 'Rectangle (R)', exact: true }).waitFor();
+});
+
+test('shape library search remains reachable on a phone viewport', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await action(p, 'Shapes and lines').click();
+  await action(p, 'More shapes').click();
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  await library.waitFor();
+  const search = library.getByLabel('Search shapes');
+  await search.fill('arrow');
+  await library.getByRole('button', { name: 'Arrow (A)', exact: true }).waitFor();
+  const box = await library.boundingBox();
+  assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844);
+});
+
 test('quick create follows each side, previews a drag and undoes the new link with its card', async (t) => {
   const { page } = await setup(t),
     p = await page();
