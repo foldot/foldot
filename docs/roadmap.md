@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Match size](guide.md#match-size) reuses the alignment reference to resize a selection and preserve gaps. The editor and React SDK use the same geometry and undo operation.
+
 [Key object alignment](guide.md#align-to-a-key-object) is available on this development branch. Align to a fixed object or move a selection together to its parent frame.
 
 [Arrange labels](guide.md#arrange-labels) previews changes to connector text positions without rerouting the lines. It uses the existing board format and is available for review on the development branch.

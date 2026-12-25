@@ -799,6 +799,22 @@ Choose two or more editable siblings in one free layout. Their rotated bounds mu
 
 Use editable siblings in a free layout. The control appears when their rotated boxes share a horizontal or vertical band with equal gaps from 0 to 2,000. For mixed gaps or overlapping layers, start in **Properties**. A peer change cancels a pending drag. Check nearby objects before moving the row. Spacing does not search for an empty area.
 
+### Match size
+
+Open [Print run](../examples/match-size.foldot) on this development branch. Draft, Proof and Print have different dimensions and the same 116 px gaps. Use Proof as the reference to match the other two cards.
+
+1. Press **V**, then **Ctrl/⌘ + A**. Choose **Match size** in the selection toolbar, Properties, the context menu or Quick actions. The shortcut is **Alt/Option + Shift + Q**. On a phone, swipe along the selection toolbar if needed.
+2. In **Match to**, choose **Proof**. If you already chose a key object in [Alignment tools](#align-to-a-key-object), use the shortcut while those tools are open to reuse that object.
+3. Choose **Both**, **Width** or **Height**. For a single dimension, choose **Keep proportions** to scale the other dimension with it. Enter a number to switch to a custom size. Up and Down adjust by one pixel, or ten with Shift.
+4. Compare **Before** and **After**. In this example **Both** and **Keep gaps** give all three cards the same 296 × 182 px size. Proof stays in place. Click **Apply sizes**. One undo restores the original layout. Esc cancels the preview.
+5. Export **Editable HTML** for someone else to continue. The reference and preview stay local. If the shared board changes before you apply, refresh and check the new preview.
+
+![Match size previews three print steps with Proof as the reference](match-size.png)
+
+**Spacing.** A row, column or regular grid keeps its original gaps by default, including unequal gaps and a partial final row. With a key object, the layout expands around the key. Without one, the first edge stays fixed. Turn off **Keep gaps** to keep centers in place instead. Scattered selections use centers. Check the warning if the change creates an overlap or extends outside the frame.
+
+**Dimensions.** Largest and smallest choose each dimension independently. One rotated layer uses its own width and height. A complete group uses its visible bounds. For a group with rotated members, use proportional resizing to avoid skew. Frames keep their child layout rules. Matching a content-sized dimension sets it to fixed. Locked, hidden, partially selected groups and auto-positioned children cannot be resized this way.
+
 ### Align to a key object
 
 Open [Studio handoff](../examples/align-key.foldot) on this development branch. Keep the Review diamond in place and bring the other steps to its center line.

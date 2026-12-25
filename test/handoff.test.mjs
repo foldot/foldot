@@ -12093,3 +12093,211 @@ test(
     assert.deepEqual(await alignPoints(a), await alignPoints(b));
   },
 );
+
+const sizePanel = (p) => p.getByRole('dialog', { name: 'Match size' });
+const sizeBoxes = (p) =>
+  p
+    .locator('.pr-stage [data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((n) => [
+          n.dataset.shape,
+          ['left', 'top', 'width', 'height'].map((k) => parseFloat(n.style[k])),
+        ]),
+      ),
+    );
+async function openSizeBoard(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/match-size.foldot');
+  await card(p, 'draft').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Control+a');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' match size borrows the alignment key and preserves gaps and connectors across undo and an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await openSizeBoard(p);
+      const before = await sizeBoxes(p);
+      await press('Alt+Shift+v');
+      await alignReference(p).waitFor();
+      await card(p, 'proof').click();
+      assert.equal(await alignReference(p).inputValue(), 'key:proof');
+      await press('Alt+Shift+q');
+      const d = sizePanel(p),
+        btn = (name) => previewAction(d, name),
+        ref = d.getByLabel('Match to');
+      await d.waitFor();
+      assert.ok(await ref.evaluate((n) => n === document.activeElement));
+      assert.equal(await ref.inputValue(), 'key:proof');
+      assert.ok(await d.getByLabel('Keep gaps').isChecked());
+      assert.equal(await d.getByLabel('Width', { exact: true }).inputValue(), '296');
+      const picture = () =>
+        d.getByRole('img').evaluate(async (img) => {
+          await img.decode();
+          return img.src;
+        });
+      const proposed = await picture();
+      await btn('Before').click();
+      assert.notEqual(await picture(), proposed);
+      await btn('After').click();
+      assert.equal(await picture(), proposed);
+      assert.deepEqual(await sizeBoxes(p), before);
+      await btn('Apply sizes').click();
+      await d.waitFor({ state: 'hidden' });
+      const expected = { draft: [-20, 157, 296, 182], proof: before.proof, press: [804, 157, 296, 182] };
+      assert.deepEqual(await sizeBoxes(p), expected);
+      assert.equal(await alignReference(p).inputValue(), 'key:proof');
+      await press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await press('Control+Shift+z');
+      assert.deepEqual(await sizeBoxes(p), expected);
+      await press('Escape');
+      await press('Escape');
+      const file = await save(p, 'same-size', 'Editable');
+      const graph = sourcePayload(file),
+        orig = JSON.parse(readFileSync('examples/match-size.foldot', 'utf8'));
+      assert.deepEqual(graph.relations, orig.relations);
+      for (const e of orig.entities.filter((e) => e.type === 'rect')) {
+        const [x, y, width, height] = expected[e.id.slice(6)];
+        Object.assign(e.properties, { x, y, width, height });
+      }
+      assert.deepEqual(graph, orig);
+      const q = await page(file);
+      await card(q, 'press').waitFor();
+      assert.deepEqual(await sizeBoxes(q), expected);
+      assert.equal(await q.locator('[data-wire]').count(), 2);
+      await click(q, 'Export');
+      const [dl] = await Promise.all([
+        q.waitForEvent('download', { timeout: 15000 }),
+        click(q, 'Export SVG'),
+      ]);
+      const svg = readFileSync(await dl.path(), 'utf8');
+      for (const text of ['Draft', 'Proof', 'Print', 'Check', 'Approve']) assert.ok(svg.includes(text));
+    },
+  );
+}
+test('match size accepts exact fields, validates bad input, warns before overlap, and cancels without writing', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSizeBoard(p);
+  const before = await sizeBoxes(p);
+  const d = sizePanel(p),
+    btn = (name) => previewAction(d, name),
+    width = d.getByLabel('Width', { exact: true });
+  await click(p, 'Match size');
+  await width.fill('0');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await btn('Apply sizes').isDisabled());
+  await width.fill('490');
+  await width.press('Shift+ArrowUp');
+  assert.equal(await width.inputValue(), '500');
+  assert.equal(await d.getByLabel('Match to').inputValue(), 'custom');
+  await d.getByLabel('Keep gaps').uncheck();
+  await d.getByText('This size creates a new overlap.').waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(await sizeBoxes(p), before);
+  assert.ok(await action(p, 'Match size').evaluate((el) => document.activeElement === el));
+  await click(p, 'Match size');
+  await btn('Width').click();
+  await width.fill('200.5');
+  await d.getByLabel('Keep gaps').uncheck();
+  await width.press('Enter');
+  await d.waitFor({ state: 'hidden' });
+  const updated = await sizeBoxes(p);
+  for (const [id, [x, y, w, h]] of Object.entries(before)) {
+    assert.deepEqual(updated[id], [x + (w - 200.5) / 2, y, 200.5, h]);
+  }
+});
+test('match size on narrow touch screens shows a proportional preview and preserves the key object', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openSizeBoard(p);
+  await action(p, 'Match size').tap();
+  const d = sizePanel(p);
+  await d.getByLabel('Match to').selectOption('key:proof');
+  await previewAction(d, 'Width').tap();
+  await d.getByLabel('Keep proportions').tap();
+  assert.ok(await d.getByLabel('Keep proportions').isChecked());
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const geometry = await d.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const body = el.querySelector('.pr-step-body');
+      const small = [
+        ...el.querySelectorAll('button,select,input[type=number],label:has(input[type=checkbox])'),
+      ]
+        .filter((c) => c.offsetWidth < 44 || c.offsetHeight < 44)
+        .map((c) => c.getAttribute('aria-label') || c.innerText);
+      return [rect.x, rect.y, rect.right, rect.bottom, body.scrollWidth - body.clientWidth, small];
+    });
+    assert.ok(
+      geometry[0] >= 0 &&
+        geometry[1] >= 0 &&
+        geometry[2] <= width &&
+        geometry[3] <= height &&
+        geometry[4] <= 0,
+      JSON.stringify(geometry),
+    );
+    assert.deepEqual(geometry[5], []);
+  }
+  await previewAction(d, 'Apply sizes').tap();
+  await d.waitFor({ state: 'hidden' });
+  const sizes = await sizeBoxes(p);
+  assert.deepEqual(sizes.proof, [392, 157, 296, 182]);
+  assert.equal(sizes.draft[2], 296);
+  assert.ok(Math.abs(sizes.draft[3] - (124 * 296) / 216) < 0.01);
+  assert.ok(Math.abs(sizes.press[3] - (144 * 296) / 196) < 0.01);
+});
+test(
+  'match size keeps the preview private, rejects stale proposals and undoes only local changes',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSizeBoard(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await sizeBoxes(b);
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+Shift+q');
+    const d = sizePanel(a);
+    await d.getByLabel('Match to').selectOption('key:proof');
+    await d.getByRole('img').evaluate((img) => img.decode());
+    assert.deepEqual(await sizeBoxes(b), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('Signed off');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    assert.deepEqual(await sizeBoxes(b), before);
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Apply sizes').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=draft]').style.width === '296px');
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=draft]').style.width === '216px');
+    assert.equal(await card(b, 'proof').innerText(), 'Signed off');
+    assert.deepEqual(await sizeBoxes(b), before);
+  },
+);

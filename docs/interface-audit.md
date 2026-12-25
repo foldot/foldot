@@ -223,6 +223,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Verify nested frame coordinates, rotated bounds, preserved groups and comment pins. The offline exercise keeps the same connector IDs, turns the three aligned steps into screens and updates the review title in the handoff.
 - Physical devices, browser-reserved shortcuts and assistive technologies still need independent checks.
 
+## Matching sizes on the development branch
+
+- [Match size](guide.md#match-size) covers a private preview, key handoff from Alignment tools, custom fields, arrow increments, focus return, both dimension modes, proportional resizing and warnings. A remote change pauses the preview until the user refreshes it.
+- Check all controls in Chromium, Firefox and WebKit at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include long reference names, invalid numbers, a short landscape window, simulated touch, keyboard navigation and 200% canvas zoom. Inspect the 680 px WebKit selector for horizontal overflow.
+- Compare the exported geometry and relations with the SDK example. In the offline file, generate the three screens, revise the proof title and play both presentations. Confirm a single undo restores the original dimensions and unequal gaps. Hardware keyboards, assistive technology and physical touch screens still need separate verification.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

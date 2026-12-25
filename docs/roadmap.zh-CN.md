@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[统一尺寸](guide.md#match-size)可以沿用对齐时选定的基准对象，调整一组图层并保留原间距。编辑器和 React SDK 共用同一套尺寸计算和撤销操作。
+
 在开发分支可以[对齐到基准对象](guide.md#align-to-a-key-object)，也可以把多个对象作为整体对齐到父画框。
 
 开发分支的[连线标签整理](guide.md#arrange-labels)支持预览与批量移动标签，保留连线路径和原有画板格式。
