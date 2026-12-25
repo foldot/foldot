@@ -694,7 +694,7 @@ On this development branch, you can switch shapes and turn a corner without reac
 
 ![Quick create shows an ellipse to the right of the second rectangle](choose-next-preview.png)
 
-You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. The picker temporarily fits both steps beside or above the menu. The next label opens at your original zoom. Consecutive notes stay independent when the connector label is empty.
+You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. When you turn a corner, the picker looks for a free spot beside the flow. If the opposite edge is just too narrow, the preview temporarily shifts to make room. On small screens the active step and preview take priority. The next label opens at your original zoom. Consecutive notes stay independent when the connector label is empty.
 
 To recolor a [quickly created flow](#quick-create-on-four-sides), start with a filled square and make a second square followed by a circle. Finish typing, select the first square and open [Select similar](#select-matching-objects). Check **Fill** and uncheck **Type** to include the circle. Choose **Select**, then **Color**. The three shapes change together and keep both connectors.
 

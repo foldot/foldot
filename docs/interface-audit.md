@@ -222,6 +222,7 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 
 - [Choose next shape](guide.md#choose-next-shape) covers switching shape and direction, continuing from the last card, changing the selection, text composition, separate notes, cancellation and undo. The picker fits the source and preview together. Handles return after dismissal.
 - Check the three browser engines at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include 200% canvas zoom, touch emulation, collision with a previous card, arrow navigation and Escape restoring the original view. Cover live text commitment before the private preview, followed by a shared insertion and undo.
+- At 1280 × 812, turn down from the right end of three aligned cards, then up from the left. Check that the picker clears all three cards and the preview. Cancel and compare screen coordinates. At 640 × 406, leave the document controls above the picker when space permits. Dense boards can still have secondary content behind the menu.
 - The offline check creates four connected steps, builds four screens, plays the delivery, revises a label on the editable copy, reviews the prototype and plays it again. Native IME candidate windows, physical phones and assistive technology still need device checks.
 
 ## Named branches on the development branch

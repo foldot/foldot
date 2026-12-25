@@ -14531,3 +14531,65 @@ test('select similar pages long names, protects IME and finds an offscreen layer
   await card(p, 'item-80').waitFor();
   assert.deepEqual(await selectedIds(p), ['item-80']);
 });
+
+for (const engine of [chromium, firefox, webkit])
+  test(
+    engine.name() + ' quick create turns without covering the earlier steps or moving the saved view',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 70000 },
+    async (t) => {
+      const { page } = await setup(t, engine);
+      const p = await page();
+      await p.setViewportSize({ width: 1280, height: 812 });
+      const shapes = ['Idea', 'Prototype', 'Handoff'].map((text, i) => ({
+        kind: i === 2 ? 'ellipse' : 'rect',
+        id: 'card-' + i,
+        text,
+        x: 40 + i * 236,
+        y: 120,
+        width: 156,
+        height: 156,
+        angle: 0,
+        z: i + 1,
+        fill: '#176AC4',
+        ink: '#ffffff',
+        size: 21,
+      }));
+      await p.locator('input[accept*=".foldot,"]').setInputFiles({
+        name: 'Turn.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Turn', grid: 'dots', shapes })),
+      });
+      await card(p, 'card-2').waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      const cards = p.locator('[data-shape]');
+      const bounds = () => cards.evaluateAll((items) => items.map((el) => el.getBoundingClientRect().toJSON()));
+      for (const [index, direction] of [[2, 'Down'], [0, 'Up']]) {
+        await card(p, 'card-' + index).click();
+        const before = await bounds();
+        await p.keyboard.press('Control+Shift+Enter');
+        const menu = stepMenu(p);
+        await menu.waitFor();
+        await p.keyboard.press('Shift+Arrow' + direction);
+        await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
+        const preview = p.locator('.pr-quick-preview.pr-diamond');
+        await preview.waitFor();
+        const box = await menu.boundingBox();
+        for (const item of [...(await bounds()), await preview.boundingBox()]) {
+          assert.ok(
+            item.x + item.width <= box.x ||
+              box.x + box.width <= item.x ||
+              item.y + item.height <= box.y ||
+              box.y + box.height <= item.y,
+          );
+          assert.ok(item.x >= 0 && item.x + item.width <= 1280);
+        }
+        if (engine === chromium) await shot(p, 'quick-turn-' + direction);
+        await p.keyboard.press('Escape');
+        await menu.waitFor({ state: 'detached' });
+        assert.deepEqual(await bounds(), before);
+        assert.equal(await p.locator('[data-wire]').count(), 0);
+        await p.keyboard.press('Escape');
+      }
+    },
+  );
