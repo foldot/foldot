@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Reset a single style](guide.md#reset-a-single-style) reconnects a linked layer’s font size, paint or another local style to its original design. The React SDK exposes the same fields and reset operation.
+
 [Select similar](guide.md#select-matching-objects) combines properties within a page, frame or sibling set. Review individual matches before editing. Host applications can use the same queries through the React SDK.
 
 [Review before export](guide.md#review-before-export) shows pending prototype changes, protected edits and new steps for the selected presentation scope. The SDK exposes the same comparison through `prototypeUpdates`.

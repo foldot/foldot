@@ -14593,3 +14593,133 @@ for (const engine of [chromium, firefox, webkit])
       }
     },
   );
+
+async function openFieldExample(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-layout.foldot');
+  await card(p, 'copy-22').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const resetFont = (p) => p.getByRole('button', { name: /^Font size .*Reset to design$/ });
+const resetOpacity = 'Reset opacity to design';
+const fieldValues = (p) =>
+  card(p, 'copy-22').evaluate((el) => [
+    el.innerText,
+    el.style.fontSize,
+    el.style.opacity,
+    el.style.left,
+    el.style.width,
+  ]);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' selective appearance reset keeps local layout, follows future edits and reopens offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openFieldExample(p);
+      await inspectRidge(p, card(p, 'copy-22'));
+      await setRidgeNumber(p, 'Opacity %', 85);
+      const reset = resetFont(p);
+      await reset.waitFor();
+      const before = await fieldValues(p);
+      assert.equal(before[1], '26px');
+      assert.equal(before[2], '0.85');
+      assert.equal(await reset.locator('small').innerText(), '26 → 32');
+      await reset.press('Enter');
+      await reset.waitFor({ state: 'detached' });
+      assert.equal(await editContent(p).count(), 0);
+      assert.ok(
+        await p
+          .getByRole('button', { name: /^Opacity .*Reset to design$/ })
+          .evaluate((el) => el === document.activeElement),
+      );
+      const after = [...before];
+      after[1] = '32px';
+      assert.deepEqual(await fieldValues(p), after);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await fieldValues(p), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await fieldValues(p), after);
+      await click(p, 'Go to design');
+      await card(p, 'title').waitFor();
+      await setRidgeNumber(p, 'Font size', 30);
+      await p.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(p, 'Go to design').waitFor();
+      await ridgeOverview(p);
+      after[1] = '30px';
+      assert.deepEqual(await fieldValues(p), after);
+      const copy = await page(await save(p, 'reset-field', 'Editable'));
+      await copy.keyboard.press('Shift+1');
+      assert.deepEqual(await fieldValues(copy), after);
+      await card(copy, 'copy-22').click();
+      await copy.keyboard.press('Control+k');
+      await copy.keyboard.type(resetOpacity);
+      await copy.getByRole('option', { name: resetOpacity }).waitFor();
+      await copy.keyboard.press('Enter');
+      await action(copy, 'Properties').click();
+      assert.equal(await copy.getByRole('group', { name: 'Local appearance changes' }).count(), 0);
+      await action(copy, 'Reset X to design').waitFor();
+      await ridgeOverview(copy);
+      await click(copy, 'Undo');
+      assert.deepEqual(await fieldValues(copy), after);
+      const file = await save(copy, 'field-review', 'Presentation');
+      const data = JSON.parse(readFileSync(file, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(data.graph), /instanceOf|overrides|layoutLink|storySlot/);
+    },
+  );
+test('selective appearance reset targets stay reachable on a narrow touchscreen', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openFieldExample(p);
+  await card(p, 'copy-22').tap();
+  await action(p, 'Properties').tap();
+  const button = resetFont(p);
+  const box = await button.boundingBox();
+  assert.ok(box.height >= 44 && box.width >= 44);
+  await button.tap();
+  assert.equal((await fieldValues(p))[1], '32px');
+  assert.equal(await button.count(), 0);
+  assert.ok(await action(p, 'Go to design').evaluate((el) => el === document.activeElement));
+  await action(p, 'Reset X to design').tap();
+  assert.equal((await fieldValues(p))[3], '472px');
+});
+test(
+  'selective appearance reset follows a live design update and respects a peer lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const host = await page();
+    await openFieldExample(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await inspectRidge(p, card(p, 'copy-22'));
+    }
+    await click(b, 'Go to design');
+    await card(b, 'title').waitFor();
+    await setRidgeNumber(b, 'Font size', 28);
+    await resetFont(a).getByText('26 → 28', { exact: true }).waitFor();
+    await resetFont(a).click();
+    assert.equal((await fieldValues(a))[1], '28px');
+    await setRidgeNumber(b, 'Font size', 30);
+    await a.waitForFunction(() => document.querySelector('[data-shape=copy-22]')?.style.fontSize === '30px');
+    await a.keyboard.press('Control+z');
+    assert.equal((await fieldValues(a))[1], '26px');
+    await b.getByLabel('Go to linked screen').selectOption({ index: 2 });
+    await action(b, 'Go to design').waitFor();
+    await ridgeOverview(b);
+    await card(b, 'copy-22').click();
+    await click(b, 'Lock');
+    await resetFont(a).waitFor({ state: 'detached' });
+    assert.equal((await fieldValues(a))[1], '26px');
+  },
+);

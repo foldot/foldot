@@ -194,11 +194,23 @@ On phones, the selected screen sits above Properties. You can move between the s
 
 Links follow existing original layers. Text content, images, internal diagram paths and navigation stay local. Position and dimensions can also follow the design when you opt in. The chosen note color and step ink still come from the notes. For a linked design, choose original layers for all mapped fields. Other component instances become independent copies. Changes to the layer structure do not propagate. Deleting a source layer leaves its copies in place. Editable HTML keeps the links. Presentation HTML contains the resolved artwork without the design references.
 
+### Reset a single style
+
+On this development branch, open [Ridge Club with layout links](../examples/ridge-layout.foldot). Click **Choose a date** inside Screen 02, open **Properties**, then set **Opacity %** to 85. In **Linked appearance**, each row shows the local value and the value that will follow the design.
+
+1. Choose **Font size 26 → 32**. The title returns to 32. Opacity stays at 85% and the local X, Y and width stay in place. Undo once to recover the local size.
+2. Select the title again and press **Ctrl/⌘ + K**. Search for **Reset font size to design** and press Enter. Change the original title size to 30. The screen now follows 30.
+3. Export **Editable HTML** and open it offline. Select the same title and reset its opacity. Save a copy. **Presentation HTML** preserves the resulting appearance and omits the design links.
+
+![The headline’s local font size, ink and opacity alongside the design values](reset-one-style.png)
+
+Resetting one field checks that layer and its parents. A locked sibling can stay locked. A whole-screen reset still requires all linked layers to be visible and unlocked. Text content, note bindings and navigation stay local. A field stops appearing in the list once it follows the design again.
+
 ## Follow screen layout
 
 On main, select **Link appearance**, then **Follow layout** in the frame design picker. Open [Ridge Club with layout links](../examples/ridge-layout.foldot) to try it without setup.
 
-1. Click **Choose a date** inside Screen 02 and open **Properties**. Local values are X 44, Y 330 and width 270. Select **X** under **Reset a field to follow the design**. The left edge returns to 24. Y and width stay at 330 and 270. Undo to bring back 44.
+1. Click **Choose a date** inside Screen 02 and open **Properties**. Local values are X 44, Y 330 and width 270. Select **X** in the layout reset controls. The left edge returns to 24. Y and width stay at 330 and 270. Undo to bring back 44.
 2. Click **Go to design**. On the original headline, change Y to 300 and width to 280. Use **Go to linked screen** to return. Three screens now follow those values. Screen 02 keeps the fields you edited.
 3. Click the **Screen 02** frame title. Open **Properties → Reset layout** to restore its geometry. Its local font size stays at 26. **Reset appearance** handles the separate style overrides.
 4. Turn off **Follow layout** to freeze positions and sizes while continuing to receive style updates. Turn it back on to follow future changes. Existing differences become local overrides. With a linked screen selected, **Ctrl/⌘ K** also offers **Follow layout**, **Freeze layout** or **Reset layout**.

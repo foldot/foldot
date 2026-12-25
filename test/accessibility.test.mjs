@@ -89,7 +89,23 @@ async function auditInterface(t, colorScheme) {
   await p.locator('.thumbnail svg').first().waitFor();
   await audit('Empty board thumbnail');
   await click('Close boards');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-layout.foldot');
+  await p.locator('[data-shape=copy-22]').waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.keyboard.press('v');
+  await p.locator('[data-shape=copy-22]').click();
+  await click('Properties');
+  const resetFont = p.getByRole('button', { name: /^Font size .*Reset to design$/ });
+  await resetFont.focus();
+  await audit('Local style and layout values');
+  await resetFont.press('Enter');
+  await resetFont.waitFor({ state: 'detached' });
+  await audit('Restored style with local layout');
+  await click('Close properties');
+  // Both boards have a Screen 02. Wait for the new document before installing axe.
+  const layoutURL = p.url();
   await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-review.foldot');
+  await p.waitForURL((url) => url.href !== layoutURL && url.hash.startsWith('#local='));
   await p.locator('.pr-stage').getByText('Screen 02', { exact: true }).waitFor();
   await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   await p.keyboard.press('v');

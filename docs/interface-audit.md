@@ -288,6 +288,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Verify keyboard and offline selection in Chromium, Firefox and WebKit. Compare editable file graphs before and after selecting. Undo a batch removal offline. Recolor two squares and a circle made with Quick create and check the two connectors after undo.
 - Physical phones, pen input, platform shortcut conflicts and screen readers still need independent checks.
 
+## Resetting one linked style on the development branch
+
+- Open [Ridge Club](guide.md#reset-a-single-style) and compare the local and linked values in light and dark. Try keyboard activation, Quick actions, focus after removing a row, a peer changing the design and a lock on the edited layer. Screen-level reset remains separate.
+- At 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406, verify touch targets and scrolling. Reopen a saved copy offline, change one field and compare the presentation with the design links removed. Check the layout values and the remaining style overrides after undo.
+- Hardware keyboards, assistive technology and physical devices need independent checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
