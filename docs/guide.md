@@ -741,6 +741,12 @@ To recolor a [quickly created flow](#quick-create-on-four-sides), start with a f
 
 ![Two squares and a circle recolored together after Quick create](quick-create-recolored.png)
 
+### Edit a flow in landscape
+
+On the development branch, open [the three-step flow](../examples/quick-chain.foldot) in a landscape window and edit the circle. With room beside the document or zoom controls, the formatting bar moves there while you type. Swipe the bar horizontally to reach the other tools. Press **Ctrl/⌘ + Enter** to add another step. The canvas keeps your zoom.
+
+![The two preceding steps remain visible while editing the last circle on a landscape phone](landscape-chain.png)
+
 ### Keep typing
 
 Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or selecting an unlocked object. This works with a single ordinary sticky note, rectangle, ellipse or built-in polygon.

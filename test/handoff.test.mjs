@@ -15167,3 +15167,79 @@ test('quick create keeps the next port reachable after keyboard repeats at the v
     await p.close();
   }
 });
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create keeps earlier steps readable while editing a horizontal flow in landscape',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page(undefined, true);
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-chain.foldot');
+      const end = card(p, 'last');
+      await end.waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      const original = await end.boundingBox();
+      await end.dblclick();
+      const field = editContent(p);
+      await field.fill('Final');
+      const clear = async (page) => {
+        const bar = page.getByRole('toolbar', { name: 'Selection' });
+        await bar.waitFor();
+        const overlaps = await bar.evaluate((el) => {
+          const a = el.getBoundingClientRect();
+          return [
+            ...document.querySelectorAll(
+              '[data-shape], [data-port], .pr-top, .pr-tools, .pr-zoom, .pr-actions',
+            ),
+          ]
+            .filter((node) => {
+              const b = node.getBoundingClientRect();
+              return (
+                b.width &&
+                b.height &&
+                b.left < a.right &&
+                b.right > a.left &&
+                b.top < a.bottom &&
+                b.bottom > a.top
+              );
+            })
+            .map(
+              (node) =>
+                node.getAttribute('data-shape') ??
+                node.getAttribute('data-port') ??
+                node.getAttribute('class'),
+            );
+        });
+        assert.deepEqual(overlaps, []);
+        const box = await bar.boundingBox();
+        assert.ok(box.x >= 8 && box.x + box.width <= 836 && box.height >= 44 && box.width >= 200);
+        assert.ok(await editContent(page).evaluate((el) => el === document.activeElement));
+      };
+      await clear(p);
+      assert.deepEqual(await end.boundingBox(), original);
+      if (engine === chromium) await shot(p, 'landscape-chain');
+      await field.press('Control+Enter');
+      await field.fill('Sent');
+      await clear(p);
+      assert.equal(await p.locator('[data-wire]').count(), 3);
+      await field.press('Enter');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const copy = await page(await save(p, 'landscape', 'Editable'), true);
+      await copy.setViewportSize({ width: 844, height: 390 });
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=ellipse]').filter({ hasText: 'Sent' }).dblclick();
+      await editContent(copy).waitFor();
+      await clear(copy);
+      await editContent(copy).fill('Delivered');
+      await editContent(copy).press('Enter');
+      await text(copy, 'Delivered').waitFor();
+      await copy.keyboard.press('Control+z');
+      await text(copy, 'Sent').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 3);
+    },
+  );
