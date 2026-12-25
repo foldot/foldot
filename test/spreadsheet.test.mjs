@@ -30,8 +30,9 @@ async function setup(t, engine = chromium) {
       });
       p.on('websocket', () => errors.push('socket'));
     }
-    await p.goto(url);
-    await p.locator('.pr-stage').waitFor();
+    // Cold browser startup and first paint may outlast an ordinary UI action.
+    await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    await p.locator('.pr-stage').waitFor({ timeout: 20000 });
     if (url === app) {
       await press(p, 'Board menu');
       await press(p, 'New board');

@@ -439,6 +439,13 @@ The editor is provided by [@foldot/react](https://github.com/foldot/foldot-sdk).
 
 To reproduce CI with the matching Compose stack running, install all three engines with `npx playwright install --with-deps chromium firefox webkit` and run `SYNC=1 COMPAT=1 npm test`. This includes the Chromium suite, collaboration and the Firefox and WebKit cases for import, persistence, prototypes, spreadsheets and offline handoffs. To check the short compatibility suite alone, run `COMPAT=1 node --test test/compat.test.mjs`.
 
+CI uses two independent Compose stacks. One runs tests whose names start with `webkit `, and the other runs the rest. The required `test` check passes only when both jobs succeed. To reproduce a single job, keep the trailing space in the filter.
+
+```sh
+SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-name-pattern='^webkit ' test/*.test.mjs
+SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-skip-pattern='^webkit ' test/*.test.mjs
+```
+
 For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas.test.mjs` or replace firefox with webkit. The CDP pinch gesture fixture only runs on Chromium.
 
 To reproduce the dense-board check, start the app and run `node bench/canvas.mjs 10000`. It imports a generated grid of plain notes, pans the overview, returns to 100% and verifies viewport culling. The timing includes browser input scheduling. Zoom out as far as 1% for large boards. Very small notes show a simplified first line in dense overview mode.

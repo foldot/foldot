@@ -536,6 +536,8 @@ docker compose up -d --build --wait
 
 在配套的 Compose 服务启动后，运行 `npx playwright install --with-deps chromium firefox webkit`，再运行 `SYNC=1 COMPAT=1 npm test`，即可执行与 CI 一致的画板、协作和跨浏览器测试。只检查导入、持久化和离线播放时，可运行 `COMPAT=1 node --test test/compat.test.mjs`。
 
+持续集成分成两组，每组使用独立的画板和协作服务。WebKit 组匹配名称以 `webkit ` 开头的用例，另一组执行其余用例。两组都通过后，必需检查 `test` 才会通过。复现单组时保留末尾空格，分别运行 `SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-name-pattern='^webkit ' test/*.test.mjs` 或 `SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-skip-pattern='^webkit ' test/*.test.mjs`。
+
 ## 开发者示例
 
 [下载离线 React 示例](https://github.com/foldot/foldot-sdk/releases/tag/v0.1.0-alpha.80)，或直接查看[任务卡片与外部侧栏实现](https://github.com/foldot/foldot-sdk/blob/main/examples/workspace.tsx)。
