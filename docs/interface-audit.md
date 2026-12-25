@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Starting a prototype from the last step
+
+- In [Two ways to launch](../examples/launch-routes.foldot), select Publish. Check the disabled create button, choose both entries and switch to Review. Verify the first preview resets, action labels match, and the footer and start selector remain usable at 320 × 568 and 844 × 390.
+- From an active label, try **Alt/Option + Shift + P** during composition and again once it ends. Check Cancel, one-step undo, playback-only HTML and editable HTML. Lock the chosen start from a second browser and refresh.
+- Check on a physical touch device and with assistive technology. The native selector can be slow to browse in a very long chain.
+
 ## Quick create while typing on the development branch
 
 - In a blank board, type in a rectangle and click the right port twice, choosing a rectangle and then an ellipse. Check the focused field, four ports, shared undo of each card with its line, and saving another editable HTML copy offline.

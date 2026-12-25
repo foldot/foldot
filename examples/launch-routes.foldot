@@ -1,0 +1,264 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#FFFFFF",
+        "title": "Launch routes",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "size": 32,
+        "text": "Two ways to launch",
+        "z": 2,
+        "align": "left",
+        "x": 80,
+        "y": 60,
+        "angle": 0,
+        "height": 52,
+        "width": 740
+      }
+    },
+    {
+      "id": "shape:guide",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#526477",
+        "size": 17,
+        "text": "Select Publish. Press Alt / Option + Shift + P and choose a starting step.",
+        "z": 3,
+        "align": "left",
+        "x": 80,
+        "y": 120,
+        "angle": 0,
+        "height": 58,
+        "width": 740
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#265DAA",
+        "ink": "#FFFFFF",
+        "size": 19,
+        "text": "Draft",
+        "z": 4,
+        "radius": 12,
+        "x": 80,
+        "y": 222,
+        "angle": 0,
+        "height": 100,
+        "width": 184
+      }
+    },
+    {
+      "id": "shape:proof",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#785199",
+        "ink": "#FFFFFF",
+        "size": 19,
+        "text": "Press proof",
+        "z": 5,
+        "radius": 12,
+        "x": 80,
+        "y": 394,
+        "angle": 0,
+        "height": 100,
+        "width": 184
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#146F65",
+        "ink": "#FFFFFF",
+        "size": 19,
+        "text": "Review",
+        "z": 6,
+        "radius": 12,
+        "x": 360,
+        "y": 308,
+        "angle": 0,
+        "height": 100,
+        "width": 184
+      }
+    },
+    {
+      "id": "shape:release",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#183D5C",
+        "ink": "#FFFFFF",
+        "size": 19,
+        "text": "Publish",
+        "z": 7,
+        "radius": 12,
+        "x": 640,
+        "y": 308,
+        "angle": 0,
+        "height": 100,
+        "width": 184
+      }
+    },
+    {
+      "id": "shape:draft-review",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#43566C",
+        "autoRoute": true,
+        "routing": "curve",
+        "fromPort": "right",
+        "size": 17,
+        "text": "",
+        "z": 8,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:proof-review",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#43566C",
+        "autoRoute": true,
+        "routing": "curve",
+        "fromPort": "right",
+        "size": 17,
+        "text": "",
+        "z": 9,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:ship",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#43566C",
+        "autoRoute": true,
+        "routing": "curve",
+        "fromPort": "right",
+        "size": 17,
+        "text": "",
+        "z": 10,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "kind": "page",
+      "from": "shape:title",
+      "target": "page:first"
+    },
+    {
+      "kind": "page",
+      "from": "shape:guide",
+      "target": "page:first"
+    },
+    {
+      "kind": "page",
+      "from": "shape:draft",
+      "target": "page:first"
+    },
+    {
+      "kind": "page",
+      "from": "shape:proof",
+      "target": "page:first"
+    },
+    {
+      "kind": "page",
+      "from": "shape:review",
+      "target": "page:first"
+    },
+    {
+      "kind": "page",
+      "from": "shape:release",
+      "target": "page:first"
+    },
+    {
+      "kind": "page",
+      "from": "shape:draft-review",
+      "target": "page:first"
+    },
+    {
+      "kind": "from",
+      "from": "shape:draft-review",
+      "target": "shape:draft"
+    },
+    {
+      "kind": "to",
+      "from": "shape:draft-review",
+      "target": "shape:review"
+    },
+    {
+      "kind": "page",
+      "from": "shape:proof-review",
+      "target": "page:first"
+    },
+    {
+      "kind": "from",
+      "from": "shape:proof-review",
+      "target": "shape:proof"
+    },
+    {
+      "kind": "to",
+      "from": "shape:proof-review",
+      "target": "shape:review"
+    },
+    {
+      "kind": "page",
+      "from": "shape:ship",
+      "target": "page:first"
+    },
+    {
+      "kind": "from",
+      "from": "shape:ship",
+      "target": "shape:review"
+    },
+    {
+      "kind": "to",
+      "from": "shape:ship",
+      "target": "shape:release"
+    }
+  ]
+}

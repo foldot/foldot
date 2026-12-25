@@ -94,6 +94,8 @@ Choose **Foldot → System, Light or Dark**. The browser remembers the choice fo
 
 ## Prototype from flow
 
+On this development branch, open [Two ways to launch](examples/launch-routes.foldot). Select **Publish** and press **Alt/Option + Shift + P**. Pick **Draft** or **Press proof** under **Start at** to preview either route. You can also use the shortcut while typing the last label of a new flow. [Choose a starting step](docs/guide.md#choose-a-starting-step)
+
 Open the [editorial flow](examples/editorial-flow.foldot). Select the yellow sticky note and press **Alt/Option + Shift + P**. Follow **Review → Request changes → Resubmit** in the preview. Try **Review → Approve**. Choose **Create screens** to turn the four connected steps into editable screens. [Walkthrough](docs/guide.md#prototype-from-flow)
 
 ![Test the editorial decision before creating screens](docs/flow-prototype.png)

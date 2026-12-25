@@ -7499,6 +7499,153 @@ for (const engine of [chromium, webkit, firefox])
     },
   );
 
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' prototype starts from the last quick-created label and hands off only the chosen path',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-drop.foldot');
+      await card(p, 'idea').waitFor();
+      await p.keyboard.press('v');
+      await card(p, 'idea').dblclick();
+      const field = editContent(p);
+      await field.press('Control+Enter');
+      await field.fill('Review');
+      await field.press('Control+Shift+Enter');
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      await field.fill('Publish');
+      const preview = flowPreview(p);
+      await field.dispatchEvent('compositionstart', { bubbles: true });
+      await field.press('Alt+Shift+p');
+      assert.equal(await preview.count(), 0);
+      assert.equal(await field.inputValue(), 'Publish');
+      await field.dispatchEvent('compositionend', { bubbles: true });
+      await field.press('Alt+Shift+p');
+      await preview.getByText('3 connected steps · 3 new screens').waitFor();
+      const start = preview.getByLabel('Start at');
+      assert.equal(await start.inputValue(), 'idea');
+      const review = await p
+        .locator('[data-kind=rect]')
+        .filter({ hasText: 'Review' })
+        .getAttribute('data-shape');
+      await previewAction(preview, 'Review').click();
+      await previewAction(preview, 'Publish').click();
+      await start.selectOption(review);
+      await preview.getByText('Screen 01 · Review', { exact: true }).waitFor();
+      await preview.getByText('2 connected steps · 2 new screens').waitFor();
+      await p.keyboard.press('Escape');
+      await preview.waitFor({ state: 'detached' });
+      assert.equal(await editorialFrames(p).count(), 0);
+      await text(p, 'Publish').waitFor();
+      await p.locator('[data-kind=ellipse]').click();
+      await click(p, 'Prototype from flow');
+      assert.equal(await start.inputValue(), 'idea');
+      await start.selectOption(review);
+      await previewAction(preview, 'Create screens').click();
+      await editorialFrames(p).nth(1).waitFor();
+      assert.equal(await editorialFrames(p).count(), 2);
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await click(p, 'Redo');
+      await p.keyboard.press('Escape');
+      const play = await page(await save(p, 'only-review', 'Presentation'));
+      await link(play, 'Publish');
+      await link(play, /^Restart$/);
+      assert.equal(await play.locator('.pr-stage').count(), 0);
+      const source = await page(await save(p, 'launch-source', 'Editable'));
+      await source.keyboard.press('v');
+      await source.keyboard.press('Shift+1');
+      await source.locator('[data-kind=ellipse]').filter({ hasText: 'Publish' }).first().click();
+      await source.keyboard.press('Alt+Shift+p');
+      await flowPreview(source).getByText('3 connected steps · 3 new screens').waitFor();
+    },
+  );
+
+test('prototype starts require a choice for a merge and keep the selector and actions available on touch', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openEditorialFlow(p, 'launch-routes');
+  await card(p, 'release').tap();
+  await action(p, 'Prototype from flow').tap();
+  const d = flowPreview(p);
+  const select = d.getByLabel('Start at');
+  await d.getByText('Choose a starting step').waitFor();
+  assert.equal(await select.inputValue(), '');
+  assert.ok(await previewAction(d, 'Create screens').isDisabled());
+  assert.equal(await d.getByRole('img').count(), 0);
+  if (process.env.SHOTS) await shot(p, 'merge-prompt');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    for (const [id, name] of [
+      ['draft', 'Draft'],
+      ['proof', 'Press proof'],
+      ['review', 'Review'],
+    ]) {
+      await select.selectOption(id);
+      await d.getByText('Screen 01 · ' + name, { exact: true }).waitFor();
+      await d.getByRole('img').evaluate((i) => i.decode());
+      const a = await select.boundingBox();
+      const b = await previewAction(d, 'Create screens').boundingBox();
+      assert.ok(a.height >= 44 && a.y >= 0 && b.y + b.height <= height && a.x + a.width <= width);
+      if (id === 'proof') await shot(p, 'merge-' + width);
+    }
+  }
+  await previewAction(d, 'Create screens').tap();
+  await editorialFrames(p).nth(1).waitFor();
+  assert.equal(await editorialFrames(p).count(), 2);
+});
+
+test(
+  'prototype starts keep a valid choice after refresh and require a new one after a peer locks it',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openEditorialFlow(owner, 'launch-routes');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'release').click();
+    await a.keyboard.press('Alt+Shift+p');
+    const d = flowPreview(a);
+    const start = d.getByLabel('Start at');
+    await start.selectOption('proof');
+    await card(b, 'draft').dblclick();
+    await editContent(b).fill('Revised draft');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await start.inputValue(), 'proof');
+    assert.equal(await editorialFrames(b).count(), 0);
+    await card(b, 'proof').click();
+    await b.keyboard.press('Control+Shift+l');
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await start.inputValue(), '');
+    assert.equal(await start.locator('option[value=proof]').count(), 0);
+    assert.ok(await previewAction(d, 'Create screens').isDisabled());
+    await start.selectOption('draft');
+    await d.getByText('Screen 01 · Revised draft', { exact: true }).waitFor();
+    await previewAction(d, 'Create screens').click();
+    await b.waitForFunction(() => document.querySelectorAll('.pr-stage .pr-frame').length === 3);
+    await click(a, 'Undo');
+    await b.waitForFunction(() => !document.querySelector('.pr-stage .pr-frame'));
+    await text(b, 'Revised draft').waitFor();
+  },
+);
+
 test('prototype from flow keeps the full parallel choice group above the phone footer', async (t) => {
   const { page } = await setup(t);
   const p = await page(undefined, true);

@@ -106,6 +106,17 @@ Sources can be sticky notes or any of the eight diagram shapes. Choose at least 
 
 The original drawing and tracking links travel with editable HTML. Playback excludes the authoring links and unframed sources. A live board review can still show the drawing. Update Canvas, SDK and Server together before sharing prototypes that use diagram sources. Older versions can reject these references.
 
+### Choose a starting step
+
+On this development branch, press **Alt/Option + Shift + P** while typing the last label. The editor saves the label first. Finish composing text before using the shortcut. A conflicting draft stays available for recovery. Canceling the preview keeps the label.
+
+1. Open [Two ways to launch](../examples/launch-routes.foldot). Select **Publish** and choose **Prototype from flow**. This last step has two possible entries. Choose **Press proof** in **Start at** and try **Review → Publish → Restart**.
+2. Change **Start at** to **Review**. The preview returns to screen 01 with two screens instead of three. Choose **Create screens**, then use Undo once to remove both screens and keep the drawing.
+3. Open the preview again. Starting from a middle step keeps that step selected by default. Starting from an end with one entry suggests that entry. Where several entries converge or a loop has no entry, choose where to begin. The preview includes every reachable branch from that point.
+4. If a peer edits the board, refresh the preview. When the chosen start can no longer reach the selected step, choose another before creating screens.
+
+![Selecting Press proof as the starting step from Publish](flow-start.png)
+
 ## Parallel choices
 
 1. Open [Print options](../examples/press-options.foldot). Select **Submit the draft** and press **Alt/Option + Shift + P**. Choose **Review**, then **Rush print**. Restart and try **Standard print**. The decisions share screen 03. **Request changes** leads to screen 04.

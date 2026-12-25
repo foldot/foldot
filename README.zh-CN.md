@@ -94,6 +94,8 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 从流程图生成原型
 
+在当前开发分支打开[两条发布路线](examples/launch-routes.foldot)。选中 **Publish**，按 **Alt/Option + Shift + P**，在 **Start at** 选择 **Draft** 或 **Press proof**，就能预览对应路线。自己画流程时，也可以在输入最后一步文字时直接按这个快捷键。[选择起点](docs/guide.md#choose-a-starting-step)
+
 打开[春季刊流程](examples/editorial-flow.foldot)，选中黄色便签，按 **Alt/Option + Shift + P**。在预览里试走 **Review → Request changes → Resubmit** 和 **Review → Approve**。确认后点 **Create screens**，四个步骤会生成四个可以继续编辑的屏幕。[操作说明](docs/guide.md#prototype-from-flow)
 
 ![在生成原型前试走评审分支](docs/flow-prototype.png)

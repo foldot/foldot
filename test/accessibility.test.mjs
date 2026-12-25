@@ -318,4 +318,16 @@ async function auditInterface(t, colorScheme) {
   await audit('Nested expansion size list');
   await resize.check();
   await audit('Nested expansion accepted');
+  await click('Close insert step');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/launch-routes.foldot');
+  await p.locator('[data-wire=draft-review]').waitFor({ state: 'attached' });
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.keyboard.press('v');
+  await p.locator('[data-shape=release]').click();
+  await p.keyboard.press('Alt+Shift+p');
+  const start = p.getByLabel('Start at', { exact: true });
+  await start.waitFor();
+  await audit('Choose a starting step at a merge');
+  await start.selectOption('proof');
+  await audit('Prototype preview from a chosen entry');
 }
