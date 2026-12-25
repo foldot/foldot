@@ -526,6 +526,14 @@ The check compares the outer frame with visible top-level objects on the same pa
 
 Fitting is optional for eight diagram shapes. Existing labels keep their original layout. Quick create and Paste style carry the setting between diagram shapes. Text uses the fonts available on the viewing device, so line breaks can vary. In each browser, SVG, PNG, playback and the editor use the same fitting algorithm. Upgrade Canvas, SDK and Server together before sharing files with this setting.
 
+### Export PDF
+
+Choose **Export → Export PDF** from the editor. Foldot creates one page for each top-level frame, in the same reading order used by the Pages and presentation views. A board with no top-level frame exports the visible artwork to one page.
+
+PDF export uses the authored artwork. Comments, hidden layers, page guides and frame layout grids are editor data and are omitted. The exported page uses the frame dimensions and keeps the artwork at a readable scale. Use **Editable HTML** when the recipient needs to continue editing. Use **Presentation HTML** when they only need playback.
+
+For a multi-frame handoff, open [Coast walks](../examples/coast-grid.foldot), export PDF and compare the two pages with the frame thumbnails. Add or hide a layout grid and export again. The PDF pages stay unchanged because grid overlays are excluded.
+
 ### Bulk create
 
 On the development branch, choose **Sticky note → Bulk create** or press **Alt/Option + Shift + Z**. You can also use Quick actions or right-click an empty spot on the canvas. Your text stays in the dialog until you create the cards. Ordinary canvas paste still creates notes or a table directly.

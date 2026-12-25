@@ -18,6 +18,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 在本开发分支打开[回旋海报](examples/print-guides.foldot)。按 **Shift + R**，从左侧标尺拖出一条参考线，对齐第一张海报的深色竖条左缘。把 **Daylight** 标题拖到这条线上，就能让它也留出 40 个画板单位的左边距。[设置精确坐标、锁定参考线并离线交接](docs/guide.md#rulers-and-guides)。
 
+## 导出 PDF
+
+在本开发分支打开[海岸漫步](examples/coast-grid.foldot)，选择 **Export → Export PDF**。每个顶层画框按阅读顺序生成一页 PDF。隐藏图层、评论、参考线和布局网格不会进入文件，作品文字和外观会保留，适合交给评审人。
+
 ## 批量创建
 
 在本开发分支按 **Alt/Option + Shift + Z**，选择 **Try a decision**。四行文字会生成自取和寄送两条路线。勾选 **Preview prototype next**，按 **Ctrl/⌘ + Enter**，即可预览四屏原型。两个选项最后都进入确认订单页。[试试自己的列表或表格](docs/guide.md#bulk-create)。

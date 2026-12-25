@@ -18,6 +18,10 @@ On this development branch, open [Coast walks](examples/coast-grid.foldot). Sele
 
 On this development branch, open [Carousel](examples/print-guides.foldot). Press **Shift + R** and drag from the left ruler to the left edge of the first dark bar. Drag **Daylight** to that guide. The title now shares the poster's 40-unit left margin. [Set exact margins, lock guides and hand off the file](docs/guide.md#rulers-and-guides).
 
+## Export PDF
+
+On the development branch, open [Coast walks](examples/coast-grid.foldot) and choose **Export → Export PDF**. Each top-level frame becomes one PDF page in reading order. Hidden layers, comments, guides and layout grid overlays stay out of the document. The PDF keeps the authored artwork and text and is ready to hand to a reviewer.
+
 ## Bulk create
 
 On this development branch, press **Alt/Option + Shift + Z**, then choose **Try a decision**. Four lines become a pickup or delivery flow. Turn on **Preview prototype next** and press **Ctrl/⌘ + Enter**. Both routes lead to the same confirmation screen. [Try your own list or spreadsheet](docs/guide.md#bulk-create).
