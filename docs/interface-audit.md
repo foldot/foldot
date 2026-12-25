@@ -2,6 +2,13 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Quick create while typing on the development branch
+
+- In a blank board, type in a rectangle and click the right port twice, choosing a rectangle and then an ellipse. Check the focused field, four ports, shared undo of each card with its line, and saving another editable HTML copy offline.
+- At 320 × 568, 390 × 844 and 844 × 390, check that all four touch targets are at least 44 px, remain inside the viewport after quick creation and accept a tap. Test a separate sticky note, a connected drag, composition and two editors changing the same label.
+- In both themes, use **Alt/Option + B** and Quick actions. Search for **circle**, **贝塞尔** and a missing tool. Check focus, keyboard navigation, clearing, escape, selection bar placement and identical board, SVG and PNG exports.
+- Follow up with real mobile keyboards, stylus input and screen readers. Oversized artwork can put ports outside the viewport at high zoom. Use **Ctrl/⌘ + Shift + Enter** while typing to open the directional picker.
+
 ## Checked in the first pass
 
 | Area | Changes and checks | Further checks |

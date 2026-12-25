@@ -33,6 +33,15 @@ async function auditInterface(t, colorScheme) {
   };
   const click = (label) => action(p, label).click();
   await audit('Canvas');
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Alt+b');
+  const shapes = p.getByLabel('Search shapes');
+  await shapes.fill('connector');
+  await audit('Shape library results');
+  await shapes.fill('missing shape');
+  await audit('Shape library empty');
+  await shapes.press('Escape');
+  await shapes.press('Escape');
   await click('Help');
   await audit('Help Center');
   await p.getByRole('button', { name: /Draw and style connectors/ }).click();

@@ -622,7 +622,7 @@ Choose unlocked objects in the same free layout. Rotation is unavailable for gro
 
 ### Quick create on four sides
 
-Try a three-step flow on this development branch. Draw a rectangle, type **Draft**, then press **Ctrl/⌘ Enter**. Type **Review** and press Enter. Click the right plus on Review and choose **Ellipse**. Start typing **Publish** immediately. The two arrows stay attached when you move a step.
+Try a three-step flow on this development branch. Draw a rectangle and press Enter to edit its label. Type **Draft**, then press **Ctrl/⌘ Enter**. Type **Review** and move the pointer to the right edge point while the cursor is still in the label. Click the plus and choose **Ellipse**. Start typing **Publish** immediately. The two arrows stay attached when you move a step.
 
 ![An empty ellipse is ready for typing after two connected rectangles](quick-label.png)
 
@@ -630,12 +630,16 @@ Try a three-step flow on this development branch. Draw a rectangle, type **Draft
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.
 2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
-3. Click the small plus at the original end of the new line for another branch. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.
+3. When space allows, click the small plus at the original end of the new line for another branch. You can also select the new step and choose **Add sibling branch**. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.
 4. Clicking the plus on a note creates another independent note immediately. For [a named link](#named-branches), open Quick create on the toolbar and enter a label. You can also drag a port to empty space and choose **Sticky note**. Drag onto an existing object to connect it directly. Shift-click a port to pick an existing destination with the next click.
 
 Use **Alt/Option + Shift + an arrow key** to start from a particular side. On touch screens, tap **Quick create** in the selection toolbar, choose a direction and tap a shape. Tapping the port itself still starts a two-tap connection. Locked objects cannot start a branch.
 
-For repeated drawing, open **Shapes and lines → More shapes**. The library stays available while you work and keeps the last four tools for shapes and lines in this editor. Close it with the top-right button. The library and hover previews are absent from saved and shared board data.
+![The shape picker leaves Draft, Review and the preview visible](quick-picker.png)
+
+When you click or drag a point while writing, the editor saves your label first. Canceling the shape picker keeps that label. If a collaborator has changed the same text, copy your draft from the recovery prompt before trying again. Finish composing a character before using a point.
+
+For repeated drawing, open **Shapes and lines → More shapes** or press **Alt/Option + B** to focus search. Try **circle**, **判断**, or **straight connector**. Use ↑ and ↓ to browse, then press Enter to activate a tool. Click or drag on the canvas to draw. Esc in search clears the query, then closes the library. Large canvases keep the library open while drawing. At widths up to 680 px or heights up to 480 px it closes after picking a tool. Recent shapes, search and hover previews stay out of saved and shared board data.
 
 ### Named branches
 

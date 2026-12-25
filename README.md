@@ -286,7 +286,9 @@ On this development branch, open [From draft to release](examples/quick-drop.fol
 
 ### Quick create on four sides
 
-On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. Open **Shapes and lines → More shapes** and use **Search shapes** to find a shape, line or connector while drawing. [Try quick create](docs/guide.md#quick-create-on-four-sides)
+On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
+
+On this development branch, click an edge point while typing to save the label and continue the flow. Press **Alt/Option + B** to search the shape library. Try **circle**, **decision** or **elbow**. Use ↑ and ↓ to browse, then press Enter to choose a tool.
 
 ![A new branch preview beside its source, with the shape picker open](docs/quick-create.png)
 

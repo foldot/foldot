@@ -3521,6 +3521,11 @@ test('Bézier quick create supports two taps, a narrow viewport and a precise st
   assert.ok(r.y + r.height <= draft.y || r.y >= draft.y + draft.height);
   assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= 390 && r.y + r.height <= 844);
   await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await shot(p, 'quick-touch-drop');
+  nearEdge(await middleOf(p.locator('[data-kind=note]').last()), [302, 628], 2);
+  const lower = await startHandle(p, 'bottom').boundingBox();
+  const zoom = await p.locator('.pr-zoom').boundingBox();
+  assert.ok(lower.height >= 43.99 && lower.y + lower.height <= zoom.y);
   await editContent(p).fill('Monitor');
   await editContent(p).press('Enter');
   const wires = p.locator('[data-wire]');
@@ -5694,6 +5699,265 @@ test('quick create shows a persistent shapes library, recent shapes and a touch 
   assert.equal(await q.locator('[data-wire]').count(), 6);
 });
 
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' quick create continues directly from a label through two ports and an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 65000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await oneStep(p);
+      const field = editContent(p);
+      const wires = p.locator('[data-wire]');
+      const cards = p.locator('[data-shape]');
+      const right = startHandle(p, 'right');
+      await p.keyboard.press('Enter');
+      await field.fill('Draft');
+      await right.hover();
+      await p.locator('.pr-quick-preview.pr-rect').waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await right.click();
+      await text(p, 'Draft').waitFor();
+      await stepMenu(p).waitFor();
+      await p.keyboard.press('Enter');
+      await field.fill('Review');
+      await right.click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      assert.equal(await field.inputValue(), '');
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      assert.equal(await wires.count(), 2);
+      assert.equal(await cards.count(), 3);
+      assert.equal(await p.locator('[data-port]').count(), 4);
+      if (engine === chromium) await shot(p, 'continue-writing');
+      await field.fill('发布');
+      await startHandle(p, 'bottom').click();
+      await stepMenu(p).waitFor();
+      await p.keyboard.press('Escape');
+      await text(p, '发布').waitFor();
+      assert.equal(await cards.count(), 3);
+      assert.equal(await wires.count(), 2);
+      const file = await save(p, 'next-by-port', 'Editable');
+      const copy = await page(file);
+      await text(copy, 'Review').waitFor();
+      await text(copy, '发布').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      await copy.keyboard.press('v');
+      await copy.locator('[data-kind=ellipse]').dblclick();
+      await editContent(copy).fill('Offline');
+      await startHandle(copy, 'bottom').click();
+      await stepMenu(copy).waitFor();
+      await copy.keyboard.press('d');
+      await editContent(copy).press('Enter');
+      assert.equal(await copy.locator('[data-wire]').count(), 3);
+      await click(copy, 'Undo');
+      await text(copy, 'Offline').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      const again = await page(await save(copy, 'saved-again'));
+      await text(again, 'Offline').waitFor();
+      assert.equal(await again.locator('[data-wire]').count(), 2);
+    },
+  );
+}
+
+test('quick create protects composing text and preserves the last draft when dragging from an editor', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Enter');
+  const input = editContent(p);
+  await input.fill('评审');
+  await input.dispatchEvent('compositionstart', { bubbles: true });
+  await startHandle(p, 'right').click();
+  assert.equal(await stepMenu(p).count(), 0);
+  assert.equal(await input.inputValue(), '评审');
+  assert.ok(await input.evaluate((el) => el === document.activeElement));
+  await input.dispatchEvent('compositionend', { bubbles: true });
+  await dragTo(p, startHandle(p, 'right'), [710, 430], false);
+  await p.locator('.pr-quick-preview').waitFor();
+  await p.mouse.up();
+  await stepMenu(p).waitFor();
+  await p.keyboard.press('r');
+  await input.press('Enter');
+  await text(p, '评审').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  await click(p, 'Undo');
+  await text(p, '评审').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('n');
+  await p.mouse.click(850, 450);
+  await input.fill('First idea');
+  await startHandle(p, 'left').click();
+  await text(p, 'First idea').waitFor();
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await p.locator('[data-kind=note]').count(), 2);
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+
+test(
+  'quick create while typing keeps the picker private and stops on a conflicting draft',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const host = await page();
+    await oneStep(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await p.locator('[data-kind=rect]').dblclick();
+    }
+    await editContent(a).fill('Local draft');
+    await editContent(b).fill('Peer version');
+    await editContent(b).press('Enter');
+    await text(b, 'Peer version').waitFor();
+    // The room has applied the peer edit once an independent change arrives.
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('r');
+    await b.mouse.click(1100, 630);
+    await a.locator('[data-kind=rect]').nth(1).waitFor();
+    await startHandle(a, 'right').click();
+    await a.getByLabel('Your draft').waitFor();
+    assert.equal(await a.getByLabel('Your draft').inputValue(), 'Local draft');
+    await text(a, 'Peer version').waitFor();
+    assert.equal(await stepMenu(a).count(), 0);
+    await click(a, 'Close draft');
+    await a.locator('[data-kind=rect]').filter({ hasText: 'Peer version' }).dblclick();
+    await editContent(a).fill('Merged');
+    await startHandle(a, 'bottom').click();
+    await stepMenu(a).waitFor();
+    await text(b, 'Merged').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview,[data-wire]').count(), 0);
+    await a.keyboard.press('o');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);
+
+test('shape library keyboard filtering isolates canvas commands and restores focus', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Alt+b');
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  const input = library.getByRole('searchbox');
+  await input.waitFor();
+  await p.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Search shapes');
+  await input.fill('  Connector  ');
+  assert.equal(await library.locator('.pr-library-grid button').count(), 3);
+  await input.press('ArrowDown');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.locator(':focus').getAttribute('aria-label'), 'Draw straight connector');
+  await p.keyboard.press('Delete');
+  assert.equal(await p.locator('[data-kind=rect]').count(), 1);
+  await p.keyboard.press('Escape');
+  assert.equal(await input.inputValue(), '');
+  await input.fill('椭圆');
+  assert.equal(await library.locator('.pr-library-grid button').count(), 1);
+  await input.press('Enter');
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await p.mouse.click(840, 410);
+  await p.locator('[data-kind=ellipse]').waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Alt+b');
+  await input.fill('invalid shape');
+  await library.getByRole('status').waitFor();
+  await input.press('Enter');
+  await input.press('Escape');
+  await input.press('Escape');
+  assert.equal(await library.count(), 0);
+  await p.keyboard.press('Alt+b');
+  assert.equal(await input.inputValue(), '');
+  await library.getByRole('button', { name: 'Recent Ellipse' }).waitFor();
+  await click(p, 'Close shape library');
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-kind=ellipse]').count(), 0);
+  await text(p, 'Review brief').waitFor();
+});
+
+test('quick create touch ports stay on screen and tap through to a chosen destination', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await click(p, 'Board menu');
+    await click(p, 'New board');
+    await p.waitForURL(/#local=/);
+    await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+    await p.locator('.pr-root').focus();
+    await p.keyboard.press('r');
+    await p.touchscreen.tap(width / 2, height / 2);
+    await p.keyboard.press('Enter');
+    const field = editContent(p);
+    await field.fill('Draft');
+    await field.press('Control+Shift+Enter');
+    await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).tap();
+    await field.fill('Review');
+    for (const side of ['left', 'right', 'top', 'bottom']) {
+      const el = startHandle(p, side);
+      const box = await el.boundingBox();
+      assert.ok(box.width >= 43.99 && box.height >= 43.99);
+      assert.ok(
+        box.x >= -0.01 &&
+          box.y >= -0.01 &&
+          box.x + box.width <= width + 0.01 &&
+          box.y + box.height <= height + 0.01,
+        JSON.stringify(box),
+      );
+      assert.ok(
+        await el.evaluate((node) => {
+          const b = node.getBoundingClientRect();
+          return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === node;
+        }),
+        side,
+      );
+    }
+    await startHandle(p, 'left').tap();
+    await text(p, 'Review').waitFor();
+    await p.touchscreen.tap(width / 2, height > 500 ? height - 170 : height / 2 + 98);
+    await stepMenu(p).waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('[data-wire]').count(), 1);
+    await p.close();
+  }
+});
+
+test('shape library search does not change board data or image exports across themes', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Escape');
+  async function get(label) {
+    await click(p, 'Export');
+    const [download] = await Promise.all([p.waitForEvent('download'), click(p, label)]);
+    await p.keyboard.press('Escape');
+    return readFileSync(await download.path());
+  }
+  const labels = ['Save .foldot', 'Export SVG', 'Export PNG'];
+  const before = [];
+  for (const label of labels) before.push(await get(label));
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+  await p.keyboard.press('Control+k');
+  await p.getByLabel('Find tools and actions').fill('search shape library');
+  await p.keyboard.press('Enter');
+  const input = p.getByLabel('Search shapes');
+  await input.fill('decision');
+  await p.getByRole('button', { name: 'Diamond (D)', exact: true }).waitFor();
+  await input.press('Escape');
+  await input.press('Escape');
+  for (const [i, label] of labels.entries()) assert.ok(before[i].equals(await get(label)), label);
+});
+
 test('shape library search filters shapes and connectors without changing the board', async (t) => {
   const { page } = await setup(t),
     p = await page();
@@ -5726,6 +5990,14 @@ test('shape library search remains reachable on a phone viewport', async (t) => 
   await library.getByRole('button', { name: 'Arrow (A)', exact: true }).waitFor();
   const box = await library.boundingBox();
   assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844);
+  const clear = library.getByRole('button', { name: 'Clear shape search' });
+  const target = await clear.boundingBox();
+  assert.ok(target.width >= 44 && target.height >= 44);
+  await clear.tap();
+  await search.fill('circle');
+  await library.getByRole('button', { name: 'Ellipse (O)' }).tap();
+  assert.equal(await library.count(), 0);
+  await p.locator('.pr-tools[data-tool=ellipse]').waitFor();
 });
 
 test('quick create follows each side, previews a drag and undoes the new link with its card', async (t) => {
