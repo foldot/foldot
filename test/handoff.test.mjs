@@ -6617,7 +6617,7 @@ for (const engine of [chromium, webkit, firefox])
       const original = await reviewWires(p);
       await p.keyboard.press('Alt+Shift+s');
       await menu.waitFor();
-      assert.equal(await menu.getByRole('menuitem').count(), 9);
+      assert.equal(await menu.getByRole('menuitem').count(), 10);
       await diamond.hover();
       assert.equal(await reviewKind(p), 'diamond');
       await p.keyboard.press('Escape');
@@ -12532,3 +12532,237 @@ test('rename layers extends and shrinks a filtered keyboard range across frames 
   await namePanel(p).waitFor();
   await namePanel(p).getByText('6 of 6 to rename').waitFor();
 });
+
+async function loadGallery(p, file = 'examples/gallery-check.foldot') {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles(file);
+  await card(p, 'check').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const galleryKind = (p, kind) => p.locator('[data-shape=check][data-kind=' + kind + ']');
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' convert sticky notes to a decision and back after creating four linked screens offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadGallery(p);
+      const original = JSON.parse(readFileSync('examples/gallery-check.foldot', 'utf8'));
+      const menu = changePicker(p),
+        decision = menu.getByRole('menuitem', { name: 'Diamond' });
+      await card(p, 'check').click();
+      const wires = await reviewWires(p);
+      await p.keyboard.press('Alt+Shift+s');
+      await menu.waitFor();
+      assert.equal(
+        await menu.getByRole('menuitem', { name: 'Sticky note' }).getAttribute('aria-current'),
+        'true',
+      );
+      await decision.hover();
+      await galleryKind(p, 'diamond').waitFor();
+      const preview = await reviewWires(p);
+      await p.keyboard.press('Escape');
+      await galleryKind(p, 'note').waitFor();
+      assert.deepEqual(await reviewWires(p), wires);
+      await click(p, 'Change shape');
+      await p.keyboard.press('d');
+      await galleryKind(p, 'diamond').waitFor();
+      assert.deepEqual(await reviewWires(p), preview);
+      await p.keyboard.press('Escape');
+      const changed = sourcePayload(await save(p, 'switch', 'Editable'));
+      const expected = structuredClone(original);
+      const note = expected.entities.find((i) => i.id === 'shape:check');
+      note.type = 'diamond';
+      note.properties.fitText = true;
+      assert.deepEqual(changed, expected);
+      await p.keyboard.press('Control+z');
+      await galleryKind(p, 'note').waitFor();
+      assert.deepEqual(sourcePayload(await save(p, 'switch-undo', 'Editable')), original);
+      await p.keyboard.press('Control+Shift+z');
+      await galleryKind(p, 'diamond').waitFor();
+      await card(p, 'hang').click();
+      await p.keyboard.press('Alt+Shift+p');
+      const plan = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await plan.getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(plan, 'Create screens').click();
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'gallery', 'Editable'),
+        screens = sourcePayload(file);
+      assert.equal(screens.relations.filter((r) => r.kind === 'sourceNote').length, 4);
+      assert.equal(screens.relations.filter((r) => r.kind === 'sourceWire').length, 3);
+      const q = await page(file);
+      await galleryKind(q, 'diamond').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, 'check').click();
+      await q.keyboard.press('Alt+Shift+s');
+      await q.keyboard.press('n');
+      await galleryKind(q, 'note').waitFor();
+      await q.keyboard.press('Escape');
+      const copy = sourcePayload(await save(q, 'returned', 'Editable'));
+      const back = structuredClone(screens);
+      const index = back.entities.findIndex((e) => e.id === 'shape:check');
+      back.entities[index] = original.entities.find((e) => e.id === 'shape:check');
+      assert.deepEqual(copy, back);
+      const show = await save(q, 'show', 'Presentation');
+      const slides = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(slides), /Check the center line|sourceWire|sourceNote|shape:check/);
+      const viewer = await page(show);
+      for (const [choice, title] of [
+        ['Yes', 'Open doors'],
+        ['No', 'Adjust'],
+      ]) {
+        await link(viewer, /^Check$/);
+        await link(viewer, new RegExp('^' + choice + '$'));
+        await viewer.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+        await link(viewer, /^Restart$/);
+      }
+    },
+  );
+test('convert sticky notes on touch keeps a small selection and its links clear of the menu, then restores the view', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await loadGallery(p);
+  const check = card(p, 'check'),
+    menu = changePicker(p);
+  const before = await check.boundingBox();
+  await check.tap();
+  await action(p, 'Change shape').tap();
+  await menu.waitFor();
+  const clear = async () => {
+    const panel = await menu.boundingBox();
+    for (const id of ['hang', 'check', 'open', 'adjust']) {
+      const box = await card(p, id).boundingBox();
+      assert.ok(
+        box.x + box.width <= panel.x ||
+          box.x >= panel.x + panel.width ||
+          box.y + box.height <= panel.y ||
+          box.y >= panel.y + panel.height,
+        JSON.stringify({ id, box, panel }),
+      );
+    }
+  };
+  await clear();
+  await p.keyboard.press('Escape');
+  assert.deepEqual(await check.boundingBox(), before);
+  await action(p, 'Change shape').tap();
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await clear();
+  await menu.getByRole('menuitem', { name: 'Diamond' }).tap();
+  await galleryKind(p, 'diamond').waitFor();
+  await action(p, 'Change shape').tap();
+  await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await galleryKind(p, 'note').waitFor();
+  assert.equal((await reviewWires(p)).length, 3);
+});
+test('convert sticky notes in a mixed selection as one edit and refuse shapes that would drop a variable', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadGallery(p);
+  await card(p, 'check').click();
+  await p.keyboard.press('Alt+Shift+s');
+  await p.keyboard.press('d');
+  await galleryKind(p, 'diamond').waitFor();
+  await card(p, 'hang').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+Shift+s');
+  const menu = changePicker(p);
+  await menu.waitFor();
+  assert.equal(await menu.locator('[aria-current=true]').count(), 0);
+  await p.keyboard.press('o');
+  await galleryKind(p, 'ellipse').waitFor();
+  assert.equal(await card(p, 'hang').getAttribute('data-kind'), 'ellipse');
+  await p.keyboard.press('Control+z');
+  await galleryKind(p, 'diamond').waitFor();
+  assert.equal(await card(p, 'hang').getAttribute('data-kind'), 'note');
+  const shape = {
+    kind: 'note',
+    x: 0,
+    y: 0,
+    width: 172,
+    height: 172,
+    angle: 0,
+    fill: '#fff0ad',
+    ink: '#102339',
+    size: 20,
+    z: 1,
+    text: 'Count {{value}}',
+    id: 'bound',
+    displayVariable: 'count',
+  };
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'counter.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          version: 1,
+          title: 'Counter',
+          variables: [{ id: 'count', name: 'Visitors', initial: 5 }],
+          shapes: [shape],
+        }),
+      ),
+    });
+  await card(p, 'bound').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await card(p, 'bound').click();
+  await p.keyboard.press('Alt+Shift+s');
+  await menu.waitFor();
+  await menu.getByText(/Only these shapes/).waitFor();
+  assert.equal(await menu.getByRole('menuitem', { name: 'Diamond' }).count(), 0);
+  await p.keyboard.press('d');
+  await menu.waitFor();
+  await p.keyboard.press('r');
+  await menu.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'counter', 'Editable'));
+  assert.equal(graph.entities.find((e) => e.id === 'shape:bound').type, 'rect');
+  assert.ok(graph.relations.some((r) => r.kind === 'displayVariable' && r.from === 'shape:bound'));
+});
+test(
+  'convert sticky notes synchronizes a single confirmed change and undo after a collaborator revises the text',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await loadGallery(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'check').click();
+    await click(a, 'Change shape');
+    const menu = changePicker(a);
+    await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
+    await galleryKind(a, 'diamond').waitFor();
+    await galleryKind(b, 'note').waitFor();
+    await card(b, 'check').dblclick();
+    const edit = b.getByLabel('Edit content', { exact: true });
+    await edit.fill('Level now?');
+    await edit.press('Enter');
+    await menu.waitFor({ state: 'hidden' });
+    await galleryKind(a, 'note').filter({ hasText: 'Level now?' }).waitFor();
+    await a.keyboard.press('Alt+Shift+s');
+    await a.keyboard.press('d');
+    await galleryKind(b, 'diamond').waitFor();
+    await a.keyboard.press('Control+z');
+    await galleryKind(b, 'note').filter({ hasText: 'Level now?' }).waitFor();
+    assert.equal((await reviewWires(b)).length, 3);
+  },
+);

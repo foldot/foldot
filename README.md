@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Turn a sticky note into a decision
+
+On this development branch, open [Gallery check](examples/gallery-check.foldot) and select the yellow **Level?** note. Press **Alt/Option + Shift + S**, then **D**. The note becomes a diamond. Both branches and the artist’s comment stay attached. Choose **N** in the same menu to switch back. [Try the four-screen handoff](docs/guide.md#turn-a-sticky-note-into-a-decision).
+
 ## Rename layers
 
 Open [Harbor signals](examples/harbor-signals.foldot) on this development branch. Press **Alt/Option + O**, search for `ellipse` and choose **Rename matches (6)**. Enter `Signal {nn}` and turn on **Restart per frame**. Three pairs now match across the two screens. Apply the names and play the prototype. [Try the offline handoff](docs/guide.md#rename-layers).

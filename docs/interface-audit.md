@@ -236,6 +236,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Compare the graph and both rendered exports before and after naming. Change a layer on a second client, refresh, apply and undo on the first. Open the saved editable file offline. Confirm that the presentation keeps three anonymous pairs and that unmatched titles and buttons disappear before the next labels appear.
 - Physical touch devices, screen readers and virtual keyboards still need checks.
 
+## Sticky notes and diagram shapes on the development branch
+
+- [Gallery check](guide.md#turn-a-sticky-note-into-a-decision) covers a note with an anchored comment, an incoming connector and two labeled branches. Check a preview and cancellation, click, tap, keyboard selection, a mixed selection, undo and redo. While hovering, the original kind keeps the check mark. Test a peer label edit during preview and a shared undo after confirmation.
+- Verify all nine tiles and Cancel at 320, 390, 680, 844, 1360 and 1440 px in both themes. Check a long prompt and 200% canvas zoom. Compare the selection bounds and the viewport before and after closing. Check the three allowed choices on a variable display.
+- Compare the saved graph with the SDK example. Generate four screens, convert the source back to a note offline, edit its text and review the changes. Verify both routes and compare all source links. Confirmation uses a single undo step. Test physical pens, mobile keyboards and screen readers separately.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

@@ -526,6 +526,21 @@ The check compares the outer frame with visible top-level objects on the same pa
 
 Fitting is optional for eight diagram shapes. Existing labels keep their original layout. Quick create and Paste style carry the setting between diagram shapes. Text uses the fonts available on the viewing device, so line breaks can vary. In each browser, SVG, PNG, playback and the editor use the same fitting algorithm. Upgrade Canvas, SDK and Server together before sharing files with this setting.
 
+### Turn a sticky note into a decision
+
+[Gallery check](../examples/gallery-check.foldot) starts with four sticky notes, a comment and two ways out of the yellow note. Try this on the development branch.
+
+1. Select **Level?** and open **Change shape** on the selection toolbar. On a keyboard, press **Alt/Option + Shift + S**. Hover over **Diamond** to preview the result. The check mark stays on **Sticky note** until you commit. Press **Esc** to leave the original untouched.
+2. Open the menu again and press **D**, click or tap **Diamond**. Both branches, the incoming connector and the comment stay on the same object. A narrow screen temporarily makes space for the picker. Closing it restores the original view.
+3. Select **Hang work**, press **Alt/Option + Shift + P** and create four screens. Export **Editable HTML**. Open the file offline, select the yellow diamond, open **Change shape** and press **N** for **Sticky note**.
+4. Edit the note to say **Lights ready?**. Press **Shift + F** and review the changes. Apply them, then save a new editable copy. Export **Presentation HTML** for viewers. Play **Check → Yes** and **Check → No** to verify both routes.
+
+![Change shape previews a yellow note as a diamond between two branches](note-conversion.png)
+
+Select several notes and shapes to change them in one undo step. Converting a note turns on [Fit text to shape](#fit-text-to-shape) and keeps the original font size as the maximum. Converting to a sticky note uses the underlying fill and clears the diagram stroke, corner count, star radius and fit setting. Undo restores the previous styling. An object displaying a variable can switch between a note, rectangle and ellipse.
+
+Preview stays local. A peer edit closes the picker. Update Canvas, SDK and Server together before using this feature in a shared room. Older servers may reject simultaneous changes to the kind and shape-specific settings.
+
 ### Change a shape in place
 
 1. Open [Review flow](../examples/review.foldot). Select **Review**. Choose **Change shape** in the floating toolbar, right-click menu or quick actions, or press **Alt/Option + Shift + S**.
@@ -535,7 +550,7 @@ Fitting is optional for eight diagram shapes. Existing labels keep their origina
 
 ![Preview a diamond between two connected steps](change-shape.png)
 
-The eight diagram shapes share this picker. Sticky notes, text, template slots, components and linked copies keep their own editing behavior. A hidden or locked parent prevents the change. The editor keeps identity, local geometry, layer order, appearance, labels, comments and relationships. Polygon sides carry between polygons and stars. Only stars use an inner radius. For long labels, try [Fit text to shape](#fit-text-to-shape).
+The picker includes sticky notes and all eight diagram shapes. Text, template slots, components and linked copies keep their own editing behavior. A hidden or locked parent prevents the change. The editor keeps identity, local geometry, layer order, fill, labels, comments and relationships. Polygon sides carry between polygons and stars. Only stars use an inner radius. For long labels, try [Fit text to shape](#fit-text-to-shape).
 
 A peer edit closes the picker. Inspect the latest board before retrying. Upgrade the editor, SDK and sync service together for linked typography on polygon shapes. Older builds can reject those links. [SDK example](https://github.com/foldot/foldot-sdk#change-diagram-shapes)
 
