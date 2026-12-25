@@ -254,6 +254,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check both themes on desktop, 200% canvas zoom and simulated touch at 320, 390, 680 and 844 px. Check the menu, locked, empty, error and focus states. Fit to screen must reserve space for rulers. Keyboard users should be able to enter the same positions without dragging.
 - Verify two clients adding lines and undoing their own changes, cancellation on a peer edit, duplicate pages and offline re-editing. Compare PNG, SVG and presentation bytes before and after adding guides to the same work. Check the live review projection separately. Physical pens, phone keyboards and screen readers still need checks.
 
+## Frame layout grids on the development branch
+
+- [Coast walks](guide.md#layout-grids) uses two widths. Verify a single or mixed selection, local preview, clipping, duplicate, hide, remove, empty list and clear. Verify conflict recovery when another editor changes grids. Check Undo after confirmation, frame resize, and the global visibility shortcut.
+- Verify all controls at 320, 390, 680, 844, 1360 and 1440 px in light and dark themes, including touch, 200% canvas zoom, long names and invalid settings. On a small portrait screen scroll the fields while keeping the frame preview visible. Check keyboard focus and Ctrl/⌘ + Enter.
+- Confirm that a child snaps its outside edge to the first margin even when a nearby column boundary is closer to its center. Compare before and after PNG, SVG and presentation bytes. Check both screens after offline editing. Physical devices and screen readers still need independent checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

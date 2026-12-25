@@ -843,6 +843,24 @@ Choose two or more editable siblings in one free layout. Their rotated bounds mu
 
 Use editable siblings in a free layout. The control appears when their rotated boxes share a horizontal or vertical band with equal gaps from 0 to 2,000. For mixed gaps or overlapping layers, start in **Properties**. A peer change cancels a pending drag. Check nearby objects before moving the row. Spacing does not search for an empty area.
 
+### Layout grids
+
+Use a grid to line up a title and artwork within a frame. It is an editor overlay. Existing layers keep their size and position. [Auto layout](#auto-layout) arranges children, while [ruler guides](#rulers-and-guides) mark positions across the page.
+
+1. On the development branch open [Coast walks](../examples/coast-grid.foldot). Click a blank part of **01 · Cover**. Shift-click a blank part of **02 · Trail**. Choose **Layout grids** from the selection toolbar or press **Alt/Option + G**. It is also in Properties, Quick actions and the context menu.
+2. Set **Columns**, **Count** 4, **Stretch**, **Gutter** 16 and **Margin** 24. Switch **Preview frame** to see how a 624-unit cover and a 336-unit route card divide into columns of 132 and 60. Choose **Add grid** for four rows with a height of 88. Pick another color to distinguish the rows.
+3. Choose **Apply grids** or press **Ctrl/⌘ + Enter**. The whole selection takes one undo step. If the selected frames have different grids, **Replace grids** replaces them all. Esc cancels the preview.
+4. Drag the cover title toward the first column and the second row. Its left and top edges snap at 24 and 128. Resize the cover from the right edge. The route card keeps its own column widths. Press **Shift + apostrophe** to hide every grid and suspend its snapping in this editor. The same switch is in **Zoom and navigation**.
+5. Export **Editable HTML**. Reopen it offline and add a 16-unit **Square** grid to the cover. Save a new copy and export **Presentation HTML**. The overlays are absent from playback, view-only links and PNG or SVG exports.
+
+![Columns and rows on the wide cover and narrow trail card](layout-grids.png)
+
+**Sizing.** Stretch divides the available space evenly after subtracting both margins and the gutters. For fixed tracks choose Left, Center or Right for columns, or Top, Center or Bottom for rows. Use Offset for the outer edge. Tracks that extend past an edge are clipped. A stretch grid with no room for a track is unavailable until the frame grows or the spacing is reduced. Select a number and use the arrow keys for one-unit steps. Hold Shift for ten.
+
+**Scope.** A frame can hold up to eight overlays, each with its own visibility, color and opacity. Use the eye to hide one layer for everyone, or the global switch for a temporary local change. For independent layers, the immediate parent frame provides snap targets within five screen pixels. Page guides take precedence. A square grid uses major lines at distant zooms. Rotated frames display grids without snapping. A peer change pauses the preview. If the grids themselves changed, reload them before editing again.
+
+Update Canvas, SDK and Server together before sharing boards with layout grids. An older reader may reject the optional frame property.
+
 ### Rulers and guides
 
 Open [Carousel](../examples/print-guides.foldot) on this development branch. The two posters use the same layout except for the **Daylight** title, which starts 24 units too far to the right.

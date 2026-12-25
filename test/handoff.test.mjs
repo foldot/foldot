@@ -13280,3 +13280,265 @@ test('page guides can be copied, dragged by the line, cancelled and returned to 
   assert.equal(await p.locator('[data-ruler-guide]').count(), 1);
   assert.deepEqual(await card(p, 'day').boundingBox(), frame);
 });
+
+async function openCoast(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/coast-grid.foldot');
+  await card(p, 'cover-title').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const gridPanel = (p) => p.getByRole('dialog', { name: 'Layout grids', exact: true });
+const gridOverlay = (p, id) => p.locator('[data-grid-frame="' + id + '"]');
+async function chooseCoast(p, id = 'cover', extend = false) {
+  const frame = await card(p, id).boundingBox();
+  if (extend) await p.keyboard.down('Shift');
+  try {
+    await p.mouse.click(
+      frame.x + frame.width * (id === 'cover' ? 0.28 : 0.5),
+      frame.y + frame.height * (id === 'cover' ? 0.22 : 0.78),
+    );
+  } finally {
+    if (extend) await p.keyboard.up('Shift');
+  }
+}
+for (const e of [chromium, webkit, firefox])
+  test(
+    e.name() + ' layout grids adapt across two widths without altering the prototype or offline artwork',
+    { skip: e !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, e),
+        p = await page();
+      await openCoast(p);
+      const original = JSON.parse(readFileSync('examples/coast-grid.foldot', 'utf8'));
+      const d = gridPanel(p),
+        press = (k) => p.keyboard.press(k);
+      await chooseCoast(p);
+      await chooseCoast(p, 'route', true);
+      await press('Alt+g');
+      await d.getByText('132 px per column').waitFor();
+      assert.equal(await gridOverlay(p, 'cover').count(), 0);
+      await d.getByLabel('Preview frame').selectOption('route');
+      await d.getByText('60 px per column').waitFor();
+      await previewAction(d, 'Add grid').click();
+      await d.getByText('88 px per row').waitFor();
+      await d.getByLabel('Grid color').fill('#e46e51');
+      await previewAction(d, 'Apply grids').click();
+      await d.waitFor({ state: 'hidden' });
+      for (const id of ['cover', 'route']) assert.equal(await gridOverlay(p, id).locator('rect').count(), 8);
+      assert.equal(await gridOverlay(p, 'cover').locator('rect').first().getAttribute('width'), '132');
+      assert.equal(await gridOverlay(p, 'route').locator('rect').first().getAttribute('width'), '60');
+      await press('Escape');
+      await press('Shift+Quote');
+      await gridOverlay(p, 'cover').waitFor({ state: 'hidden' });
+      await press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'without-grid', 'Editable')), original);
+      await press('Control+Shift+z');
+      const edit = await save(p, 'gridded', 'Editable');
+      const after = sourcePayload(edit),
+        expected = structuredClone(original);
+      for (const frame of expected.entities.filter((e) => e.type === 'frame')) {
+        frame.properties.layoutGrids = [
+          {
+            kind: 'columns',
+            alignment: 'stretch',
+            count: 4,
+            margin: 24,
+            gutter: 16,
+            color: '#2865DF',
+            opacity: 0.12,
+          },
+          {
+            kind: 'rows',
+            alignment: 'stretch',
+            count: 4,
+            margin: 24,
+            gutter: 16,
+            color: '#e46e51',
+            opacity: 0.12,
+          },
+        ];
+      }
+      assert.deepEqual(after, expected);
+      const q = await page(edit);
+      await gridOverlay(q, 'route').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      const show = await save(q, 'coast-play', 'Presentation');
+      const payload = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /layoutGrids|2865DF|e46e51/);
+      const player = await page(show);
+      await link(player, /^Explore the trail$/);
+      await link(player, /^Back to cover$/);
+      assert.equal(await player.locator('[data-grid-frame]').count(), 0);
+      await chooseCoast(q);
+      await q.keyboard.press('Alt+g');
+      const modal = gridPanel(q);
+      assert.ok(await previewAction(modal, 'Apply grids').isDisabled());
+      await previewAction(modal, 'Remove grid').click();
+      await previewAction(modal, 'Remove grid').click();
+      await previewAction(modal, 'Clear grids').click();
+      await gridOverlay(q, 'cover').waitFor({ state: 'detached' });
+      await gridOverlay(q, 'route').waitFor();
+      const copy = sourcePayload(await save(q, 'coast-copy', 'Editable'));
+      delete expected.entities.find((e) => e.id === 'shape:cover').properties.layoutGrids;
+      assert.deepEqual(copy, expected);
+    },
+  );
+test('layout grids keep touch controls reachable, protect invalid dimensions, and let a single layer hide independently', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openCoast(p);
+  const frame = await card(p, 'cover').boundingBox();
+  await p.touchscreen.tap(frame.x + frame.width * 0.28, frame.y + frame.height * 0.22);
+  await action(p, 'Layout grids').tap();
+  const d = gridPanel(p),
+    apply = previewAction(d, 'Apply grids');
+  await d.getByLabel('Count').fill('0');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await apply.isDisabled());
+  await d.getByLabel('Count').fill('4');
+  await d.getByLabel('Margin').fill('300');
+  await d.getByText(/leave no room/).waitFor();
+  assert.ok(await apply.isDisabled());
+  await d.getByLabel('Margin').fill('24');
+  await previewAction(d, 'Duplicate grid').tap();
+  await d.getByLabel('Grid type').selectOption('square');
+  await d.getByLabel('Size', { exact: true }).fill('8');
+  await previewAction(d, 'Hide grid').tap();
+  await p.setViewportSize({ width: 844, height: 390 });
+  await previewAction(d, 'Show grid').waitFor();
+  assert.deepEqual(
+    await d.evaluate((el) =>
+      [...el.querySelectorAll('button,select,input:not([type=checkbox]),label:has(input[type=checkbox])')]
+        .filter((n) => n.offsetWidth < 44 || n.offsetHeight < 44)
+        .map((n) => n.title || n.innerText),
+    ),
+    [],
+  );
+  await apply.tap();
+  assert.equal(await gridOverlay(p, 'cover').locator('pattern').count(), 0);
+  assert.equal(await gridOverlay(p, 'cover').locator('rect').count(), 4);
+  await p.keyboard.press('Alt+g');
+  await d.getByLabel('Grid layer').selectOption('1');
+  await previewAction(d, 'Show grid').tap();
+  await apply.tap();
+  assert.equal(await gridOverlay(p, 'cover').locator('pattern').count(), 1);
+});
+test('layout grids prioritize the left margin over a nearby title center and align two axes in one drag', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await openCoast(p);
+  await chooseCoast(p);
+  await p.keyboard.press('Alt+g');
+  const d = gridPanel(p);
+  await previewAction(d, 'Add grid').click();
+  await previewAction(d, 'Apply grids').click();
+  await p.keyboard.press('Escape');
+  const f = await card(p, 'cover').boundingBox(),
+    tbox = await card(p, 'cover-title').boundingBox();
+  const z = f.width / 624,
+    x = tbox.x + tbox.width / 2,
+    y = tbox.y + tbox.height / 2;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x - 24 * z + 2, y - 4 * z + 1, { steps: 7 });
+  await p.mouse.up();
+  await p.keyboard.press('Escape');
+  const saved = sourcePayload(await save(p, 'align', 'Editable'));
+  const title = saved.entities.find((s) => s.id === 'shape:cover-title').properties;
+  assert.deepEqual([title.x, title.y], [24, 128]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await card(p, 'cover-title').boundingBox(), tbox);
+});
+test('layout grids snap a child and its resize edge to fixed columns while hiding the overlay releases the child', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openCoast(p);
+  await chooseCoast(p);
+  await click(p, 'Layout grids');
+  const d = gridPanel(p);
+  await d.getByLabel('Grid alignment').selectOption('start');
+  await d.getByLabel('Count').fill('2');
+  await d.getByLabel('Offset').fill('84');
+  await d.getByLabel('Width', { exact: true }).fill('240');
+  await previewAction(d, 'Apply grids').click();
+  await p.keyboard.press('Escape');
+  const title = card(p, 'cover-title'),
+    f = await card(p, 'cover').boundingBox(),
+    z = f.width / 624;
+  const shift = async (pixels) => {
+    const t = await title.boundingBox(),
+      x = t.x + t.width / 2,
+      y = t.y + t.height / 2;
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x + 36 * z + pixels, y, { steps: 6 });
+    await p.mouse.up();
+    return ((await title.boundingBox()).x - f.x) / z;
+  };
+  // The right edge of this 260-unit title lands on the second
+  // column at 340 before the left edge reaches the first at 84.
+  const nearest = await shift(-3);
+  assert.ok(Math.abs(nearest - 80) < 0.1, String(nearest));
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Escape');
+  const snapped = await shift(3);
+  assert.ok(Math.abs(snapped - 84) < 0.1, String(snapped));
+  await p.keyboard.press('Escape');
+  await title.click();
+  const grip = await p.locator('[data-resize=e]').first().boundingBox();
+  await p.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(grip.x + grip.width / 2 - 20 * z + 2, grip.y + grip.height / 2, { steps: 5 });
+  await p.mouse.up();
+  assert.ok(Math.abs((await title.boundingBox()).width / z - 240) < 0.1);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+Quote');
+  await gridOverlay(p, 'cover').waitFor({ state: 'hidden' });
+  const free = await shift(-3);
+  assert.ok(free < 83 && free > 78, String(free));
+});
+test(
+  'layout grids refresh after a collaborator changes the same frame and undo only the later change',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openCoast(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await chooseCoast(p);
+      await p.keyboard.press('Alt+g');
+      await gridPanel(p).waitFor();
+    }
+    await gridPanel(a).getByLabel('Count').fill('6');
+    assert.equal(await gridOverlay(b, 'cover').count(), 0);
+    await gridPanel(b).getByLabel('Count').fill('8');
+    await previewAction(gridPanel(b), 'Apply grids').click();
+    await gridPanel(a)
+      .getByText(/Grid settings changed/)
+      .waitFor();
+    await previewAction(gridPanel(a), 'Reload grids').click();
+    assert.equal(await gridPanel(a).getByLabel('Count').inputValue(), '8');
+    await gridPanel(a).getByLabel('Count').fill('5');
+    await previewAction(gridPanel(a), 'Apply grids').click();
+    await gridOverlay(b, 'cover').locator('rect').nth(5).waitFor({ state: 'detached' });
+    assert.equal(await gridOverlay(b, 'cover').locator('rect').count(), 5);
+    await a.keyboard.press('Control+z');
+    await gridOverlay(b, 'cover').locator('rect').nth(7).waitFor();
+    assert.equal(await gridOverlay(b, 'cover').locator('rect').count(), 8);
+  },
+);

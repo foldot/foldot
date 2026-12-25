@@ -12,7 +12,9 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 [Switching between notes and shapes](guide.md#turn-a-sticky-note-into-a-decision) preserves object identity, comments, connector endpoints and prototype sources. A matching server build handles simultaneous changes to the object type and diagram settings.
 
-[Rulers and guides](guide.md#rulers-and-guides) give editors shared page margins. They travel with editable files and stay out of playback and exported artwork. Frame-specific column grids remain future work.
+[Layout grids](guide.md#layout-grids) add frame-local columns, rows and square overlays, with shared settings and local visibility. The editor and SDK use the same measurements for preview and snapping.
+
+[Rulers and guides](guide.md#rulers-and-guides) give editors shared page margins. They travel with editable files and stay out of playback and exported artwork.
 
 [Rename layers](guide.md#rename-layers) previews names and their effect on Smart animate. The editor and React SDK share the same matching rules and undo step.
 

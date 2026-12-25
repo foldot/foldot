@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 画框布局网格
+
+在本开发分支打开[海岸漫步](examples/coast-grid.foldot)，选中两个画框，按 **Alt/Option + G**。设置四列并保留相同的边距、间隔，宽封面每列为 132 个画板单位，窄路线卡每列为 60。可以分别预览，一次应用。[试试行、方格和吸附](docs/guide.md#layout-grids)。
+
 ## 标尺与参考线
 
 在本开发分支打开[回旋海报](examples/print-guides.foldot)。按 **Shift + R**，从左侧标尺拖出一条参考线，对齐第一张海报的深色竖条左缘。把 **Daylight** 标题拖到这条线上，就能让它也留出 40 个画板单位的左边距。[设置精确坐标、锁定参考线并离线交接](docs/guide.md#rulers-and-guides)。
