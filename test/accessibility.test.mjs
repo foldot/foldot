@@ -381,4 +381,19 @@ async function auditInterface(t, colorScheme) {
   await audit('Select similar preview');
   await similar.getByRole('button', { name: 'Clear', exact: true }).click();
   await audit('No similar layers selected');
+  await p.keyboard.press('Escape');
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-copy.foldot');
+  await p.locator('[data-shape=intro]').waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Control+f');
+  const find = p.getByLabel('Find text');
+  await find.fill('proof');
+  await click('Whole words');
+  await audit('Find text and protected matches');
+  await p.getByLabel('Replacement').fill('sample');
+  await p.locator('.pr-find').getByRole('checkbox').first().check();
+  await audit('Checked replacements');
+  await find.fill('no such word');
+  await audit('No text matches');
 }

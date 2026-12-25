@@ -14898,3 +14898,272 @@ test(
     assert.deepEqual(await screenSizes(b), ['23px', '26px', '25px']);
   },
 );
+
+async function printCopy(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-copy.foldot');
+  await card(p, 'intro').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+async function findProof(p) {
+  await p.keyboard.press('Control+f');
+  const panel = p.locator('.pr-find');
+  await panel.getByLabel('Find text').fill('proof');
+  await panel.getByText('6 matches', { exact: true }).waitFor();
+  await click(p, 'Whole words');
+  await panel.getByText('5 matches', { exact: true }).waitFor();
+  await panel.getByLabel('Replacement').fill('sample');
+  return panel;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' checked replacements edit one formatted occurrence and a connector then undo together offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await printCopy(p);
+      const panel = await findProof(p);
+      const items = panel.getByRole('checkbox');
+      assert.equal(await items.count(), 4);
+      await items.nth(1).check();
+      await items.nth(3).check();
+      const query = panel.getByLabel('Find text');
+      await query.press('Enter');
+      await panel.getByText('1 of 5', { exact: true }).waitFor();
+      await query.press('Shift+Enter');
+      await panel.getByText('5 of 5', { exact: true }).waitFor();
+      await click(p, 'Previous match');
+      await panel.getByText('4 of 5', { exact: true }).waitFor();
+      await p.getByLabel('Connector label', { exact: true }).waitFor();
+      await action(p, 'Replace checked (2)').waitFor();
+      await query.press('Control+Enter');
+      await panel.getByText('Updated objects: 2').waitFor();
+      await click(p, 'Close search');
+      assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      assert.equal(await card(p, 'intro').innerText(), 'Check proof, then sample the final cover.');
+      assert.equal(await card(p, 'draft').innerText(), 'Prepare proof');
+      assert.equal(await p.locator('[data-wire-label=route]').textContent(), 'sample approved');
+      const file = await save(p, 'checked', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(readFileSync(file, 'utf8').match(/id="board">([^<]+)<\/script>/)[1], 'base64').toString(),
+      );
+      const props = (id) => graph.entities.find((e) => e.id === 'shape:' + id).properties;
+      assert.deepEqual(props('intro').marks, [
+        { format: 'bold', start: 6, end: 11 },
+        { format: 'italic', start: 18, end: 24 },
+      ]);
+      assert.equal(props('archive').text, 'Archive  /  Signed proof');
+      assert.equal(props('route').text, 'sample approved');
+      await p.keyboard.press('Control+z');
+      assert.equal(await card(p, 'intro').innerText(), 'Check proof, then proof the final cover.');
+      assert.equal(await p.locator('[data-wire-label=route]').textContent(), 'Proof approved');
+      const q = await page(file);
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await q.keyboard.press('Control+f');
+      await q.getByLabel('Find text').fill('sample');
+      await q.getByText('2 matches', { exact: true }).waitFor();
+      await q.getByLabel('Replacement').fill('draft');
+      await click(q, 'Replace all');
+      await q.getByText('Updated objects: 2').waitFor();
+      await click(q, 'Close search');
+      const revised = await page(await save(q, 'revised'));
+      assert.equal(await card(revised, 'intro').innerText(), 'Check proof, then draft the final cover.');
+      assert.equal(await revised.locator('[data-wire-label=route]').textContent(), 'draft approved');
+    },
+  );
+test('checked replacements respect a selected frame, keep touch navigation reachable and protect IME', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await printCopy(p);
+  await card(p, 'press').tap({ position: { x: 6, y: 8 } });
+  await p.keyboard.press('Control+f');
+  const panel = p.locator('.pr-find'),
+    query = panel.getByLabel('Find text');
+  await query.fill('proof');
+  await click(p, 'Selection');
+  await panel.getByText('5 matches', { exact: true }).waitFor();
+  const check = panel.getByRole('checkbox').nth(1);
+  await check.locator('..').tap();
+  await query.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true });
+  assert.equal(await p.getByRole('button', { name: /Show search results/ }).count(), 0);
+  await action(p, 'Next match').tap();
+  await p.getByRole('button', { name: /Show search results/ }).waitFor();
+  await action(p, 'Next match').tap();
+  await p.getByRole('button', { name: /Show search results/ }).tap();
+  assert.equal(await check.isChecked(), true);
+  assert.equal(await action(p, 'Selection').getAttribute('aria-pressed'), 'true');
+  assert.ok(
+    await panel
+      .locator('button,label')
+      .evaluateAll((els) => els.every((el) => el.offsetWidth >= 44 && el.offsetHeight >= 44)),
+  );
+  await query.press('Escape');
+  assert.equal(await panel.count(), 0);
+  assert.equal(await card(p, 'intro').innerText(), 'Check proof, then proof the final cover.');
+});
+test(
+  'checked replacements discard stale picks after a peer edit and synchronize a fresh batch',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await printCopy(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const panel = await findProof(a);
+    await panel.getByRole('checkbox').nth(2).check();
+    await card(b, 'draft').dblclick();
+    await editContent(b).fill('Prepare final');
+    await editContent(b).press('Enter');
+    await panel.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.equal(await action(a, 'Replace all').count(), 0);
+    await click(a, 'Review latest');
+    await panel.getByText('4 matches', { exact: true }).waitFor();
+    await panel.getByRole('checkbox').first().check();
+    await click(a, 'Replace checked (1)');
+    await b.locator('[data-shape=intro]').filter({ hasText: 'Check sample' }).waitFor();
+    await click(a, 'Close search');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-shape=intro]').filter({ hasText: 'Check proof' }).waitFor();
+    assert.equal(await card(b, 'draft').innerText(), 'Prepare final');
+  },
+);
+
+test('checked replacements keep 61 picks across pages and undo only the checked occurrences', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  const graph = JSON.parse(readFileSync('examples/print-copy.foldot', 'utf8'));
+  const first = graph.entities.find((e) => e.id === 'shape:title');
+  const repeated = Array(60).fill('ink').join(' ');
+  first.properties.text = repeated;
+  graph.entities.push(
+    { id: 'page:next', type: 'page', properties: { name: 'Next', position: 1 } },
+    { ...first, id: 'shape:next', properties: { ...first.properties, text: 'ink & ink', z: 9 } },
+  );
+  graph.relations.push({ from: 'shape:next', kind: 'page', target: 'page:next' });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'Proof.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await card(p, 'title').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Control+f');
+  const panel = p.locator('.pr-find');
+  const query = panel.getByLabel('Find text');
+  await query.fill('ink');
+  await panel.getByText('60 matches', { exact: true }).waitFor();
+  await click(p, 'All pages');
+  await panel.getByText('62 matches', { exact: true }).waitFor();
+  await panel.getByLabel('Replacement').fill('oil');
+  const boxes = panel.getByRole('checkbox');
+  assert.equal(await boxes.count(), 60);
+  for (const box of await boxes.all()) await box.check();
+  await click(p, 'Next results');
+  assert.equal(await boxes.count(), 2);
+  await boxes.last().check();
+  await click(p, 'Previous results');
+  assert.equal(await panel.locator('input:checked').count(), 60);
+  await query.press('Shift+Enter');
+  await panel.getByText('62 of 62', { exact: true }).waitFor();
+  await card(p, 'next').waitFor();
+  assert.ok(await boxes.last().isChecked());
+  await query.press('Enter');
+  await panel.getByText('1 of 62', { exact: true }).waitFor();
+  const bounds = await card(p, 'title').boundingBox();
+  assert.ok(bounds.x + bounds.width < (await panel.boundingBox()).x);
+  await click(p, 'Replace checked (61)');
+  await panel.getByText('Updated objects: 2').waitFor();
+  await query.press('Escape');
+  const snapshot = async (name) => {
+    const file = await save(p, name, 'Editable');
+    const data = readFileSync(file, 'utf8').match(/id="board">([^<]+)<\/script>/)[1];
+    const items = JSON.parse(Buffer.from(data, 'base64').toString()).entities;
+    return ['title', 'next'].map((id) => items.find((e) => e.id === 'shape:' + id).properties.text);
+  };
+  assert.deepEqual(await snapshot('batch'), [repeated.replaceAll('ink', 'oil'), 'ink & oil']);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await snapshot('undo'), [repeated, 'ink & ink']);
+});
+
+test('checked replacements leave a tall landscape result clear of search and formatting controls', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await printCopy(p);
+  await p.keyboard.press('Control+f');
+  const query = p.getByLabel('Find text');
+  await query.fill('proofreader');
+  await query.press('Enter');
+  const bar = p.getByRole('button', { name: /Show search results/ });
+  await bar.waitFor();
+  const bounds = await p.locator('.pr-find').boundingBox();
+  const note = await card(p, 'check').boundingBox();
+  assert.ok(note.y > bounds.y + bounds.height, JSON.stringify({ bounds, note }));
+  assert.equal(await p.locator('.pr-options:visible').count(), 0);
+  await bar.tap();
+  await p.keyboard.press('Control+f');
+  assert.ok(
+    await query.evaluate((el) => el === document.activeElement && el.selectionEnd === el.value.length),
+  );
+  await query.press('Escape');
+});
+
+test('quick create keeps the next port reachable after keyboard repeats at the viewport edge', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height, touch] of [
+    [1360, 840, false],
+    [390, 844, true],
+    [844, 390, true],
+  ]) {
+    const p = await page(undefined, touch);
+    await p.setViewportSize({ width, height });
+    await repeatSample(p);
+    await card(p, 'seed').click();
+    const field = editContent(p);
+    for (let i = 0; i < 4; i++) {
+      await p.keyboard.press('Control+Enter');
+      await field.fill('Step ' + (i + 2));
+    }
+    const port = startHandle(p, 'right');
+    const rect = await port.boundingBox();
+    assert.ok(rect.width >= (touch ? 43.99 : 23.99));
+    assert.ok(rect.x + rect.width <= width - 11, JSON.stringify({ width, rect }));
+    assert.ok(
+      await port.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+      }),
+    );
+    assert.equal(await p.locator('[data-wire]').count(), 4);
+    await shot(p, 'repeat-port-' + width);
+    if (touch) {
+      await port.tap();
+      await text(p, 'Step 5').waitFor();
+      await p.keyboard.press('Escape');
+    } else {
+      await port.click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await field.fill('Done');
+      await field.press('Enter');
+      assert.equal(await p.locator('[data-wire]').count(), 5);
+      await text(p, 'Done').waitFor();
+    }
+    await p.close();
+  }
+});

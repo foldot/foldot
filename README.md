@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Replace selected matches
+
+On this development branch, open [Print desk](examples/print-copy.foldot), press **Ctrl/⌘ + F** and search for `proof`. [Change the second occurrence and a connector label](docs/guide.md#replace-selected-matches) in one edit. The first word stays bold. Undo once to restore both changes.
+
 ## Compare linked screens
 
 On this development branch, select a linked headline and press **Ctrl/⌘ + Alt/Option + L**. [Compare the same property across screens](docs/guide.md#compare-screen-styles), preview the result and reset just the checked fields in one undo step.
@@ -301,6 +305,8 @@ Open the [review flow](examples/review.foldot). Select **Review** and press **Al
 On this development branch, open [From draft to release](examples/quick-drop.foldot). Drag the right connection point on Draft to empty space. Preview a shape with the arrow keys and press Enter to start typing. On a phone, tap the point and then the destination. [Try the handoff](docs/guide.md#preview-a-connected-shape)
 
 ### Quick create on four sides
+
+On this development branch, [Continue a three-step flow](examples/quick-chain.foldot). Double-click the circle and press **Ctrl/⌘ + Shift + Enter**, then **Shift + Down** and **D** to turn the corner with a diamond.
 
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
 

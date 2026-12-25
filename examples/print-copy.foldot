@@ -1,0 +1,253 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Print desk",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:press",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Print desk",
+        "z": 1,
+        "radius": 24,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 476,
+        "width": 836
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#182F45",
+        "size": 34,
+        "text": "Release checklist",
+        "z": 2,
+        "align": "left",
+        "x": 44,
+        "y": 36,
+        "angle": 0,
+        "height": 50,
+        "width": 740
+      }
+    },
+    {
+      "id": "shape:intro",
+      "type": "text",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#182F45",
+        "size": 23,
+        "text": "Check proof, then proof the final cover.",
+        "z": 3,
+        "align": "left",
+        "x": 44,
+        "y": 98,
+        "angle": 0,
+        "height": 45,
+        "width": 760,
+        "marks": [
+          {
+            "start": 6,
+            "end": 11,
+            "format": "bold"
+          },
+          {
+            "start": 18,
+            "end": 23,
+            "format": "italic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#D7EAFB",
+        "ink": "#182F45",
+        "size": 23,
+        "text": "Prepare proof",
+        "z": 4,
+        "radius": 16,
+        "align": "center",
+        "x": 44,
+        "y": 190,
+        "angle": 0,
+        "height": 105,
+        "width": 260
+      }
+    },
+    {
+      "id": "shape:ship",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#D8F2DF",
+        "ink": "#182F45",
+        "size": 23,
+        "text": "Send to press",
+        "z": 5,
+        "radius": 16,
+        "align": "center",
+        "x": 532,
+        "y": 190,
+        "angle": 0,
+        "height": 105,
+        "width": 260
+      }
+    },
+    {
+      "id": "shape:route",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#245569",
+        "text": "Proof approved",
+        "z": 6,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:archive",
+      "type": "text",
+      "properties": {
+        "locked": true,
+        "fill": "#ffffff",
+        "ink": "#182F45",
+        "size": 18,
+        "text": "Archive  /  Signed proof",
+        "z": 7,
+        "align": "left",
+        "x": 44,
+        "y": 348,
+        "angle": 0,
+        "height": 42,
+        "width": 600
+      }
+    },
+    {
+      "id": "shape:check",
+      "type": "note",
+      "properties": {
+        "fill": "#FCE7AD",
+        "ink": "#252432",
+        "size": 20,
+        "text": "Keep the proofreader in the loop",
+        "z": 8,
+        "x": 910,
+        "y": 0,
+        "angle": 0,
+        "height": 190,
+        "width": 210
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:press",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "parent",
+      "target": "shape:press"
+    },
+    {
+      "from": "shape:intro",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:intro",
+      "kind": "parent",
+      "target": "shape:press"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "parent",
+      "target": "shape:press"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "parent",
+      "target": "shape:press"
+    },
+    {
+      "from": "shape:route",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:route",
+      "kind": "to",
+      "target": "shape:ship"
+    },
+    {
+      "from": "shape:archive",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:archive",
+      "kind": "parent",
+      "target": "shape:press"
+    },
+    {
+      "from": "shape:check",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}

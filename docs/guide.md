@@ -374,7 +374,22 @@ Resizing the browser refits the initial canvas. After manual navigation the same
 
 Press **Ctrl+K** or **Cmd+K** to search available tools and actions. In shared boards, other editors on the current page appear as guest cursors. Anonymous pointer positions are relayed to the room while connected and excluded from board history and exports.
 
-Press Ctrl/⌘ F to search visible text and table cells. Choose All pages or Match case. Click a result to navigate to it. Replace all skips locked items and linked components. One undo reverses the batch.
+### Replace selected matches
+
+On this development branch, open [Print desk](../examples/print-copy.foldot) to update just one word in a sentence and one connector.
+
+1. Press **Ctrl/⌘ + F**, type `proof` and turn on **Whole words**. The list goes from six matches to five because it drops “proofreader”. The same sentence appears twice, once per occurrence.
+2. Enter `sample` in **Replace with**. Check the second, italic “proof” and the connector “Proof approved”. Click a result to locate its object. With the search field focused, **Enter** goes forward and **Shift + Enter** goes back. On narrow screens the results collapse to a bar. Tap the count to return.
+3. Choose **Replace checked (2)** or press **Ctrl/⌘ + Enter**. The first “proof” stays bold. The second becomes italic “sample”. The connector reads “sample approved” and keeps its endpoints. Close Find with **Esc**. Undo once to restore both changes.
+4. To pass the edit on, redo it and export **Editable HTML**. The recipient can open the file offline, search for `sample`, make a change and save another copy with **Ctrl/⌘ + S**. Use **Presentation HTML** for playback only.
+
+![Print desk with the second occurrence and connector checked for replacement](replace-selected.png)
+
+**Scope.** Find starts on the current page. Choose **All pages** or select objects before opening Find and choose **Selection**. Selection includes descendants, explicitly selected connectors and connectors between included objects. Visiting results keeps the original scope. The list shows 60 occurrences at a time and keeps checks across result pages. The confirmation counts changed objects, so two replacements in one text box count as one updated object.
+
+**Matching.** Search visible text, table cells and connector captions. Search and replacement are literal. Use **Match case** for capitalization. Whole words uses Unicode letters, numbers, combining marks and underscores as word characters. It does not segment Chinese sentences. New text takes the inline formatting of the first matched character. An empty replacement removes the matched text.
+
+**Protection.** Hidden layers and collapsed descendants are omitted. Locked layers, connectors with locked endpoints and linked components can appear for navigation but cannot be checked. With no checks, **Replace all** applies to every editable match in scope. The shortcut only applies checked matches. If the board changes during a selection, choose **Review latest** and check the new results. Connector captions must fit within 120 characters. Parallel labels must stay distinct. An invalid edit cancels the whole batch.
 
 ### Pages and resizing
 
@@ -709,7 +724,7 @@ The sibling shortcut needs one visible, unlocked incoming connector between elig
 
 ### Choose next shape
 
-On this development branch, you can switch shapes and turn a corner without reaching for the mouse.
+On this development branch, you can switch shapes and turn a corner without reaching for the mouse. Start with an empty board or [open the three connected shapes](../examples/quick-chain.foldot), double-click the circle and continue at step 3.
 
 1. Draw a rectangle, type **Step** and press **Ctrl/⌘ + Enter**. Type **by** in the second rectangle.
 2. Press **Ctrl/⌘ + Shift + Enter**. This saves the current label and opens Quick create. Press the right arrow to preview an ellipse, then Enter to accept. You can also press **O** directly. The connector and new object share one undo step.
@@ -717,6 +732,8 @@ On this development branch, you can switch shapes and turn a corner without reac
 4. Press **Esc** in the picker to return to the previous view. No object or link is added. The label you finished stays on the board. **Shift + Enter** still inserts a line break while typing.
 
 ![Quick create shows an ellipse to the right of the second rectangle](choose-next-preview.png)
+
+![After choosing the circle you can type immediately, including in editable HTML](quick-chain.png)
 
 You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. When you turn a corner, the picker looks for a free spot beside the flow. If the opposite edge is just too narrow, the preview temporarily shifts to make room. On small screens the active step and preview take priority. The next label opens at your original zoom. Consecutive notes stay independent when the connector label is empty.
 
@@ -732,7 +749,7 @@ Use **⌘ Enter** on Mac or **Ctrl Enter** on Windows and Linux while editing or
 - On a diagram shape, the shortcut starts a blank shape of the same kind with a connector. Undo removes the new shape and the wire together. The text you just committed to the original stays there.
 - Press **Enter** to finish or **Shift Enter** for a line break while editing. For connected sticky notes or a different destination, use [Connect to new shape](#connect-to-a-new-shape).
 
-The editor starts on the right. On this development branch, an explicit [Quick create direction](#choose-next-shape) carries forward while you work on the latest step. The editor pans when the next object would be off screen. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
+The editor starts on the right. On this development branch, an explicit [Quick create direction](#choose-next-shape) carries forward while you work on the latest step. The editor pans to keep the next connection point within reach when there is room. After several keyboard repeats you can switch to the mouse, click the right point and choose a different shape without panning first. Rotation, content, links and component bindings are not copied. The shortcut leaves components and prototype actions alone.
 
 ![Standalone ideas and a connected flow created with the same keyboard shortcut](quick-repeat.png)
 

@@ -4,6 +4,7 @@ Run the [local board](../README.md) with collaboration enabled. Use two separate
 
 | Workflow | Try it | Expected result | Remaining work |
 | --- | --- | --- | --- |
+| Review individual words | On the development branch, [open Print desk](guide.md#replace-selected-matches). Check the second “proof” and a connector. | The italic word and caption change together. The bold word and locked archive stay intact. Undo restores both edits. | Whole-word matching uses character boundaries. Language-specific segmentation remains open. |
 | Reuse a screen design | [Open Ridge Club](guide.md#use-a-frame-design), choose Summit card, preview three screens and append the last note. | The original stays on Design. Play four screens on Workshop and undo the addition in one step. | Binding nested layers and updating wiring |
 | Change a shared design | [Open the four-screen example](guide.md#link-screen-appearance) and change the original headline size to 28. | Screen 02 stays at 26. Reset it and undo. The other screens keep 28. | [Reset one local style](guide.md#reset-a-single-style) on the development branch. [Compare screen styles](guide.md#compare-screen-styles) handles one design at a time. |
 | Follow layout | [Open the layout example](guide.md#follow-screen-layout) and reset X on the second headline. | X returns to 24. Y stays at 330. Freeze layout and check that original typography still follows. | Collision previews when the source frame grows |

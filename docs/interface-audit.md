@@ -300,6 +300,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Test both themes at 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406. Check touch targets, scrolling, 200% zoom, automated accessibility and the current and proposed thumbnails. Physical phones, pens and screen readers still need separate checks.
 - Open the review in a live room and lock a layer on a second client. Refresh and reselect only the eligible layers. Undo the batch. Reopen editable HTML offline and confirm that design edits still propagate. Presentation HTML should omit design links and overrides.
 
+## Find and quick create on the development branch
+
+- In [Print desk](guide.md#replace-selected-matches), check the second occurrence and the connector. Verify focus return, Enter, Shift + Enter, IME composition, a rejected caption, empty results and protection for locked text. Select 61 occurrences across pages, navigate back and undo once. Change the board from a second client and review fresh results.
+- Check light and dark controls at 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406. At 200% canvas zoom check focus and Escape. On touch, open a long result and use the compact bar in both directions. Confirm 44 px targets, no horizontal clipping and no formatting bar over the result. Test the saved editable copy without network access. Compare the text ranges, endpoints and all other document fields after saving a second copy.
+- [Repeat a shape](guide.md#keep-typing) four times with the keyboard. At desktop, phone and landscape sizes check that the next connection point stays on screen. Use it to continue from the active label. Confirm manual drag placement separately. Physical touch devices, pens and screen readers still need verification.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.
