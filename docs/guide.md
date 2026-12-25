@@ -579,11 +579,28 @@ Try a three-step flow on this development branch. Draw a rectangle, type **Draft
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.
 2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
 3. Click the small plus at the original end of the new line for another branch. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.
-4. Clicking the plus on a note creates another independent note immediately. To connect notes, drag a port to empty space and choose **Sticky note**. Drag onto an existing object to connect it directly. Shift-click a port to pick an existing destination with the next click.
+4. Clicking the plus on a note creates another independent note immediately. For [a named link](#named-branches), open Quick create on the toolbar and enter a label. You can also drag a port to empty space and choose **Sticky note**. Drag onto an existing object to connect it directly. Shift-click a port to pick an existing destination with the next click.
 
 Use **Alt/Option + Shift + an arrow key** to start from a particular side. On touch screens, tap **Quick create** in the selection toolbar, choose a direction and tap a shape. Tapping the port itself still starts a two-tap connection. Locked objects cannot start a branch.
 
 For repeated drawing, open **Shapes and lines → More shapes**. The library stays available while you work and keeps the last four tools for shapes and lines in this editor. Close it with the top-right button. The library and hover previews are absent from saved and shared board data.
+
+### Named branches
+
+On this development branch, open [Print review](../examples/named-branches.foldot). The example starts with one decision. Give each route a short name so readers know where to go.
+
+1. Select **Ready?** and press **Ctrl/⌘ + Shift + Enter**. Press **L** in Quick create, type **Yes** and press **Enter** to return to the shapes. Press **R** and type **Print**.
+2. While typing, press **Ctrl/⌘ + Alt/Option + Enter**. The editor finishes **Print** and starts another branch from **Ready?**. Type **No** in the connector label field. Press **Enter**, then **O** to insert an ellipse. Type **Revise** and press **Enter**.
+3. Select **Ready?** and press **Alt/Option + Shift + P**. Review the three screens and choose **Create screens**. Export **Presentation HTML** to try the Yes and No buttons offline.
+4. Export **Editable HTML** for the next editor. In that file, select **Ready?** and press **Alt/Option + Shift + T** to [edit the choices](#edit-choices). Rename a choice, save and review the proposed button change. Save a new copy.
+
+![Preview of a No branch beside the existing Yes route in Print review](named-branches.png)
+
+**On touch screens** tap **Quick create**, enter the connector label and tap a shape. Select the new step and choose **Add sibling branch**. Swipe along the selection toolbar if needed. The same action is in Quick actions.
+
+**While the picker is open** a preview stays local. A label can contain up to 25 characters. Use Shift with an arrow key to change direction without losing the label. Escape cancels the preview. Each new shape and named connector share one undo step. A subsequent edit to the shape text has its own undo step. Two consecutive sticky notes stay independent unless you enter a label to connect them.
+
+The sibling shortcut needs one visible, unlocked incoming connector between eligible steps. At a merge, select the intended source directly and use Quick create. If a collaborator removes the incoming connection before you confirm, pick the source again.
 
 ### Choose next shape
 
@@ -596,7 +613,7 @@ On this development branch, you can switch shapes and turn a corner without reac
 
 ![Quick create shows an ellipse to the right of the second rectangle](choose-next-preview.png)
 
-You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. The picker temporarily fits both steps beside or above the menu. The next label opens at your original zoom. Notes followed by another note stay independent.
+You can also select **Choose next shape** in Quick actions. On touch screens, tap **Quick create** on the selection toolbar, then choose a direction and a shape. The picker temporarily fits both steps beside or above the menu. The next label opens at your original zoom. Consecutive notes stay independent when the connector label is empty.
 
 ### Keep typing
 

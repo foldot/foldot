@@ -11382,3 +11382,208 @@ test(
     await text(b, 'Checked').waitFor();
   },
 );
+
+const quickLabel = (p) => p.getByLabel('New connector label', { exact: true });
+async function openBranch(p) {
+  await oneStep(p);
+  await p.keyboard.press('Control+Shift+Enter');
+  await stepMenu(p).waitFor();
+}
+async function labelBranch(p, label, shortcut) {
+  const f = quickLabel(p);
+  await p.keyboard.press('l');
+  assert.ok(await f.evaluate((el) => el === document.activeElement));
+  await f.fill(label);
+  await f.press('Enter');
+  await p.keyboard.press(shortcut);
+  await editContent(p).waitFor();
+}
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' named branches attach to one source while typing and survive offline playback and editing',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const key = (k) => p.keyboard.press(k),
+        edit = editContent(p);
+      await openBranch(p);
+      await labelBranch(p, '  Yes  ', 'r');
+      await edit.fill('Print');
+      await edit.press('Control+Alt+Enter');
+      await stepMenu(p).waitFor();
+      await text(p, 'Print').waitFor();
+      assert.equal(await quickLabel(p).inputValue(), '');
+      await labelBranch(p, 'No', 'o');
+      await edit.fill('Revise');
+      await edit.press('Enter');
+      await key('Escape');
+      await key('Shift+1');
+      const file = await save(p, 'two-choices', 'Editable');
+      const raw = sourcePayload(file),
+        rels = raw.relations.filter((r) => r.kind === 'from');
+      assert.equal(rels.length, 2);
+      assert.equal(rels[0].target, rels[1].target);
+      assert.deepEqual(
+        raw.entities.filter((s) => s.type === 'wire').map((s) => s.properties.text),
+        ['Yes', 'No'],
+      );
+      const next = await page(file);
+      await next.keyboard.press('v');
+      await next.keyboard.press('Shift+1');
+      await next.locator('[data-kind=rect]').filter({ hasText: 'Print' }).click();
+      await click(next, 'Add sibling branch');
+      await stepMenu(next).waitFor();
+      await quickLabel(next).fill('Unconfirmed');
+      await next.keyboard.press('Escape');
+      await stepMenu(next).waitFor({ state: 'hidden' });
+      assert.equal(await next.locator('.pr-picked').innerText(), 'Print');
+      await next.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickLabel(next).inputValue(), '');
+      await next.keyboard.press('Escape');
+      assert.equal(await next.locator('.pr-picked').innerText(), 'Print');
+      assert.equal(await next.locator('[data-wire]').count(), 2);
+      await next.locator('[data-kind=rect]').filter({ hasText: 'Review brief' }).click();
+      await next.keyboard.press('Alt+Shift+p');
+      const plan = next.getByRole('dialog', { name: 'Prototype from flow' });
+      await previewAction(plan, 'Create screens').click();
+      await next.locator('.pr-stage .pr-frame').nth(2).waitFor();
+      await next.keyboard.press('Escape');
+      const editable = await save(next, 'branches', 'Editable');
+      const complete = sourcePayload(editable);
+      assert.equal(complete.relations.filter((r) => r.kind === 'sourceWire').length, 2);
+      assert.ok(!JSON.stringify(complete).includes('Unconfirmed'));
+      const play = await page(await save(next, 'preview', 'Presentation'));
+      for (const [btn, name] of [
+        ['Yes', 'Print'],
+        ['No', 'Revise'],
+      ]) {
+        await play.locator('.pr-play').getByRole('button', { name: btn, exact: true }).click();
+        await play.locator('.pr-play').getByText(name, { exact: true }).waitFor();
+        await play.locator('.pr-play').getByRole('button', { name: 'Restart', exact: true }).click();
+      }
+    },
+  );
+}
+test('named branches preserve composition, reject long labels, keep text across direction changes and undo once', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openBranch(p);
+  const f = quickLabel(p);
+  await f.fill('中文');
+  await f.evaluate((el) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })),
+  );
+  assert.ok(await f.evaluate((el) => el === document.activeElement));
+  await f.fill('😀'.repeat(26));
+  await p.getByRole('alert').filter({ hasText: '25 characters' }).waitFor();
+  await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+  assert.equal(await p.locator('[data-shape]').count(), 1);
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await f.fill('同意  送印');
+  await f.press('Enter');
+  await p.keyboard.press('Shift+ArrowDown');
+  assert.equal(await p.locator('[data-quick-label]').textContent(), '同意 送印');
+  await p.keyboard.press('o');
+  await editContent(p).press('Enter');
+  assert.equal(await p.locator('[data-wire-label]').textContent(), '同意 送印');
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  assert.equal(await p.locator('[data-shape]').count(), 1);
+  await p.keyboard.press('Control+Shift+z');
+  await p.locator('[data-wire-label]').filter({ hasText: '同意 送印' }).waitFor();
+});
+test('named branches on a short touch screen stay clear of the view toolbar and connect sticky notes only on request', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'step.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        title: 'Steps',
+        shapes: [
+          {
+            id: 'start',
+            kind: 'note',
+            x: 0,
+            y: 0,
+            width: 142,
+            height: 110,
+            angle: 0,
+            fill: '#ffdc88',
+            ink: '#102339',
+            size: 18,
+            text: 'Proof',
+            z: 1,
+          },
+        ],
+      }),
+    ),
+  });
+  const seed = card(p, 'start');
+  await seed.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await seed.tap();
+  await action(p, 'Quick create').tap();
+  const m = stepMenu(p),
+    input = quickLabel(p);
+  await input.tap();
+  await input.fill('Approved');
+  await p.locator('[data-quick-label]').waitFor();
+  const rect = await p.locator('[data-next-shape]').boundingBox();
+  const zoom = await p.getByRole('toolbar', { name: 'View controls' }).boundingBox();
+  assert.ok(rect.y + rect.height <= zoom.y, JSON.stringify({ rect, zoom }));
+  const small = await m.evaluate((el) =>
+    [...el.querySelectorAll('button')]
+      .filter((btn) => btn.offsetWidth < 44 || btn.offsetHeight < 44)
+      .map((btn) => btn.title),
+  );
+  assert.deepEqual(small, []);
+  await m.getByRole('menuitem', { name: 'Sticky note', exact: true }).tap();
+  await editContent(p).press('Enter');
+  assert.equal(await p.locator('[data-kind=note]').count(), 2);
+  assert.equal(await p.locator('[data-wire-label]').textContent(), 'Approved');
+});
+test(
+  'named branches reject a peer deleting the original wire and keep the pending label private',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openBranch(owner);
+    await labelBranch(owner, 'Approve', 'r');
+    await editContent(owner).fill('Print');
+    await editContent(owner).press('Enter');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.locator('[data-kind=rect]').filter({ hasText: 'Print' }).click();
+    await a.keyboard.press('Control+Alt+Enter');
+    await quickLabel(a).fill('Draft only');
+    await a.locator('[data-quick-label]').waitFor();
+    assert.equal(await b.getByText('Draft only').count(), 0);
+    await b.locator('[data-wire-label]').click();
+    await b.keyboard.press('Delete');
+    await a.locator('[data-wire]').waitFor({ state: 'detached' });
+    await quickLabel(a).press('Enter');
+    await a.keyboard.press('o');
+    await a.getByText('The incoming connection changed. Choose the branch again.').waitFor();
+    for (const p of [a, b]) {
+      assert.equal(await p.locator('[data-shape]').count(), 2);
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+    }
+  },
+);

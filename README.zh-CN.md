@@ -10,6 +10,12 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 画分支时直接给箭头命名
+
+在本开发分支打开[印前评审示例](examples/named-branches.foldot)，选中 **Ready?**。按 **Ctrl/⌘ + Shift + Enter** 打开快速创建，按 **L**，输入「通过」并按 Enter。按 **R** 接一个矩形，输入「印刷」。再按 **Ctrl/⌘ + Alt/Option + Enter**，就能从同一个判断节点接出「退回」分支。[用两条线的标签生成原型按钮](docs/guide.md#named-branches)
+
+![预览从判断节点接出的第二条分支](docs/named-branches.png)
+
 ## 一边打字，一边选下一个图形
 
 在本开发分支画一个矩形，输入「接单」。按 **Ctrl/⌘ + Enter**，输入「打样」。再按 **Ctrl/⌘ + Shift + Enter** 打开选形菜单，按 **O** 接一个椭圆。光标已经在椭圆里，可以直接输入「送审」。用 **Shift + 方向键** 在菜单里转向，再按 **Ctrl/⌘ + Enter** 就能沿新方向继续。[查看操作步骤](docs/guide.md#choose-next-shape)

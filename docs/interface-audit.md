@@ -204,6 +204,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check the three browser engines at 320, 390, 680, 844, 1360 and 1440 px in both themes. Include 200% canvas zoom, touch emulation, collision with a previous card, arrow navigation and Escape restoring the original view. Cover live text commitment before the private preview, followed by a shared insertion and undo.
 - The offline check creates four connected steps, builds four screens, plays the delivery, revises a label on the editable copy, reviews the prototype and plays it again. Native IME candidate windows, physical phones and assistive technology still need device checks.
 
+## Named branches on the development branch
+
+- [Named branches](guide.md#named-branches) checks Quick create, the line label shortcut, long input, composition events, a branch from a previous step, undo, cancellation, a peer deleting an incoming wire and handoff. With the label field focused, text keys edit the label. Enter restores the active shape. Escape returns to the step where a sibling branch started.
+- At 844 × 390 the compact picker uses two rows of shapes and leaves the zoom toolbar accessible. At 320 px check the error text and Cancel together. Check the full font name in the text toolbar. Use both themes in Chromium, Firefox and WebKit and repeat at 200% canvas zoom.
+- The SDK example and UI should produce equivalent coordinates, styles, text and relations. The two outgoing labels should survive offline editing and playback. Continue device checks for actual IME candidates, external keyboards, screen readers and the visible area above a software keyboard.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

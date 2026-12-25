@@ -10,6 +10,12 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Draw a decision with named branches
+
+On this development branch, open [Print review](examples/named-branches.foldot) and select **Ready?**. Press **Ctrl/⌘ + Shift + Enter** to open Quick create. Press **L**, type **Yes**, press **Enter**, then **R** and type **Print**. Press **Ctrl/⌘ + Alt/Option + Enter** to add the **No** branch from the same decision. [Turn both labels into clickable buttons](docs/guide.md#named-branches)
+
+![Preview of a No branch beside the existing Yes route in Print review](docs/named-branches.png)
+
 ## Choose the next shape as you type
 
 On this development branch, type **Step** in a rectangle. Press **Ctrl/⌘ + Enter**, type **by**, then press **Ctrl/⌘ + Shift + Enter** and **O**. The new ellipse is connected and ready for text. [Turn a corner or keep going](docs/guide.md#choose-next-shape)
