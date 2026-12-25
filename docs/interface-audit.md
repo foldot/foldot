@@ -307,6 +307,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - [Repeat a shape](guide.md#keep-typing) four times with the keyboard. At desktop, phone and landscape sizes check that the next connection point stays on screen. Use it to continue from the active label. Confirm manual drag placement separately. Physical touch devices, pens and screen readers still need verification.
 - At 844 × 390, [edit the last step](guide.md#edit-a-flow-in-landscape) in both themes. Check that no toolbar covers a step, a port or another control. Repeat with the keyboard and check focus before typing. Open the saved HTML offline, edit the new label and undo. When neither strip has enough room the normal selection toolbar placement still applies.
 
+## Rejoining a flow on the development branch
+
+- Open [Print review](guide.md#connect-to-an-existing-step). Try the right and bottom ports, caption entry and **Use existing**. Compare the preview with the saved path. Test keyboard focus, IME composition, no results, ambiguous parallel captions, Back, cancellation, offline editing and a second copy.
+- At 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406, check both themes. Keep the selected result, the path and both steps visible on the sample. Test 44 px touch targets, keyboard navigation across 82 repeated titles, a 200% view and automated accessibility. Physical phones, pens and screen readers need separate checks.
+- In a shared room, rename the destination in a second client and refresh the preview before applying. Undo the wire and check the other editor’s label. In a separate file, turn the cycle into a prototype and test the return in presentation HTML with the network disabled.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

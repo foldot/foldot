@@ -396,4 +396,14 @@ async function auditInterface(t, colorScheme) {
   await audit('Checked replacements');
   await find.fill('no such word');
   await audit('No text matches');
+  await find.press('Escape');
+  await p.locator('[data-shape=ship]').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await audit('Quick create with an existing destination');
+  await click('Use existing');
+  const target = p.getByRole('combobox', { name: 'Find existing step' });
+  await target.waitFor();
+  await audit('Search existing steps');
+  await target.fill('missing');
+  await audit('No existing step matches');
 }

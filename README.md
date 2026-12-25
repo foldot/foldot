@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Rejoin a flow while typing
+
+On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief** and press Enter. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).
+
 ## Replace selected matches
 
 On this development branch, open [Print desk](examples/print-copy.foldot), press **Ctrl/⌘ + F** and search for `proof`. [Change the second occurrence and a connector label](docs/guide.md#replace-selected-matches) in one edit. The first word stays bold. Undo once to restore both changes.

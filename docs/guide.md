@@ -705,6 +705,19 @@ When you click or drag a point while writing, the editor saves your label first.
 
 For repeated drawing, open **Shapes and lines → More shapes** or press **Alt/Option + B** to focus search. Try **circle**, **判断**, or **straight connector**. Use ↑ and ↓ to browse, then press Enter to activate a tool. Click or drag on the canvas to draw. Esc in search clears the query, then closes the library. Large canvases keep the library open while drawing. At widths up to 680 px or heights up to 480 px it closes after picking a tool. Recent shapes, search and hover previews stay out of saved and shared board data.
 
+### Connect to an existing step
+
+On this development branch, [open Print review](../examples/return-flow.foldot). The flow ends at **Review**. Give the reviewer a way to send the job back to **Brief** without making another copy of the brief.
+
+1. Double-click **Review**. While typing or with the circle selected, press **Ctrl/⌘ + Shift + Enter** to open Quick create. Use **Shift + Down** to start the return line at the bottom. On a phone, select the circle, tap **Quick create** and choose the down arrow.
+2. Press **L**, type `Revise` and press **Enter**. Choose **Use existing** or press **E**. Search for `Brief`. Use ↑ and ↓ in the search field or tap a result to preview the line. The list shows the frame, layer name when different, shape type and local coordinates. **Esc** returns to the shapes with the caption intact. A second **Esc** cancels the preview.
+3. Press **Enter** in the search field or choose **Connect**. Foldot adds one connector and selects the destination. The three original steps stay in place. One undo removes the line. A label you finished before opening the picker keeps its own undo step.
+4. With **Brief** selected, press **Alt/Option + Shift + P** and choose **Create screens**. Export **Presentation HTML**. Click **Proof → Review → Revise** to return to the first screen. For a teammate who needs to keep editing, export **Editable HTML**. They can reopen it offline and save a new copy.
+
+![A return line from Review to Brief with Revise as its caption](quick-link.png)
+
+Search includes eligible notes and diagram shapes on this page. Use the layer or frame name to distinguish repeated titles. The list pages through 40 results at a time. Hidden, locked, grouped and component layers are excluded. A second connection to the same destination needs distinct nonempty captions on both lines. Show hidden connectors before adding another one. A collaborator's edit invalidates the preview. Choose **Refresh** and check the destination before connecting again. An embedded editor may have additional connection rules.
+
 ### Named branches
 
 On this development branch, open [Print review](../examples/named-branches.foldot). The example starts with one decision. Give each route a short name so readers know where to go.

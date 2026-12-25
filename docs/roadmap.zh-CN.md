@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[连接已有步骤](guide.md#connect-to-an-existing-step)可以从快速创建面板搜索节点，让分支汇合或连回上一步。React 宿主通过 `reviewQuickLinks` 获取目标并校验连接。
+
 [按出现位置替换文字](guide.md#replace-selected-matches)支持文本、表格单元格和连接线标签。画板和 React SDK 共用同一套匹配、替换与撤销逻辑。
 
 [跨屏对比样式](guide.md#compare-screen-styles)支持按关联屏幕或属性筛选，预览恢复效果，一次应用和撤销。画板和 SDK 复用同一套操作。

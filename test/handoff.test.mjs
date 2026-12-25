@@ -15243,3 +15243,250 @@ for (const engine of [chromium, webkit, firefox])
       assert.equal(await copy.locator('[data-wire]').count(), 3);
     },
   );
+
+async function quickChain(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-chain.foldot');
+  await card(p, 'last').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const findStep = (p) => p.getByRole('combobox', { name: 'Find existing step' });
+const existingPanel = (p) => p.getByRole('group', { name: 'Connect to existing step' });
+async function returnToStep(p, label = 'Try again') {
+  await card(p, 'last').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await quickLabel(p).fill(label);
+  await quickLabel(p).press('Enter');
+  await p.keyboard.press('e');
+  await findStep(p).fill('step');
+  await p.locator('[data-link-target=step]').waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick link returns from a typed label to an existing step, undo and offline replay',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await quickChain(p);
+      const before = await card(p, 'last').boundingBox();
+      await returnToStep(p);
+      const search = findStep(p);
+      assert.ok(await search.evaluate((el) => document.activeElement === el));
+      await search.dispatchEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await search.fill('missing');
+      await existingPanel(p).getByText('No matching steps').waitFor();
+      assert.ok(await existingPanel(p).getByRole('button', { name: 'Connect', exact: true }).isDisabled());
+      await search.press('Escape');
+      await stepMenu(p).waitFor();
+      assert.equal(await quickLabel(p).inputValue(), 'Try again');
+      await p.keyboard.press('Escape');
+      assert.deepEqual(await card(p, 'last').boundingBox(), before);
+      await card(p, 'last').dblclick();
+      await editContent(p).fill('Review');
+      await editContent(p).press('Control+Shift+Enter');
+      await quickLabel(p).fill('Try again');
+      await click(p, 'Use existing');
+      assert.equal(await p.locator('.pr-quick-preview').count(), 0);
+      await search.press('ArrowDown');
+      await p.locator('[data-link-target=by]').waitFor();
+      await search.press('ArrowUp');
+      await p.locator('[data-link-target=step]').waitFor();
+      const path = await p.locator('[data-quick-path]').getAttribute('d');
+      const first = await p.locator('[data-wire=first-link]').getAttribute('d');
+      assert.equal(await p.locator('[data-shape]').count(), 3);
+      await search.press('Enter');
+      await existingPanel(p).waitFor({ state: 'hidden' });
+      assert.equal(await p.locator('[data-wire]').count(), 3);
+      assert.equal(await p.locator('[data-wire]').last().getAttribute('d'), path);
+      assert.equal(await p.locator('[data-wire=first-link]').getAttribute('d'), first);
+      assert.equal(await p.locator('.pr-picked').getAttribute('data-shape'), 'step');
+      await p.keyboard.press('Control+z');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      assert.equal(await card(p, 'last').innerText(), 'Review');
+      await p.keyboard.press('Control+Shift+z');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'return', 'Editable');
+      const graph = sourcePayload(file);
+      const edge = graph.entities.find((e) => e.properties.text === 'Try again');
+      assert.equal(edge.type, 'wire');
+      assert.equal(edge.properties.routing, 'curve');
+      assert.equal(edge.properties.fromPort, 'right');
+      assert.ok(edge.properties.autoRoute);
+      assert.deepEqual(
+        graph.relations
+          .filter((r) => r.from === edge.id && r.kind !== 'page')
+          .map((r) => [r.kind, r.target])
+          .sort(),
+        [
+          ['from', 'shape:last'],
+          ['to', 'shape:step'],
+        ],
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'last').click();
+      await copy.keyboard.press('Control+Shift+Enter');
+      await click(copy, 'Use existing');
+      await findStep(copy).fill('Step');
+      await existingPanel(copy).getByRole('alert').waitFor();
+      assert.ok(await existingPanel(copy).getByRole('button', { name: 'Connect', exact: true }).isDisabled());
+      await quickLabel(copy).fill('Another round');
+      await quickLabel(copy).press('Enter');
+      await findStep(copy).press('Enter');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      const again = await page(await save(copy, 'parallel-return'));
+      await again.locator('[data-wire-label]').filter({ hasText: 'Another round' }).waitFor();
+      assert.equal(await again.locator('[data-shape]').count(), 3);
+      assert.equal(await again.locator('[data-wire]').count(), 4);
+    },
+  );
+
+test('quick link on touch searches a large page and keeps its selected target clear at 200% zoom', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  const graph = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  const model = graph.entities.find((e) => e.id === 'shape:by');
+  for (let i = 0; i < 82; i++) {
+    const id = 'shape:proof-' + i;
+    graph.entities.push({
+      ...model,
+      id,
+      properties: { ...model.properties, text: 'Proof', name: '图层 ' + i, x: 900 + 210 * i, z: i + 6 },
+    });
+    graph.relations.push({ from: id, kind: 'page', target: 'page:first' });
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'proofs.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'last').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Control+f');
+  await p.getByLabel('Find text').fill('step');
+  await p.locator('.pr-result').last().tap();
+  await action(p, 'Close search').tap();
+  await click(p, 'Zoom and navigation');
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  await p.getByText('200%', { exact: true }).waitFor();
+  await action(p, 'Quick create').tap();
+  await action(p, 'Use existing').tap();
+  const search = findStep(p),
+    d = existingPanel(p);
+  await search.fill('Proof');
+  assert.equal(await d.getByRole('option').count(), 40);
+  await search.press('ArrowUp');
+  await p.locator('[data-link-target=proof-81]').waitFor();
+  assert.equal(await d.getByRole('option').count(), 2);
+  await d.getByRole('button', { name: 'Previous' }).tap();
+  assert.equal(await d.getByRole('option').count(), 40);
+  await search.fill('图层 81');
+  assert.equal(await d.getByRole('option').count(), 1);
+  await d.getByRole('option').tap();
+  assert.ok(
+    await d
+      .locator('input,button,[role=option]')
+      .evaluateAll((nodes) => nodes.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
+  );
+  await d.getByRole('button', { name: 'Back' }).tap();
+  await p.keyboard.press('Escape');
+  await p.getByText('200%', { exact: true }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+});
+
+test(
+  'quick link keeps the draft local and refreshes a peer revision before a shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await returnToStep(a);
+    assert.equal(await b.locator('[data-quick-path],[data-link-target]').count(), 0);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await card(b, 'step').dblclick();
+    await editContent(b).fill('Brief');
+    await editContent(b).press('Enter');
+    const d = existingPanel(a);
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.equal(await a.locator('[data-quick-path]').count(), 0);
+    await d.getByRole('button', { name: 'Refresh' }).click();
+    await findStep(a).fill('Brief');
+    await findStep(a).press('Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    assert.equal(await card(b, 'step').innerText(), 'Brief');
+  },
+);
+
+test('quick link closes a cycle offline and plays the return as a prototype button', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/return-flow.foldot');
+  await card(p, 'last').waitFor();
+  const start = await save(p, 'cycle-start', 'Editable');
+  const editor = await page(start);
+  await editor.keyboard.press('v');
+  await editor.keyboard.press('Shift+1');
+  await card(editor, 'last').dblclick();
+  await editContent(editor).press('Control+Shift+Enter');
+  await editor.keyboard.press('Shift+ArrowDown');
+  await quickLabel(editor).fill('Revise');
+  await quickLabel(editor).press('Enter');
+  await editor.keyboard.press('e');
+  const query = findStep(editor);
+  await query.fill('Brief');
+  await editor.locator('[data-link-target=step]').waitFor();
+  await query.press('Enter');
+  await editor.keyboard.press('Escape');
+  const flow = await save(editor, 'cycle');
+  const changed = sourcePayload(flow);
+  const edge = changed.entities.find((e) => e.type === 'wire' && e.properties.text === 'Revise');
+  assert.equal(edge.properties.fromPort, 'bottom');
+  const links = changed.relations.filter((r) => r.from === edge.id);
+  assert.equal(links.find((r) => r.kind === 'from').target, 'shape:last');
+  assert.equal(links.find((r) => r.kind === 'to').target, 'shape:step');
+  changed.entities = changed.entities.filter((e) => e !== edge);
+  changed.relations = changed.relations.filter((r) => r.from !== edge.id);
+  assert.deepEqual(changed, sourcePayload(start));
+  const next = await page(flow);
+  await next.keyboard.press('v');
+  await next.keyboard.press('Shift+1');
+  await card(next, 'step').click();
+  await next.keyboard.press('Alt+Shift+p');
+  const plan = next.getByRole('dialog', { name: 'Prototype from flow' });
+  await previewAction(plan, 'Create screens').click();
+  await next.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await next.keyboard.press('Escape');
+  const demo = await save(next, 'cycle-player', 'Presentation');
+  assert.doesNotMatch(readFileSync(demo, 'utf8'), /id="board"|Foldot board menu|<script[^>]+src=/);
+  const player = await page(demo);
+  for (const name of ['Proof', 'Review', 'Revise', 'Proof'])
+    await player.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+  assert.equal(await player.locator('.pr-stage,.pr-top,.pr-tools').count(), 0);
+});

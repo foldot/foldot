@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Connect to an existing step](guide.md#connect-to-an-existing-step) closes loops and rejoins branches from Quick create. A React host can list targets and validate a proposed connection with `reviewQuickLinks`.
+
 [Replace selected matches](guide.md#replace-selected-matches) covers individual occurrences in text, table cells and connector captions. Canvas and the React SDK use the same review and undo operation.
 
 [Compare screen styles](guide.md#compare-screen-styles) reviews local overrides across linked screens with a before-and-after preview. Canvas and the SDK share the same batch reset and undo operation.
