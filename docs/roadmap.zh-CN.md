@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+在开发分支可以[对齐到基准对象](guide.md#align-to-a-key-object)，也可以把多个对象作为整体对齐到父画框。
+
 开发分支的[连线标签整理](guide.md#arrange-labels)支持预览与批量移动标签，保留连线路径和原有画板格式。
 
 [具名分支](guide.md#named-branches)支持在画流程时给连线命名。生成原型后，标签会变成可点击的按钮。SDK 允许宿主在新建步骤和连线之前校验拟用的文字。

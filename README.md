@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Align to a key object
+
+On this development branch, open [Studio handoff](examples/align-key.foldot). Select all three steps, press **Alt/Option + Shift + V**, then click **Review**. Press **Alt/Option + V**. Design and Deliver move onto the same horizontal line as Review. [Try the six alignment controls](docs/guide.md#align-to-a-key-object).
+
 ## Separate overlapping labels
 
 Open [Museum arrivals](examples/museum-arrivals.foldot) on this development branch. Two route names cover each other. Press **Alt/Option + Shift + Y**, compare **Before** and **After**, then apply. [Arrange labels](docs/guide.md#arrange-labels) moves the text along its connector and keeps each curve and arrowhead in place.

@@ -11873,3 +11873,223 @@ test('arrange labels warns when the gap cannot fit a single caption and leaves t
   await previewAction(d, 'Cancel').click();
   assert.deepEqual(sourcePayload(await save(p, 'unchanged', 'Editable')), board);
 });
+
+const alignReference = (p) => p.getByLabel('Align to', { exact: true });
+const alignPoints = (p) =>
+  p
+    .locator('.pr-stage [data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((n) => [n.dataset.shape, [parseFloat(n.style.left), parseFloat(n.style.top)]]),
+      ),
+    );
+async function studioSelection(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/align-key.foldot');
+  await card(p, 'b').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Control+a');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' key alignment keeps the reference fixed, changes only coordinates and survives an editable handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 70000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await studioSelection(p);
+      const key = (s) => p.keyboard.press(s),
+        ref = alignReference(p);
+      const before = await alignPoints(p);
+      await key('Alt+Shift+v');
+      await ref.waitFor();
+      assert.equal(await ref.inputValue(), 'selection');
+      await card(p, 'b').click();
+      assert.equal(await ref.inputValue(), 'key:b');
+      assert.equal(await p.locator('[data-align-key]').count(), 1);
+      assert.deepEqual(await alignPoints(p), before);
+      await key('Alt+v');
+      const aligned = { a: [0, 113], b: [310, 87], c: [665, 119] };
+      assert.deepEqual(await alignPoints(p), aligned);
+      await key('Control+z');
+      assert.deepEqual(await alignPoints(p), before);
+      await key('Control+Shift+z');
+      assert.deepEqual(await alignPoints(p), aligned);
+      await click(p, 'Finish aligning');
+      assert.equal(await p.locator('[data-align-key]').count(), 0);
+      const file = await save(p, 'aligned', 'Editable');
+      const data = sourcePayload(file),
+        expected = JSON.parse(readFileSync('examples/align-key.foldot', 'utf8'));
+      for (const id of ['a', 'c'])
+        expected.entities.find((s) => s.id === 'shape:' + id).properties.y = aligned[id][1];
+      assert.deepEqual(data, expected);
+      const next = await page(file);
+      await card(next, 'a').waitFor();
+      assert.deepEqual(await alignPoints(next), aligned);
+      assert.equal(await next.locator('[data-wire]').count(), 2);
+      await next.locator('.pr-root').focus();
+      await next.keyboard.press('v');
+      await next.keyboard.press('Control+a');
+      await next.keyboard.press('Alt+Shift+v');
+      assert.equal(await alignReference(next).inputValue(), 'selection');
+      await next.keyboard.press('Escape');
+      await alignReference(next).waitFor({ state: 'hidden' });
+      await next.keyboard.press('Alt+w');
+      assert.deepEqual(await alignPoints(next), { a: [0, 87], b: [310, 87], c: [665, 87] });
+    },
+  );
+}
+test('key alignment on a short phone and landscape leaves all six controls clear and keeps the original zoom', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await studioSelection(p);
+  const stage = p.locator('.pr-world');
+  const transform = () => stage.evaluate((n) => n.style.transform);
+  const view = await transform();
+  await action(p, 'Alignment tools').tap();
+  const bar = p.getByRole('group', { name: 'Alignment', exact: true });
+  await bar.waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(
+      (w) => document.querySelector('.pr-align-dock')?.hasAttribute('data-side') === w > 680,
+      width,
+    );
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const issue = await bar.evaluate((el) =>
+      [...el.querySelectorAll('button,select')]
+        .filter((node) => {
+          const rect = node.getBoundingClientRect();
+          return (
+            node.offsetWidth < 44 ||
+            node.offsetHeight < 44 ||
+            rect.left < 0 ||
+            rect.right > innerWidth ||
+            rect.top < 0 ||
+            rect.bottom > innerHeight ||
+            !node.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+          );
+        })
+        .map((n) => n.getAttribute('aria-label')),
+    );
+    assert.deepEqual(issue, []);
+    assert.equal(await bar.getByRole('button').count(), 7);
+    const rect = await bar.boundingBox();
+    for (const id of ['a', 'b', 'c']) {
+      const item = await card(p, id).boundingBox();
+      assert.ok(
+        rect.y + rect.height <= item.y || item.x + item.width <= rect.x,
+        JSON.stringify({ item, rect }),
+      );
+    }
+  }
+  await alignReference(p).selectOption('key:b');
+  await action(p, 'Align vertical centers').tap();
+  assert.deepEqual(await alignPoints(p), { a: [0, 113], b: [310, 87], c: [665, 119] });
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.waitForFunction(() => !document.querySelector('.pr-align-dock')?.hasAttribute('data-side'));
+  await action(p, 'Finish aligning').tap();
+  await bar.waitFor({ state: 'hidden' });
+  assert.equal((await transform()).split(' ')[0], view.split(' ')[0]);
+});
+test('key alignment to a parent frame moves a selection together and aligns one child from the keyboard', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const frame = {
+    id: 'frame',
+    kind: 'frame',
+    width: 710,
+    height: 470,
+    x: 120,
+    y: 95,
+    angle: 0,
+    fill: '#ffffff',
+    text: 'Poster',
+    ink: '#122339',
+    size: 18,
+    z: 1,
+  };
+  const first = {
+    ...frame,
+    id: 'one',
+    kind: 'rect',
+    parent: frame.id,
+    x: 120,
+    y: 60,
+    width: 136,
+    height: 90,
+    text: 'One',
+    fill: '#A6E8CA',
+    z: 2,
+  };
+  const other = { ...first, id: 'two', x: 322, y: 207, width: 108, height: 56, text: 'Two', z: 3 };
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'poster.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Poster', shapes: [frame, first, other] })),
+    });
+  await card(p, 'two').waitFor();
+  const press = (k) => p.keyboard.press(k);
+  await p.locator('.pr-root').focus();
+  await press('v');
+  await press('Shift+1');
+  await card(p, 'one').click();
+  await press('Alt+h');
+  assert.deepEqual((await alignPoints(p)).one, [407, 155]);
+  await press('Control+z');
+  await card(p, 'two').click({ modifiers: ['Shift'] });
+  await click(p, 'Alignment tools');
+  await alignReference(p).selectOption('parent');
+  await click(p, 'Align bottom');
+  assert.deepEqual(await alignPoints(p), { frame: [120, 95], one: [240, 362], two: [442, 509] });
+  await press('Control+z');
+  assert.deepEqual(await alignPoints(p), { frame: [120, 95], one: [240, 155], two: [442, 302] });
+});
+test(
+  'key alignment keeps the choice private, respects a peer label and closes on a remote lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await studioSelection(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+Shift+v');
+    await card(a, 'b').click();
+    assert.equal(await alignReference(a).inputValue(), 'key:b');
+    assert.equal(await b.locator('[data-align-key]').count(), 0);
+    await card(b, 'b').dblclick();
+    await editContent(b).fill('Reviewed');
+    await editContent(b).press('Enter');
+    await text(a, 'Reviewed').waitFor();
+    await a.keyboard.press('Alt+v');
+    await b.waitForFunction(() => document.querySelector('[data-shape=a]').style.top === '113px');
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=a]').style.top === '0px');
+    assert.equal(await card(b, 'b').innerText(), 'Reviewed');
+    await card(b, 'b').click();
+    await click(b, 'Lock');
+    await alignReference(a).waitFor({ state: 'hidden' });
+    assert.equal(await a.locator('[data-align-key]').count(), 0);
+    assert.deepEqual(await alignPoints(a), await alignPoints(b));
+  },
+);

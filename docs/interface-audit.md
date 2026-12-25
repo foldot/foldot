@@ -216,6 +216,13 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check Chromium, WebKit and Firefox in both themes at 320, 390, 680, 844, 1360 and 1440 px, including 200% canvas zoom and simulated touch. The museum example should show two distinct captions, retain every connector path and export readable text. Compare the text coordinates with SVG and check long captions in the PNG itself.
 - Continue checking physical devices, screen readers, unusually wide fonts, self-intersecting paths and densely overlapping diagrams.
 
+## Aligning to a key object on the development branch
+
+- In [Studio handoff](guide.md#align-to-a-key-object), switch references by selecting a key on the canvas or in the dropdown. The extra dashed outline, focus and reference choice are private. Check peer locks and undo after a remote rename.
+- Check the six commands at 320, 390, 680, 844, 1360 and 1440 px in light and dark across Chromium, Firefox and WebKit. Use touch emulation on the four smaller sizes and 200% canvas zoom on the largest. All buttons and the selector should be reachable, including in short landscape windows.
+- Verify nested frame coordinates, rotated bounds, preserved groups and comment pins. The offline exercise keeps the same connector IDs, turns the three aligned steps into screens and updates the review title in the handoff.
+- Physical devices, browser-reserved shortcuts and assistive technologies still need independent checks.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

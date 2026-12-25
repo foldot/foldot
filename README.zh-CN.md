@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 对齐到基准对象
+
+在本开发分支打开[设计交付示例](examples/align-key.foldot)，全选三个步骤。按 **Alt/Option + Shift + V** 后点击 **Review**，再按 **Alt/Option + V**。中间的菱形保持原位，左右两步会移到同一水平线上。[查看六种对齐操作](docs/guide.md#align-to-a-key-object)。
+
 ## 分开交叉线上的标签
 
 在本开发分支打开[博物馆入馆路线](examples/museum-arrivals.foldot)。两条线的文字叠在交叉点。按 **Alt/Option + Shift + Y**，对比整理前后，再点 **Apply positions**。文字会沿线移动，曲线和箭头保持原位。[查看操作说明](docs/guide.md#arrange-labels)

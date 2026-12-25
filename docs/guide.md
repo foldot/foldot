@@ -799,6 +799,27 @@ Choose two or more editable siblings in one free layout. Their rotated bounds mu
 
 Use editable siblings in a free layout. The control appears when their rotated boxes share a horizontal or vertical band with equal gaps from 0 to 2,000. For mixed gaps or overlapping layers, start in **Properties**. A peer change cancels a pending drag. Check nearby objects before moving the row. Spacing does not search for an empty area.
 
+### Align to a key object
+
+Open [Studio handoff](../examples/align-key.foldot) on this development branch. Keep the Review diamond in place and bring the other steps to its center line.
+
+1. Press **V** to select, then **Ctrl/⌘ + A** to select the three steps. Choose **Alignment tools** in the selection toolbar, the context menu or Quick actions. The shortcut is **Alt/Option + Shift + V**.
+2. Click **Review**. An extra dashed outline marks the key object. You can also pick **Review** from **Align to**. Click the same object again to return to **Selection**.
+3. Choose **Align vertical centers** or press **Alt/Option + V**. The other two steps move and the arrows follow. Finish with the check mark or Esc. Undo restores both positions in one step.
+4. Export **Editable HTML**. Reopen it and check the three positions. The choice of key object stays local to the editor.
+
+![Alignment tools with Review marked as the key object between Design and Deliver](key-alignment.png)
+
+| Align to | Effect |
+| --- | --- |
+| Selection | Uses the outer bounds of the selected objects. A whole group moves together. |
+| Key object | Uses one selected object or group as a stationary reference. |
+| Parent frame | Moves the selection together within the frame. The gaps and relative positions stay fixed. A single child uses the frame automatically. |
+
+Hold **Alt** on Windows or Linux, or **Option** on Mac, and use **A**, **H**, **D** for left, horizontal centers and right. Use **W**, **V**, **S** for top, vertical centers and bottom. These keys also work directly on a selection. When a browser or operating system reserves a shortcut, use the toolbar.
+
+Select visible, unlocked siblings in a free layout. Include every member of each group. Auto-layout children, mind map topics and linked positions have their own placement rules. Rotated objects use their visible bounds. Alignment can put objects on top of one another. Use [spacing](#adjust-spacing-on-the-canvas) to set gaps.
+
 ### Exact spacing and grids
 
 Select two or more objects in a free layout and open Properties. Set Horizontal gap or Vertical gap to keep the first edge fixed and move the other objects in order. For a grid, enter the column count and gap, then choose Apply grid. Rotation and layer order are preserved. Undo restores the previous arrangement.

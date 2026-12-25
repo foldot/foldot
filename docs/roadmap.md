@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Key object alignment](guide.md#align-to-a-key-object) is available on this development branch. Align to a fixed object or move a selection together to its parent frame.
+
 [Arrange labels](guide.md#arrange-labels) previews changes to connector text positions without rerouting the lines. It uses the existing board format and is available for review on the development branch.
 
 [Named branches](guide.md#named-branches) lets you add labels while drawing a decision. The labels become buttons when you generate a prototype. The SDK can validate a proposed label before inserting the step and connection.
