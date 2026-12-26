@@ -17834,3 +17834,264 @@ test(
     assert.equal(await b.locator('[data-wire]').count(), 0);
   },
 );
+
+const extendDialog = (p) => p.getByRole('dialog', { name: 'Extend flow', exact: true });
+async function startExtension(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/named-branches.foldot');
+  await card(p, 'review').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' extend flow starts a named prototype at the selected shape and keeps both choices after an offline edit',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await startExtension(p);
+      await card(p, 'review').click();
+      await p.keyboard.press('Alt+Shift+j');
+      const d = extendDialog(p),
+        field = d.getByLabel('New steps');
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await previewAction(d, 'Try branches').click();
+      await d.getByText('3 new cards · 4 connectors').waitFor();
+      const img = d.getByRole('img', { name: 'Proposed cards' });
+      await img.evaluate((el) => el.decode());
+      assert.match(decodeURIComponent(await img.getAttribute('src')), /Ready\?/);
+      assert.equal(await p.locator('[data-shape]').count(), 1);
+      await d.getByLabel('Preview prototype next').check();
+      await p.keyboard.press('Control+Enter');
+      await flowPreview(p).getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(flowPreview(p), 'Create screens').click();
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'extended', 'Editable'),
+        original = sourcePayload(file);
+      const expected = JSON.parse(readFileSync('examples/named-branches.foldot', 'utf8'));
+      assert.deepEqual(
+        original.entities.find((e) => e.id === 'shape:review'),
+        expected.entities.find((e) => e.id === 'shape:review'),
+      );
+      for (const kind of ['sourceNote', 'sourceWire'])
+        assert.equal(original.relations.filter((r) => r.kind === kind).length, 4);
+      assert.equal(
+        original.relations.filter((r) => r.kind === 'from' && r.target === 'shape:review').length,
+        2,
+      );
+      const proof = original.entities.find((e) => e.type === 'rect' && e.properties.text === 'Print proof');
+      assert.equal(proof.properties.fill, '#245FC6');
+      const q = await page(file),
+        item = card(q, proof.id.slice(6));
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await item.dblclick();
+      const edit = q.getByLabel('Edit content', { exact: true });
+      await edit.fill('Print a second proof');
+      await edit.press('Enter');
+      await q.keyboard.press('Shift+f');
+      const update = q.getByRole('dialog', { name: 'Update from flow' });
+      await previewAction(update, 'Apply changes').click();
+      await update.waitFor({ state: 'hidden' });
+      await q.keyboard.press('Escape');
+      const copy = sourcePayload(await save(q, 'copy', 'Editable'));
+      assert.deepEqual(copy.relations, original.relations);
+      assert.equal(copy.entities.find((s) => s.id === proof.id).properties.text, 'Print a second proof');
+      const show = await save(q, 'show', 'Presentation');
+      const html = readFileSync(show, 'utf8');
+      assert.doesNotMatch(html, /id="board"|Foldot board menu/);
+      assert.doesNotMatch(html.match(/id="slides">([^<]+)<\/script>/)[1], /sourceWire|sourceNote|Yes \|/);
+      const player = await page(show);
+      for (const [label, title] of [
+        ['Yes', 'Print a second proof'],
+        ['No', 'Revise draft'],
+      ]) {
+        await link(player, new RegExp('^' + label + '$'));
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+        await link(player, /^Final review$/);
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+test('extend flow on touch keeps the draft through rotation, changes only new steps and supports a single undo', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await startExtension(p);
+  await card(p, 'review').tap();
+  const trigger = action(p, 'Extend flow'),
+    d = extendDialog(p),
+    field = d.getByLabel('New steps');
+  await trigger.tap();
+  assert.ok(await previewAction(d, 'Add steps').isDisabled());
+  await field.fill('审'.repeat(257));
+  await d.getByRole('alert').waitFor();
+  await previewAction(d, 'Cancel').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.ok(await trigger.evaluate((el) => el === document.activeElement));
+  await trigger.tap();
+  await field.fill('送审\n复核\n签字');
+  await d.getByLabel('Wrap after').fill('2');
+  await previewAction(d, 'Extend up').tap();
+  await p.setViewportSize({ width: 844, height: 390 });
+  assert.equal(await field.inputValue(), '送审\n复核\n签字');
+  assert.equal(await previewAction(d, 'Extend up').getAttribute('aria-pressed'), 'true');
+  await d.getByLabel('Card type').selectOption('ellipse');
+  await d.getByLabel('Match source colors').uncheck();
+  await previewAction(d, 'Use #bad6ff').tap();
+  await previewAction(d, 'Elbow').tap();
+  await previewAction(d, 'Add steps').tap();
+  await d.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'sheet', 'Editable'));
+  const added = graph.entities.filter((e) => e.type === 'ellipse').map((e) => e.properties);
+  assert.deepEqual(
+    added.map((s) => s.text),
+    ['送审', '复核', '签字'],
+  );
+  assert.ok(added.every((s) => s.fill === '#bad6ff'));
+  const [a, b, c] = added;
+  assert.ok(a.y < 0 && b.y < a.y && c.y === b.y && c.x > b.x);
+  assert.equal(graph.entities.filter((e) => e.type === 'wire' && e.properties.routing === 'elbow').length, 3);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(
+    sourcePayload(await save(p, 'undo', 'Editable')),
+    JSON.parse(readFileSync('examples/named-branches.foldot', 'utf8')),
+  );
+  await p.keyboard.press('Control+Shift+z');
+  assert.deepEqual(sourcePayload(await save(p, 'redo', 'Editable')), graph);
+});
+test('extend flow uses the context menu and Quick actions, ignores composition and requires an unlocked source', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await startExtension(p);
+  const source = card(p, 'review'),
+    d = extendDialog(p);
+  await source.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Extend flow', exact: true }).click();
+  await d.waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Extend flow');
+  await search.press('Enter');
+  const field = d.getByLabel('New steps');
+  await field.fill('已确认 | 排版\n退回 | 修改');
+  await d.getByLabel('Layout', { exact: true }).selectOption('branch');
+  await d.getByLabel('Use label | title').check();
+  await previewAction(d, 'Extend left').click();
+  await field.focus();
+  await field.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', ctrlKey: true, isComposing: true }),
+    ),
+  );
+  await d.getByText('2 new cards · 2 connectors').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await field.press('Control+Enter');
+  await d.waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Shift+1');
+  await source.click();
+  await click(p, 'Lock');
+  await p.keyboard.press('Alt+Shift+j');
+  assert.equal(await d.count(), 0);
+  assert.equal(await p.locator('[data-extend-flow]').count(), 0);
+});
+test(
+  'extend flow pauses on a peer lock and preserves their new title through refresh and undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await startExtension(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await card(p, 'review').click();
+    }
+    await click(a, 'Extend flow');
+    const d = extendDialog(a),
+      field = d.getByLabel('New steps');
+    await field.fill('Check\nSend');
+    await d.getByText('2 new cards · 2 connectors').waitFor();
+    await click(b, 'Lock');
+    await previewAction(d, 'Refresh preview').click();
+    assert.ok(await previewAction(d, 'Add steps').isDisabled());
+    assert.equal(await b.locator('[data-shape]').count(), 1);
+    await click(b, 'Unlock');
+    await card(b, 'review').dblclick();
+    const edit = b.getByLabel('Edit content', { exact: true });
+    await edit.fill('Reviewed?');
+    await edit.press('Enter');
+    await card(a, 'review').filter({ hasText: 'Reviewed?' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await field.inputValue(), 'Check\nSend');
+    await d.getByText('Reviewed?', { exact: true }).waitFor();
+    const before = sourcePayload(await save(b, 'before-extension', 'Editable'));
+    await previewAction(d, 'Add steps').click();
+    await b.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').first().waitFor({ state: 'detached' });
+    const after = sourcePayload(await save(b, 'peer', 'Editable'));
+    assert.equal(before.entities.find((e) => e.id === 'shape:review').properties.text, 'Reviewed?');
+    assert.deepEqual(after, before);
+  },
+);
+test('extend flow in Help and long connector labels stay legible in each direction', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await startExtension(p);
+  await click(p, 'Help');
+  await click(p, 'Keyboard shortcuts');
+  const help = p.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await help.getByLabel('Search shortcuts').fill('Extend flow');
+  await help.getByText('Extend flow from a note or shape', { exact: true }).waitFor();
+  await p.keyboard.press('Escape');
+  await help.waitFor({ state: 'hidden' });
+  const d = extendDialog(p),
+    field = d.getByLabel('New steps');
+  for (const direction of ['right', 'left', 'up', 'down']) {
+    await card(p, 'review').click();
+    await p.keyboard.press('Alt+Shift+j');
+    await previewAction(d, 'Try branches').click();
+    await field.fill(
+      'Confirmed by the director | Print proof\n请交给产品负责人及项目经理重新确认 | Revise draft\nFinal review',
+    );
+    await previewAction(d, 'Extend ' + direction).click();
+    await previewAction(d, 'Add steps').click();
+    await d.waitFor({ state: 'hidden' });
+    await p.keyboard.press('Escape');
+    const labels = p.locator('[data-wire-label]');
+    await labels.nth(1).waitFor();
+    const overlaps = await labels.evaluateAll((nodes) => {
+      const rect = (n) => n.getBoundingClientRect();
+      const cards = [...document.querySelectorAll('[data-shape]')].map(rect);
+      const captions = nodes.map(rect);
+      return captions.some((a, i) =>
+        [...captions.slice(i + 1), ...cards].some(
+          (b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top,
+        ),
+      );
+    });
+    assert.equal(overlaps, false, direction);
+    await p.keyboard.press('Control+z');
+    await p.keyboard.press('Shift+1');
+  }
+});

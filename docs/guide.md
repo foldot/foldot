@@ -635,6 +635,31 @@ PDF export uses the authored artwork. Comments, hidden layers, page guides and f
 
 For a multi-frame handoff, open [Coast walks](../examples/coast-grid.foldot), export PDF and compare the two pages with the frame thumbnails. Add or hide a layout grid and export again. The PDF pages stay unchanged because grid overlays are excluded.
 
+### Extend flow
+
+On the development branch you can paste the next steps directly onto an existing flow. The starting card stays in place.
+
+1. Open [Print review](../examples/named-branches.foldot) and select **Ready?**. Choose **Extend flow** on the selection toolbar, in the context menu or in Quick actions. The shortcut is **Alt/Option + Shift + J**. With a connector selected the same shortcut opens **Insert flow**.
+2. Choose **Try branches**. The first two lines give the outgoing connectors their labels and the new steps their titles. The last line is the shared destination. Leave the starting question out of the list.
+
+   ```text
+   Yes | Print proof
+   No | Revise draft
+   Final review
+   ```
+
+3. Try each direction. Choose a Bézier curve, straight line or elbow. Pick a card type and keep **Match source colors** on, or turn it off to select another color. Expand the preview to inspect the starting card and the proposed additions.
+4. Select **Preview prototype next** and choose **Add steps** or press **Ctrl/⌘ + Enter**. Review the four screens, then choose **Create screens**. On a larger board, this second preview also follows existing routes from the starting card.
+5. Save **Editable HTML** for handoff. Open it offline, rename **Print proof** on the board, press **Shift + F**, apply the update and save a copy. Export **Presentation HTML** for playback only. Try both choices and check that each path reaches **Final review**.
+
+![The selected decision and three proposed steps in Extend flow](extend-flow.png)
+
+![Two named Bézier paths from Ready lead to a shared final review](extended-branches.png)
+
+For a simple list, choose **Sequence**. **Wrap after** turns the path back after the specified number of new steps. **Branch from selection** creates independent destinations. **Branch and rejoin** uses the final item as the common end. Turn on **Use label | title** to name paths. The [Bulk create](#bulk-create) text formats and limits apply, including a maximum of 500 new cards and a diagram preview for up to 250.
+
+Start with one unlocked, ungrouped note or diagram shape. New steps use the displayed dimensions and sit at the top level of the same page, even when the starting card is inside a frame. The batch shifts farther along the chosen direction to clear existing objects. A crowded board may still require [label adjustments](#arrange-labels). A peer edit pauses the preview. Refresh and check placement before confirming. Adding the steps takes one undo. Creating screens takes a separate undo.
+
 ### Bulk create
 
 On the development branch, choose **Sticky note → Bulk create** or press **Alt/Option + Shift + Z**. You can also use Quick actions or right-click an empty spot on the canvas. Your text stays in the dialog until you create the cards. Ordinary canvas paste still creates notes or a table directly.

@@ -375,6 +375,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - At 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406, check both themes. Keep the selected result, the path and both steps visible on the sample. Test 44 px touch targets, keyboard navigation across 82 repeated titles, a 200% view and automated accessibility. Physical phones, pens and screen readers need separate checks.
 - In a shared room, rename the destination in a second client and refresh the preview before applying. Undo the wire and check the other editor’s label. In a separate file, turn the cycle into a prototype and test the return in presentation HTML with the network disabled.
 
+## Extend flow on the development branch
+
+- Open [Print review](guide.md#extend-flow). Check toolbar, context menu, Quick actions, keyboard entry and shortcut search. Try a blank draft, a long line, text composition, rotation, wrapping, color changes and four directions with English and Chinese captions. Check that Escape returns focus and a locked source cannot start an extension.
+- Check [the dialog](extend-flow.png) and [the result](extended-branches.png) in light and dark at 1360 × 840, 390 × 844, 320 × 568, 844 × 390 and 640 × 420. Check the 44 px touch controls, visible footer, expanded preview, keyboard focus and automated accessibility. Compare SVG and PNG bytes and the editable graph across themes. Physical phones, pens and screen readers still need separate checks.
+- Use a second client to lock the source, unlock and rename it. Refresh, confirm and undo. Compare the entire saved graph with the version after the rename. In Chromium, WebKit and Firefox, create four screens, open an editable copy offline, update one step and play both routes from a presentation without source data.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

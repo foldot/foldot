@@ -40,6 +40,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 [选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。
 
+[续画流程](guide.md#extend-flow)可以把清单接到选中的便签或图形上，生成顺序步骤、并行分支或汇合到同一终点的分支。起点和原有连线保留原来的 ID。React 应用可向 `planBulkCreate` 传入 `fromId` 和 `direction`。
+
 [批量创建](guide.md#bulk-create)能把文字列表、段落或粘贴的单元格变成可编辑的卡片，也可同时生成连线，接着预览原型。画板和第三方应用共用 SDK 的布局与连线规则。
 
 [便签和图形双向转换](guide.md#turn-a-sticky-note-into-a-decision)保留对象 ID、评论、连线端点和原型来源。配套服务支持合并同时发生的换形和图形参数修改。
