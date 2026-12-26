@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Review a change of destination
+
+On this development branch, try [Visitor desks](examples/visitor-desks.foldot). [Switch the two routes](docs/guide.md#redirect-linked-choices) and check where each button will go before applying. The colors and positions stay with the buttons, even when a teammate finishes the review offline.
+
 ## Choose the path as you draw
 
 On this development branch, select **Brief** in [Print review](examples/return-flow.foldot), press **Ctrl/⌘ + Shift + Enter** and choose **Elbow**. Pick **Dashed** from the line sample, then **Diamond**. Type a label and press **Ctrl/⌘ + Enter** to [continue with the same path and pattern](docs/guide.md#choose-a-connector-path-in-quick-create).

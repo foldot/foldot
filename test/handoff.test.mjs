@@ -16352,3 +16352,155 @@ test(
     assert.equal(await card(b, 'step').innerText(), 'Changed');
   },
 );
+
+async function openDesks(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/visitor-desks.foldot');
+  await card(p, 'desk').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+
+async function swapDesks(p) {
+  await card(p, 'desk').click();
+  await p.keyboard.press('Alt+Shift+t');
+  const choices = choicesPanel(p);
+  await choices.waitFor();
+  const target = choices.getByLabel('Choice destination');
+  await target.selectOption('west');
+  await choices.getByRole('list', { name: 'Outgoing choices' }).getByRole('button').nth(1).click();
+  await target.selectOption('east');
+  await p.keyboard.press('Control+Enter');
+  await flowReview(p).waitFor();
+}
+
+const deskRoutes = (data) =>
+  data.relations
+    .filter((r) => r.kind === 'sourceWire')
+    .map((r) => {
+      const dest = data.relations.find((d) => d.from === r.from && d.kind === 'to').target;
+      const target = data.relations.find((s) => s.from === dest && s.kind === 'sourceNote').target;
+      return [r.from, r.target, target];
+    });
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' redirected choices retain painted buttons and source identity through delayed review, undo and offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openDesks(p);
+      await swapDesks(p);
+      const d = flowReview(p);
+      await d.getByText('2 changes', { exact: true }).waitFor();
+      assert.deepEqual(
+        await d
+          .locator('dd')
+          .evaluateAll((items) =>
+            items.map((el) => [el.querySelector('strong').textContent, el.querySelector('span').textContent]),
+          ),
+        [
+          ['Guest', 'Screen 02 · East desk'],
+          ['Guest', 'Screen 03 · West desk'],
+          ['Member', 'Screen 03 · West desk'],
+          ['Member', 'Screen 02 · East desk'],
+        ],
+      );
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      const pending = await save(p, 'redirect-pending', 'Editable');
+      const original = sourcePayload(pending);
+      assert.deepEqual(deskRoutes(original), [
+        ['shape:layer-7', 'shape:visitor', 'shape:east'],
+        ['shape:layer-8', 'shape:member', 'shape:west'],
+      ]);
+      const copy = await page(pending);
+      await card(copy, 'desk').waitFor();
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'desk').click();
+      await copy.keyboard.press('Shift+f');
+      const preview = flowReview(copy);
+      await preview.getByText('2 changes', { exact: true }).waitFor();
+      await previewAction(preview, 'Apply changes').click();
+      await preview.waitFor({ state: 'detached' });
+      await copy.keyboard.press('Escape');
+      const updated = sourcePayload(await save(copy, 'destinations'));
+      assert.deepEqual(original.entities, updated.entities);
+      assert.deepEqual(deskRoutes(updated), [
+        ['shape:layer-7', 'shape:visitor', 'shape:west'],
+        ['shape:layer-8', 'shape:member', 'shape:east'],
+      ]);
+      await copy.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'desks-undo')), original);
+      await copy.keyboard.press('Control+Shift+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'desks-redo')), updated);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'desk').click();
+      await copy.keyboard.press('Shift+f');
+      await preview.getByText('No changes to apply', { exact: true }).waitFor();
+      await copy.keyboard.press('Escape');
+      await preview.waitFor({ state: 'detached' });
+      await copy.keyboard.press('Escape');
+      const playback = await save(copy, 'desks-play', 'Presentation');
+      const slides = readFileSync(playback, 'utf8').split('id="slides">')[1].split('</script>')[0];
+      assert.doesNotMatch(slides, /sourceNote|sourceWire|storySlot/);
+      const player = await page(playback);
+      for (const [name, screen] of [
+        ['Guest', 'West desk'],
+        ['Member', 'East desk'],
+      ]) {
+        await link(player, name);
+        await slideText(player, screen).waitFor();
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+
+test(
+  'redirected choices reject a stale preview and restore both destinations on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openDesks(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await swapDesks(a);
+    await card(b, 'west').dblclick();
+    await editContent(b).fill('West reception');
+    await editContent(b).press('Enter');
+    const d = flowReview(a);
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Apply changes').click();
+    await d.waitFor({ state: 'detached' });
+    await card(b, 'layer-3').waitFor();
+    await b.locator('[data-kind=text]').filter({ hasText: 'West reception' }).waitFor();
+    await b.keyboard.press('Escape');
+    const after = sourcePayload(await save(b, 'desks-peer', 'Editable'));
+    assert.deepEqual(
+      deskRoutes(after).map((r) => r[2]),
+      ['shape:west', 'shape:east'],
+    );
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=text]').filter({ hasText: 'West desk' }).waitFor();
+    const undone = sourcePayload(await save(b, 'desks-peer-undo', 'Editable'));
+    assert.deepEqual(
+      deskRoutes(undone).map((r) => r[2]),
+      ['shape:east', 'shape:west'],
+    );
+    assert.equal(await card(b, 'west').innerText(), 'West reception');
+  },
+);

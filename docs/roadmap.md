@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Review changes of destination](guide.md#redirect-linked-choices) for generated buttons. A redirected connector keeps the same button through editing, undo and offline handoff. Include new destination screens explicitly.
+
 [Choose a connector path and line pattern](guide.md#choose-a-connector-path-in-quick-create) before adding a step. Continue with the same path or start a sibling branch. React hosts can check both settings in `connectionRule`.
 
 [Connect to an existing step](guide.md#connect-to-an-existing-step) closes loops and rejoins branches from Quick create. [Drag the endpoints or enter exact positions](guide.md#adjust-the-connection-points) and preview the route before connecting. A React host can list targets and validate a proposed connection with `reviewQuickLinks`.

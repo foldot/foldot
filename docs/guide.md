@@ -51,6 +51,19 @@ Open [the linked print review](../examples/choice-links.foldot) on this developm
 
 **Compatibility.** The optional `sourceWire` relation belongs to `foldot.board/1`. Deploy the matching SDK, Canvas and Server together. Older readers may reject this relation. Use **Export → Save without choice links** for a native copy that omits only these bindings. It retains the visible connectors, the buttons and the destinations. It cannot recover connector identity after a later ambiguous edit. Keep the full editable original.
 
+## Redirect linked choices
+
+On this development branch, open [Visitor desks](../examples/visitor-desks.foldot). Guests currently go to the east desk and members go west. Switch the desks without repainting either button.
+
+1. Select **Check in**. Press **Alt/Option + Shift + T**. Set the **Guest** destination to **West desk**. Select the **Member** row and choose **East desk**.
+2. Keep **Review screens next** checked and choose **Save choices**. The connectors now point to the new desks. The prototype still uses the old destinations.
+3. Check **From** and **To** for each button. Choose **Apply changes** to update both destinations together. To hand the decision to someone else, cancel the review and export **Editable HTML**. In that file, select **Check in** and press **Shift + F** to resume the review.
+4. In **Presentation HTML**, click **Guest**, then **Restart**, then **Member**. The first route opens **West desk** and the second opens **East desk**. The original colors, button identities and positions stay with the two choices.
+
+![Review shows the old and proposed desk for each button](review-destinations.png)
+
+Undo once to restore the prototype links. Undo again in the same editing session to undo the choice edits. When a new destination has no screen, choose **Include connected steps** to review it with the pending navigation. That screen's existing buttons stay in place until the new destination is included. Review any **Keep** rows for manual changes, protected buttons or comments. Older copies without source links still match by caption and destination.
+
 ## Edit choices
 
 Open [The print desk with linked screens](../examples/edit-choices.foldot) on this development branch. The four cards and their prototype are both editable.
