@@ -1,0 +1,161 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Quick create",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:step",
+      "type": "rect",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Step",
+        "z": 1,
+        "radius": 12,
+        "x": 40,
+        "y": 120,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:by",
+      "type": "rect",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "by",
+        "z": 2,
+        "radius": 12,
+        "x": 276,
+        "y": 120,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:first-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:last",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "step",
+        "z": 4,
+        "x": 512,
+        "y": 120,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:second-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "elbow",
+        "fromPort": "right",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1,
+        "dash": "dash-dot",
+        "weight": 4,
+        "stroke": "#007668",
+        "startTip": "circle",
+        "endTip": "triangle"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:step",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:by",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "from",
+      "target": "shape:step"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "to",
+      "target": "shape:by"
+    },
+    {
+      "from": "shape:last",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "from",
+      "target": "shape:by"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "to",
+      "target": "shape:last"
+    }
+  ]
+}

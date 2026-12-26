@@ -660,6 +660,19 @@ For a simple list, choose **Sequence**. **Wrap after** turns the path back after
 
 Start with one unlocked, ungrouped note or diagram shape. New steps use the displayed dimensions and sit at the top level of the same page, even when the starting card is inside a frame. The batch shifts farther along the chosen direction to clear existing objects. A crowded board may still require [label adjustments](#arrange-labels). A peer edit pauses the preview. Refresh and check placement before confirming. Adding the steps takes one undo. Creating screens takes a separate undo.
 
+### Style new connectors
+
+On the development branch, use the same line controls in **Extend flow**, connected layouts in **Bulk create**, and **Connect in order**. The preview updates as you work. Only new wires take the chosen style.
+
+1. Open [the line style example](../examples/line-style.foldot). Select the circle at the end of the green line and press **Alt/Option + Shift + J**. Enter `Review` and `Publish` on separate lines. Choose the down arrow.
+2. The new lines use the green elbow, dash-dot pattern, 4 px weight, circle and inward triangle from the incoming line. Choose the pattern sample for solid, dotted, short dash, dashed, long dash or dash dot. **Alt/Option + 4** cycles them. **Alt/Option + 1**, **2** and **3** switch to straight, Bézier and elbow paths.
+3. Open **Line style** to set the start and end tips, swap them, choose a weight or pick a color. **Reset line style** returns to the default solid Bézier with an open arrow. **Match incoming line** restores the incoming style. The line direction in the diagram stays the same when you swap the tips.
+4. Choose **Add steps**. Undo once to remove both new steps and their lines. Save an editable HTML copy to continue styling offline.
+
+![Extend flow with a green dash-dot line, a circle at the start and an inward triangle at the end](flow-line-style.png)
+
+**Extend flow** uses an incoming style only when all visible lines into the selected step agree. Missing or mixed styles start with the default. Labels, bends, waypoints and pinned attachment points stay on their original wires. After a peer edit, **Refresh preview** picks up changes to inherited fields and keeps your manual choices. With the weight menu you can choose a preset or keep an inherited decimal value. For a different exact weight, use [Line style](#style-a-line) on a committed connector.
+
 ### Bulk create
 
 On the development branch, choose **Sticky note → Bulk create** or press **Alt/Option + Shift + Z**. You can also use Quick actions or right-click an empty spot on the canvas. Your text stays in the dialog until you create the cards. Ordinary canvas paste still creates notes or a table directly.

@@ -381,6 +381,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check [the dialog](extend-flow.png) and [the result](extended-branches.png) in light and dark at 1360 × 840, 390 × 844, 320 × 568, 844 × 390 and 640 × 420. Check the 44 px touch controls, visible footer, expanded preview, keyboard focus and automated accessibility. Compare SVG and PNG bytes and the editable graph across themes. Physical phones, pens and screen readers still need separate checks.
 - Use a second client to lock the source, unlock and rename it. Refresh, confirm and undo. Compare the entire saved graph with the version after the rename. In Chromium, WebKit and Firefox, create four screens, open an editable copy offline, update one step and play both routes from a presentation without source data.
 
+## Line style in flow dialogs on the development branch
+
+- Open the [green connector example](guide.md#style-new-connectors). Check the [expanded controls](flow-line-style.png), swapping tips, restore and reset. Check Alt/Option + 1 through 4 with a focused text field and during composition. In Connect in order, reuse two connectors and confirm the new style applies only to new wires. In Bulk create, switch between a sequence and a grid.
+- Test both themes at 1360 × 840, 320 × 568, 390 × 844, 844 × 390 and 640 × 420. Check that targets reach 44 px on touch, long tip names are readable and the footer remains reachable. Compare SVG and PNG bytes, then reopen and edit an offline copy in Chromium, WebKit and Firefox. Physical devices, native color picker interaction and screen readers need separate checks.
+- In two clients, change the incoming weight while drafting a dotted path. Refresh and check both values before confirming. Undo from the author and compare the other editor’s graph with their version before confirmation.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

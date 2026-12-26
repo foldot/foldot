@@ -18095,3 +18095,286 @@ test('extend flow in Help and long connector labels stay legible in each directi
     await p.keyboard.press('Shift+1');
   }
 });
+
+const newLineField = (d, name) => d.getByLabel(name, { exact: true });
+async function openStyledChain(p) {
+  const graph = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  Object.assign(graph.entities.find((e) => e.id === 'shape:second-link').properties, {
+    routing: 'elbow',
+    dash: 'dash-dot',
+    weight: 4,
+    stroke: '#007668',
+    startTip: 'circle',
+    endTip: 'triangle',
+  });
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Review.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'last').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  return graph;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' flow line style inherits the incoming wire, previews all patterns and survives an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const graph = await openStyledChain(p);
+      await card(p, 'last').click();
+      await p.keyboard.press('Alt+Shift+j');
+      const d = extendDialog(p),
+        field = d.getByLabel('New steps'),
+        pattern = newLineField(d, 'Line pattern');
+      await field.fill('Review\nPublish');
+      assert.equal(await pattern.inputValue(), 'dash-dot');
+      assert.equal(await previewAction(d, 'Elbow').getAttribute('aria-pressed'), 'true');
+      await field.dispatchEvent('keydown', {
+        bubbles: true,
+        isComposing: true,
+        altKey: true,
+        code: 'Digit4',
+      });
+      assert.equal(await pattern.inputValue(), 'dash-dot');
+      const styles = new Set();
+      for (const name of ['solid', 'dotted', 'short-dash', 'dashed', 'long-dash', 'dash-dot']) {
+        await field.press('Alt+4');
+        assert.equal(await pattern.inputValue(), name);
+        const svg = decodeURIComponent(
+          await d.getByRole('img', { name: 'Proposed cards' }).getAttribute('src'),
+        );
+        assert.match(svg, /#007668/);
+        assert.match(svg, /marker-start/);
+        assert.match(svg, /marker-end/);
+        styles.add(svg.match(/stroke-dasharray="([^"]+)"/)?.[1]);
+      }
+      assert.equal(styles.size, 6);
+      await previewAction(d, 'Line style').click();
+      const start = newLineField(d, 'Start tip'),
+        end = newLineField(d, 'End tip');
+      assert.equal(await start.inputValue(), 'circle');
+      assert.equal(await end.inputValue(), 'triangle');
+      await previewAction(d, 'Swap tips').click();
+      assert.equal(await end.inputValue(), 'circle');
+      await previewAction(d, 'Reset line style').click();
+      assert.equal(await start.inputValue(), 'none');
+      assert.equal(await pattern.inputValue(), 'solid');
+      await previewAction(d, 'Match incoming line').click();
+      assert.equal(await newLineField(d, 'Line weight').inputValue(), '4');
+      assert.equal(await newLineField(d, 'Line color').inputValue(), '#007668');
+      await field.press('Alt+1');
+      assert.equal(await previewAction(d, 'Straight').getAttribute('aria-pressed'), 'true');
+      await field.press('Alt+2');
+      assert.equal(await previewAction(d, 'Bézier curve').getAttribute('aria-pressed'), 'true');
+      await field.press('Alt+3');
+      await previewAction(d, 'Extend down').click();
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await field.press('Control+Enter');
+      await d.waitFor({ state: 'hidden' });
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'styled-flow', 'Editable'),
+        data = sourcePayload(file);
+      for (const item of graph.entities)
+        assert.deepEqual(
+          data.entities.find((e) => e.id === item.id),
+          item,
+        );
+      const links = data.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+      assert.equal(links.length, 4);
+      for (const w of links.slice(2)) {
+        for (const key of ['routing', 'dash', 'weight', 'stroke', 'startTip', 'endTip'])
+          assert.equal(w[key], links[1][key]);
+        assert.equal(w.fromPort, undefined);
+      }
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'original', 'Editable')), graph);
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=ellipse]').filter({ hasText: 'Publish' }).click();
+      await copy.keyboard.press('Alt+Shift+j');
+      const next = extendDialog(copy);
+      assert.equal(await newLineField(next, 'Line pattern').inputValue(), 'dash-dot');
+      await next.getByLabel('New steps').fill('Archive');
+      await previewAction(next, 'Line style').click();
+      await newLineField(next, 'Start tip').selectOption('diamond');
+      await newLineField(next, 'End tip').selectOption('arrow');
+      await newLineField(next, 'Line weight').selectOption('3');
+      await newLineField(next, 'Line color').fill('#dc4249');
+      await previewAction(next, 'Add steps').click();
+      await next.waitFor({ state: 'hidden' });
+      await copy.keyboard.press('Escape');
+      const saved = sourcePayload(await save(copy, 'offline-copy', 'Editable'));
+      const wires = saved.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+      assert.deepEqual(wires.slice(0, 4), links);
+      const last = wires.at(-1);
+      assert.deepEqual(
+        [last.startTip, last.endTip, last.stroke, last.weight, last.dash, last.routing],
+        ['diamond', 'arrow', '#dc4249', 3, 'dash-dot', 'elbow'],
+      );
+    },
+  );
+test('flow line style on touch customizes new branches and leaves the reused connectors intact', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openPrintBranches(p);
+  const d = await branchPlan(p, 'branch');
+  await newLineField(d, 'Line pattern').selectOption('short-dash');
+  await previewAction(d, 'Line style').tap();
+  await newLineField(d, 'End tip').selectOption('bar');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select,input[type=color]')].every(
+          (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+        ),
+      ),
+    );
+    assert.ok(await d.locator('.pr-step-body').evaluate((el) => el.scrollWidth === el.clientWidth));
+  }
+  await previewAction(d, 'Connect').tap();
+  await branchPlan(p);
+  await d.getByText('2 already linked').waitFor();
+  await newLineField(d, 'Line pattern').selectOption('dotted');
+  await previewAction(d, 'Line style').tap();
+  await newLineField(d, 'Start tip').selectOption('circle');
+  await previewAction(d, 'Connect').tap();
+  await p.keyboard.press('Escape');
+  const data = sourcePayload(await save(p, 'mixed', 'Editable'));
+  const wires = data.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+  assert.equal(wires.filter((w) => w.dash === 'short-dash' && w.endTip === 'bar').length, 3);
+  assert.equal(wires.filter((w) => w.dash === 'dotted' && w.startTip === 'circle').length, 2);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+});
+test('flow line style in bulk create is private until confirmation and does not affect a grid', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await blankForBulk(p);
+  await p.keyboard.press('Alt+Shift+z');
+  const d = bulkDialog(p),
+    field = d.getByLabel('Card text');
+  await field.fill('Draft\nCheck\nSend');
+  await field.press('Alt+4');
+  assert.equal(await newLineField(d, 'Line pattern').count(), 0);
+  await d.getByLabel('Layout', { exact: true }).selectOption('chain');
+  assert.equal(await newLineField(d, 'Line pattern').inputValue(), 'solid');
+  await field.press('Alt+4');
+  await previewAction(d, 'Line style').click();
+  await newLineField(d, 'End tip').selectOption('diamond');
+  await d.getByLabel('Layout', { exact: true }).selectOption('row');
+  assert.equal(await newLineField(d, 'Line pattern').count(), 0);
+  await previewAction(d, 'Create cards').click();
+  await p.keyboard.press('Escape');
+  const saved = sourcePayload(await save(p, 'plain', 'Editable'));
+  const cards = saved.entities.filter((e) => e.type === 'note');
+  assert.equal(cards.length, 3);
+  assert.ok(cards.every((e) => !e.properties.endTip && !e.properties.dash));
+  assert.equal(saved.entities.filter((e) => e.type === 'wire').length, 0);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Alt+Shift+z');
+  await previewAction(d, 'Try a decision').click();
+  await field.press('Alt+3');
+  await newLineField(d, 'Line pattern').selectOption('long-dash');
+  await previewAction(d, 'Line style').click();
+  await newLineField(d, 'End tip').selectOption('diamond');
+  await previewAction(d, 'Create flow').click();
+  await p.keyboard.press('Escape');
+  const links = sourcePayload(await save(p, 'decision', 'Editable')).entities.filter(
+    (e) => e.type === 'wire',
+  );
+  assert.equal(links.length, 4);
+  assert.ok(
+    links.every(
+      ({ properties: w }) => w.dash === 'long-dash' && w.endTip === 'diamond' && w.routing === 'elbow',
+    ),
+  );
+});
+test(
+  'flow line style refreshes an incoming peer edit while keeping the manual override and one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openStyledChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'last').click();
+    await click(a, 'Extend flow');
+    const d = extendDialog(a);
+    await d.getByLabel('New steps').fill('Order\nInspect');
+    await newLineField(d, 'Line pattern').selectOption('dotted');
+    await previewAction(d, 'Line style').click();
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    // A straight run of an elbow has no bend field or CSS height.
+    const point = await b.locator('[data-wire="second-link"]').evaluate((path) => {
+      const mid = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return { x: mid.x, y: mid.y };
+    });
+    await b.mouse.click(point.x, point.y);
+    await click(b, 'Line style');
+    await click(b, 'Line weight 8');
+    await b.keyboard.press('Escape');
+    await previewAction(d, 'Refresh preview').waitFor();
+    assert.ok(await newLineField(d, 'Line pattern').isDisabled());
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await newLineField(d, 'Line pattern').inputValue(), 'dotted');
+    assert.equal(await newLineField(d, 'Line weight').inputValue(), '8');
+    const before = sourcePayload(await save(b, 'reweighted', 'Editable'));
+    await previewAction(d, 'Add steps').click();
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'attached' });
+    const after = sourcePayload(await save(b, 'received', 'Editable'));
+    assert.equal(
+      after.entities.filter(
+        (e) => e.type === 'wire' && e.properties.dash === 'dotted' && e.properties.weight === 8,
+      ).length,
+      2,
+    );
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);
+
+test('flow line style help prioritizes topic keywords over incidental text and restores keyboard focus', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await quickChain(p);
+  await p.keyboard.press('/');
+  const help = p.getByRole('dialog', { name: 'Help Center' });
+  const search = help.getByLabel('Search Help Center');
+  for (const [term, title] of [
+    ['extend flow', 'Capture ideas on sticky notes'],
+    ['match incoming line', 'Draw and style connectors'],
+    ['BÉZIER', 'Draw and style connectors'],
+    ['line pattern', 'Draw and style connectors'],
+  ]) {
+    await search.fill(term);
+    await search.press('Enter');
+    await help.getByRole('heading', { name: title }).waitFor();
+    await click(p, 'Help Center');
+    assert.ok((await p.locator(':focus').innerText()).includes(title));
+    assert.equal(await search.inputValue(), term);
+  }
+});

@@ -40,6 +40,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 [Choose a starting step](guide.md#choose-a-starting-step) opens the prototype preview from a final label. Hosts can use `prototypeStarts` to find upstream entries, including independent routes that merge.
 
+[Style new connectors](guide.md#style-new-connectors) while building a flow. Extend flow follows matching incoming lines. Bulk create and Connect in order can apply one style to all new wires. Developers can inspect the same incoming style with `incomingConnectorStyle`.
+
 [Extend flow](guide.md#extend-flow) attaches a list to a selected card as a sequence, a fork or a fork with a shared end. The starting card and existing wires keep their identities. React hosts pass `fromId` and `direction` to `planBulkCreate`.
 
 [Bulk create](guide.md#bulk-create) turns a list, paragraphs or pasted cells into editable cards and optional connections. A decision can open the prototype preview after one commit. Hosts use the same SDK planner and connection rules.
