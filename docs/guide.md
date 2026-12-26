@@ -1064,7 +1064,7 @@ Check duplicate names and lost pairs even if the total stays the same. A differe
 Open [Curve study](../examples/curve-study.foldot) on this development branch. Select the blue curve and press **Alt/Option + Q**. On touch, open **Properties** from the selection toolbar.
 
 1. Enter `420` in **Width**. The right endpoint moves to 420 and both control handles scale horizontally. Height stays at 120. Press **Ctrl/⌘ + Z** once.
-2. Turn on **Keep proportions**, enter `175%` in Width and press Enter. The curve grows from 240 × 120 to 420 × 210. Its X and Y coordinates, angle and stroke weight stay unchanged.
+2. Turn on **Keep proportions** and enter `175%` in Width. Check the **420 × 210 px** estimate beneath the fields. Press Esc to discard the draft or Enter to scale the curve from 240 × 120 to 420 × 210. Its X and Y coordinates, angle and stroke weight stay unchanged.
 3. Export **Editable HTML** and reopen it offline. The next editor can resize the curve again and save a copy. **Export SVG** uses the updated curve.
 
 ![A selected Bézier curve with width 420 and height 210 in Properties](curve-sizing.png)

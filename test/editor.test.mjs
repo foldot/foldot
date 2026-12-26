@@ -3680,12 +3680,18 @@ test('interface theme follows this device and leaves artwork, undo, exports and 
   await pick('Light');
   await mode(p, 'light');
   await p.keyboard.press('v');
+  // Compare at actual size. At fractional fit zoom the browser can round
+  // a clipped image's bottom row differently even on a same-theme repaint.
+  await p.keyboard.press('Control+0');
   const artwork = p.locator('.pr-stage .pr-image img').first();
   await artwork.evaluate((img) => img.decode());
+  const bounds = await artwork.boundingBox();
+  assert.ok(Math.abs(bounds.width - 280) < 0.01);
   const pixels = await artwork.screenshot();
   const before = await snapshot('day');
   await pick('Dark');
   await mode(peer, 'dark');
+  assert.deepEqual(await artwork.boundingBox(), bounds);
   assert.ok((await artwork.screenshot()).equals(pixels));
   assert.deepEqual(await snapshot('night'), before);
   assert.ok(await button(p, 'Undo').isDisabled());

@@ -65,6 +65,10 @@ async function auditInterface(t, colorScheme) {
   await p.locator('.pr-image').first().click();
   await click('Properties');
   await audit('Properties');
+  const objectWidth = p.getByRole('spinbutton', { name: 'Width', exact: true });
+  await objectWidth.fill('125%');
+  await audit('Relative width on a single object');
+  await objectWidth.press('Escape');
   await click('Close properties');
   await p.keyboard.press('Escape');
   await p.keyboard.press('Control+k');
