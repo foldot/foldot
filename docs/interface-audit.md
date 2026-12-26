@@ -387,6 +387,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Test both themes at 1360 × 840, 320 × 568, 390 × 844, 844 × 390 and 640 × 420. Check that targets reach 44 px on touch, long tip names are readable and the footer remains reachable. Compare SVG and PNG bytes, then reopen and edit an offline copy in Chromium, WebKit and Firefox. Physical devices, native color picker interaction and screen readers need separate checks.
 - In two clients, change the incoming weight while drafting a dotted path. Refresh and check both values before confirming. Undo from the author and compare the other editor’s graph with their version before confirmation.
 
+## Quick create line styles on the development branch
+
+- In [the sample workflow](guide.md#continue-a-styled-connector), compare the preview and the committed line, including the path, stroke, pattern, offset and both marker outlines. Check reset, match and swap with the line sample and Alt/Option + 0, 8 and 9. Test IME, cancellation, repeated steps, existing destinations and a return to the shapes menu. Check separate marker positions after an offline sibling addition.
+- Test both themes at 1360 × 840, 320 × 568, 390 × 844, 844 × 390 and 640 × 420. Check the 44 px touch controls, rotation and keyboard focus. Compare exported SVG and PNG bytes and the reopened board. Confirm a peer sees only committed lines, and that undo preserves another editor’s color choice.
+- Physical keyboards, touch devices, platform picker announcements and screen readers remain unverified. Very short or crowded edges may need manual adjustment.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

@@ -15653,7 +15653,16 @@ for (const engine of [chromium, webkit, firefox]) {
       await copy.keyboard.press('e');
       const picker = existingPanel(copy);
       assert.equal(await picker.getByLabel('End side').inputValue(), '');
+      // The return elbow is now the only incoming connector on the first step.
+      // Inherit its appearance, without reusing either of the bottom pins.
+      assert.equal(await picker.getByLabel('Start side').inputValue(), 'right');
+      assert.equal(await picker.getByLabel('Connector path').inputValue(), 'elbow');
+      await findStep(copy).press('Alt+0');
       assert.equal(await picker.getByLabel('Connector path').inputValue(), 'curve');
+      await findStep(copy).press('Alt+8');
+      assert.equal(await picker.getByLabel('Connector path').inputValue(), 'elbow');
+      assert.equal(await picker.getByLabel('Start side').inputValue(), 'right');
+      assert.equal(await picker.getByLabel('End side').inputValue(), '');
       await findStep(copy).press('Escape');
       await copy.keyboard.press('Escape');
       assert.equal(await copy.locator('[data-wire]').count(), 3);
@@ -18378,3 +18387,269 @@ test('flow line style help prioritizes topic keywords over incidental text and r
     assert.equal(await search.inputValue(), term);
   }
 });
+
+const styleChain = async (p) => {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/line-style.foldot');
+  await card(p, 'last').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+};
+const styleOfWire = async (element, saved = false) =>
+  element.evaluate((node, saved) => {
+    const line = saved ? node.previousElementSibling : node;
+    const tip = (key) => {
+      const id = line.getAttribute(key)?.slice(5, -1);
+      const path = id && document.getElementById(id)?.querySelector('path');
+      return path && [path.getAttribute('d'), path.getAttribute('stroke'), path.getAttribute('fill')];
+    };
+    const attr = (name) => line.getAttribute(name);
+    return {
+      d: attr('d'),
+      color: attr('stroke'),
+      width: attr('stroke-width'),
+      pattern: attr('stroke-dasharray'),
+      offset: attr('stroke-dashoffset'),
+      length: attr('pathLength'),
+      start: tip('marker-start'),
+      end: tip('marker-end'),
+    };
+  }, saved);
+const styledEdges = (data) => data.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+const lineValues = ({ routing, stroke, dash, weight, startTip, endTip }) => ({
+  routing,
+  stroke,
+  dash,
+  weight,
+  startTip,
+  endTip,
+});
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick style matches the inbound paint, preserves the preview and repeats after going offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await styleChain(p);
+      const wires = p.locator('[data-wire]'),
+        preview = p.locator('[data-quick-path]'),
+        press = (k) => p.keyboard.press(k);
+      await card(p, 'last').click();
+      const old = await styleOfWire(wires.last(), true);
+      await press('Control+Shift+Enter');
+      await press('Shift+ArrowDown');
+      const menu = stepMenu(p),
+        rect = menu.getByRole('menuitem', { name: 'Rectangle', exact: true });
+      await rect.focus();
+      assert.equal(await quickPathField(p).inputValue(), 'elbow');
+      assert.equal(await quickPattern(p).inputValue(), 'dash-dot');
+      const proposed = await styleOfWire(preview);
+      for (const key of ['color', 'width', 'pattern', 'start', 'end'])
+        assert.deepEqual(proposed[key], old[key], key);
+      await press('l');
+      await quickLabel(p).fill('Next');
+      await quickLabel(p).dispatchEvent('keydown', {
+        bubbles: true,
+        isComposing: true,
+        altKey: true,
+        code: 'Digit0',
+      });
+      assert.equal(await quickPattern(p).inputValue(), 'dash-dot');
+      await press('Alt+9');
+      const swap = await styleOfWire(preview);
+      assert.deepEqual(swap.start, old.end);
+      assert.deepEqual(swap.end, old.start);
+      await press('Alt+0');
+      assert.equal(await quickPathField(p).inputValue(), 'curve');
+      assert.equal(await quickPattern(p).inputValue(), 'solid');
+      assert.equal((await styleOfWire(preview)).start, undefined);
+      await press('Alt+8');
+      assert.equal(await quickLabel(p).inputValue(), 'Next');
+      await quickLabel(p).press('Enter');
+      await rect.focus();
+      const approved = await styleOfWire(preview);
+      assert.equal(await wires.count(), 2);
+      await rect.press('Enter');
+      const edit = editContent(p);
+      await edit.waitFor();
+      assert.deepEqual(await styleOfWire(wires.last(), true), approved);
+      await edit.fill('Review');
+      await edit.press('Control+Enter');
+      await edit.fill('Ship');
+      await edit.press('Enter');
+      await press('Escape');
+      await press('Shift+1');
+      const file = await save(p, 'styled', 'Editable'),
+        original = sourcePayload(file);
+      const saved = styledEdges(original);
+      assert.equal(saved.length, 4);
+      for (const edge of saved.slice(2)) assert.deepEqual(lineValues(edge), lineValues(saved[1]));
+      assert.deepEqual(
+        saved.slice(2).map((w) => [w.fromPort, w.toPort, w.text]),
+        [
+          ['bottom', undefined, 'Next'],
+          ['bottom', undefined, ''],
+        ],
+      );
+      const copy = await page(file);
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=rect]').filter({ hasText: 'Ship' }).click();
+      await copy.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickPattern(copy).inputValue(), 'dash-dot');
+      await quickPattern(copy).selectOption('swap');
+      await stepMenu(copy).getByRole('menuitem', { name: 'Diamond', exact: true }).click();
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Escape');
+      const updated = sourcePayload(await save(copy, 'sibling', 'Editable'));
+      const after = styledEdges(updated);
+      assert.deepEqual(after.slice(0, 4), saved);
+      assert.deepEqual(lineValues(after[4]), {
+        ...lineValues(saved[1]),
+        startTip: 'triangle',
+        endTip: 'circle',
+      });
+      assert.equal(after[3].fromPort, 'bottom');
+      assert.equal(typeof after[4].fromPort, 'object');
+      assert.equal(after[4].fromPort.v, 1);
+      assert.ok(Math.abs(after[4].fromPort.u - 0.5) > 0.15);
+      const child = updated.entities.find((e) => e.type === 'wire' && e.properties.startTip === 'triangle');
+      const parent = updated.entities.find((e) => e.type === 'rect' && e.properties.text === 'Review');
+      assert.ok(
+        updated.relations.some((r) => r.kind === 'from' && r.from === child.id && r.target === parent.id),
+      );
+      await copy.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'after-undo', 'Editable')), original);
+    },
+  );
+test('quick style keeps manual anchors in the destination picker and clears them on return to shapes', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await styleChain(p);
+  await returnToStep(p);
+  const d = existingPanel(p);
+  await d.getByLabel('Start side').selectOption('bottom');
+  await d.getByLabel('End side').selectOption('bottom');
+  await quickPattern(p).selectOption('reset');
+  assert.equal(await quickPattern(p).inputValue(), 'solid');
+  await quickPattern(p).selectOption('match');
+  for (const side of ['Start side', 'End side'])
+    assert.equal(await d.getByLabel(side).inputValue(), 'bottom');
+  assert.equal(await quickLabel(p).inputValue(), 'Try again');
+  await findStep(p).press('Escape');
+  const rect = stepMenu(p).getByRole('menuitem', { name: 'Rectangle', exact: true });
+  await rect.focus();
+  const approved = await styleOfWire(p.locator('[data-quick-path]'));
+  await rect.press('Enter');
+  await editContent(p).waitFor();
+  assert.deepEqual(await styleOfWire(p.locator('[data-wire]').last(), true), approved);
+  await editContent(p).press('Enter');
+  await p.keyboard.press('Escape');
+  const links = styledEdges(sourcePayload(await save(p, 'new-card', 'Editable')));
+  assert.equal(links[2].fromPort, 'right');
+  assert.equal(links[2].toPort, undefined);
+  assert.deepEqual(lineValues(links[2]), lineValues(links[1]));
+});
+test('quick style touch controls keep the current path and tips at phone widths and apply a return wire', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await styleChain(p);
+  await card(p, 'last').tap();
+  await action(p, 'Quick create').tap();
+  const select = quickPattern(p),
+    preview = p.locator('[data-quick-path]');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    // Let ResizeObserver update the picker before measuring the rotated viewport.
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await select.selectOption('reset');
+    assert.equal(await select.inputValue(), 'solid');
+    await select.selectOption('match');
+    assert.equal(await select.inputValue(), 'dash-dot');
+    const box = await select.boundingBox();
+    assert.ok(
+      box.width >= 44 &&
+        box.height >= 44 &&
+        box.x >= 0 &&
+        box.x + box.width <= width &&
+        box.y >= 0 &&
+        box.y + box.height <= height,
+    );
+  }
+  await stepMenu(p).getByRole('menuitem', { name: 'Use existing' }).tap();
+  await findStep(p).fill('step');
+  await p.locator('[data-link-target=step]').waitFor();
+  await quickLabel(p).fill('Return');
+  await existingPanel(p).getByLabel('Start side').selectOption('bottom');
+  await existingPanel(p).getByLabel('End side').selectOption('bottom');
+  await select.selectOption('swap');
+  const draft = await styleOfWire(preview);
+  assert.equal(draft.color, '#007668');
+  await previewAction(existingPanel(p), 'Connect').tap();
+  await p.keyboard.press('Escape');
+  const saved = styledEdges(sourcePayload(await save(p, 'return', 'Editable')));
+  assert.equal(saved.length, 3);
+  assert.deepEqual(lineValues(saved[2]), { ...lineValues(saved[1]), startTip: 'triangle', endTip: 'circle' });
+  assert.deepEqual([saved[2].fromPort, saved[2].toPort, saved[2].text], ['bottom', 'bottom', 'Return']);
+});
+test(
+  'quick style shares only the approved wire and follows peer changes on the next step',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await styleChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'last').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await a.keyboard.press('Alt+9');
+    assert.equal(await b.locator('[data-quick-path]').count(), 0);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await a.keyboard.press('Escape');
+    const pt = await b.locator('[data-wire=second-link]').evaluate((path) => {
+      const mid = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return [mid.x, mid.y];
+    });
+    await b.mouse.click(...pt);
+    await click(b, 'Line style');
+    await click(b, 'Line color #dc4249');
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('Escape');
+    await a.waitForFunction(
+      () =>
+        document.querySelector('[data-wire=second-link]')?.previousElementSibling.getAttribute('stroke') ===
+        '#dc4249',
+    );
+    const before = sourcePayload(await save(b, 'recolored', 'Editable'));
+    await a.keyboard.press('Control+Shift+Enter');
+    const rect = stepMenu(a).getByRole('menuitem', { name: 'Rectangle', exact: true });
+    await rect.focus();
+    const draft = await styleOfWire(a.locator('[data-quick-path]'));
+    assert.equal(draft.color, '#dc4249');
+    await rect.press('Enter');
+    await editContent(a).press('Enter');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'attached' });
+    const links = styledEdges(sourcePayload(await save(b, 'received', 'Editable')));
+    assert.deepEqual(lineValues(links[2]), lineValues(links[1]));
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'peer', 'Editable')), before);
+  },
+);

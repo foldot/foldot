@@ -809,10 +809,25 @@ On this development branch, open [Print review](../examples/return-flow.foldot).
 1. Select **Brief**, press **Ctrl/⌘ + Shift + Enter** and type `Review` in **Label**. Press Enter to return to the shapes. On touch screens use **Quick create** on the selection toolbar.
 2. Choose **Elbow** beside the label and hover over **Diamond**. The first row is occupied, so the preview bends into the free space below it. Try **Alt/Option + 1** for straight, **2** for Bézier or **3** for elbow while holding the same modifier. You can also choose the path after dragging an edge point to empty space. Straight lines may cross other shapes.
 3. Use the line sample beside the path to choose **Dashed**. **Alt/Option + 4** cycles through Solid, Dotted, Short dash, Dashed, Long dash and Dash dot. You can change the path without losing the pattern. The same control works in **Use existing**.
-4. Choose **Diamond**, type `Inspect` and press **Ctrl/⌘ + Enter**. The next connector uses the same path and pattern. With **Ctrl/⌘ + Shift + Enter** you can change direction, shape or path. A sibling branch starts with the path and pattern of the incoming line. Selecting another object resets the default to a solid Bézier curve.
+4. Choose **Diamond**, type `Inspect` and press **Ctrl/⌘ + Enter**. The next connector uses the same path and pattern. With **Ctrl/⌘ + Shift + Enter** you can change direction, shape or path. A sibling starts with the style of its own branch. Selecting another step follows its visible incoming lines when they agree.
 5. Press **Esc** to discard a preview. When you confirm a choice, the card and connector share an undo step. Two sticky notes stay independent if you leave the connector label empty in the directional picker.
 
 ![A second branch from Brief previews a dashed elbow connector and a diamond](quick-path.png)
+
+### Continue a styled connector
+
+Open [the line style example](../examples/line-style.foldot) on the development branch. The last circle has a green dash-dot elbow with a circle at one end and an inward triangle at the other.
+
+1. Select that circle. Press **Ctrl/⌘ + Shift + Enter**, then **Shift + ↓**. On a phone, tap **Quick create**, then the down arrow. Preview **Rectangle**. The line shows the weight, color, pattern and tips before you commit.
+2. Use the line sample to choose **Swap tips** (**Alt/Option + 9**), **Reset line style** (**Alt/Option + 0**) or **Match incoming line** (**Alt/Option + 8**). Reset starts a solid Bézier curve with an open arrow. Match is available when the visible incoming lines agree. Changing the line style keeps your caption and your selected connection points in **Use existing**.
+3. Choose **Match incoming line**, add the rectangle and type `Review`. Press **Ctrl/⌘ + Enter** and type `Ship`. Finish the label, export **Editable HTML** and open it offline.
+4. Select Ship and choose **Add sibling branch**. Swap tips and choose **Diamond**. Type `Revise`. Review now has two outgoing connectors. The new branch looks for space beside the first marker on the same side. The original connector keeps its position.
+
+![Quick create previews the green dash-dot connector before placing a rectangle](quick-style.png)
+
+![The two branches from Review keep separate circle and triangle markers after offline editing](quick-style-branch.png)
+
+Multiple incoming styles or no incoming line start a fresh solid Bézier. The active preview is local. When changing style, only the new wire is affected. Positions chosen for an existing destination stay with that destination. A new shape uses the direction in the picker. Existing labels, bends and waypoints are never copied. The **Connect** tool uses its own path setting. Very small or crowded edges may still share a port. Use [custom positions](#adjust-the-connection-points) for manual placement.
 
 ### Connect to an existing step
 
