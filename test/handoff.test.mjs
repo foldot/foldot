@@ -16599,7 +16599,12 @@ test(
       await p.keyboard.press('v');
       await p.keyboard.press('Shift+1');
     }
+    const before = await wireD(b, 'visitor');
     await swapDesks(a);
+    await b.waitForFunction(
+      (path) => document.querySelector('[data-wire=visitor]')?.getAttribute('d') !== path,
+      before,
+    );
     const d = flowReview(a);
     await d.getByRole('checkbox', { name: /Navigation.*Member/ }).uncheck();
     await card(b, 'west').dblclick();
@@ -16609,16 +16614,20 @@ test(
     await d.getByText('1 of 3 selected', { exact: true }).waitFor();
     assert.ok(!(await d.getByRole('checkbox', { name: /Title.*West reception/ }).isChecked()));
     assert.ok(!(await d.getByRole('checkbox', { name: /Navigation.*Member/ }).isChecked()));
-    await previewAction(d, 'Apply changes').click();
-    await d.waitFor({ state: 'detached' });
+    // Open the peer's preview before applying. Wait for the actual revision
+    // notification instead of sampling the refresh button during sync.
     await b.keyboard.press('Escape');
     await b.keyboard.press('Shift+1');
     await card(b, 'desk').click();
     await b.keyboard.press('Shift+f');
     const current = flowReview(b);
-    if (await current.getByRole('button', { name: 'Refresh preview' }).isVisible())
-      await previewAction(current, 'Refresh preview').click();
+    await current.getByText('3 changes', { exact: true }).waitFor();
+    await previewAction(d, 'Apply changes').click();
+    await d.waitFor({ state: 'detached' });
+    await previewAction(current, 'Refresh preview').click();
     await current.getByText('2 changes', { exact: true }).waitFor();
+    await current.getByRole('checkbox', { name: /Navigation.*Member/ }).waitFor();
+    await current.getByRole('checkbox', { name: /Title.*West reception/ }).waitFor();
     await b.keyboard.press('Escape');
     await current.waitFor({ state: 'detached' });
     await b.keyboard.press('Escape');
