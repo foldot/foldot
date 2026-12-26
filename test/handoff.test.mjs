@@ -15387,18 +15387,42 @@ test('quick link on touch searches a large page and keeps its selected target cl
   const search = findStep(p),
     d = existingPanel(p);
   await search.fill('Proof');
-  assert.equal(await d.getByRole('option').count(), 40);
+  const options = d.getByRole('listbox').getByRole('option');
+  assert.equal(await options.count(), 40);
+  for (const [width, height] of [[320, 568], [640, 406], [844, 390], [390, 844]]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => {
+      const panel = document.querySelector('[data-quick-link]');
+      const target = document.querySelector('[data-link-target]');
+      if (!target || !panel || panel.scrollHeight > panel.clientHeight + 1) return false;
+      const bounds = panel.getBoundingClientRect();
+      const card = target.getBoundingClientRect();
+      if (card.left < 0 || card.top < 0 || card.right > innerWidth || card.bottom > innerHeight)
+        return false;
+      const overlaps = (b) =>
+        b.right > bounds.left && b.left < bounds.right && b.bottom > bounds.top && b.top < bounds.bottom;
+      const bars = [...document.querySelectorAll('.pr-top,.pr-actions,.pr-zoom,.pr-tools')];
+      return !overlaps(card) && bars.every((bar) =>
+        getComputedStyle(bar).visibility === 'hidden' || !overlaps(bar.getBoundingClientRect()));
+    });
+    await quickLabel(p).fill('x'.repeat(26));
+    await d.getByRole('alert').waitFor();
+    assert.ok(await d.getByRole('button', { name: 'Connect', exact: true }).isDisabled());
+    await quickLabel(p).fill('');
+    await quickLabel(p).press('Enter');
+    await p.locator('[data-link-target]').waitFor();
+  }
   await search.press('ArrowUp');
   await p.locator('[data-link-target=proof-81]').waitFor();
-  assert.equal(await d.getByRole('option').count(), 2);
+  assert.equal(await options.count(), 2);
   await d.getByRole('button', { name: 'Previous' }).tap();
-  assert.equal(await d.getByRole('option').count(), 40);
+  assert.equal(await options.count(), 40);
   await search.fill('图层 81');
-  assert.equal(await d.getByRole('option').count(), 1);
-  await d.getByRole('option').tap();
+  assert.equal(await options.count(), 1);
+  await options.tap();
   assert.ok(
     await d
-      .locator('input,button,[role=option]')
+      .locator('input,button,select,[role=option]')
       .evaluateAll((nodes) => nodes.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
   );
   await d.getByRole('button', { name: 'Back' }).tap();
@@ -15425,6 +15449,8 @@ test(
       await p.keyboard.press('Shift+1');
     }
     await returnToStep(a);
+    await existingPanel(a).getByLabel('End side').selectOption('bottom');
+    await existingPanel(a).getByLabel('Connector path').selectOption('elbow');
     assert.equal(await b.locator('[data-quick-path],[data-link-target]').count(), 0);
     assert.equal(await b.locator('[data-wire]').count(), 2);
     await card(b, 'step').dblclick();
@@ -15435,8 +15461,12 @@ test(
     assert.equal(await a.locator('[data-quick-path]').count(), 0);
     await d.getByRole('button', { name: 'Refresh' }).click();
     await findStep(a).fill('Brief');
+    assert.equal(await d.getByLabel('End side').inputValue(), 'bottom');
+    assert.equal(await d.getByLabel('Connector path').inputValue(), 'elbow');
+    const expected = await a.locator('[data-quick-path]').getAttribute('d');
     await findStep(a).press('Enter');
     await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').last().getAttribute('d'), expected);
     await a.keyboard.press('Control+z');
     await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
     assert.equal(await b.locator('[data-wire]').count(), 2);
@@ -15461,6 +15491,7 @@ test('quick link closes a cycle offline and plays the return as a prototype butt
   await editor.keyboard.press('e');
   const query = findStep(editor);
   await query.fill('Brief');
+  await existingPanel(editor).getByLabel('End side').selectOption('bottom');
   await editor.locator('[data-link-target=step]').waitFor();
   await query.press('Enter');
   await editor.keyboard.press('Escape');
@@ -15468,6 +15499,7 @@ test('quick link closes a cycle offline and plays the return as a prototype butt
   const changed = sourcePayload(flow);
   const edge = changed.entities.find((e) => e.type === 'wire' && e.properties.text === 'Revise');
   assert.equal(edge.properties.fromPort, 'bottom');
+  assert.equal(edge.properties.toPort, 'bottom');
   const links = changed.relations.filter((r) => r.from === edge.id);
   assert.equal(links.find((r) => r.kind === 'from').target, 'shape:last');
   assert.equal(links.find((r) => r.kind === 'to').target, 'shape:step');
@@ -15489,4 +15521,206 @@ test('quick link closes a cycle offline and plays the return as a prototype butt
   for (const name of ['Proof', 'Review', 'Revise', 'Proof'])
     await player.locator('.pr-play').getByRole('button', { name, exact: true }).click();
   assert.equal(await player.locator('.pr-stage,.pr-top,.pr-tools').count(), 0);
+});
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' quick link keeps the destination readable and commits the previewed sides and path',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await quickChain(p);
+      await returnToStep(p);
+      const panel = existingPanel(p);
+      const start = panel.getByLabel('Start side'),
+        end = panel.getByLabel('End side'),
+        path = panel.getByLabel('Connector path');
+      const preview = p.locator('[data-quick-path]');
+      const target = p.locator('[data-link-target=step]');
+      const hit = await card(p, 'step').boundingBox();
+      const ring = await target.locator('.pr-selection-ring').boundingBox();
+      assert.ok(Math.abs(hit.width + 8 - ring.width) < 0.2);
+      const center = () =>
+        p.screenshot({
+          animations: 'disabled',
+          clip: {
+            x: hit.x + hit.width / 4,
+            y: hit.y + hit.height / 3,
+            width: hit.width / 2,
+            height: hit.height / 3,
+          },
+        });
+      const pixels = await center();
+      await target.evaluate((el) => {
+        el.style.visibility = 'hidden';
+      });
+      assert.ok(pixels.equals(await center()), 'The destination highlight must not paint over the label');
+      await target.evaluate((el) => {
+        el.style.removeProperty('visibility');
+      });
+      assert.equal(await start.inputValue(), 'right');
+      assert.equal(await end.inputValue(), '');
+      assert.equal(await path.inputValue(), 'curve');
+      await start.selectOption('bottom');
+      await end.selectOption('bottom');
+      const paths = new Set();
+      for (const value of ['straight', 'curve', 'elbow']) {
+        await path.selectOption(value);
+        paths.add(await preview.getAttribute('d'));
+      }
+      assert.equal(paths.size, 3);
+      const search = findStep(p);
+      for (const [key, expected] of [['1', 'straight'], ['2', 'curve'], ['3', 'elbow']]) {
+        await search.press('Alt+' + key);
+        assert.equal(await path.inputValue(), expected);
+        assert.equal(await search.inputValue(), 'step');
+      }
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await findStep(p).fill('by');
+      await p.locator('[data-link-target=by]').waitFor();
+      await findStep(p).fill('step');
+      await target.waitFor();
+      assert.equal(await end.inputValue(), 'bottom');
+      const expected = await preview.getAttribute('d');
+      await path.press('Control+Enter');
+      await panel.waitFor({ state: 'hidden' });
+      assert.equal(await p.locator('[data-wire]').count(), 3);
+      const line = p.locator('[data-wire]').last();
+      assert.equal(await line.getAttribute('d'), expected);
+      const id = await line.getAttribute('data-wire');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'sides', 'Editable');
+      const edge = sourcePayload(file).entities.find((e) => e.id === 'shape:' + id).properties;
+      assert.deepEqual(
+        [edge.fromPort, edge.toPort, edge.routing, edge.text],
+        ['bottom', 'bottom', 'elbow', 'Try again'],
+      );
+      await p.keyboard.press('Control+z');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await p.keyboard.press('Control+Shift+z');
+      assert.equal(await line.getAttribute('d'), expected);
+      const copy = await page(file);
+      assert.equal(await wireD(copy, id), expected);
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'step').click();
+      await copy.keyboard.press('Control+Shift+Enter');
+      await copy.keyboard.press('e');
+      const picker = existingPanel(copy);
+      assert.equal(await picker.getByLabel('End side').inputValue(), '');
+      assert.equal(await picker.getByLabel('Connector path').inputValue(), 'curve');
+      await findStep(copy).press('Escape');
+      await copy.keyboard.press('Escape');
+      assert.equal(await copy.locator('[data-wire]').count(), 3);
+    },
+  );
+}
+
+test('quick link highlights a rotated destination over paper or photos at 200% without inheriting its paint', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  const source = await p
+    .locator('.pr-image img')
+    .first()
+    .evaluate(async (img) => {
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = 300;
+      c.height = 220;
+      c.getContext('2d').drawImage(img, 0, 0, 300, 220);
+      return c.toDataURL('image/jpeg');
+    });
+  const base = {
+    x: 0,
+    y: 0,
+    width: 320,
+    height: 240,
+    angle: 0,
+    kind: 'rect',
+    size: 20,
+    ink: '#ffffff',
+    fill: '#ffffff',
+    text: '',
+    locked: true,
+  };
+  const shapes = [
+    { ...base, id: 'paper', z: 1 },
+    { ...base, id: 'night', z: 2, x: 330, fill: '#102339' },
+    { ...base, id: 'photo', z: 3, x: 660, kind: 'image', source },
+    ...['light', 'dark', 'image'].map((id, i) => ({
+      ...base,
+      x: 85 + i * 330,
+      y: 80,
+      width: 150,
+      height: 80,
+      angle: 0.2,
+      id,
+      z: 4 + i,
+      locked: false,
+      fill: '#23466B',
+      opacity: 0.8,
+      text: id,
+    })),
+    {
+      ...base,
+      id: 'origin',
+      x: 420,
+      y: 270,
+      width: 140,
+      height: 64,
+      z: 7,
+      kind: 'ellipse',
+      locked: false,
+      fill: '#007668',
+      text: 'Review',
+    },
+  ];
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Backing.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({ version: 1, title: 'Backing', paper: '#ffffff', grid: 'plain', shapes }),
+      ),
+    });
+  await card(p, 'origin').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await card(p, 'origin').click();
+  await click(p, 'Zoom and navigation');
+  const z = p.getByLabel('Zoom percentage');
+  await z.fill('200');
+  await z.press('Enter');
+  await p.keyboard.press('Control+Shift+Enter');
+  await p.keyboard.press('e');
+  for (const scheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme: scheme });
+    await p.locator('.pr-root[data-foldot-theme=' + scheme + ']').waitFor();
+    for (const tone of ['light', 'dark', 'image']) {
+      await findStep(p).fill(tone);
+      const target = p.locator('[data-link-target=' + tone + ']');
+      await target.waitFor();
+      assert.equal(await target.getAttribute('data-underlay'), tone);
+      const visual = await target.evaluate((el) => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el).opacity,
+        getComputedStyle(el.querySelector('.pr-ring-halo')).display,
+        el.style.transform,
+      ]);
+      assert.equal(visual[0], 'rgba(0, 0, 0, 0)');
+      assert.equal(visual[1], '1');
+      assert.equal(visual[2] === 'none', tone !== 'image');
+      assert.equal(visual[3], await card(p, tone).evaluate((el) => el.style.transform));
+      const a = await target.boundingBox(),
+        b = await card(p, tone).boundingBox();
+      assert.deepEqual(a, b);
+      if (tone === 'image') await shot(p, 'target-photo-' + scheme);
+    }
+  }
+  await findStep(p).press('Escape');
+  await p.keyboard.press('Escape');
+  await p.getByText('200%', { exact: true }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
 });

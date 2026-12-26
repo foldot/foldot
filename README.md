@@ -12,7 +12,7 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ## Rejoin a flow while typing
 
-On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief** and press Enter. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).
+On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief**, set both sides to **Bottom** and choose **Connect**. Preview the path before confirming. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).
 
 ## Replace selected matches
 

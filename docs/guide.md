@@ -711,10 +711,13 @@ On this development branch, [open Print review](../examples/return-flow.foldot).
 
 1. Double-click **Review**. While typing or with the circle selected, press **Ctrl/⌘ + Shift + Enter** to open Quick create. Use **Shift + Down** to start the return line at the bottom. On a phone, select the circle, tap **Quick create** and choose the down arrow.
 2. Press **L**, type `Revise` and press **Enter**. Choose **Use existing** or press **E**. Search for `Brief`. Use ↑ and ↓ in the search field or tap a result to preview the line. The list shows the frame, layer name when different, shape type and local coordinates. **Esc** returns to the shapes with the caption intact. A second **Esc** cancels the preview.
-3. Press **Enter** in the search field or choose **Connect**. Foldot adds one connector and selects the destination. The three original steps stay in place. One undo removes the line. A label you finished before opening the picker keeps its own undo step.
-4. With **Brief** selected, press **Alt/Option + Shift + P** and choose **Create screens**. Export **Presentation HTML**. Click **Proof → Review → Revise** to return to the first screen. For a teammate who needs to keep editing, export **Editable HTML**. They can reopen it offline and save a new copy.
+3. Set **Start** and **End** to **Bottom**. Both endpoints now face down, leaving the first two arrows clear. Try **Bézier**, **Straight** and **Elbow** in **Path**. To follow a moving shape automatically, set either side to **Auto**. A fixed side rotates with its shape. Straight lines take the direct path and may run through other objects.
+4. Press **Enter** in the search field or choose **Connect**. From a side or path control, use **Ctrl/⌘ + Enter**. Foldot adds one connector and selects the destination. The three original steps stay in place. One undo removes the line. A label you finished before opening the picker keeps its own undo step.
+5. With **Brief** selected, press **Alt/Option + Shift + P** and choose **Create screens**. Export **Presentation HTML**. Click **Proof → Review → Revise** to return to the first screen. For a teammate who needs to keep editing, export **Editable HTML**. They can reopen it offline and save a new copy.
 
 ![A return line from Review to Brief with Revise as its caption](quick-link.png)
+
+With focus in the step search field, **Alt/Option + 1** previews a straight line, **Alt/Option + 2** a Bézier curve and **Alt/Option + 3** an elbow. You can change the destination while keeping the sides, path and caption. Nothing is added until you connect.
 
 Search includes eligible notes and diagram shapes on this page. Use the layer or frame name to distinguish repeated titles. The list pages through 40 results at a time. Hidden, locked, grouped and component layers are excluded. A second connection to the same destination needs distinct nonempty captions on both lines. Show hidden connectors before adding another one. A collaborator's edit invalidates the preview. Choose **Refresh** and check the destination before connecting again. An embedded editor may have additional connection rules.
 

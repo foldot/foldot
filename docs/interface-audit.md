@@ -309,7 +309,7 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 
 ## Rejoining a flow on the development branch
 
-- Open [Print review](guide.md#connect-to-an-existing-step). Try the right and bottom ports, caption entry and **Use existing**. Compare the preview with the saved path. Test keyboard focus, IME composition, no results, ambiguous parallel captions, Back, cancellation, offline editing and a second copy.
+- Open [Print review](guide.md#connect-to-an-existing-step). Try the right and bottom ports, caption entry and **Use existing**. Compare the preview with the saved path for fixed start and end sides, and compare the destination label pixels with and without its highlight. Check the 4 px offset and the photo halo. Switch paths using Alt/Option + 1, 2 and 3, then commit from a select with Ctrl/⌘ + Enter. Test keyboard focus, IME composition, no results, ambiguous parallel captions, Back, cancellation, offline editing and a second copy.
 - At 1280 × 812, 390 × 844, 320 × 568, 844 × 390 and 640 × 406, check both themes. Keep the selected result, the path and both steps visible on the sample. Test 44 px touch targets, keyboard navigation across 82 repeated titles, a 200% view and automated accessibility. Physical phones, pens and screen readers need separate checks.
 - In a shared room, rename the destination in a second client and refresh the preview before applying. Undo the wire and check the other editor’s label. In a separate file, turn the cycle into a prototype and test the return in presentation HTML with the network disabled.
 

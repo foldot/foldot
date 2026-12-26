@@ -12,7 +12,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 边写边连回已有步骤
 
-在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Review**。按 **Ctrl/⌘ + Shift + Enter**，再按 **E**，搜索 **Brief** 并回车。画板只增加一条返回线。[为返回线命名并离线演示整个流程](docs/guide.md#connect-to-an-existing-step)。
+在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Review**。按 **Ctrl/⌘ + Shift + Enter**，再按 **E**，搜索 **Brief**，将起点和终点都设为 **Bottom**，可预览曲线、直线和折线。点击 **Connect** 后，画板只增加一条返回线。[为返回线命名并离线演示整个流程](docs/guide.md#connect-to-an-existing-step)。
 
 ## 只替换勾选的文字
 
