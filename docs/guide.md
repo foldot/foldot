@@ -51,6 +51,20 @@ Open [the linked print review](../examples/choice-links.foldot) on this developm
 
 **Compatibility.** The optional `sourceWire` relation belongs to `foldot.board/1`. Deploy the matching SDK, Canvas and Server together. Older readers may reject this relation. Use **Export → Save without choice links** for a native copy that omits only these bindings. It retains the visible connectors, the buttons and the destinations. It cannot recover connector identity after a later ambiguous edit. Keep the full editable original.
 
+## Apply selected prototype changes
+
+Try [Visitor desks](../examples/visitor-desks.foldot) on this development branch. The west desk can start accepting guests today. The east desk will start accepting members tomorrow.
+
+1. Select **Check in**, press **Alt/Option + Shift + T**, and change **Guest** to **West desk**. Select **Member**, choose **East desk** and save both choices with **Review screens next** checked.
+2. In **Update from flow**, uncheck **Member**. It now says **Later**. The count should read **1 of 2 selected**. Choose **Apply changes** or press **Ctrl/⌘ + Enter**. Both buttons now lead to the west desk. One undo restores the previous prototype destinations while keeping your edits to the flow.
+3. Export **Editable HTML**. Open it offline, select **Check in** and press **Shift + F**. Only the Member redirect remains. Apply it and save another copy. Export **Presentation HTML** to play the two routes without the source.
+
+![Only the Guest redirect is checked. The Member change is marked Later.](select-changes.png)
+
+The top checkbox selects or clears all eligible changes. Press Space on a focused checkbox to toggle it. A mixed selection shows a dash. After you narrow the selection, refresh a stale review to see newly proposed groups unchecked. Your selection is local. Pending changes are recomputed from the sources when the next editor opens the review.
+
+Rows marked **Keep** are protected. Rows marked **apply together** are one choice. This keeps a new screen with its incoming navigation, a button stack with its layout changes, and exchanged labels with each other. Review the remaining differences before exporting the presentation.
+
 ## Redirect linked choices
 
 On this development branch, open [Visitor desks](../examples/visitor-desks.foldot). Guests currently go to the east desk and members go west. Switch the desks without repainting either button.

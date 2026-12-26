@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 分批更新原型
+
+在开发分支中可以[只应用选中的原型改动](docs/guide.md#apply-selected-prototype-changes)。接手人打开可编辑 HTML，选中来源节点按 **Shift + F**，就能离线核对剩余变化。
+
 ## 预览分支跳转的变化
 
 在本开发分支打开[访客签到示例](examples/visitor-desks.foldot)，选中 **Check in**，按 **Alt/Option + Shift + T** 交换两条分支的目的地。保存后可以[核对每个按钮原来和即将打开的屏幕](docs/guide.md#redirect-linked-choices)。按钮保留原来的颜色和位置，接手人也能在可编辑 HTML 里继续审核。

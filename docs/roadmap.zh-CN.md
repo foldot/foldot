@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[分批应用原型更新](guide.md#apply-selected-prototype-changes)。新增屏幕及关联跳转一起生效，接手人可离线处理剩余变化。
+
 [核对按钮跳转的变化](guide.md#redirect-linked-choices)。调整分支目的地后，沿用与连线关联的按钮，保留手工配色和位置。没有对应屏幕的目标需要先纳入更新。
 
 [新建节点时选择路径和线型](guide.md#choose-a-connector-path-in-quick-create)，可连续沿用或从同一来源再拉出分支。React 宿主通过 `connectionRule` 检查本次连线的路径和线型。

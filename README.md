@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Hand off a partial update
+
+On the development branch, [apply one change now](docs/guide.md#apply-selected-prototype-changes) and leave another for the next editor. In **Editable HTML**, select the source and press **Shift + F** to review what remains offline.
+
 ## Review a change of destination
 
 On this development branch, try [Visitor desks](examples/visitor-desks.foldot). [Switch the two routes](docs/guide.md#redirect-linked-choices) and check where each button will go before applying. The colors and positions stay with the buttons, even when a teammate finishes the review offline.

@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Select prototype changes
+
+- Try [Visitor desks](../examples/visitor-desks.foldot). Clear all, use Space to select Guest and check the mixed state, Later badge, count and disabled action. Verify that Ctrl or Command with Enter applies only the checked route, leaving Member for another editor. Confirm undo, redo and offline review on the editable copy. Play both routes after the second edit.
+- Test both themes at 320, 390, 640, 844 and 1280 px, keyboard focus and scroll, touch labels and peer edits during review. Confirm grouped changes stay together when adding a screen, resizing a stack or exchanging labels.
+- Physical keyboards on mobile devices, pen input and screen reader checks remain open.
+
 ## Review redirected choices
 
 - In [Visitor desks](../examples/visitor-desks.foldot), swap the destinations. Confirm both comparisons, cancel, save editable HTML and reopen the review offline. Verify the IDs, styles, positions and connector relationships, then undo, redo and play both branches in presentation HTML.

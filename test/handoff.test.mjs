@@ -16504,3 +16504,134 @@ test(
     assert.equal(await card(b, 'west').innerText(), 'West reception');
   },
 );
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' selective review applies only one redirect and passes the rest to an offline editor',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openDesks(p);
+      await swapDesks(p);
+      const review = flowReview(p);
+      const all = review.getByRole('checkbox', { name: 'Select all changes' });
+      const guest = review.getByRole('checkbox', { name: /Navigation.*Guest/ });
+      const member = review.getByRole('checkbox', { name: /Navigation.*Member/ });
+      await all.press('Space');
+      assert.ok(await previewAction(review, 'Apply changes').isDisabled());
+      await guest.press('Space');
+      await review.getByText('1 of 2 selected', { exact: true }).waitFor();
+      assert.equal(await member.isChecked(), false);
+      assert.ok(await all.evaluate((el) => el.indeterminate));
+      assert.equal(await review.getByText('Later', { exact: true }).count(), 1);
+      await guest.dispatchEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.ok(await review.isVisible());
+      await guest.press('Control+Enter');
+      await review.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      const partial = await save(p, 'guest-only', 'Editable');
+      const data = sourcePayload(partial);
+      assert.deepEqual(
+        deskRoutes(data).map((r) => r[2]),
+        ['shape:west', 'shape:west'],
+      );
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(
+        deskRoutes(sourcePayload(await save(p, 'undo-guest', 'Editable'))).map((r) => r[2]),
+        ['shape:east', 'shape:west'],
+      );
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(sourcePayload(await save(p, 'redo-guest', 'Editable')), data);
+      const copy = await page(partial);
+      await card(copy, 'desk').waitFor();
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'desk').click();
+      await copy.keyboard.press('Shift+f');
+      const next = flowReview(copy);
+      await next.getByText('1 change', { exact: true }).waitFor();
+      assert.equal(await next.locator('dl').count(), 1);
+      assert.match(await next.locator('dl').innerText(), /Member/);
+      await previewAction(next, 'Apply changes').click();
+      await next.waitFor({ state: 'detached' });
+      await copy.keyboard.press('Escape');
+      const done = sourcePayload(await save(copy, 'finish-both'));
+      assert.deepEqual(done.entities, data.entities);
+      assert.deepEqual(
+        deskRoutes(done).map((r) => r[2]),
+        ['shape:west', 'shape:east'],
+      );
+      const player = await page(await save(copy, 'selected-play', 'Presentation'));
+      for (const [name, screen] of [
+        ['Guest', 'West desk'],
+        ['Member', 'East desk'],
+      ]) {
+        await link(player, name);
+        await slideText(player, screen).waitFor();
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+}
+
+test(
+  'selective review keeps new peer changes unchecked after refresh and shared undo preserves their edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openDesks(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await swapDesks(a);
+    const d = flowReview(a);
+    await d.getByRole('checkbox', { name: /Navigation.*Member/ }).uncheck();
+    await card(b, 'west').dblclick();
+    await editContent(b).fill('West reception');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').click();
+    await d.getByText('1 of 3 selected', { exact: true }).waitFor();
+    assert.ok(!(await d.getByRole('checkbox', { name: /Title.*West reception/ }).isChecked()));
+    assert.ok(!(await d.getByRole('checkbox', { name: /Navigation.*Member/ }).isChecked()));
+    await previewAction(d, 'Apply changes').click();
+    await d.waitFor({ state: 'detached' });
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('Shift+1');
+    await card(b, 'desk').click();
+    await b.keyboard.press('Shift+f');
+    const current = flowReview(b);
+    if (await current.getByRole('button', { name: 'Refresh preview' }).isVisible())
+      await previewAction(current, 'Refresh preview').click();
+    await current.getByText('2 changes', { exact: true }).waitFor();
+    await b.keyboard.press('Escape');
+    await current.waitFor({ state: 'detached' });
+    await b.keyboard.press('Escape');
+    assert.deepEqual(
+      deskRoutes(sourcePayload(await save(b, 'partial-peer', 'Editable'))).map((r) => r[2]),
+      ['shape:west', 'shape:west'],
+    );
+    await a.keyboard.press('Control+z');
+    await a.keyboard.press('Escape');
+    assert.deepEqual(
+      deskRoutes(sourcePayload(await save(a, 'partial-peer-undo', 'Editable'))).map((r) => r[2]),
+      ['shape:east', 'shape:west'],
+    );
+    assert.equal(await card(a, 'west').innerText(), 'West reception');
+  },
+);
