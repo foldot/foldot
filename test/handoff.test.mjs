@@ -17190,3 +17190,208 @@ test(
     assert.deepEqual(await sizeBoxes(b), latest);
   },
 );
+
+async function openCurveStudy(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/curve-study.foldot');
+  await card(p, 'curve').waitFor();
+  await p.locator('.pr-root').focus();
+  for (const key of ['v', 'Shift+1', 'Control+a']) await p.keyboard.press(key);
+}
+const curvePaths = (p) =>
+  card(p, 'curve')
+    .locator('path')
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')));
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' object dimensions resize Bézier artwork, hit path and editable copies in sync',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openCurveStudy(p);
+      const original = 'M 0 120 C 80 120 160 0 240 0';
+      const resized = 'M 0 120 C 140 120 280 0 420 0';
+      assert.deepEqual(await curvePaths(p), [original, original]);
+      await p.keyboard.press('Alt+q');
+      const w = sizeField(p, 'Width');
+      await w.waitFor();
+      assert.ok(await w.evaluate((el) => document.activeElement === el));
+      await w.fill('175%');
+      await w.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, isComposing: true });
+      assert.deepEqual(await curvePaths(p), [original, original]);
+      await w.press('Enter');
+      assert.deepEqual(await curvePaths(p), [resized, resized]);
+      assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 420, 120]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await curvePaths(p), [original, original]);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await curvePaths(p), [resized, resized]);
+      if (await dimensions(p).isVisible()) await click(p, 'Close properties');
+      const file = await save(p, 'curve', 'Editable');
+      const orig = JSON.parse(readFileSync('examples/curve-study.foldot', 'utf8'));
+      const item = orig.entities.find((e) => e.id === 'shape:curve');
+      item.properties.width = 420;
+      item.properties.points = [
+        [0, 120, 0, 0, 140, 0],
+        [420, 0, -140, 0, 0, 0],
+      ];
+      assert.deepEqual(sourcePayload(file), orig);
+      const q = await page(file);
+      await card(q, 'curve').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const k of ['v', 'Shift+1', 'Control+a', 'Control+k']) await q.keyboard.press(k);
+      const query = q.getByLabel('Find tools and actions');
+      await query.fill('Edit selected dimensions');
+      await query.press('Enter');
+      await click(q, 'Keep proportions');
+      const h = sizeField(q, 'Height');
+      await h.fill('/2');
+      await h.press('Enter');
+      assert.deepEqual((await sizeBoxes(q)).curve, [110, 140, 210, 60]);
+      const small = 'M 0 60 C 70 60 140 0 210 0';
+      assert.deepEqual(await curvePaths(q), [small, small]);
+      await click(q, 'Close properties');
+      const copy = await page(await save(q, 'curve-copy'));
+      await card(copy, 'curve').waitFor();
+      assert.deepEqual(await curvePaths(copy), [small, small]);
+      await click(copy, 'Export');
+      const [download] = await Promise.all([copy.waitForEvent('download'), click(copy, 'Export SVG')]);
+      const svg = readFileSync(await download.path(), 'utf8');
+      assert.ok(svg.includes(small));
+      assert.ok(!svg.includes(original));
+    },
+  );
+}
+
+test('object dimensions keep a single path visible beside the inspector and above touch controls', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openCurveStudy(p);
+  await action(p, 'Properties').tap();
+  const field = sizeField(p, 'Width');
+  await action(p, 'Keep proportions').tap();
+  await field.fill('+120');
+  await field.press('Enter');
+  assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 360, 180]);
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [640, 406],
+    [844, 390],
+    [1280, 812],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(
+      ([w, h]) => {
+        const root = document.querySelector('.pr-root');
+        const panel = root.querySelector('.pr-inspector').getBoundingClientRect();
+        const box = root.querySelector('[data-shape=curve]').getBoundingClientRect();
+        return (
+          root.clientWidth === w &&
+          root.clientHeight === h &&
+          box.x >= 0 &&
+          box.y >= 0 &&
+          box.right <= w &&
+          box.bottom <= h &&
+          (box.right <= panel.x || box.bottom <= panel.y)
+        );
+      },
+      [width, height],
+    );
+    const turn = await p.locator('[data-shape=curve] [data-turn]').boundingBox();
+    assert.ok(turn.y >= 64, JSON.stringify(turn));
+    for (const el of [field, sizeField(p, 'Height'), action(p, 'Keep proportions')]) {
+      const r = await el.boundingBox();
+      assert.ok(r.width >= 44 && r.height >= 44);
+    }
+  }
+  await action(p, 'Close properties').tap();
+  await p.keyboard.press('Control+z');
+  assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 240, 120]);
+});
+
+test(
+  'object dimensions reject a stale input and one undo keeps the peer curve and control points',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openCurveStudy(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      for (const k of ['v', 'Shift+1', 'Control+a', 'Alt+q']) await p.keyboard.press(k);
+    }
+    const w = sizeField(a, 'Width'),
+      h = sizeField(b, 'Height');
+    await w.fill('420');
+    await h.fill('180');
+    await h.press('Enter');
+    const reaches = (p, axis, n) =>
+      p.waitForFunction(
+        ([k, value]) => document.querySelector('[data-shape=curve]').style[k] === value,
+        [axis, n + 'px'],
+      );
+    await reaches(a, 'height', 180);
+    await w.press('Enter');
+    await dimensions(a).getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    const peer = 'M 0 180 C 80 180 160 0 240 0';
+    assert.deepEqual(await curvePaths(a), [peer, peer]);
+    await w.fill('420');
+    await w.press('Enter');
+    await reaches(b, 'width', 420);
+    const next = 'M 0 180 C 140 180 280 0 420 0';
+    assert.deepEqual(await curvePaths(b), [next, next]);
+    await a.keyboard.press('Control+z');
+    await reaches(b, 'width', 240);
+    assert.deepEqual(await curvePaths(b), [peer, peer]);
+  },
+);
+
+test('object dimensions lock a new image ratio by default and allow an independent height', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await openCurveStudy(p);
+  await p.keyboard.press('Escape');
+  const data = await p.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 240;
+    c.height = 120;
+    const g = c.getContext('2d');
+    g.fillStyle = '#477287';
+    g.fillRect(0, 0, 240, 120);
+    return c.toDataURL().split(',')[1];
+  });
+  await p
+    .locator('input[accept^="image/"]')
+    .setInputFiles({ name: 'Sample.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
+  const photo = p.locator('.pr-stage .pr-image');
+  await photo.waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await photo.click();
+  await click(p, 'Properties');
+  const w = sizeField(p, 'Width'),
+    h = sizeField(p, 'Height'),
+    link = action(p, 'Keep proportions');
+  assert.equal(await link.getAttribute('aria-pressed'), 'true');
+  const before = [Number(await w.inputValue()), Number(await h.inputValue())];
+  await w.fill('320');
+  await w.press('Enter');
+  assert.equal(await h.inputValue(), '160');
+  await link.click();
+  await h.fill('130');
+  await h.press('Enter');
+  assert.equal(await w.inputValue(), '320');
+  assert.equal(await h.inputValue(), '130');
+  await p.keyboard.press('Control+z');
+  assert.equal(await h.inputValue(), '160');
+  await p.keyboard.press('Control+z');
+  assert.deepEqual([Number(await w.inputValue()), Number(await h.inputValue())], before);
+});

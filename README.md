@@ -70,6 +70,10 @@ On this development branch, open [Gallery check](examples/gallery-check.foldot) 
 
 Open [Harbor signals](examples/harbor-signals.foldot) on this development branch. Press **Alt/Option + O**, search for `ellipse` and choose **Rename matches (6)**. Enter `Signal {nn}` and turn on **Restart per frame**. Three pairs now match across the two screens. Apply the names and play the prototype. [Try the offline handoff](docs/guide.md#rename-layers).
 
+## Resize a curve
+
+Select the path in [Curve study](examples/curve-study.foldot) and press **Alt/Option + Q**. Turn on **Keep proportions** and enter `175%` to enlarge the curve and its control handles together. [Try an offline copy](docs/guide.md#resize-one-object).
+
 ## Match size
 
 To set an exact width on this branch, select several objects and press **Alt/Option + Q**. Type `240` and press Enter. Turn on **Keep proportions** first to preserve each object’s own ratio. [Edit dimensions in Properties](docs/guide.md#edit-selected-dimensions). To preserve the differences between widths, [enter `+16` or preview a 125% resize](docs/guide.md#resize-by-an-amount-or-percentage).

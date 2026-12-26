@@ -70,6 +70,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 在本开发分支打开[海湾信号](examples/harbor-signals.foldot)。按 **Alt/Option + O**，搜索 `ellipse`，点 **Rename matches (6)**。输入 `信号 {nn}`，勾选 **Restart per frame**。预览会显示两屏之间新增了三对动画匹配。应用后播放原型，就能看到圆点从早晨到傍晚的变化。[试试离线交接](docs/guide.md#rename-layers)。
 
+## 调整曲线尺寸
+
+在[贝塞尔曲线示例](examples/curve-study.foldot)中选中蓝线，按 **Alt/Option + Q**，点亮链条后输入 `175%`。曲线会从 240 × 120 放大到 420 × 210，控制柄随之缩放，线宽保持不变。[试试离线编辑](docs/guide.md#resize-one-object)。
+
 ## 统一尺寸
 
 多选图形后按 **Alt/Option + Q**，输入 `240` 并回车，即可把每个图形的宽度设为 240。需要保留各自的宽高比时，先点亮链条按钮。[在属性面板直接修改宽高](docs/guide.md#edit-selected-dimensions)。输入 `+16` 可以让每个图形各加宽 16，输入 `125%` 可以按各自原宽度放大四分之一。手机上可在 **Match size → Scale each** 中[预览缩放效果](docs/guide.md#resize-by-an-amount-or-percentage)。

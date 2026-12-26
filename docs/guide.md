@@ -1059,6 +1059,20 @@ For a selection, use **Alt/Option + Shift + X**, Quick actions or the context me
 
 Check duplicate names and lost pairs even if the total stays the same. A different dot may inherit a match. Matching follows the player’s hierarchy and type rules. The preview lists up to four linked screen pairs and includes losses across all pairs in its warning. Locked and hidden layers are excluded from the search action.
 
+### Resize one object
+
+Open [Curve study](../examples/curve-study.foldot) on this development branch. Select the blue curve and press **Alt/Option + Q**. On touch, open **Properties** from the selection toolbar.
+
+1. Enter `420` in **Width**. The right endpoint moves to 420 and both control handles scale horizontally. Height stays at 120. Press **Ctrl/⌘ + Z** once.
+2. Turn on **Keep proportions**, enter `175%` in Width and press Enter. The curve grows from 240 × 120 to 420 × 210. Its X and Y coordinates, angle and stroke weight stay unchanged.
+3. Export **Editable HTML** and reopen it offline. The next editor can resize the curve again and save a copy. **Export SVG** uses the updated curve.
+
+![A selected Bézier curve with width 420 and height 210 in Properties](curve-sizing.png)
+
+**Images.** The chain starts on for a single image. Turn it off to change width and height independently. This choice only applies while editing the current selection.
+
+**Layout.** The fields show the dimensions displayed on the canvas before rotation. In auto layout a resized axis becomes fixed. The parent still controls placement and the other axis keeps its sizing rule unless the ratio is locked. A free frame continues to apply its child constraints. If a collaborator changes the board during entry, review the current size and enter the value again.
+
 ### Edit selected dimensions
 
 On this development branch, open [Print run](../examples/match-size.foldot). Press **V**, then **Ctrl/⌘ + A** to select all three connected steps.
@@ -1072,7 +1086,7 @@ On this development branch, open [Print run](../examples/match-size.foldot). Pre
 
 **Keyboard.** In a numeric value, Up and Down adjust by one unit. Hold Shift for ten. In a mixed field the arrows start at zero and add or subtract from each object. A percentage changes by one or ten percentage points. Esc cancels the current draft. If Tab skips buttons in Safari, use Option + Tab from Height to reach Keep proportions and press Space. You can also find **Edit selected dimensions** in Quick actions.
 
-**Scope.** Use visible, unlocked siblings in a free layout. A complete group counts as one object. For groups containing rotated objects, turn on **Keep proportions**. Scattered items keep their centers. Rows, columns and regular grids keep their gaps. Use [Match size](#match-size) for a preview or to change both dimensions in one undo step.
+**Multiple objects.** Use visible, unlocked siblings in a free layout. A complete group counts as one object. For groups containing rotated objects, turn on **Keep proportions**. Scattered items keep their centers. Rows, columns and regular grids keep their gaps. Use [Match size](#match-size) for a preview or to change both dimensions in one undo step.
 
 **Collaboration.** Typing stays local until Enter or leaving the field. If the board changes during input, review the latest sizes and enter the value again. The chain button applies to this selection in the open panel.
 

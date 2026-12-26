@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Resize one object](guide.md#resize-one-object) using the same numeric controls as a multiple selection. Paths scale with their handles and single images start with proportions locked.
+
 [Resize by an amount or percentage](guide.md#resize-by-an-amount-or-percentage) from a mixed field or compare the original and proposed sizes in Match size. Each object starts from its own dimensions.
 
 [Edit selected dimensions](guide.md#edit-selected-dimensions) from Properties. Set an exact width or height, optionally preserving each object’s proportions. React hosts can read mixed values with `measureMatchSize`.
