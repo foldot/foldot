@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Edit selected dimensions](guide.md#edit-selected-dimensions) from Properties. Set an exact width or height, optionally preserving each object’s proportions. React hosts can read mixed values with `measureMatchSize`.
+
 [Find prototype changes](guide.md#find-prototype-changes) by screen, field and text. Applying a filtered review includes checked matches and their displayed dependencies.
 
 [Apply selected changes](guide.md#apply-selected-prototype-changes) to linked screens. Dependent edits stay together. A second editor can finish the review offline.

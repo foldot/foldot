@@ -406,4 +406,20 @@ async function auditInterface(t, colorScheme) {
   await audit('Search existing steps');
   await target.fill('missing');
   await audit('No existing step matches');
+  await p.keyboard.press('Escape');
+  const previous = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/match-size.foldot');
+  await p.waitForURL((url) => url.href !== previous);
+  await p.locator('[data-shape=proof]').waitFor();
+  await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  await p.locator('.pr-root').focus();
+  for (const key of ['v', 'Shift+1', 'Control+a', 'Alt+q']) await p.keyboard.press(key);
+  const width = p.getByLabel('Width', { exact: true });
+  await width.waitFor();
+  await audit('Mixed dimensions');
+  await click('Keep proportions');
+  await width.fill('-3');
+  await width.press('Enter');
+  await p.locator('.pr-selection-size [role=alert]').waitFor();
+  await audit('Invalid width with proportions locked');
 }

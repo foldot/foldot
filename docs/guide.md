@@ -1059,6 +1059,23 @@ For a selection, use **Alt/Option + Shift + X**, Quick actions or the context me
 
 Check duplicate names and lost pairs even if the total stays the same. A different dot may inherit a match. Matching follows the player’s hierarchy and type rules. The preview lists up to four linked screen pairs and includes losses across all pairs in its warning. Locked and hidden layers are excluded from the search action.
 
+### Edit selected dimensions
+
+On this development branch, open [Print run](../examples/match-size.foldot). Press **V**, then **Ctrl/⌘ + A** to select all three connected steps.
+
+1. Open **Properties** or press **Alt/Option + Q** to focus **Width**. **Mixed** means the selected objects have different values for that field.
+2. To keep the three original heights, leave the chain button off. To keep each card’s proportions, turn on **Keep proportions** first.
+3. Enter `240`. Press **Enter** to apply or **Tab** to apply and move to **Height**. Each card now measures 240 across. The two 116-unit gaps and both connections stay in place.
+4. Press **Ctrl/⌘ + Z** once to undo one field. Save an editable HTML file to let another editor continue offline.
+
+![Three connected cards set to the same width with individual proportions preserved](selected-dimensions.png)
+
+**Keyboard.** In a numeric value, Up and Down adjust by one unit. Hold Shift for ten. A mixed field needs a starting value. Esc cancels the current draft. If Tab skips buttons in Safari, use Option + Tab from Height to reach Keep proportions and press Space. You can also find **Edit selected dimensions** in Quick actions.
+
+**Scope.** Use visible, unlocked siblings in a free layout. A complete group counts as one object. For groups containing rotated objects, turn on **Keep proportions**. Scattered items keep their centers. Rows, columns and regular grids keep their gaps. Use [Match size](#match-size) for a preview or to change both dimensions in one undo step.
+
+**Collaboration.** Typing stays local until Enter or leaving the field. If the board changes during input, review the latest sizes and enter the value again. The chain button applies to this selection in the open panel.
+
 ### Match size
 
 Open [Print run](../examples/match-size.foldot) on this development branch. Draft, Proof and Print have different dimensions and the same 116 px gaps. Use Proof as the reference to match the other two cards.

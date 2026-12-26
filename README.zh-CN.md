@@ -72,6 +72,8 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 统一尺寸
 
+多选图形后按 **Alt/Option + Q**，输入 `240` 并回车，即可把每个图形的宽度设为 240。需要保留各自的宽高比时，先点亮链条按钮。[在属性面板直接修改宽高](docs/guide.md#edit-selected-dimensions)。
+
 在本开发分支打开[印刷排期](examples/match-size.foldot)，全选三个步骤，按 **Alt/Option + Shift + Q**，在 **Match to** 中选择 **Proof**。左右两张卡会匹配中间的尺寸，两个间距保持不变。[查看等宽、等高与等比缩放操作](docs/guide.md#match-size)。
 
 ## 对齐到基准对象

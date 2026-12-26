@@ -14477,6 +14477,30 @@ test('select similar can restyle a quick create chain across kinds without losin
   await shot(p, 'quick-create-recolored');
   await click(p, 'Undo');
   assert.deepEqual(await fills(), before);
+  await p.keyboard.press('Control+k');
+  const find = p.getByLabel('Find tools and actions');
+  await find.fill('Edit selected dimensions');
+  await find.press('Enter');
+  const width = sizeField(p, 'Width');
+  assert.ok(await width.evaluate((el) => document.activeElement === el));
+  await width.press('Tab');
+  await p.keyboard.press('Tab');
+  await p.keyboard.press('Space');
+  assert.equal(await action(p, 'Keep proportions').getAttribute('aria-pressed'), 'true');
+  await width.fill('184');
+  await width.press('Enter');
+  assert.equal(await sizeField(p, 'Height').inputValue(), '184');
+  const steps = await p.locator('[data-shape]').evaluateAll((nodes) =>
+    nodes.map((el) => [el.dataset.kind, el.offsetLeft, el.offsetWidth, el.offsetHeight]),
+  );
+  assert.deepEqual(steps, [
+    ['rect', 40, 184, 184],
+    ['rect', 304, 184, 184],
+    ['ellipse', 568, 184, 184],
+  ]);
+  await shot(p, 'quick-create-sized');
+  await p.keyboard.press('Control+z');
+  assert.equal(await width.inputValue(), '156');
   assert.equal(await p.locator('[data-wire]').count(), 2);
 });
 
@@ -16781,3 +16805,189 @@ test(
     assert.equal(await card(b, 'west').innerText(), 'New West');
   },
 );
+const dimensions = (p) => p.getByRole('group', { name: 'Size per object' });
+const sizeField = (p, label) => dimensions(p).getByLabel(label, { exact: true });
+const sameWidth = {
+  draft: [60, 186, 240, 124],
+  proof: [416, 157, 240, 182],
+  press: [772, 176, 240, 144],
+};
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' selected dimensions edit each step in place and hand off both connectors offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openSizeBoard(p);
+      const before = await sizeBoxes(p);
+      await p.keyboard.press('Alt+q');
+      const width = sizeField(p, 'Width'),
+        height = sizeField(p, 'Height');
+      await width.waitFor();
+      assert.ok(await width.evaluate((el) => document.activeElement === el));
+      assert.equal(await width.getAttribute('placeholder'), 'Mixed');
+      assert.equal(await width.inputValue(), '');
+      await width.fill('215.25');
+      await width.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true });
+      assert.equal(await width.inputValue(), '215.25');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await width.press('Escape');
+      assert.equal(await width.inputValue(), '');
+      await width.fill('0');
+      await width.press('Enter');
+      await dimensions(p).getByRole('alert').filter({ hasText: 'positive' }).waitFor();
+      assert.deepEqual(await sizeBoxes(p), before);
+      await width.fill('240');
+      await width.press('Tab');
+      assert.ok(await height.evaluate((el) => document.activeElement === el));
+      assert.deepEqual(await sizeBoxes(p), sameWidth);
+      assert.equal(await width.inputValue(), '240');
+      assert.equal(await height.inputValue(), '');
+      await height.fill('120,5');
+      await height.press('Shift+ArrowUp');
+      await height.press('ArrowDown');
+      await height.press('Enter');
+      assert.equal(await height.inputValue(), '129.5');
+      for (const [id, [left, top, w, h]] of Object.entries(await sizeBoxes(p))) {
+        assert.deepEqual([left, top, w, h], [sameWidth[id][0], 183.25, 240, 129.5]);
+      }
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), sameWidth);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await sizeBoxes(p), sameWidth);
+      if (await dimensions(p).isVisible()) await click(p, 'Close properties');
+      const file = await save(p, 'same-width', 'Editable');
+      const orig = JSON.parse(readFileSync('examples/match-size.foldot', 'utf8'));
+      for (const e of orig.entities.filter((e) => e.type === 'rect')) {
+        const [x, y, width, height] = sameWidth[e.id.slice(6)];
+        Object.assign(e.properties, { x, y, width, height });
+      }
+      assert.deepEqual(sourcePayload(file), orig);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      assert.deepEqual(await sizeBoxes(q), sameWidth);
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Control+a', 'Alt+q', 'Tab']) await q.keyboard.press(key);
+      await sizeField(q, 'Height').fill('136');
+      await sizeField(q, 'Height').press('Enter');
+      await click(q, 'Close properties');
+      const copy = await page(await save(q, 'same-height'));
+      await card(copy, 'press').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      assert.deepEqual(
+        Object.values(await sizeBoxes(copy)).map((box) => box.slice(2)),
+        Array(3).fill([240, 136]),
+      );
+    },
+  );
+}
+
+test('selected dimensions keep individual proportions and clear the phone sheet on touch', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openSizeBoard(p);
+  const original = await card(p, 'draft').boundingBox();
+  await action(p, 'Properties').tap();
+  const link = action(p, 'Keep proportions');
+  await link.tap();
+  assert.equal(await link.getAttribute('aria-pressed'), 'true');
+  const field = sizeField(p, 'Width');
+  await field.tap();
+  await field.fill('270');
+  await field.press('Enter');
+  const boxes = await sizeBoxes(p);
+  assert.equal(boxes.draft[3], 155);
+  assert.ok(Math.abs(boxes.press[3] - (144 * 270) / 196) < 0.01);
+  assert.ok(Math.abs(boxes.proof[3] - (182 * 270) / 296) < 0.01);
+  for (const el of [link, field, sizeField(p, 'Height')]) {
+    const rect = await el.boundingBox();
+    assert.ok(rect.height >= 44 && rect.width >= 44);
+  }
+  const panel = await p.locator('.pr-inspector').boundingBox();
+  for (const id of ['draft', 'proof', 'press']) {
+    const box = await card(p, id).boundingBox();
+    assert.ok(box.y + box.height < panel.y && box.x >= 0 && box.x + box.width <= 390);
+  }
+  await action(p, 'Close properties').tap();
+  await action(p, 'Undo').tap();
+  assert.equal((await sizeBoxes(p)).draft[2], 216);
+  assert.deepEqual(await card(p, 'draft').boundingBox(), original);
+});
+
+test(
+  'selected dimensions reject a stale draft and undo keeps peer edits',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openSizeBoard(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+q');
+    const width = sizeField(a, 'Width');
+    await width.fill('240');
+    const before = await sizeBoxes(b);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('Peer title');
+    await editContent(b).press('Enter');
+    await card(a, 'proof').getByText('Peer title', { exact: true }).waitFor();
+    await width.press('Enter');
+    await dimensions(a).getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.deepEqual(await sizeBoxes(a), before);
+    assert.deepEqual(await sizeBoxes(b), before);
+    await width.fill('240');
+    await width.press('Enter');
+    await b.waitForFunction(() => document.querySelector('[data-shape=press]').style.width === '240px');
+    assert.deepEqual(await sizeBoxes(b), sameWidth);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=press]').style.width === '196px');
+    assert.equal(await card(b, 'proof').innerText(), 'Peer title');
+    assert.deepEqual(await sizeBoxes(b), before);
+  },
+);
+
+test('selected dimensions keep the toolbar clear at short and intermediate widths', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openSizeBoard(p);
+  await action(p, 'Properties').tap();
+  for (const [width, height] of [
+    [640, 406],
+    [844, 390],
+    [940, 700],
+    [1280, 812],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(
+      ([w, h]) => {
+        const root = document.querySelector('.pr-root');
+        const panel = root.querySelector('.pr-inspector').getBoundingClientRect();
+        return (
+          root.clientWidth === w &&
+          root.clientHeight === h &&
+          [...root.querySelectorAll('.pr-options, .pr-zoom, [data-shape]')].every((el) => {
+            const box = el.getBoundingClientRect();
+            return !box.width || box.right <= panel.x || box.bottom <= panel.y || box.top >= panel.bottom;
+          })
+        );
+      },
+      [width, height],
+    );
+    assert.ok(await sizeField(p, 'Width').isVisible());
+  }
+});
