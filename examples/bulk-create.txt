@@ -1,0 +1,4 @@
+Pickup method?
+Pickup | Choose a store
+Delivery | Enter address
+Confirm order

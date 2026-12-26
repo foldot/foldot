@@ -6,6 +6,76 @@
 
 Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive work someone else can continue. Developers can build specialist tools on the same board. We use Miro and Figma as reference points for workflows, interaction and quality. Foldot is in alpha and has [known gaps](workflows.md).
 
+## Development branch
+
+[Continue past a frame edge](guide.md#continue-past-a-frame-edge) in Quick create. Preview the new frame size or leave the next step on the page. React hosts can inspect the same placements with `planFramedStep`.
+
+[Continue from a label](guide.md#continue-from-a-label) with controls for the next shape, direction and sibling branches. The active label follows changes to the editor size without changing zoom.
+
+[Keep a point fixed](guide.md#keep-a-point-fixed) while changing dimensions. Hold any corner, edge midpoint or center in Properties or pass `origin` to `planMatchSize` in React.
+
+[Resize one object](guide.md#resize-one-object) using the same numeric controls as a multiple selection. Paths scale with their handles and single images start with proportions locked.
+
+[Resize by an amount or percentage](guide.md#resize-by-an-amount-or-percentage) from a mixed field or compare the original and proposed sizes in Match size. Each object starts from its own dimensions.
+
+[Edit selected dimensions](guide.md#edit-selected-dimensions) from Properties. Set an exact width or height, optionally preserving each object’s proportions. React hosts can read mixed values with `measureMatchSize`.
+
+[Find prototype changes](guide.md#find-prototype-changes) by screen, field and text. Applying a filtered review includes checked matches and their displayed dependencies.
+
+[Apply selected changes](guide.md#apply-selected-prototype-changes) to linked screens. Dependent edits stay together. A second editor can finish the review offline.
+
+[Review changes of destination](guide.md#redirect-linked-choices) for generated buttons. A redirected connector keeps the same button through editing, undo and offline handoff. Include new destination screens explicitly.
+
+[Choose a connector path and line pattern](guide.md#choose-a-connector-path-in-quick-create) before adding a step. Continue with the same path or start a sibling branch. React hosts can check both settings in `connectionRule`.
+
+[Connect to an existing step](guide.md#connect-to-an-existing-step) closes loops and rejoins branches from Quick create. [Drag the endpoints or enter exact positions](guide.md#adjust-the-connection-points) and preview the route before connecting. A React host can list targets and validate a proposed connection with `reviewQuickLinks`.
+
+[Replace selected matches](guide.md#replace-selected-matches) covers individual occurrences in text, table cells and connector captions. Canvas and the React SDK use the same review and undo operation.
+
+[Compare screen styles](guide.md#compare-screen-styles) reviews local overrides across linked screens with a before-and-after preview. Canvas and the SDK share the same batch reset and undo operation.
+
+[Reset a single style](guide.md#reset-a-single-style) reconnects a linked layer’s font size, paint or another local style to its original design. The React SDK exposes the same fields and reset operation.
+
+[Select similar](guide.md#select-matching-objects) combines properties within a page, frame or sibling set. Review individual matches before editing. Host applications can use the same queries through the React SDK.
+
+[Review before export](guide.md#review-before-export) shows pending prototype changes, protected edits and new steps for the selected presentation scope. The SDK exposes the same comparison through `prototypeUpdates`.
+
+[Choose a starting step](guide.md#choose-a-starting-step) opens the prototype preview from a final label. Hosts can use `prototypeStarts` to find upstream entries, including independent routes that merge.
+
+[Move to frame](guide.md#move-to-frame) previews the same-page transfer of a selection. Search for a free-layout frame, find space or set coordinates. Move back to the page in one edit. React hosts can use `reviewFrameMove`.
+
+[Match positions across frames](guide.md#match-positions-across-frames) by choosing one frame’s coordinates or entering a shared local target. A single undo restores the original layout. Move to and Move by keep the selection together across frames.
+
+[Move a selection precisely](guide.md#move-a-selection-precisely) by a signed offset or by placing a corner, side midpoint or center at exact coordinates. The editor and React hosts share the same move operation.
+
+[Continue a styled connector](guide.md#continue-a-styled-connector) in Quick create. Inspect the incoming style, swap tips and create siblings with separate markers where space permits, including in an editable offline file.
+
+[Style new connectors](guide.md#style-new-connectors) while building a flow. Extend flow follows matching incoming lines. Bulk create and Connect in order can apply one style to all new wires. Developers can inspect the same incoming style with `incomingConnectorStyle`.
+
+[Extend flow](guide.md#extend-flow) attaches a list to a selected card as a sequence, a fork or a fork with a shared end. The starting card and existing wires keep their identities. React hosts pass `fromId` and `direction` to `planBulkCreate`.
+
+[Bulk create](guide.md#bulk-create) turns a list, paragraphs or pasted cells into editable cards and optional connections. A decision can open the prototype preview after one commit. Hosts use the same SDK planner and connection rules.
+
+[Switching between notes and shapes](guide.md#turn-a-sticky-note-into-a-decision) preserves object identity, comments, connector endpoints and prototype sources. A matching server build handles simultaneous changes to the object type and diagram settings.
+
+[Layout grids](guide.md#layout-grids) add frame-local columns, rows and square overlays, with shared settings and local visibility. The editor and SDK use the same measurements for preview and snapping.
+
+[Rulers and guides](guide.md#rulers-and-guides) give editors shared page margins. They travel with editable files and stay out of playback and exported artwork.
+
+[Rename layers](guide.md#rename-layers) previews names and their effect on Smart animate. The editor and React SDK share the same matching rules and undo step.
+
+[Match size](guide.md#match-size) reuses the alignment reference to resize a selection and preserve gaps. The editor and React SDK use the same geometry and undo operation.
+
+[Key object alignment](guide.md#align-to-a-key-object) is available on this development branch. Align to a fixed object or move a selection together to its parent frame.
+
+[Arrange labels](guide.md#arrange-labels) previews changes to connector text positions without rerouting the lines. It uses the existing board format and is available for review on the development branch.
+
+[Named branches](guide.md#named-branches) lets you add labels while drawing a decision. The labels become buttons when you generate a prototype. The SDK can validate a proposed label before inserting the step and connection.
+
+[Choose next shape](guide.md#choose-next-shape) and [Repeat copies](guide.md#repeat-copies) cover two ways to build a diagram quickly. Continue a connected flow as you type, or duplicate existing artwork with exact offsets and grid gaps. Both are available for review on the development branch.
+
+The branch includes [source connector navigation](guide.md#trace-a-prototype-button), persistence for parallel choices and an optional upgrade for existing generated buttons. Use matching builds of the three repositories. These changes are awaiting review.
+
 ## What works on main
 
 - [Find space for a layer](guide.md#find-space-for-a-layer). Inspect overlap regions and move incoming artwork around local edits.

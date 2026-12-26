@@ -35,10 +35,17 @@ async function fixture(t) {
   return page;
 }
 async function download(p, name, target) {
-  const pending = p.waitForEvent('download');
   await button(p, 'Export').click();
-  await button(p, name).click();
-  await (await pending).saveAs(target);
+  const item = button(p, name);
+  await item.waitFor();
+  // Give the browser its own download window after the menu is ready.
+  // Keep failures tied to the format even when the click itself fails.
+  const [file] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), item.click()]).catch(
+    (cause) => {
+      throw new Error('Could not start ' + name + ' download', { cause });
+    },
+  );
+  await file.saveAs(target);
   await p.keyboard.press('Escape');
 }
 test('edit, replay, persist, export, re-open offline twice', async (t) => {
@@ -3090,11 +3097,14 @@ test(
       .locator('.pr-picked')
       .getByText(/Reserve a place/)
       .waitFor();
-    const source = a.locator('.pr-stage .pr-button').nth(1);
+    const source = a.locator('.pr-stage .pr-button').filter({ hasText: 'Reserve a place' });
     await source.dblclick();
-    await a.getByLabel('Edit content').fill('Confirm booking');
-    await a.keyboard.press('Enter');
-    await content(b, 'Confirm booking').waitFor();
+    const field = a.getByLabel('Edit content');
+    await field.fill('Confirm booking');
+    await field.press('Enter');
+    await content(a, 'Confirm booking').waitFor();
+    // Observe the active instance on the other page after the local commit.
+    await b.locator('.pr-picked').getByText('Confirm booking', { exact: true }).waitFor({ timeout: 11500 });
     await button(a, 'Properties').click();
     await button(a, 'Dissolve set').click();
     await button(a, 'Dissolve').click();
@@ -3670,12 +3680,18 @@ test('interface theme follows this device and leaves artwork, undo, exports and 
   await pick('Light');
   await mode(p, 'light');
   await p.keyboard.press('v');
+  // Compare at actual size. At fractional fit zoom the browser can round
+  // a clipped image's bottom row differently even on a same-theme repaint.
+  await p.keyboard.press('Control+0');
   const artwork = p.locator('.pr-stage .pr-image img').first();
   await artwork.evaluate((img) => img.decode());
+  const bounds = await artwork.boundingBox();
+  assert.ok(Math.abs(bounds.width - 280) < 0.01);
   const pixels = await artwork.screenshot();
   const before = await snapshot('day');
   await pick('Dark');
   await mode(peer, 'dark');
+  assert.deepEqual(await artwork.boundingBox(), bounds);
   assert.ok((await artwork.screenshot()).equals(pixels));
   assert.deepEqual(await snapshot('night'), before);
   assert.ok(await button(p, 'Undo').isDisabled());

@@ -164,6 +164,9 @@ test('presentation HTML includes visible frames and excludes other pages, hidden
   const show = await save(p, 'public', 'Presentation');
   const raw = readFileSync(show, 'utf8');
   assert.ok(Buffer.byteLength(raw) < 650000, 'The player should not include the collaboration engine');
+  const css = raw.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.match(css, /\.pr-screen-finder/);
+  assert.doesNotMatch(css, /\.pr-(frame-step|frame-move|quick-choices|inspector|bulk|layout-grids)\b/);
   const payload = JSON.parse(raw.match(/id="slides">([^<]+)<\/script>/)[1]);
   assert.doesNotMatch(JSON.stringify(payload), /private|comment|widget|draft|extra|hidden/);
   assert.equal(payload.graph.contract, 'foldot.board/1');
@@ -2072,12 +2075,24 @@ async function pickWire(p, id = 'approve') {
   await bendField(p).waitFor();
 }
 async function dragBend(p, dx, dy) {
-  const box = await p.locator('[data-bend]').boundingBox();
+  const handle = p.locator('[data-bend]');
+  const id = await handle.getAttribute('data-bend');
+  const path = await wireD(p, id);
+  const box = await handle.boundingBox();
   const x = box.x + box.width / 2,
     y = box.y + box.height / 2;
   await p.mouse.move(x, y);
   await p.mouse.down();
   await p.mouse.move(x + dx, y + dy, { steps: 5 });
+  // WebKit can acknowledge the mouse move before React paints the preview.
+  // Keep the pointer down until this wire actually displays a different path.
+  await p.waitForFunction(
+    ({ id, path }) => {
+      const wire = document.querySelector('[data-wire="' + CSS.escape(id) + '"]');
+      return wire?.hasAttribute('d') && wire.getAttribute('d') !== path;
+    },
+    { id, path },
+  );
 }
 async function typeBend(p, value) {
   await bendField(p).fill(String(value));
@@ -3501,9 +3516,19 @@ test('Bézier quick create supports two taps, a narrow viewport and a precise st
   await p.touchscreen.tap(302, 628);
   const menu = stepMenu(p);
   await menu.waitFor();
+  const ghost = p.locator('.pr-quick-preview');
+  await ghost.waitFor();
+  nearEdge(await middleOf(ghost), [302, 628], 2);
   const r = await menu.boundingBox();
+  const draft = await ghost.boundingBox();
+  assert.ok(r.y + r.height <= draft.y || r.y >= draft.y + draft.height);
   assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= 390 && r.y + r.height <= 844);
   await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await shot(p, 'quick-touch-drop');
+  nearEdge(await middleOf(p.locator('[data-kind=note]').last()), [302, 628], 2);
+  const lower = await startHandle(p, 'bottom').boundingBox();
+  const zoom = await p.locator('.pr-zoom').boundingBox();
+  assert.ok(lower.height >= 43.99 && lower.y + lower.height <= zoom.y);
   await editContent(p).fill('Monitor');
   await editContent(p).press('Enter');
   const wires = p.locator('[data-wire]');
@@ -3559,10 +3584,13 @@ test(
     await card(a, 'synth').click();
     await a.keyboard.press('Alt+Shift+n');
     await stepMenu(a).waitFor();
+    await a.locator('.pr-quick-preview').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview').count(), 0);
     assert.equal(await links.count(), 5);
     await card(b, 'synth').click();
     await click(b, 'Lock');
     await startHandle(a, 'right').waitFor({ state: 'detached' });
+    await a.locator('.pr-quick-preview').waitFor({ state: 'detached' });
     await a.keyboard.press('n');
     await a.getByText('This starting object is no longer available.').waitFor();
     assert.equal(await links.count(), 5);
@@ -5108,8 +5136,13 @@ test(
     await inspectRidge(b, ridgeTitle(b, 'Reserve a spot'));
     await click(b, 'Go to design');
     await card(b, 'title').waitFor();
+    // Hold the width draft open while the other editor moves a linked
+    // title. A remote instance change must not discard the source edit.
+    const width = b.getByRole('spinbutton', { name: 'Width', exact: true });
+    await width.fill('284');
     await setRidgeNumber(a, 'Y', 315);
-    await setRidgeNumber(b, 'Width', 284);
+    await width.press('Enter');
+    assert.equal(await width.inputValue(), '284');
     const waitWidth = (p, n) =>
       p.waitForFunction(
         (n) =>
@@ -5673,6 +5706,401 @@ test('quick create shows a persistent shapes library, recent shapes and a touch 
   await text(q, 'Touch input').waitFor();
   assert.equal(await q.locator('[data-wire]').count(), 6);
 });
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' quick create continues directly from a label through two ports and an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 65000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await oneStep(p);
+      const field = editContent(p);
+      const wires = p.locator('[data-wire]');
+      const cards = p.locator('[data-shape]');
+      const right = startHandle(p, 'right');
+      await p.keyboard.press('Enter');
+      await field.fill('Draft');
+      await right.hover();
+      await p.locator('.pr-quick-preview.pr-rect').waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await right.click();
+      await text(p, 'Draft').waitFor();
+      await stepMenu(p).waitFor();
+      await p.keyboard.press('Enter');
+      await field.fill('Review');
+      await right.click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      assert.equal(await field.inputValue(), '');
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      assert.equal(await wires.count(), 2);
+      assert.equal(await cards.count(), 3);
+      assert.equal(await p.locator('[data-port]').count(), 4);
+      if (engine === chromium) await shot(p, 'continue-writing');
+      await field.fill('发布');
+      await startHandle(p, 'bottom').click();
+      await stepMenu(p).waitFor();
+      await p.keyboard.press('Escape');
+      await text(p, '发布').waitFor();
+      assert.equal(await cards.count(), 3);
+      assert.equal(await wires.count(), 2);
+      const file = await save(p, 'next-by-port', 'Editable');
+      const copy = await page(file);
+      await text(copy, 'Review').waitFor();
+      await text(copy, '发布').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      await copy.keyboard.press('v');
+      await copy.locator('[data-kind=ellipse]').dblclick();
+      await editContent(copy).fill('Offline');
+      await startHandle(copy, 'bottom').click();
+      await stepMenu(copy).waitFor();
+      await copy.keyboard.press('d');
+      await editContent(copy).press('Enter');
+      assert.equal(await copy.locator('[data-wire]').count(), 3);
+      await click(copy, 'Undo');
+      await text(copy, 'Offline').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      const again = await page(await save(copy, 'saved-again'));
+      await text(again, 'Offline').waitFor();
+      assert.equal(await again.locator('[data-wire]').count(), 2);
+    },
+  );
+}
+
+test('quick create protects composing text and preserves the last draft when dragging from an editor', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Enter');
+  const input = editContent(p);
+  await input.fill('评审');
+  await input.dispatchEvent('compositionstart', { bubbles: true });
+  await startHandle(p, 'right').click();
+  assert.equal(await stepMenu(p).count(), 0);
+  assert.equal(await input.inputValue(), '评审');
+  assert.ok(await input.evaluate((el) => el === document.activeElement));
+  await input.dispatchEvent('compositionend', { bubbles: true });
+  await dragTo(p, startHandle(p, 'right'), [710, 430], false);
+  await p.locator('.pr-quick-preview').waitFor();
+  await p.mouse.up();
+  await stepMenu(p).waitFor();
+  await p.keyboard.press('r');
+  await input.press('Enter');
+  await text(p, '评审').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  await click(p, 'Undo');
+  await text(p, '评审').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('n');
+  await p.mouse.click(850, 450);
+  await input.fill('First idea');
+  await startHandle(p, 'left').click();
+  await text(p, 'First idea').waitFor();
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await p.locator('[data-kind=note]').count(), 2);
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+
+test(
+  'quick create while typing keeps the picker private and stops on a conflicting draft',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const host = await page();
+    await oneStep(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await p.locator('[data-kind=rect]').dblclick();
+    }
+    await editContent(a).fill('Local draft');
+    await editContent(b).fill('Peer version');
+    await editContent(b).press('Enter');
+    await text(b, 'Peer version').waitFor();
+    // The room has applied the peer edit once an independent change arrives.
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('r');
+    await b.mouse.click(1100, 630);
+    await a.locator('[data-kind=rect]').nth(1).waitFor();
+    await startHandle(a, 'right').click();
+    await a.getByLabel('Your draft').waitFor();
+    assert.equal(await a.getByLabel('Your draft').inputValue(), 'Local draft');
+    await text(a, 'Peer version').waitFor();
+    assert.equal(await stepMenu(a).count(), 0);
+    await click(a, 'Close draft');
+    await a.locator('[data-kind=rect]').filter({ hasText: 'Peer version' }).dblclick();
+    await editContent(a).fill('Merged');
+    await startHandle(a, 'bottom').click();
+    await stepMenu(a).waitFor();
+    await text(b, 'Merged').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview,[data-wire]').count(), 0);
+    await a.keyboard.press('o');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);
+
+test('shape library keyboard filtering isolates canvas commands and restores focus', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Alt+b');
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  const input = library.getByRole('searchbox');
+  await input.waitFor();
+  await p.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Search shapes');
+  await input.fill('  Connector  ');
+  assert.equal(await library.locator('.pr-library-grid button').count(), 3);
+  await input.press('ArrowDown');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.locator(':focus').getAttribute('aria-label'), 'Draw straight connector');
+  await p.keyboard.press('Delete');
+  assert.equal(await p.locator('[data-kind=rect]').count(), 1);
+  await p.keyboard.press('Escape');
+  assert.equal(await input.inputValue(), '');
+  await input.fill('椭圆');
+  assert.equal(await library.locator('.pr-library-grid button').count(), 1);
+  await input.press('Enter');
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await p.mouse.click(840, 410);
+  await p.locator('[data-kind=ellipse]').waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Alt+b');
+  await input.fill('invalid shape');
+  await library.getByRole('status').waitFor();
+  await input.press('Enter');
+  await input.press('Escape');
+  await input.press('Escape');
+  assert.equal(await library.count(), 0);
+  await p.keyboard.press('Alt+b');
+  assert.equal(await input.inputValue(), '');
+  await library.getByRole('button', { name: 'Recent Ellipse' }).waitFor();
+  await click(p, 'Close shape library');
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-kind=ellipse]').count(), 0);
+  await text(p, 'Review brief').waitFor();
+});
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create keeps labels legible at overview scale without resizing the artwork',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 55000 },
+    async (t) => {
+      const { page } = await setup(t, engine);
+      for (const percent of [25, 10]) {
+        const p = await page(undefined, true);
+        await click(p, 'Board menu');
+        await click(p, 'New board');
+        await p.waitForURL(/#local=/);
+        await p.waitForFunction(
+          () => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled',
+        );
+        await click(p, 'Zoom and navigation');
+        const zoom = p.getByLabel('Zoom percentage');
+        await zoom.fill(String(percent));
+        await zoom.press('Enter');
+        await p.locator('.pr-root').focus();
+        await p.keyboard.press('r');
+        await p.touchscreen.tap(195, 422);
+        await p.keyboard.press('Enter');
+        const field = editContent(p);
+        await field.fill('Draft');
+        await field.press('Control+Shift+Enter');
+        await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).tap();
+        await field.fill('审核发布');
+        const card = p.locator('[data-kind=ellipse]');
+        const before = await card.getAttribute('style');
+        const body = await card.boundingBox();
+        const box = await field.boundingBox();
+        assert.ok(box.height >= 43.9 && box.width >= 44);
+        assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844);
+        if (percent === 10) assert.ok(box.y > body.y + body.height);
+        assert.equal(await p.locator('[data-port]').count(), percent === 10 ? 0 : 4);
+        assert.ok(
+          await field.evaluate((input) => {
+            const a = input.getBoundingClientRect();
+            const clear = [...document.querySelectorAll('[data-port],.pr-options,.pr-zoom')].every(
+              (control) => {
+                const b = control.getBoundingClientRect();
+                return a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom;
+              },
+            );
+            return clear && input === document.activeElement && input.scrollHeight <= input.clientHeight + 1;
+          }),
+        );
+        await p.emulateMedia({ colorScheme: 'dark' });
+        await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+        if (engine === chromium) await shot(p, 'quick-label-' + percent);
+        await field.press('End');
+        await field.press('Shift+Enter');
+        await field.pressSequentially('Proof');
+        await field.press('Control+Alt+Enter');
+        await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).tap();
+        await field.fill('Skip?');
+        await field.press('Enter');
+        assert.equal(await p.locator('[data-wire]').count(), 2);
+        assert.equal(await card.getAttribute('style'), before);
+        await p.keyboard.press('Escape');
+        await p.keyboard.press('Shift+1');
+        await card.dblclick();
+        assert.equal(await field.inputValue(), '审核发布\nProof');
+        await p.close();
+      }
+    },
+  );
+
+test('quick create moves formatting controls clear of a small label near the top edge', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await p.setViewportSize({ width: 1256, height: 768 });
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+  await click(p, 'Zoom and navigation');
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('10');
+  await zoom.press('Enter');
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('r');
+  await p.mouse.click(628, 114);
+  await p.keyboard.press('Enter');
+  const field = editContent(p);
+  await field.fill('Ready');
+  const a = await field.boundingBox();
+  const b = await p.locator('.pr-options').boundingBox();
+  assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+  await field.click();
+  assert.ok(await field.evaluate((n) => n === document.activeElement));
+});
+
+test('quick create touch ports stay on screen and tap through to a chosen destination', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await click(p, 'Board menu');
+    await click(p, 'New board');
+    await p.waitForURL(/#local=/);
+    await p.waitForFunction(() => document.querySelector('[aria-label="Board name"]')?.value === 'Untitled');
+    await p.locator('.pr-root').focus();
+    await p.keyboard.press('r');
+    await p.touchscreen.tap(width / 2, height / 2);
+    await p.keyboard.press('Enter');
+    const field = editContent(p);
+    await field.fill('Draft');
+    await field.press('Control+Shift+Enter');
+    await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).tap();
+    await field.fill('Review');
+    for (const side of ['left', 'right', 'top', 'bottom']) {
+      const el = startHandle(p, side);
+      const box = await el.boundingBox();
+      assert.ok(box.width >= 43.99 && box.height >= 43.99);
+      assert.ok(
+        box.x >= -0.01 &&
+          box.y >= -0.01 &&
+          box.x + box.width <= width + 0.01 &&
+          box.y + box.height <= height + 0.01,
+        JSON.stringify(box),
+      );
+      assert.ok(
+        await el.evaluate((node) => {
+          const b = node.getBoundingClientRect();
+          return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === node;
+        }),
+        side,
+      );
+    }
+    await startHandle(p, 'left').tap();
+    await text(p, 'Review').waitFor();
+    await p.touchscreen.tap(width / 2, height > 500 ? height - 170 : height / 2 + 98);
+    await stepMenu(p).waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('[data-wire]').count(), 1);
+    await p.close();
+  }
+});
+
+test('shape library search does not change board data or image exports across themes', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Escape');
+  async function get(label) {
+    await click(p, 'Export');
+    const [download] = await Promise.all([p.waitForEvent('download'), click(p, label)]);
+    await p.keyboard.press('Escape');
+    return readFileSync(await download.path());
+  }
+  const labels = ['Save .foldot', 'Export SVG', 'Export PNG'];
+  const before = [];
+  for (const label of labels) before.push(await get(label));
+  await p.emulateMedia({ colorScheme: 'dark' });
+  await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+  await p.keyboard.press('Control+k');
+  await p.getByLabel('Find tools and actions').fill('search shape library');
+  await p.keyboard.press('Enter');
+  const input = p.getByLabel('Search shapes');
+  await input.fill('decision');
+  await p.getByRole('button', { name: 'Diamond (D)', exact: true }).waitFor();
+  await input.press('Escape');
+  await input.press('Escape');
+  for (const [i, label] of labels.entries()) assert.ok(before[i].equals(await get(label)), label);
+});
+
+test('shape library search filters shapes and connectors without changing the board', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await action(p, 'Shapes and lines').click();
+  await action(p, 'More shapes').click();
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  await library.waitFor();
+  const search = library.getByLabel('Search shapes');
+  await search.fill('ellipse');
+  await library.getByRole('button', { name: 'Ellipse (O)', exact: true }).waitFor();
+  assert.equal(await library.getByRole('button', { name: 'Rectangle (R)', exact: true }).count(), 0);
+  await search.fill('curve');
+  await library.getByRole('button', { name: 'Draw curve connector', exact: true }).waitFor();
+  assert.equal(await library.getByRole('button', { name: 'Ellipse (O)', exact: true }).count(), 0);
+  await search.fill('no such shape');
+  await library.getByText('No matching shapes', { exact: true }).waitFor();
+  await library.getByRole('button', { name: 'Clear shape search', exact: true }).click();
+  await library.getByRole('button', { name: 'Rectangle (R)', exact: true }).waitFor();
+});
+
+test('shape library search remains reachable on a phone viewport', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await action(p, 'Shapes and lines').click();
+  await action(p, 'More shapes').click();
+  const library = p.getByRole('complementary', { name: 'Shape library' });
+  await library.waitFor();
+  const search = library.getByLabel('Search shapes');
+  await search.fill('arrow');
+  await library.getByRole('button', { name: 'Arrow (A)', exact: true }).waitFor();
+  const box = await library.boundingBox();
+  assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844);
+  const clear = library.getByRole('button', { name: 'Clear shape search' });
+  const target = await clear.boundingBox();
+  assert.ok(target.width >= 44 && target.height >= 44);
+  await clear.tap();
+  await search.fill('circle');
+  await library.getByRole('button', { name: 'Ellipse (O)' }).tap();
+  assert.equal(await library.count(), 0);
+  await p.locator('.pr-tools[data-tool=ellipse]').waitFor();
+});
+
 test('quick create follows each side, previews a drag and undoes the new link with its card', async (t) => {
   const { page } = await setup(t),
     p = await page();
@@ -5680,7 +6108,7 @@ test('quick create follows each side, previews a drag and undoes the new link wi
   const ghost = p.locator('.pr-quick-preview'),
     wires = p.locator('[data-wire]'),
     first = p.locator('[data-kind=rect]').first();
-  const box = await first.boundingBox();
+  const initial = await first.boundingBox();
   for (const [key, side] of [
     ['Up', 'top'],
     ['Down', 'bottom'],
@@ -5694,7 +6122,19 @@ test('quick create follows each side, previews a drag and undoes the new link wi
       await menu.getByRole('menuitemradio', { name: 'Create to ' + side }).getAttribute('aria-checked'),
       'true',
     );
+    // The temporary view may pan to reveal an off-screen neighbor.
+    const box = await first.boundingBox();
     const b = await ghost.boundingBox();
+    const picker = await menu.boundingBox();
+    for (const rect of [box, b]) {
+      assert.ok(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= 1360 && rect.y + rect.height <= 840);
+      assert.ok(
+        rect.x + rect.width < picker.x ||
+          rect.x > picker.x + picker.width ||
+          rect.y + rect.height < picker.y ||
+          rect.y > picker.y + picker.height,
+      );
+    }
     assert.ok(
       side === 'left'
         ? b.x + b.width <= box.x
@@ -5705,6 +6145,8 @@ test('quick create follows each side, previews a drag and undoes the new link wi
             : b.y >= box.y + box.height,
     );
     await p.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden' });
+    assert.deepEqual(await first.boundingBox(), initial);
     assert.equal(await wires.count(), 0);
   }
   await dragTo(p, startHandle(p, 'right'), [800, 460], false);
@@ -6583,7 +7025,7 @@ for (const engine of [chromium, webkit, firefox])
       const original = await reviewWires(p);
       await p.keyboard.press('Alt+Shift+s');
       await menu.waitFor();
-      assert.equal(await menu.getByRole('menuitem').count(), 9);
+      assert.equal(await menu.getByRole('menuitem').count(), 10);
       await diamond.hover();
       assert.equal(await reviewKind(p), 'diamond');
       await p.keyboard.press('Escape');
@@ -6929,3 +7371,12229 @@ test('fit text to shape scales tracking with the displayed size inside a star', 
   assert.ok(Math.abs(tracking - fit.size * 0.1) < 0.05);
   assert.equal(fit.lines.join('').replaceAll(' ', ''), 'Readyforapproval?');
 });
+
+async function openEditorialFlow(p, example = 'editorial-flow') {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/' + example + '.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const flowPreview = (p) => p.getByRole('dialog', { name: 'Prototype from flow', exact: true });
+const flowReview = (p) => p.getByRole('dialog', { name: 'Update from flow', exact: true });
+const previewAction = (dialog, name) => dialog.getByRole('button', { name, exact: true });
+const editorialFrames = (p) => p.locator('.pr-stage .pr-frame');
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' prototype from flow traces a mixed cycle, plays both routes and updates an offline copy',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openEditorialFlow(p);
+      const draft = card(p, 'draft'),
+        dialog = flowPreview(p);
+      await draft.click();
+      await p.keyboard.press('Alt+Shift+p');
+      await dialog.waitFor();
+      await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(dialog, 'Review').press('Enter');
+      await dialog.getByText('Screen 02 · Approved?', { exact: true }).waitFor();
+      await previewAction(dialog, 'Request changes').press('Enter');
+      await previewAction(dialog, 'Resubmit').press('Enter');
+      await previewAction(dialog, 'Review').click();
+      await previewAction(dialog, 'Approve').click();
+      await previewAction(dialog, 'Restart').click();
+      assert.equal(await editorialFrames(p).count(), 0);
+      await p.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Prototype from flow');
+      const img = dialog.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const rect = await img.boundingBox();
+      await p.mouse.click(rect.x + rect.width / 2, rect.y + (rect.height * (432 - 49)) / 432);
+      await dialog.getByText('Screen 02 · Approved?', { exact: true }).waitFor();
+      await previewAction(dialog, 'Create screens').click();
+      await dialog.waitFor({ state: 'detached' });
+      await editorialFrames(p).nth(3).waitFor();
+      assert.equal(await editorialFrames(p).count(), 4);
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Redo');
+      await editorialFrames(p).nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await click(p, 'Export');
+      const { payload, file } = await presentation(p, dir, 'editorial');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|RELEASE PLAN|EDITORIAL|SPRING ISSUE/,
+      );
+      const playback = await page(file);
+      for (const name of ['Review', 'Request changes', 'Resubmit', 'Review', 'Approve', 'Restart'])
+        await playback.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+      assert.equal(await playback.locator('.pr-stage').count(), 0);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'flow-source', 'Editable'));
+      await card(copy, 'review').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'review').dblclick();
+      await editContent(copy).fill('Ready to print?');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Shift+f');
+      await flowReview(copy).getByText('Ready to print?', { exact: true }).waitFor();
+      await previewAction(flowReview(copy), 'Apply changes').click();
+      await copy
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await copy.keyboard.press('Escape');
+      const reopened = await page(await save(copy, 'flow-edited', 'Editable'));
+      await reopened
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await click(reopened, 'Present');
+      await link(reopened, 'Review');
+      await slideText(reopened, 'Ready to print?').waitFor();
+      await link(reopened, 'Approve');
+      await link(reopened, /^Restart$/);
+    },
+  );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' prototype from flow keeps distinct choices to one screen in preview and offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 60000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openEditorialFlow(p, 'press-options');
+      await card(p, 'draft').click();
+      await p.keyboard.press('Alt+Shift+p');
+      const dialog = flowPreview(p);
+      await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+      const names = ['Standard print', 'Rush print'];
+      for (const name of names) {
+        await previewAction(dialog, 'Review').press('Enter');
+        await previewAction(dialog, name).press('Enter');
+        await dialog.getByText('Screen 03 · Send to print', { exact: true }).waitFor();
+        await previewAction(dialog, 'Restart').press('Enter');
+      }
+      await previewAction(dialog, 'Create screens').click();
+      await editorialFrames(p).nth(3).waitFor();
+      assert.equal(await editorialFrames(p).count(), 4);
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Redo');
+      await p.keyboard.press('Escape');
+      const source = await page(await save(p, 'press-source', 'Editable'));
+      await editorialFrames(source).nth(3).waitFor();
+      const playback = await page(await save(source, 'press-play', 'Presentation'));
+      for (const name of names) {
+        await link(playback, /^Review$/);
+        await link(playback, name);
+        await slideText(playback, 'Send to print').waitFor();
+        await link(playback, /^Restart$/);
+      }
+      await link(playback, /^Review$/);
+      await link(playback, 'Request changes');
+      await link(playback, 'Resubmit');
+      await slideText(playback, 'Submit the draft').waitFor();
+    },
+  );
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' prototype starts from the last quick-created label and hands off only the chosen path',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-drop.foldot');
+      await card(p, 'idea').waitFor();
+      await p.keyboard.press('v');
+      await card(p, 'idea').dblclick();
+      const field = editContent(p);
+      await field.press('Control+Enter');
+      await field.fill('Review');
+      await field.press('Control+Shift+Enter');
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      await field.fill('Publish');
+      const preview = flowPreview(p);
+      await field.dispatchEvent('compositionstart', { bubbles: true });
+      await field.press('Alt+Shift+p');
+      assert.equal(await preview.count(), 0);
+      assert.equal(await field.inputValue(), 'Publish');
+      await field.dispatchEvent('compositionend', { bubbles: true });
+      await field.press('Alt+Shift+p');
+      await preview.getByText('3 connected steps · 3 new screens').waitFor();
+      const start = preview.getByLabel('Start at');
+      assert.equal(await start.inputValue(), 'idea');
+      const review = await p
+        .locator('[data-kind=rect]')
+        .filter({ hasText: 'Review' })
+        .getAttribute('data-shape');
+      await previewAction(preview, 'Review').click();
+      await previewAction(preview, 'Publish').click();
+      await start.selectOption(review);
+      await preview.getByText('Screen 01 · Review', { exact: true }).waitFor();
+      await preview.getByText('2 connected steps · 2 new screens').waitFor();
+      await p.keyboard.press('Escape');
+      await preview.waitFor({ state: 'detached' });
+      assert.equal(await editorialFrames(p).count(), 0);
+      await text(p, 'Publish').waitFor();
+      await p.locator('[data-kind=ellipse]').click();
+      await click(p, 'Prototype from flow');
+      assert.equal(await start.inputValue(), 'idea');
+      await start.selectOption(review);
+      await previewAction(preview, 'Create screens').click();
+      await editorialFrames(p).nth(1).waitFor();
+      assert.equal(await editorialFrames(p).count(), 2);
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await click(p, 'Redo');
+      await p.keyboard.press('Escape');
+      const play = await page(await save(p, 'only-review', 'Presentation'));
+      await link(play, 'Publish');
+      await link(play, /^Restart$/);
+      assert.equal(await play.locator('.pr-stage').count(), 0);
+      const source = await page(await save(p, 'launch-source', 'Editable'));
+      await source.keyboard.press('v');
+      await source.keyboard.press('Shift+1');
+      await source.locator('[data-kind=ellipse]').filter({ hasText: 'Publish' }).first().click();
+      await source.keyboard.press('Alt+Shift+p');
+      await flowPreview(source).getByText('3 connected steps · 3 new screens').waitFor();
+    },
+  );
+
+test('prototype starts require a choice for a merge and keep the selector and actions available on touch', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openEditorialFlow(p, 'launch-routes');
+  await card(p, 'release').tap();
+  await action(p, 'Prototype from flow').tap();
+  const d = flowPreview(p);
+  const select = d.getByLabel('Start at');
+  await d.getByText('Choose a starting step').waitFor();
+  assert.equal(await select.inputValue(), '');
+  assert.ok(await previewAction(d, 'Create screens').isDisabled());
+  assert.equal(await d.getByRole('img').count(), 0);
+  if (process.env.SHOTS) await shot(p, 'merge-prompt');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    for (const [id, name] of [
+      ['draft', 'Draft'],
+      ['proof', 'Press proof'],
+      ['review', 'Review'],
+    ]) {
+      await select.selectOption(id);
+      await d.getByText('Screen 01 · ' + name, { exact: true }).waitFor();
+      await d.getByRole('img').evaluate((i) => i.decode());
+      const a = await select.boundingBox();
+      const b = await previewAction(d, 'Create screens').boundingBox();
+      assert.ok(a.height >= 44 && a.y >= 0 && b.y + b.height <= height && a.x + a.width <= width);
+      if (id === 'proof') await shot(p, 'merge-' + width);
+    }
+  }
+  await previewAction(d, 'Create screens').tap();
+  await editorialFrames(p).nth(1).waitFor();
+  assert.equal(await editorialFrames(p).count(), 2);
+});
+
+test(
+  'prototype starts keep a valid choice after refresh and require a new one after a peer locks it',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openEditorialFlow(owner, 'launch-routes');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'release').click();
+    await a.keyboard.press('Alt+Shift+p');
+    const d = flowPreview(a);
+    const start = d.getByLabel('Start at');
+    await start.selectOption('proof');
+    await card(b, 'draft').dblclick();
+    await editContent(b).fill('Revised draft');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await start.inputValue(), 'proof');
+    assert.equal(await editorialFrames(b).count(), 0);
+    await card(b, 'proof').click();
+    await b.keyboard.press('Control+Shift+l');
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await start.inputValue(), '');
+    assert.equal(await start.locator('option[value=proof]').count(), 0);
+    assert.ok(await previewAction(d, 'Create screens').isDisabled());
+    await start.selectOption('draft');
+    await d.getByText('Screen 01 · Revised draft', { exact: true }).waitFor();
+    await previewAction(d, 'Create screens').click();
+    await b.waitForFunction(() => document.querySelectorAll('.pr-stage .pr-frame').length === 3);
+    await click(a, 'Undo');
+    await b.waitForFunction(() => !document.querySelector('.pr-stage .pr-frame'));
+    await text(b, 'Revised draft').waitFor();
+  },
+);
+
+const linkedUpdates = (p) => p.getByRole('region', { name: 'Linked prototypes' });
+const reviewExport = (p) => linkedUpdates(p).getByRole('button').first();
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' export review keeps the current presentation until confirmed and updates the offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine);
+      const p = await page();
+      await openIsland(p);
+      await click(p, 'Export');
+      await linkedUpdates(p).getByText('4 changes · 1 new step · 1 kept').waitFor();
+      assert.equal(await scope(p).inputValue(), 'screen-0');
+      const before = await presentation(p, dir, 'island-original-' + engine.name());
+      assert.match(JSON.stringify(before.payload), /Pick a time/);
+      assert.doesNotMatch(
+        JSON.stringify(before.payload),
+        /Check departures|View tide times|sourceNote|storySlot/,
+      );
+      await reviewExport(p).press('Enter');
+      const d = storyReview(p);
+      await d.getByText('4 changes', { exact: true }).waitFor();
+      await d.getByText('Edited manually', { exact: true }).waitFor();
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      await p.waitForFunction(() => document.activeElement?.closest('.pr-source-updates'));
+      assert.equal(await scope(p).inputValue(), 'screen-0');
+      assert.equal(await editorialFrames(p).count(), 3);
+      await reviewExport(p).click();
+      await previewAction(d, 'Include connected steps').click();
+      await previewAction(d, 'Apply changes').click();
+      await d.waitFor({ state: 'detached' });
+      await p.getByText('4 of 4 frames included', { exact: true }).waitFor();
+      assert.equal(await scope(p).inputValue(), 'screen-0');
+      await linkedUpdates(p).getByText('1 kept', { exact: true }).waitFor();
+      const after = await presentation(p, dir, 'island-updated-' + engine.name());
+      const payload = JSON.stringify(after.payload);
+      assert.match(payload, /Your boarding pass/);
+      assert.match(payload, /Choose a sailing/);
+      assert.doesNotMatch(payload, /Pick a time|sourceNote|storyRoot|storySlot|Linked prototypes/);
+      const playback = await page(after.file);
+      for (const label of [/Check departures/, /Show ticket/, /Plan return/, /Restart$/])
+        await link(playback, label);
+      await p.keyboard.press('Escape');
+      await click(p, 'Undo');
+      await text(p, 'Pick a time').waitFor();
+      assert.equal(await editorialFrames(p).count(), 3);
+      await click(p, 'Redo');
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      const copy = await page(await save(p, 'island-reviewed', 'Editable'));
+      await click(copy, 'Export');
+      await linkedUpdates(copy).getByText('1 kept', { exact: true }).waitFor();
+      await reviewExport(copy).click();
+      await storyReview(copy).getByText('No changes to apply', { exact: true }).waitFor();
+      assert.ok(await action(copy, 'Apply changes').isDisabled());
+    },
+  );
+
+test('export review works on short touch screens and returns focus to scope once all changes are applied', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await sourceExample(p);
+  await card(p, 'draft').dblclick();
+  await editContent(p).fill('Approve the print run');
+  await editContent(p).press('Enter');
+  await p.keyboard.press('Escape');
+  await action(p, 'Export').tap();
+  const initial = await scope(p).inputValue();
+  await linkedUpdates(p).getByText('1 change', { exact: true }).waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await reviewExport(p).scrollIntoViewIfNeeded();
+    const box = await reviewExport(p).boundingBox();
+    assert.ok(
+      box.x >= 0 &&
+        box.y >= 0 &&
+        box.x + box.width <= width &&
+        box.y + box.height <= height &&
+        box.height >= 44,
+    );
+    assert.ok(await p.locator('.pr-export').evaluate((n) => n.scrollWidth <= n.clientWidth));
+    await reviewExport(p).tap();
+    await flowReview(p).getByText('Approve the print run', { exact: true }).waitFor();
+    await previewAction(flowReview(p), 'Cancel').tap();
+    assert.equal(await scope(p).inputValue(), initial);
+  }
+  await reviewExport(p).tap();
+  await previewAction(flowReview(p), 'Apply changes').tap();
+  await linkedUpdates(p).waitFor({ state: 'detached' });
+  await p.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Presentation scope');
+  assert.equal(await scope(p).inputValue(), initial);
+  await p.keyboard.press('Escape');
+  await click(p, 'Undo');
+  await click(p, 'Export');
+  await linkedUpdates(p).getByText('1 change', { exact: true }).waitFor();
+});
+
+test(
+  'export review refreshes after a peer edit and does not publish draft changes',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const host = await page();
+    await openIsland(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await click(a, 'Export');
+    await scope(a).selectOption('');
+    await reviewExport(a).click();
+    const d = storyReview(a);
+    await previewAction(d, 'Include connected steps').click();
+    assert.equal(await editorialFrames(b).count(), 3);
+    await card(b, 'idea-1').dblclick();
+    await editContent(b).fill('Choose a later boat');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').waitFor();
+    assert.equal(await previewAction(d, 'Apply changes').count(), 0);
+    await previewAction(d, 'Refresh preview').click();
+    await d.getByText('Choose a later boat', { exact: true }).waitFor();
+    await previewAction(d, 'Apply changes').click();
+    await b.locator('.pr-stage .pr-text').getByText('Choose a later boat', { exact: true }).waitFor();
+    assert.equal(await scope(a).inputValue(), '');
+    assert.equal(await editorialFrames(b).count(), 3);
+    await a.keyboard.press('Escape');
+    await click(a, 'Undo');
+    await text(b, 'Pick a time').waitFor();
+    await text(b, 'Choose a later boat').waitFor();
+  },
+);
+
+test('prototype from flow keeps the full parallel choice group above the phone footer', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openEditorialFlow(p, 'press-options');
+  await card(p, 'draft').tap();
+  await action(p, 'Prototype from flow').tap();
+  const dialog = flowPreview(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await previewAction(dialog, 'Review').tap();
+    const group = dialog.getByRole('group', { name: 'Try a branch' });
+    await previewAction(dialog, 'Rush print').waitFor();
+    assert.equal(await group.getByRole('button').count(), 3);
+    const visible = await group.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const bounds = el.closest('[role=region]').getBoundingClientRect();
+      return (
+        r.top >= bounds.top - 1 &&
+        r.bottom <= bounds.bottom + 1 &&
+        [...el.children].every((b) => b.offsetHeight >= 44)
+      );
+    });
+    assert.ok(visible, String(width));
+    await previewAction(dialog, 'Request changes').tap();
+    await previewAction(dialog, 'Resubmit').tap();
+  }
+});
+
+test(
+  'prototype from flow revises only the renamed parallel choice in a room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const a = await page();
+    await openEditorialFlow(a, 'press-options');
+    await click(a, 'Share');
+    const url = await a.getByLabel('Edit link', { exact: true }).inputValue();
+    const b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'draft').click();
+    await click(a, 'Prototype from flow');
+    await previewAction(flowPreview(a), 'Create screens').click();
+    const button = (p, name) => p.locator('.pr-stage [data-kind=button]').getByText(name, { exact: true });
+    await button(b, 'Rush print').waitFor();
+    await b.keyboard.press('Shift+1');
+    await b.mouse.dblclick(...(await middleOf(b.locator('[data-wire-label=rush]'))));
+    const field = b.getByLabel('Connector label');
+    await field.fill('Same day');
+    await field.press('Enter');
+    await a.locator('[data-wire-label=rush]').filter({ hasText: 'Same day' }).waitFor();
+    await a.keyboard.press('Shift+1');
+    await card(a, 'review').click();
+    await a.keyboard.press('Shift+f');
+    const dialog = flowReview(a);
+    await dialog.getByText('1 change', { exact: true }).waitFor();
+    await previewAction(dialog, 'Apply changes').click();
+    await button(b, 'Same day').waitFor();
+    assert.equal(await button(b, 'Standard print').count(), 1);
+    await click(a, 'Undo');
+    await button(b, 'Rush print').waitFor();
+    assert.equal(await button(b, 'Standard print').count(), 1);
+    assert.equal(await b.locator('[data-wire-label=rush]').textContent(), 'Same day');
+  },
+);
+
+test('prototype from flow keeps mobile controls reachable and marks an unavailable branch', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openEditorialFlow(p);
+  await card(p, 'revise').tap();
+  await p.keyboard.press('Control+Shift+l');
+  await p.keyboard.press('Escape');
+  await card(p, 'draft').tap();
+  await action(p, 'Prototype from flow').tap();
+  const dialog = flowPreview(p);
+  await dialog.getByText(/1 link skipped/).waitFor();
+  await dialog.getByText('3 connected steps · 3 new screens').waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await previewAction(dialog, 'Review').tap();
+    assert.equal(await previewAction(dialog, 'Request changes').count(), 0);
+    const small = await dialog
+      .locator('button')
+      .evaluateAll((nodes) =>
+        nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.textContent),
+      );
+    assert.deepEqual(small, []);
+    const rect = await dialog.boundingBox();
+    assert.ok(rect.y >= 0 && rect.y + rect.height <= height && rect.x >= 0 && rect.x + rect.width <= width);
+    await previewAction(dialog, 'Approve').tap();
+    await previewAction(dialog, 'Restart').tap();
+  }
+  await previewAction(dialog, 'Cancel').tap();
+  assert.equal(await editorialFrames(p).count(), 0);
+});
+test('prototype from flow accepts an explicit shape selection and reselects its sources', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openEditorialFlow(p);
+  await card(p, 'review').click();
+  await card(p, 'print').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await editorialFrames(p).nth(1).waitFor();
+  assert.equal(await editorialFrames(p).count(), 2);
+  await click(p, 'Properties');
+  await click(p, 'Select source steps');
+  await p.locator('.pr-stage .pr-picked[data-kind=diamond]').waitFor();
+  assert.equal(await p.locator('.pr-stage .pr-picked[data-kind=ellipse]').count(), 1);
+  assert.equal(await p.locator('.pr-stage .pr-picked[data-kind=note]').count(), 0);
+});
+test(
+  'prototype from flow refreshes after a peer edit and commits and undoes both routes in the room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openEditorialFlow(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'draft').click();
+    await click(a, 'Prototype from flow');
+    const dialog = flowPreview(a);
+    await previewAction(dialog, 'Review').click();
+    assert.equal(await editorialFrames(b).count(), 0);
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal approval?');
+    await editContent(b).press('Enter');
+    await previewAction(dialog, 'Refresh preview').waitFor();
+    assert.equal(await previewAction(dialog, 'Create screens').count(), 0);
+    await previewAction(dialog, 'Refresh preview').click();
+    await previewAction(dialog, 'Review').click();
+    await dialog.getByText('Screen 02 · Legal approval?', { exact: true }).waitFor();
+    await previewAction(dialog, 'Create screens').click();
+    await editorialFrames(b).nth(3).waitFor();
+    await b.locator('.pr-stage [data-kind=text]').getByText('Legal approval?', { exact: true }).waitFor();
+    await click(a, 'Undo');
+    await editorialFrames(b).first().waitFor({ state: 'detached' });
+    await card(b, 'review').dblclick();
+    assert.equal(await editContent(b).inputValue(), 'Legal approval?');
+    await editContent(b).press('Escape');
+    assert.equal(await b.locator('[data-wire]').count(), 4);
+  },
+);
+
+async function openStudioHandoff(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/studio-handoff.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const studioScreen = (p) => p.locator('.pr-stage .pr-frame').filter({ hasText: 'Screen 02' });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' nested flow keeps auto layout, previews cross-frame branches and separates flow from full-page handoffs',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openStudioHandoff(p);
+      const draft = card(p, 'draft'),
+        dialog = flowPreview(p);
+      const geometry = () =>
+        draft.evaluate((e) => [e.style.left, e.style.top, e.style.width, e.style.height]);
+      const before = await geometry();
+      assert.equal(before[0], '840px');
+      await draft.click();
+      await p.keyboard.press('Alt+Shift+p');
+      await dialog.waitFor();
+      await dialog.getByText('Source frame · Editorial studio', { exact: true }).waitFor();
+      await previewAction(dialog, 'Review').press('Enter');
+      await previewAction(dialog, 'Revise').press('Enter');
+      await previewAction(dialog, 'Restart').click();
+      await previewAction(dialog, 'Create screens').click();
+      await dialog.waitFor({ state: 'detached' });
+      await studioScreen(p).waitFor();
+      await click(p, 'Undo');
+      await p.keyboard.press('Shift+1');
+      assert.equal(await editorialFrames(p).count(), 3);
+      assert.deepEqual(await geometry(), before);
+      await click(p, 'Redo');
+      await p.keyboard.press('Shift+1');
+      await editorialFrames(p).nth(6).waitFor();
+      assert.deepEqual(await geometry(), before);
+      await p.keyboard.press('Escape');
+      await studioScreen(p).click({ position: { x: 4, y: 4 } });
+      await click(p, 'Export');
+      const included = p.getByText('4 of 5 frames included', { exact: true });
+      await included.waitFor();
+      assert.ok(await scope(p).inputValue());
+      await scope(p).selectOption('');
+      await p.getByText(/Includes source frame · Editorial studio/).waitFor();
+      const whole = await presentation(p, dir, 'with-studio');
+      assert.match(JSON.stringify(whole.payload), /Working copy/);
+      assert.equal(whole.payload.graph.entities.filter((s) => s.type === 'frame').length, 7);
+      await p.keyboard.press('Escape');
+      await click(p, 'Export');
+      await scope(p).selectOption({ label: 'Flow 1' });
+      await included.waitFor();
+      assert.equal(await p.getByText(/Includes source frame/).count(), 0);
+      const { payload, file } = await presentation(p, dir, 'studio-player');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 4);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|Working copy|internal notes|Editorial studio|Print room/,
+      );
+      const player = await page(file);
+      for (const name of ['Review', 'Revise', 'Restart', 'Review', 'Approve', 'Restart'])
+        await player.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+      assert.equal(await player.locator('.pr-stage').count(), 0);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'studio-source', 'Editable'));
+      await card(copy, 'review').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'review').dblclick();
+      await editContent(copy).fill('Ready to print?');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Shift+f');
+      await flowReview(copy).getByText('Ready to print?', { exact: true }).waitFor();
+      await previewAction(flowReview(copy), 'Apply changes').click();
+      await copy
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await copy.keyboard.press('Escape');
+      const reopened = await page(await save(copy, 'studio-edited', 'Editable'));
+      await reopened
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Ready to print?', { exact: true })
+        .waitFor();
+      await click(reopened, 'Present');
+      await link(reopened, 'Review');
+      await slideText(reopened, 'Ready to print?').waitFor();
+    },
+  );
+test('nested flow filters frame paths, preserves checked steps and includes reachable additions in one undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openStudioHandoff(p);
+  await card(p, 'draft').click();
+  await card(p, 'review').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await studioScreen(p).waitFor();
+  await p.keyboard.press('Shift+f');
+  const dialog = flowReview(p);
+  await dialog.getByText('2 connected steps have no screens.', { exact: true }).waitFor();
+  await dialog.locator('summary').filter({ hasText: 'Include more steps' }).click();
+  const filter = dialog.getByLabel('Filter by frame', { exact: true });
+  await filter.selectOption({ label: 'Editorial studio / Print room' });
+  const print = dialog.getByRole('checkbox', { name: /Print issue/ });
+  await print.check();
+  await dialog.getByText('1 connected step has no screen.', { exact: true }).waitFor();
+  await filter.selectOption('');
+  assert.equal(await print.isChecked(), true);
+  await previewAction(dialog, 'Include connected steps').click();
+  assert.equal(await previewAction(dialog, 'Include connected steps').count(), 0);
+  await previewAction(dialog, 'Apply changes').click();
+  await dialog.waitFor({ state: 'detached' });
+  await p.keyboard.press('Shift+1');
+  await editorialFrames(p).nth(6).waitFor();
+  await click(p, 'Undo');
+  assert.equal(await editorialFrames(p).count(), 5);
+  await click(p, 'Redo');
+  assert.equal(await editorialFrames(p).count(), 7);
+});
+test(
+  'nested flow refuses a parent locked by a peer and refreshes the branch list after unlocking',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openStudioHandoff(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'draft').click();
+    await click(a, 'Prototype from flow');
+    const dialog = flowPreview(a);
+    await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+    await card(b, 'press').click({ position: { x: 11, y: 11 } });
+    await b.keyboard.press('Control+Shift+l');
+    await previewAction(dialog, 'Refresh preview').click();
+    await dialog.getByText(/2 links skipped/).waitFor();
+    await dialog.getByText('2 connected steps · 2 new screens').waitFor();
+    assert.equal(await editorialFrames(b).count(), 3);
+    await click(b, 'Undo');
+    await previewAction(dialog, 'Refresh preview').click();
+    await dialog.getByText('4 connected steps · 4 new screens').waitFor();
+    await previewAction(dialog, 'Create screens').click();
+    await b.waitForFunction(() => document.querySelectorAll('.pr-stage .pr-frame').length > 3);
+    await b.keyboard.press('Shift+1');
+    await editorialFrames(b).nth(6).waitFor();
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelectorAll('.pr-stage .pr-frame').length === 3);
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+  },
+);
+
+test('nested flow touch ports leave the neighboring step selectable and the frame filter works without a keyboard', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openStudioHandoff(p);
+  const draft = card(p, 'draft'),
+    review = card(p, 'review');
+  await draft.tap();
+  const port = startHandle(p, 'right');
+  assert.equal(await p.locator('[data-port]').count(), 4);
+  const circle = await port.boundingBox(),
+    box = await review.boundingBox();
+  assert.ok(circle.width >= 43.99 && circle.height >= 43.99);
+  assert.ok(
+    Math.hypot(
+      box.x + box.width / 2 - circle.x - circle.width / 2,
+      box.y + box.height / 2 - circle.y - circle.height / 2,
+    ) > 22,
+  );
+  await review.tap();
+  await p.locator('[data-shape=review].pr-picked').waitFor();
+  await p.keyboard.press('Escape');
+  await draft.tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Use frame design').tap();
+  const dialog = designDialog(p);
+  const filter = dialog.getByRole('combobox', { name: 'Filter by frame' });
+  await filter.selectOption('desk');
+  await dialog.getByRole('checkbox', { name: /Ready\?/ }).check();
+  await filter.selectOption('press');
+  await dialog.getByRole('checkbox', { name: /Print issue/ }).check();
+  await filter.selectOption('desk');
+  assert.ok(await dialog.getByRole('checkbox', { name: /Ready\?/ }).isChecked());
+  await previewAction(dialog, 'Review').tap();
+  await previewAction(dialog, 'Create screens').tap();
+  await dialog.waitFor({ state: 'detached' });
+  await p.keyboard.press('Shift+1');
+  await editorialFrames(p).nth(5).waitFor();
+  assert.equal(await editorialFrames(p).count(), 6);
+});
+
+async function openBook(p) {
+  const before = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/press-run.foldot');
+  await p.waitForURL((u) => u.href !== before && u.hash.startsWith('#local='));
+  await card(p, 'step-1').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const bookFinder = (p) => p.getByRole('dialog', { name: 'Go to screen', exact: true });
+const findScreen = (p) => bookFinder(p).getByRole('searchbox', { name: 'Find a screen' });
+async function jumpScreen(p, query) {
+  const field = findScreen(p);
+  await field.fill(query);
+  await field.press('Enter');
+  await bookFinder(p).waitFor({ state: 'detached' });
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' long prototype previews sixteen steps and navigates an offline copy by number and headline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save, dir } = await setup(t, engine),
+        p = await page();
+      await openBook(p);
+      const draft = card(p, 'step-1'),
+        dialog = flowPreview(p);
+      await draft.click();
+      await p.keyboard.press('Alt+Shift+p');
+      await dialog.waitFor();
+      await dialog.getByText('16 connected steps · 16 new screens').waitFor();
+      await previewAction(dialog, 'Go to screen').click();
+      const field = findScreen(p);
+      await field.press('PageDown');
+      await bookFinder(p).getByText('9–16 of 16').waitFor();
+      await field.fill('No such headline');
+      await bookFinder(p)
+        .getByText(/No matching screens/)
+        .waitFor();
+      await field.fill('Binding');
+      await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true });
+      assert.ok(await bookFinder(p).isVisible());
+      await field.press('Enter');
+      await dialog.getByText('Screen 13 · Binding', { exact: true }).waitFor();
+      await previewAction(dialog, 'Inspect').click();
+      await dialog.getByText('Screen 14 · Quality check', { exact: true }).waitFor();
+      await previewAction(dialog, 'Go to screen').click();
+      await field.press('Escape');
+      await bookFinder(p).waitFor({ state: 'detached' });
+      assert.ok(await dialog.isVisible());
+      assert.equal(await editorialFrames(p).count(), 0);
+      await previewAction(dialog, 'Create screens').click();
+      await dialog.waitFor({ state: 'detached' });
+      await editorialFrames(p).nth(15).waitFor();
+      await click(p, 'Undo');
+      assert.equal(await editorialFrames(p).count(), 0);
+      await click(p, 'Redo');
+      await p.keyboard.press('Shift+1');
+      await editorialFrames(p).nth(15).waitFor();
+      await p.keyboard.press('Escape');
+      await click(p, 'Export');
+      const { payload, file } = await presentation(p, dir, 'book-flow');
+      assert.equal(payload.graph.entities.filter((s) => s.type === 'frame').length, 16);
+      assert.doesNotMatch(
+        JSON.stringify(payload),
+        /sourceNote|storyRoot|storySlot|FOLIO    \/    BOOKS|A book from pitch to print/,
+      );
+      const playback = await page(file);
+      await slideText(playback, 'Pitch').waitFor();
+      await playback.keyboard.press('g');
+      await jumpScreen(playback, '#13');
+      await slideText(playback, 'Binding').waitFor();
+      await click(playback, 'Back');
+      await slideText(playback, 'Pitch').waitFor();
+      await click(playback, 'Go to screen');
+      await jumpScreen(playback, 'quality');
+      await slideText(playback, 'Quality check').waitFor();
+      await link(playback, /^Pack$/);
+      await link(playback, /^Publish$/);
+      await link(playback, /^Restart$/);
+      await slideText(playback, 'Pitch').waitFor();
+      assert.equal(await playback.locator('.pr-stage').count(), 0);
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'book-source', 'Editable'));
+      await card(copy, 'step-13').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'step-13').dblclick();
+      await editContent(copy).fill('Hand binding');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Shift+f');
+      await flowReview(copy).getByText('Hand binding', { exact: true }).waitFor();
+      await previewAction(flowReview(copy), 'Apply changes').click();
+      await copy.locator('.pr-stage [data-kind=text]').getByText('Hand binding', { exact: true }).waitFor();
+      await copy.keyboard.press('Escape');
+      const reopened = await page(await save(copy, 'book-edited', 'Editable'));
+      await reopened
+        .locator('.pr-stage [data-kind=text]')
+        .getByText('Hand binding', { exact: true })
+        .waitFor();
+      await click(reopened, 'Present');
+      await click(reopened, 'Go to screen');
+      await jumpScreen(reopened, 'Hand binding');
+      await slideText(reopened, 'Hand binding').waitFor();
+    },
+  );
+test('long prototype extends a two-step selection in one edit and preserves checks across source search pages', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openBook(p);
+  await card(p, 'step-1').click();
+  await card(p, 'step-2').click({ modifiers: ['Shift'] });
+  await click(p, 'Properties');
+  await click(p, 'Create prototype');
+  await studioScreen(p).waitFor();
+  await p.keyboard.press('Shift+f');
+  const dialog = flowReview(p);
+  await dialog.getByText('14 connected steps have no screens.', { exact: true }).waitFor();
+  await dialog.locator('summary').filter({ hasText: 'Include more steps' }).click();
+  const search = dialog.getByRole('searchbox', { name: 'Find steps' });
+  await dialog.getByRole('button', { name: 'Next', exact: true }).click();
+  await dialog.getByRole('checkbox', { name: 'Book launch' }).check();
+  await search.fill('Binding');
+  await dialog.getByRole('checkbox', { name: 'Binding' }).check();
+  await search.fill('launch');
+  assert.ok(await dialog.getByRole('checkbox', { name: 'Book launch' }).isChecked());
+  await previewAction(dialog, 'Include connected steps').click();
+  await previewAction(dialog, 'Apply changes').click();
+  await dialog.waitFor({ state: 'detached' });
+  await p.keyboard.press('Shift+1');
+  await editorialFrames(p).nth(15).waitFor();
+  assert.equal(await editorialFrames(p).count(), 16);
+  await click(p, 'Undo');
+  assert.equal(await editorialFrames(p).count(), 2);
+  await click(p, 'Redo');
+  assert.equal(await editorialFrames(p).count(), 16);
+});
+test('long prototype finder keeps touch controls visible and supports search and restart at phone widths', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openBook(p);
+  await card(p, 'step-1').tap();
+  await action(p, 'Prototype from flow').tap();
+  await previewAction(flowPreview(p), 'Create screens').tap();
+  await editorialFrames(p).nth(15).waitFor();
+  await action(p, 'Present').tap();
+  await slideText(p, 'Pitch').waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const toolbar = p.getByRole('toolbar', { name: 'Playback' });
+    const metrics = await toolbar.evaluate((el) => [el.clientWidth, el.scrollWidth]);
+    assert.ok(metrics[0] + 1 >= metrics[1], JSON.stringify(metrics));
+    await action(p, 'Go to screen').tap();
+    await findScreen(p).waitFor();
+    const small = await bookFinder(p)
+      .locator('button,label')
+      .evaluateAll((nodes) =>
+        nodes.filter((el) => el.offsetWidth < 44 || el.offsetHeight < 44).map((el) => el.textContent),
+      );
+    assert.deepEqual(small, []);
+    await jumpScreen(p, '16');
+    await slideText(p, 'Book launch').waitFor();
+    if (width === 320) await action(p, 'Go to screen').tap();
+    await action(p, 'Restart prototype').tap();
+    await slideText(p, 'Pitch').waitFor();
+  }
+});
+test(
+  'long prototype stale preview and three-digit steps remain consistent after a peer edit and undo',
+  { skip: !process.env.SYNC, timeout: 95000 },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    const data = JSON.parse(readFileSync('examples/press-run.foldot', 'utf8'));
+    const sample = data.entities.find((s) => s.id === 'shape:step-2');
+    const edge = data.entities.find((s) => s.id === 'shape:action-1');
+    for (let n = 17; n <= 101; n++) {
+      const id = 'shape:step-' + n,
+        wire = 'shape:action-' + (n - 1);
+      data.entities.push({
+        ...sample,
+        id,
+        properties: {
+          ...sample.properties,
+          text: 'Stage ' + n,
+          x: 54 + (n % 10) * 300,
+          y: 1000 + Math.floor(n / 10) * 160,
+          z: n + 150,
+        },
+      });
+      data.entities.push({
+        ...edge,
+        id: wire,
+        properties: { ...edge.properties, text: 'Open ' + n, z: n + 300 },
+      });
+      data.relations.push(
+        { from: id, kind: 'page', target: 'page:first' },
+        { from: wire, kind: 'page', target: 'page:first' },
+        { from: wire, kind: 'from', target: 'shape:step-' + (n - 1) },
+        { from: wire, kind: 'to', target: id },
+      );
+    }
+    await owner
+      .locator('input[accept*=".foldot,"]')
+      .setInputFiles({
+        name: 'large.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+    await card(owner, 'step-1').waitFor();
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'step-1').click();
+    await a.keyboard.press('Alt+Shift+p');
+    const dialog = flowPreview(a);
+    await dialog.getByText('101 connected steps · 101 new screens').waitFor();
+    await previewAction(dialog, 'Go to screen').click();
+    await findScreen(a).fill('100');
+    await card(b, 'step-100').dblclick();
+    await editContent(b).fill('Print approval');
+    await editContent(b).press('Enter');
+    await previewAction(dialog, 'Refresh preview').click();
+    await previewAction(dialog, 'Go to screen').click();
+    await jumpScreen(a, 'Print approval');
+    await dialog.getByText('Screen 100 · Print approval').waitFor();
+    await previewAction(dialog, 'Create screens').click();
+    await dialog.waitFor({ state: 'detached' });
+    await b.waitForFunction(() => document.querySelector('.pr-stage .pr-frame'));
+    await b.keyboard.press('Shift+1');
+    await editorialFrames(b).nth(100).waitFor();
+    await b.locator('.pr-stage .pr-text').getByText('Print approval', { exact: true }).waitFor();
+    await click(a, 'Undo');
+    await editorialFrames(b).first().waitFor({ state: 'detached' });
+    await card(b, 'step-100').waitFor();
+    assert.ok((await card(b, 'step-100').textContent()).includes('Print'));
+  },
+);
+
+async function openKiln(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/kiln-route.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'throw').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const stepHere = (p) => p.getByRole('button', { name: 'Insert step here', exact: true });
+async function pickHere(p, percent, touch = false) {
+  const at = await p.locator('[data-wire=kiln]').evaluate((edge, n) => {
+    const point = edge
+      .getPointAtLength((edge.getTotalLength() * n) / 100)
+      .matrixTransform(edge.getScreenCTM());
+    return [point.x, point.y];
+  }, percent);
+  if (touch) await p.touchscreen.tap(...at);
+  else await p.mouse.click(...at);
+  await stepHere(p).waitFor();
+  return at;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' insert step here keeps the chosen point and the two legs across an offline handoff',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openKiln(p);
+      const original = await wireD(p, 'kiln'),
+        d = insertDialog(p),
+        wires = p.locator('[data-wire]');
+      const point = await pickHere(p, 63);
+      await stepHere(p).click();
+      const field = d.getByLabel('Step name');
+      await field.waitFor();
+      const slider = d.getByRole('slider');
+      assert.ok(Math.abs(Number(await slider.inputValue()) - 63) < 0.6);
+      assert.equal(await d.getByRole('group', { name: 'Step shape' }).getByRole('button').count(), 9);
+      await d.getByRole('button', { name: 'Triangle' }).click();
+      await p.keyboard.press('ArrowRight');
+      await d.getByRole('button', { name: 'Polygon', pressed: true }).waitFor();
+      await p.keyboard.press('End');
+      await d.getByRole('button', { name: 'Callout', pressed: true }).waitFor();
+      const value = Number(await slider.inputValue());
+      await slider.press('Shift+ArrowLeft');
+      assert.ok(Math.abs(Number(await slider.inputValue()) - value + 0.1) < 0.001);
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await stepHere(p).evaluate((e) => e === document.activeElement));
+      assert.equal(await wireD(p, 'kiln'), original);
+      await p.keyboard.press('Alt+Shift+n');
+      await d.waitFor();
+      assert.equal(await slider.inputValue(), '50');
+      await p.keyboard.press('Escape');
+      // WebKit dispatches native dialog cancellation asynchronously. Wait for
+      // the centered dialog to close before checking the picked position again.
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await action(p, 'Insert step').evaluate((e) => e === document.activeElement));
+      await p.keyboard.press('Alt+Shift+Enter');
+      await d.waitFor();
+      assert.equal(Number(await slider.inputValue()), value);
+      await d.getByRole('button', { name: 'Chevron', exact: true }).click();
+      await field.fill('First firing');
+      await d.getByRole('img').evaluate((i) => i.decode());
+      assert.equal(await wires.count(), 1);
+      await field.press('Enter');
+      await d.waitFor({ state: 'detached' });
+      const step = p.locator('.pr-stage [data-kind=chevron]').filter({ hasText: 'First firing' });
+      await step.waitFor();
+      const box = await step.boundingBox();
+      assert.ok(Math.hypot(box.x + box.width / 2 - point[0], box.y + box.height / 2 - point[1]) < 3);
+      assert.equal(await wires.count(), 2);
+      assert.equal(await p.locator('[data-wire-label=kiln]').textContent(), 'Air dry');
+      await click(p, 'Undo');
+      assert.equal(await wireD(p, 'kiln'), original);
+      assert.equal(await step.count(), 0);
+      await click(p, 'Redo');
+      await step.waitFor();
+      await p.keyboard.press('Escape');
+      const copy = await page(await save(p, 'kiln', 'Editable'));
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=chevron]').getByText('First firing').waitFor();
+      await card(copy, 'throw').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const dialog = flowPreview(copy);
+      await previewAction(dialog, 'Air dry').click();
+      await dialog.getByText('Screen 02 · First firing').waitFor();
+      await previewAction(dialog, 'Create screens').click();
+      await editorialFrames(copy).nth(2).waitFor();
+      await copy.keyboard.press('Escape');
+      const play = await page(await save(copy, 'kiln-play', 'Presentation'));
+      for (const name of ['Air dry', 'Apply glaze', /^Restart$/]) await link(play, name);
+      await slideText(play, 'Shape the clay').waitFor();
+    },
+  );
+test('insert step here offers nine touch targets above the footer and clears on deselection', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openKiln(p);
+  const dialog = insertDialog(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await p.keyboard.press('Shift+1');
+    await pickHere(p, 63, true);
+    const button = await stepHere(p).boundingBox();
+    assert.ok(button.height >= 44 && button.width >= 44);
+    await stepHere(p).tap();
+    await dialog.getByRole('button', { name: 'Star', exact: true }).tap();
+    const group = dialog.getByRole('group', { name: 'Step shape' });
+    const controls = await group
+      .locator('button')
+      .evaluateAll((nodes) => nodes.map((el) => [el.offsetWidth, el.offsetHeight]));
+    assert.equal(controls.length, 9);
+    assert.ok(controls.every(([w, h]) => w >= 44 && h >= 44));
+    const range = await dialog.getByRole('slider').boundingBox();
+    const footer = await dialog.locator('footer').boundingBox();
+    assert.ok(range.y + range.height <= footer.y + 1, 'slider below footer at ' + width);
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).tap();
+    await p.keyboard.press('Escape');
+    await stepHere(p).waitFor({ state: 'detached' });
+  }
+});
+test(
+  'insert step here keeps a private choice until a second editor has finished changing the wire',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openKiln(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await pickHere(a, 63);
+    await stepHere(a).click();
+    const d = insertDialog(a);
+    await d.getByRole('button', { name: 'Star', exact: true }).click();
+    await d.getByLabel('Step name').fill('Fire');
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    assert.equal(await stepHere(b).count(), 0);
+    await pickHere(b, 34);
+    const label = b.getByLabel('Connector label');
+    await label.fill('Leave to dry');
+    await label.press('Enter');
+    await d.getByText('Preview paused').waitFor();
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    assert.equal(await d.getByLabel('Step name').inputValue(), 'Fire');
+    await d.getByRole('button', { name: 'Star', pressed: true }).waitFor();
+    await d.getByRole('button', { name: 'Insert step', exact: true }).click();
+    await b.locator('[data-kind=star]').getByText('Fire').waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await click(a, 'Undo');
+    await b.locator('[data-kind=star]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire-label=kiln]').textContent(), 'Leave to dry');
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+  },
+);
+
+async function openProof(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-check.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'proof').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const onProofLine = (p, portion = 0.5) =>
+  p.locator('[data-wire=publish]').evaluate((path, t) => {
+    const point = path.getPointAtLength(path.getTotalLength() * t).matrixTransform(path.getScreenCTM());
+    return [point.x, point.y];
+  }, portion);
+async function dragProof(p, portion = 0.5) {
+  const xy = await onProofLine(p, portion);
+  await p.mouse.move(...(await middleOf(card(p, 'proof'))));
+  await p.mouse.down();
+  await p.mouse.move(...xy, { steps: 10 });
+  await p.locator('[data-step-drop]').nth(1).waitFor({ state: 'attached' });
+  return xy;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert step by dragging an existing note keeps its ID and pinned comment through an offline copy',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openProof(p);
+      const before = await card(p, 'proof').boundingBox(),
+        original = await wireD(p, 'publish');
+      const wires = p.locator('[data-wire]');
+      const target = await dragProof(p);
+      const preview = await wires.evaluateAll((items) => items.map((s) => s.getAttribute('d')).sort());
+      assert.equal(await card(p, 'proof').count(), 1);
+      await p.mouse.up();
+      await p.locator('[data-step-drop]').first().waitFor({ state: 'detached' });
+      assert.deepEqual(
+        await wires.evaluateAll((items) => items.map((s) => s.getAttribute('d')).sort()),
+        preview,
+      );
+      const after = await card(p, 'proof').boundingBox();
+      assert.ok(
+        Math.hypot(after.x + after.width / 2 - target[0], after.y + after.height / 2 - target[1]) < 2,
+      );
+      assert.equal(await p.locator('[data-wire-label=publish]').textContent(), 'Send proof');
+      await click(p, 'Undo');
+      assert.deepEqual(await card(p, 'proof').boundingBox(), before);
+      assert.equal(await wires.count(), 1);
+      assert.equal(await wireD(p, 'publish'), original);
+      await click(p, 'Redo');
+      await wires.nth(1).waitFor({ state: 'attached' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'proof', 'Editable');
+      const text = readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0];
+      const graph = JSON.parse(Buffer.from(text, 'base64').toString('utf8'));
+      assert.equal(graph.entities.filter((e) => e.type === 'note').length, 1);
+      assert.ok(
+        graph.relations.some(
+          (r) => r.kind === 'anchor' && r.from === 'shape:pin' && r.target === 'shape:proof',
+        ),
+      );
+      assert.ok(
+        graph.relations.some(
+          (r) => r.kind === 'to' && r.from === 'shape:publish' && r.target === 'shape:proof',
+        ),
+      );
+      assert.ok(graph.relations.some((r) => r.kind === 'from' && r.target === 'shape:proof'));
+      const copy = await page(file);
+      await card(copy, 'proof').waitFor();
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'layout').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const d = flowPreview(copy);
+      await previewAction(d, 'Send proof').click();
+      await d.getByText('Screen 02 · Proofread', { exact: true }).waitFor();
+      await previewAction(d, 'Create screens').click();
+      await editorialFrames(copy).nth(2).waitFor();
+      await copy.keyboard.press('Escape');
+      const html = await save(copy, 'proof-play', 'Presentation');
+      const payload = readFileSync(html, 'utf8').split('id="slides">')[1].split('</script>')[0];
+      assert.doesNotMatch(payload, /Check the map legend|sourceNote|storySlot|WORKSHOP/);
+      const play = await page(html);
+      for (const name of [/^Send proof$/, /^Print$/, /^Restart$/]) await link(play, name);
+      await slideText(play, 'Layout').waitFor();
+    },
+  );
+test('insert step drag cancels on Escape and Shift restores a plain move without reconnecting', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openProof(p);
+  const note = card(p, 'proof'),
+    before = await note.boundingBox();
+  const original = await wireD(p, 'publish');
+  const preview = p.locator('[data-step-drop]');
+  await dragProof(p);
+  await p.keyboard.press('Escape');
+  await p.mouse.up();
+  assert.deepEqual(await note.boundingBox(), before);
+  assert.equal(await wireD(p, 'publish'), original);
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  await dragProof(p);
+  await p.keyboard.down('Shift');
+  await preview.first().waitFor({ state: 'detached' });
+  await p.keyboard.up('Shift');
+  await preview.nth(1).waitFor({ state: 'attached' });
+  await p.keyboard.down('Shift');
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  assert.ok((await note.boundingBox()).y < before.y - 60);
+  await click(p, 'Undo');
+  assert.deepEqual(await note.boundingBox(), before);
+});
+test('insert step from a selected wire offers an existing note with keyboard and touch, and resets the choice on cancel', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openProof(p);
+  const dialog = insertDialog(p),
+    confirm = dialog.getByRole('button', { name: 'Insert step', exact: true });
+  const choice = dialog.getByLabel('Existing step', { exact: true });
+  await p.touchscreen.tap(...(await onProofLine(p, 0.61)));
+  await p.keyboard.press('Alt+Shift+e');
+  await choice.waitFor();
+  assert.ok(await confirm.isDisabled());
+  assert.ok(Math.abs(Number(await dialog.getByRole('slider').inputValue()) - 61) < 2);
+  await choice.selectOption('proof');
+  await dialog.getByRole('img').evaluate((i) => i.decode());
+  assert.equal(await dialog.getByLabel('Step name').count(), 0);
+  await p.keyboard.press('Escape');
+  await action(p, 'Insert step').tap();
+  await dialog.getByLabel('Step name').waitFor();
+  await dialog.getByRole('button', { name: 'Use existing' }).tap();
+  assert.equal(await choice.inputValue(), '');
+  await choice.selectOption('proof');
+  await confirm.tap();
+  await p.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+  assert.equal(await card(p, 'proof').count(), 1);
+  await p.keyboard.press('Escape');
+  await p.touchscreen.tap(...(await onProofLine(p, 0.52)));
+  await p.keyboard.press('Alt+Shift+e');
+  await dialog.getByText('No available steps').waitFor();
+  assert.ok(await confirm.isDisabled());
+});
+test(
+  'insert step drag remains local, cancels after a peer edit and undoes both wires in a room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openProof(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await card(b, 'proof').boundingBox();
+    await dragProof(a);
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    assert.deepEqual(await card(b, 'proof').boundingBox(), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('Legal check');
+    await editContent(b).press('Enter');
+    await a.locator('[data-step-drop]').first().waitFor({ state: 'detached' });
+    await a.mouse.up();
+    await a.getByText('The board changed. Try moving the step again.').waitFor();
+    await card(a, 'proof').getByText('Legal check').waitFor();
+    assert.equal(await a.locator('[data-wire]').count(), 1);
+    await dragProof(a);
+    await a.mouse.up();
+    await b.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').nth(1).waitFor({ state: 'detached' });
+    assert.deepEqual(await card(b, 'proof').boundingBox(), before);
+    assert.equal(await card(b, 'proof').innerText(), 'Legal check');
+  },
+);
+test('insert step drag waits for grid expansion approval and restores the original external note', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const data = JSON.parse(readFileSync('examples/studio-lane.foldot', 'utf8'));
+  const check = JSON.parse(readFileSync('examples/print-check.foldot', 'utf8')).entities.find(
+    (e) => e.id === 'shape:proof',
+  );
+  Object.assign(check.properties, { x: 290, y: 468, width: 160, height: 120, z: 1000 });
+  data.entities.push(check);
+  data.relations.push({ from: check.id, kind: 'page', target: 'page:first' });
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'lane.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  const note = card(p, 'proof'),
+    edge = p.locator('[data-wire]').first(),
+    d = insertDialog(p);
+  await note.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  const box = () => note.evaluate((e) => [e.style.left, e.style.top, e.style.width, e.style.height]);
+  const before = await box();
+  const drag = async () => {
+    const point = await edge.evaluate((el) => {
+      const q = el.getPointAtLength(el.getTotalLength() * 0.5).matrixTransform(el.getScreenCTM());
+      return [q.x, q.y];
+    });
+    await p.mouse.move(...(await middleOf(note)));
+    await p.mouse.down();
+    await p.mouse.move(...point, { steps: 10 });
+    await p.locator('[data-step-drop]').waitFor({ state: 'attached' });
+    await p.mouse.up();
+    await d.waitFor();
+    assert.equal(await d.getByLabel('Existing step').inputValue(), 'proof');
+    assert.deepEqual(await box(), before);
+  };
+  await drag();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  assert.deepEqual(await box(), before);
+  await drag();
+  const apply = d.getByRole('button', { name: 'Insert step', exact: true });
+  assert.ok(await apply.isDisabled());
+  await d.getByRole('checkbox', { name: /Expand frame/ }).check();
+  await apply.click();
+  await p.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+  assert.equal(await note.count(), 1);
+  await click(p, 'Undo');
+  assert.deepEqual(await box(), before);
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+});
+
+async function openDispatchReview(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/dispatch-review.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'route').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const joinDialog = (p) => p.getByRole('dialog', { name: 'Insert flow', exact: true });
+const joinPoint = (p, portion = 0.5) =>
+  p.locator('[data-wire=send]').evaluate((path, t) => {
+    const point = path.getPointAtLength(path.getTotalLength() * t).matrixTransform(path.getScreenCTM());
+    return [point.x, point.y];
+  }, portion);
+async function dragDelivery(p) {
+  const point = await joinPoint(p);
+  await card(p, 'route').click();
+  for (const id of ['post', 'rush']) await card(p, id).click({ modifiers: ['Shift'] });
+  await p.mouse.move(...(await middleOf(card(p, 'route'))));
+  await p.mouse.down();
+  await p.mouse.move(...point, { steps: 10 });
+  await p.locator('[data-step-drop]').nth(2).waitFor({ state: 'attached' });
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert flow previews and commits both delivery options and plays the joined prototype offline',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 95000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openDispatchReview(p);
+      const original = await wireD(p, 'send'),
+        d = joinDialog(p),
+        wires = p.locator('[data-wire]');
+      const start = await card(p, 'route').boundingBox();
+      await dragDelivery(p);
+      const paths = () => wires.evaluateAll((items) => items.map((s) => s.getAttribute('d')).sort());
+      const before = await paths();
+      assert.equal(before.length, 5);
+      await p.mouse.up();
+      await d.waitFor();
+      assert.equal(await wires.count(), 3);
+      assert.deepEqual(await card(p, 'route').boundingBox(), start);
+      assert.equal(await d.getByLabel('Connected flow').inputValue(), 'route');
+      await d.getByText(/2 returns to Track order/).waitFor();
+      const img = d.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      for (const path of before) assert.ok(svg.includes('d="' + path + '"'));
+      await d.getByRole('button', { name: 'Insert flow', exact: true }).click();
+      await d.waitFor({ state: 'detached' });
+      assert.deepEqual(await paths(), before);
+      await click(p, 'Undo');
+      assert.equal(await wireD(p, 'send'), original);
+      assert.equal(await wires.count(), 3);
+      assert.deepEqual(await card(p, 'route').boundingBox(), start);
+      await click(p, 'Redo');
+      await wires.nth(4).waitFor({ state: 'attached' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'joined', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      assert.ok(
+        graph.relations.some(
+          (r) => r.kind === 'anchor' && r.from === 'shape:pin' && r.target === 'shape:rush',
+        ),
+      );
+      assert.ok(
+        graph.relations.some((r) => r.kind === 'to' && r.from === 'shape:send' && r.target === 'shape:route'),
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'order').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const preview = flowPreview(copy);
+      await preview.getByText('5 connected steps · 5 new screens').waitFor();
+      await previewAction(preview, 'Create screens').click();
+      await editorialFrames(copy).nth(4).waitFor();
+      await copy.keyboard.press('Escape');
+      const html = await save(copy, 'joined-play', 'Presentation');
+      const payload = readFileSync(html, 'utf8').split('id="slides">')[1].split('</script>')[0];
+      assert.doesNotMatch(payload, /Confirm pickup|sourceNote|storySlot|FIELD GUIDE/);
+      const play = await page(html);
+      for (const name of ['Standard', 'Express']) {
+        for (const step of ['Pack', name, 'Track order', 'Restart'])
+          await play.locator('.pr-play').getByRole('button', { name: step, exact: true }).click();
+        await slideText(play, 'Order').waitFor();
+      }
+    },
+  );
+test('insert flow lets one path end, keeps the artwork in place and restores focus on cancel', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openDispatchReview(p);
+  const d = joinDialog(p);
+  const pos = () => card(p, 'post').boundingBox();
+  const before = await pos();
+  await p.mouse.click(...(await joinPoint(p, 0.55)));
+  await p.keyboard.press('Alt+Shift+j');
+  await d.waitFor();
+  assert.ok(Math.abs(Number(await d.getByRole('slider').inputValue()) - 55) < 1);
+  await d.getByLabel('Continue from').selectOption('post');
+  await d.getByRole('checkbox').check();
+  await d.getByText(/Other ends keep/).waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.ok(await action(p, 'Insert step').evaluate((el) => el === document.activeElement));
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Insert flow');
+  await query.press('Enter');
+  await d.getByLabel('Continue from').selectOption('post');
+  await d.getByRole('checkbox').check();
+  await d.getByRole('button', { name: 'Insert flow', exact: true }).click();
+  await d.waitFor({ state: 'detached' });
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  assert.deepEqual(await pos(), before);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+});
+test('insert flow touch controls stay on screen and Shift prevents a join while dragging', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openDispatchReview(p);
+  await p.touchscreen.tap(...(await joinPoint(p, 0.59)));
+  await action(p, 'Insert step').tap();
+  await insertDialog(p).getByRole('button', { name: 'Insert flow', exact: true }).tap();
+  const d = joinDialog(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const result = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        bottom = el.querySelector('footer').getBoundingClientRect().top;
+      return [
+        body.scrollWidth <= body.clientWidth + 1,
+        [...el.querySelectorAll('button,select,input[type=range],.pr-flow-keep')].every(
+          (node) => node.offsetWidth >= 44 && node.offsetHeight >= 44,
+        ),
+        el.querySelector('input[type=range]').getBoundingClientRect().bottom <= bottom + 1,
+      ];
+    });
+    assert.deepEqual(result, [true, true, true], String(width));
+  }
+  await d.getByRole('button', { name: 'Cancel' }).tap();
+  await d.waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 1360, height: 840 });
+  await p.keyboard.press('Shift+1');
+  await dragDelivery(p);
+  await p.keyboard.down('Shift');
+  await p.locator('[data-step-drop]').first().waitFor({ state: 'detached' });
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  assert.equal(await d.count(), 0);
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await click(p, 'Undo');
+});
+test(
+  'insert flow protects a remote change during preview and supports shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openDispatchReview(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await dragDelivery(a);
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+    await a.mouse.up();
+    const d = joinDialog(a);
+    await d.waitFor();
+    await card(b, 'post').dblclick();
+    await editContent(b).fill('Local mail');
+    await editContent(b).press('Enter');
+    await d.getByText('Preview paused').waitFor();
+    assert.equal(await d.getByRole('button', { name: 'Insert flow', exact: true }).count(), 0);
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    await d.getByRole('img').evaluate((i) => i.decode());
+    assert.match(decodeURIComponent(await d.getByRole('img').getAttribute('src')), /Local mail/);
+    await d.getByRole('button', { name: 'Insert flow', exact: true }).click();
+    await b.locator('[data-wire]').nth(4).waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+    assert.equal(await card(b, 'post').innerText(), 'Local mail');
+  },
+);
+
+async function openParcelPaths(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/parcel-paths.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'dispatch').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const connectedDialog = (p) => p.getByRole('dialog', { name: 'Select connected', exact: true });
+const connectedSteps = (p) =>
+  p
+    .locator('.pr-stage .pr-picked[data-shape]')
+    .evaluateAll((nodes) => nodes.map((el) => el.dataset.shape).sort());
+const connectedWires = (p) =>
+  p
+    .locator('[data-wire-selected]')
+    .evaluateAll((nodes) => nodes.map((el) => el.getAttribute('data-wire-selected')).sort());
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' select connected previews shortest paths and hands off only the chosen wire edits offline',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openParcelPaths(p);
+      const d = connectedDialog(p),
+        option = (name) => d.getByRole('button', { name, exact: true });
+      await card(p, 'order').click();
+      await click(p, 'Select connected');
+      await d.getByText('7 steps · 7 connectors').waitFor();
+      await option('Entire flow').press('ArrowDown');
+      await d.getByText('No other steps in this direction.').waitFor();
+      assert.ok(await option('Select steps').isDisabled());
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await action(p, 'Select connected').evaluate((el) => el === document.activeElement));
+      assert.deepEqual(await connectedSteps(p), ['order']);
+      await p.keyboard.press('Alt+Shift+b');
+      await d.getByLabel('Connect to', { exact: true }).selectOption('reader');
+      await d.getByText('6 steps · 6 connectors · 4 hops').waitFor();
+      const img = d.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      assert.doesNotMatch(svg, /Invoice/);
+      assert.match(svg, /By post/);
+      assert.match(svg, /Courier/);
+      assert.deepEqual(await connectedSteps(p), ['order']);
+      await option('Select connectors').click();
+      await d.waitFor({ state: 'detached' });
+      const expected = ['deliver', 'express', 'pack', 'pickup', 'stamp', 'standard'];
+      assert.deepEqual(await connectedWires(p), expected);
+      assert.deepEqual(await connectedSteps(p), []);
+      assert.ok(await action(p, 'Undo').isDisabled());
+      await click(p, 'Line style');
+      const hex = p.getByLabel('Line hex color');
+      await hex.fill('005599');
+      await hex.press('Enter');
+      await p.keyboard.press('Escape');
+      const paint = await paintedWires(p);
+      assert.equal(paint.bill.stroke, '#465F65');
+      for (const id of expected) assert.equal(paint[id].stroke, '#005599');
+      await click(p, 'Undo');
+      const restored = await paintedWires(p);
+      assert.equal(restored.bill.stroke, paint.bill.stroke);
+      for (const id of expected) assert.equal(restored[id].stroke, '#155446');
+      await click(p, 'Redo');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'connected', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const original = JSON.parse(readFileSync('examples/parcel-paths.foldot', 'utf8'));
+      assert.deepEqual(graph.relations, original.relations);
+      assert.deepEqual(
+        graph.entities,
+        original.entities.map((s) =>
+          expected.includes(s.id.slice(6)) ? { ...s, properties: { ...s.properties, stroke: '#005599' } } : s,
+        ),
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'dispatch').click();
+      await copy.keyboard.press('Alt+Shift+u');
+      assert.deepEqual(await connectedSteps(copy), ['dispatch', 'order', 'post', 'route', 'rush']);
+      await copy.keyboard.press('Escape');
+      await card(copy, 'dispatch').click();
+      await copy.keyboard.press('Alt+Shift+d');
+      assert.deepEqual(await connectedSteps(copy), ['dispatch', 'invoice', 'reader']);
+    },
+  );
+test('select connected follows stored directions and both equal paths, and duplicates only a whole component', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openParcelPaths(p);
+  await card(p, 'order').click();
+  await card(p, 'reader').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+Shift+b');
+  assert.deepEqual(await connectedSteps(p), ['dispatch', 'order', 'post', 'reader', 'route', 'rush']);
+  await p.keyboard.press('Escape');
+  await card(p, 'dispatch').click();
+  await p.keyboard.press('Alt+Shift+h');
+  assert.deepEqual(await connectedSteps(p), ['dispatch', 'invoice', 'post', 'reader', 'rush']);
+  await p.keyboard.press('Alt+Shift+c');
+  assert.equal((await connectedSteps(p)).length, 7);
+  await p.keyboard.press('Control+d');
+  assert.equal(await p.locator('[data-wire]').count(), 14);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 7);
+  await p.keyboard.press('Escape');
+  await card(p, 'post').click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Select connected', exact: true }).click();
+  await connectedDialog(p).getByText('7 steps · 7 connectors').waitFor();
+});
+test('select connected touch controls keep steps, connectors and zoom available across small screens', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openParcelPaths(p);
+  await card(p, 'dispatch').tap();
+  await action(p, 'Select connected').tap();
+  const d = connectedDialog(p),
+    opt = (name) => d.getByRole('button', { name, exact: true });
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+    [680, 420],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await opt('Shortest paths').tap();
+    await d.getByLabel('Connect to', { exact: true }).selectOption('order');
+    await d.getByText('5 steps · 5 connectors · 3 hops').waitFor();
+    const metrics = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        bottom = el.querySelector('footer').getBoundingClientRect().top;
+      return [
+        body.scrollWidth <= body.clientWidth + 1,
+        [...el.querySelectorAll('button,select,.pr-connected-zoom')].every(
+          (node) => node.offsetWidth >= 44 && node.offsetHeight >= 44,
+        ),
+        el.querySelector('.pr-connected-zoom').getBoundingClientRect().bottom <= bottom + 1,
+      ];
+    });
+    assert.deepEqual(metrics, [true, true, true], String(width));
+  }
+  await opt('Downstream').tap();
+  await d.getByRole('checkbox').check();
+  await opt('Select steps').tap();
+  await d.waitFor({ state: 'detached' });
+  assert.deepEqual(await connectedSteps(p), ['dispatch', 'invoice', 'reader']);
+});
+test(
+  'select connected preview remains private and refreshes after a remote lock without changing either history',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openParcelPaths(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'post').click();
+    await a.keyboard.press('Alt+Shift+r');
+    const d = connectedDialog(a);
+    await d.getByText('7 steps · 7 connectors').waitFor();
+    assert.deepEqual(await connectedSteps(b), []);
+    await card(b, 'dispatch').click();
+    await b.keyboard.press('Control+Shift+l');
+    await d.getByText('Preview paused').waitFor();
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    await d.getByText('4 steps · 3 connectors').waitFor();
+    await d.getByRole('button', { name: 'Select steps' }).click();
+    assert.deepEqual(await connectedSteps(a), ['order', 'post', 'route', 'rush']);
+    assert.ok(await action(a, 'Undo').isDisabled());
+    assert.deepEqual(await connectedSteps(b), ['dispatch']);
+    await click(b, 'Undo');
+    await a.keyboard.press('Alt+Shift+r');
+    await connectedDialog(a).getByRole('button', { name: 'Close connected selection' }).click();
+  },
+);
+
+test('select connected help ranks an exact phrase above incidental matches and preserves focus on return', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openParcelPaths(p);
+  await p.keyboard.press('/');
+  const home = p.getByRole('dialog', { name: 'Help Center', exact: true });
+  const field = home.getByLabel('Search Help Center');
+  await field.fill('select   connected');
+  await field.press('Enter');
+  await home.getByRole('heading', { name: 'Arrange a selection', exact: true }).waitFor();
+  await home.getByText('Alt Shift R', { exact: false }).first().waitFor();
+  await click(p, 'Help Center');
+  assert.match(await p.locator(':focus').innerText(), /Arrange a selection/);
+  await field.fill('downstream');
+  await field.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  await home.getByRole('heading', { name: 'Arrange a selection', exact: true }).waitFor();
+});
+
+async function openPrintLayout(p) {
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/press-layout.foldot');
+  await p.waitForURL((u) => u.href !== prior && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const layoutDialog = (p) => p.getByRole('dialog', { name: 'Arrange flow', exact: true });
+const printPositions = (p) =>
+  p
+    .locator('.pr-stage [data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((el) => [el.dataset.shape, [el.style.left, el.style.top, el.style.width, el.style.height]]),
+      ),
+    );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' arrange flow previews branches, preserves the source and survives an offline handoff',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 85000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openPrintLayout(p);
+      const d = layoutDialog(p),
+        option = (name) => d.getByRole('button', { name, exact: true });
+      const before = await printPositions(p);
+      await card(p, 'draft').click();
+      await p.keyboard.press('Alt+Shift+a');
+      await d.getByText('6 layers · 5 columns', { exact: true }).waitFor();
+      await d.getByLabel('Step gap', { exact: true }).fill('96.5');
+      await d.getByLabel('Branch gap', { exact: true }).fill('72');
+      const img = d.getByRole('img');
+      await img.evaluate((i) => i.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      assert.doesNotMatch(svg, /Check the page numbers|WEEKLY EDITION/);
+      assert.deepEqual(await printPositions(p), before);
+      await option('Apply layout').click();
+      await d.waitFor({ state: 'detached' });
+      const after = await printPositions(p);
+      assert.notDeepEqual(after, before);
+      assert.equal(after.print[0].replace('px', '') * 1 + 86, after.web[0].replace('px', '') * 1 + 78);
+      assert.deepEqual(after.title, before.title);
+      assert.equal(await p.locator('[data-wire]').count(), 6);
+      for (const path of await p
+        .locator('[data-wire]')
+        .evaluateAll((items) => items.map((el) => el.getAttribute('d'))))
+        assert.ok(svg.includes('d="' + path + '"'));
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), after);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'press-layout', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const original = JSON.parse(readFileSync('examples/press-layout.foldot', 'utf8'));
+      assert.deepEqual(graph.relations, original.relations);
+      assert.deepEqual(
+        graph.entities.map((s) => s.id),
+        original.entities.map((s) => s.id),
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'draft').waitFor();
+      assert.deepEqual(await printPositions(copy), after);
+      await card(copy, 'draft').click();
+      await copy.keyboard.press('Alt+Shift+p');
+      const dialog = flowPreview(copy);
+      await dialog.getByText('6 connected steps · 6 new screens').waitFor();
+      await previewAction(dialog, 'Create screens').click();
+      await editorialFrames(copy).nth(5).waitFor();
+      await copy.keyboard.press('Escape');
+      const html = await save(copy, 'press-play', 'Presentation');
+      assert.doesNotMatch(
+        readFileSync(html, 'utf8').split('id="slides">')[1].split('</script>')[0],
+        /Check the page numbers|sourceNote|storySlot/,
+      );
+      const play = await page(html);
+      for (const path of ['Paper', 'Web']) {
+        for (const name of ['Prepare', path, 'Review', 'Publish', 'Restart'])
+          await play.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+        await slideText(play, 'Draft').waitFor();
+      }
+    },
+  );
+test('arrange flow requires an overlap decision and keeps invalid gap edits local', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openPrintLayout(p);
+  const d = layoutDialog(p),
+    option = (name) => d.getByRole('button', { name, exact: true });
+  const positions = await printPositions(p);
+  await card(p, 'draft').click();
+  await p.keyboard.press('Alt+Shift+c');
+  await click(p, 'Arrange flow');
+  await option('Top to bottom').click();
+  await option('Find space').waitFor();
+  assert.ok(await option('Apply layout').isDisabled());
+  await option('Keep overlap').click();
+  assert.ok(await option('Apply layout').isEnabled());
+  const gap = d.getByLabel('Step gap', { exact: true });
+  await gap.fill('2001');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await option('Apply layout').isDisabled());
+  await gap.fill('100');
+  assert.ok(await option('Apply layout').isDisabled());
+  await option('Find space').click();
+  await d.getByText(/Shifted to fit/).waitFor();
+  await option('Reset layout options').click();
+  assert.equal(await gap.inputValue(), '100');
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.ok(await action(p, 'Arrange flow').evaluate((el) => el === document.activeElement));
+  assert.deepEqual(await printPositions(p), positions);
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Arrange flow');
+  await query.press('Enter');
+  await option('Top to bottom').click();
+  await option('Find space').click();
+  await option('Apply layout').click();
+  await d.waitFor({ state: 'detached' });
+  const next = await printPositions(p);
+  assert.deepEqual(next.title, positions.title);
+  assert.notDeepEqual(next.draft, positions.draft);
+  await click(p, 'Undo');
+  assert.deepEqual(await printPositions(p), positions);
+});
+test('arrange flow keeps mobile controls above the footer and cancels without changing the graph', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openPrintLayout(p);
+  const before = await printPositions(p);
+  await card(p, 'draft').tap();
+  await action(p, 'Select connected').tap();
+  await connectedDialog(p).getByRole('button', { name: 'Select steps' }).tap();
+  await action(p, 'Arrange flow').tap();
+  const d = layoutDialog(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+    [680, 420],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await d.getByRole('button', { name: 'Left to right' }).tap();
+    await d.getByRole('img').evaluate((i) => i.decode());
+    const result = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        bottom = el.querySelector('footer').getBoundingClientRect().top;
+      return [
+        body.scrollWidth <= body.clientWidth + 1,
+        [...el.querySelectorAll('button,input')].every(
+          (node) => node.offsetWidth >= 44 && node.offsetHeight >= 44,
+        ),
+        el.querySelector('input').getBoundingClientRect().bottom <= bottom + 1,
+      ];
+    });
+    assert.deepEqual(result, [true, true, true], String(width));
+  }
+  await d.getByRole('button', { name: 'Cancel' }).tap();
+  await d.waitFor({ state: 'detached' });
+  assert.deepEqual(await printPositions(p), before);
+});
+test(
+  'arrange flow refreshes after a peer edit and preserves the peer label on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openPrintLayout(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await card(a, 'draft').click();
+    await a.keyboard.press('Alt+Shift+a');
+    const d = layoutDialog(a);
+    await d.getByLabel('Branch gap', { exact: true }).fill('72');
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'web').dblclick();
+    await editContent(b).fill('Online');
+    await editContent(b).press('Enter');
+    await d.getByText('Preview paused').waitFor();
+    await d.getByRole('button', { name: 'Refresh preview' }).click();
+    const img = d.getByRole('img');
+    await img.evaluate((i) => i.decode());
+    assert.match(decodeURIComponent(await img.getAttribute('src')), /Online/);
+    assert.equal(await d.getByLabel('Branch gap', { exact: true }).inputValue(), '72');
+    await d.getByRole('button', { name: 'Apply layout' }).click();
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=web]').style.top !== old,
+      before.web[1],
+    );
+    await click(a, 'Undo');
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=web]').style.top === old,
+      before.web[1],
+    );
+    assert.equal(await card(b, 'web').innerText(), 'Online');
+    assert.deepEqual(await printPositions(b), before);
+  },
+);
+
+const spacingHandle = (p, dir = 'horizontal') =>
+  p.getByRole('slider', { name: 'Adjust ' + dir + ' spacing', exact: true });
+async function openSpacingExample(p, vertical = false) {
+  const graph = JSON.parse(readFileSync('examples/spacing.foldot', 'utf8'));
+  if (vertical)
+    for (const e of graph.entities) {
+      if (['shape:draft', 'shape:review', 'shape:publish'].includes(e.id)) {
+        const s = e.properties;
+        s.y = s.x + 64;
+        s.x = 244;
+      }
+    }
+  const prior = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'spacing.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await p.waitForURL((u) => prior !== u.href && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+async function selectSpacing(p, dir = 'horizontal') {
+  await card(p, 'draft').click();
+  await p.keyboard.press('Alt+Shift+c');
+  const grip = spacingHandle(p, dir);
+  await grip.waitFor();
+  return grip;
+}
+async function dragSpacing(p, grip, dx, dy) {
+  const r = await grip.boundingBox();
+  const x = Math.round(r.x + r.width / 2),
+    y = Math.round(r.y + r.height / 2);
+  const axis = await grip.getAttribute('data-spacing');
+  const start = Number(await grip.getAttribute('aria-valuenow'));
+  const zoom = await p.locator('.pr-world').evaluate((el) => new DOMMatrix(el.style.transform).a);
+  const gap = start + Math.round((axis === 'horizontal' ? dx : dy) / zoom);
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + dx, y + dy, { steps: 5 });
+  // WebKit may still be dispatching the five moves. The dragging flag appears
+  // on the first move, but the assertions compare the last preview to the drop.
+  await p.locator(`[data-spacing="${axis}"][data-dragging][aria-valuenow="${gap}"]`).waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' adjust spacing drags all gaps in a row, cancels and reopens offline',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 65000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSpacingExample(p);
+      const grip = await selectSpacing(p);
+      const before = await printPositions(p);
+      const gap = () => grip.getAttribute('aria-valuenow');
+      assert.equal(await gap(), '72');
+      await dragSpacing(p, grip, 28, 2);
+      const proposed = await printPositions(p);
+      const value = Number(await gap());
+      assert.ok(value > 72);
+      assert.deepEqual(proposed.draft, before.draft);
+      assert.equal(parseFloat(proposed.review[0]), 280 + value);
+      assert.equal(parseFloat(proposed.publish[0]), 436 + 2 * value);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), before);
+      await dragSpacing(p, grip, 28, 2);
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), proposed);
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), proposed);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'spacing', 'Editable');
+      const next = await page(file);
+      await card(next, 'draft').waitFor();
+      assert.deepEqual(await printPositions(next), proposed);
+      assert.equal(await next.locator('[data-wire]').count(), 2);
+      await next.keyboard.press('v');
+      await next.keyboard.press('Shift+1');
+      assert.equal(await (await selectSpacing(next)).getAttribute('aria-valuenow'), String(value));
+    },
+  );
+test('adjust spacing on a column keeps focus and connects keyboard, quick actions and the inspector', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSpacingExample(p, true);
+  const grip = await selectSpacing(p, 'vertical');
+  const focused = () => p.waitForFunction(() => document.activeElement?.dataset.spacing === 'vertical');
+  await p.keyboard.press('Alt+Shift+g');
+  await focused();
+  await p.keyboard.press('Shift+ArrowUp');
+  await p.keyboard.press('ArrowLeft');
+  assert.equal(await grip.getAttribute('aria-valuenow'), '81');
+  const result = await printPositions(p);
+  assert.equal(result.draft[1], '188px');
+  assert.equal(result.review[1], '425px');
+  assert.equal(result.publish[1], '662px');
+  await p.keyboard.press('Escape');
+  await grip.waitFor();
+  await p.keyboard.press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Adjust spacing');
+  await query.press('Enter');
+  await focused();
+  await p.keyboard.press('Home');
+  assert.equal(await grip.getAttribute('aria-valuenow'), '0');
+  await p.keyboard.press('Enter');
+  await click(p, 'Properties');
+  const input = p.getByLabel('Vertical gap', { exact: true });
+  assert.equal(await input.inputValue(), '0');
+  await input.fill('42.5');
+  await input.press('Enter');
+  await p.keyboard.press('Escape');
+  await grip.waitFor();
+  assert.equal(await grip.getAttribute('aria-valuenow'), '42.5');
+  await dragSpacing(p, grip, 0, -12);
+  assert.ok(Number(await grip.getAttribute('aria-valuenow')) < 42.5);
+  await p.mouse.up();
+  await click(p, 'Undo');
+  assert.equal(await grip.getAttribute('aria-valuenow'), '42.5');
+});
+test('adjust spacing touch targets stay clear of both toolbars and pointer cancellation restores all three cards', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openSpacingExample(p);
+  const grip = await selectSpacing(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.keyboard.press('Shift+1');
+    await p.waitForFunction(() => {
+      const el = document.querySelector('[data-spacing]');
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return (
+        r.width >= 44 &&
+        r.height >= 44 &&
+        [r.x + 1, r.right - 1].every((x) =>
+          [r.y + 1, r.bottom - 1].every((y) => el.contains(document.elementFromPoint(x, y))),
+        )
+      );
+    });
+  }
+  const initial = await printPositions(p);
+  const cdp = await p.context().newCDPSession(p);
+  const { x, y, width, height } = await grip.boundingBox();
+  const point = { x: x + width / 2, y: y + height / 2 };
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await send('touchStart', [point]);
+  await send('touchMove', [{ ...point, x: point.x + 14 }]);
+  await p.locator('[data-spacing][data-dragging]').waitFor();
+  assert.notDeepEqual(await printPositions(p), initial);
+  await send('touchCancel', []);
+  await p.locator('[data-spacing][data-dragging]').waitFor({ state: 'detached' });
+  assert.deepEqual(await printPositions(p), initial);
+});
+test(
+  'adjust spacing keeps previews private, rejects a stale drag and preserves a peer edit on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSpacingExample(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    const grip = await selectSpacing(a);
+    await dragSpacing(a, grip, 18, 0);
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Adjust spacing again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await card(a, 'review').getByText('Legal', { exact: true }).waitFor();
+    await dragSpacing(a, grip, -18, 0);
+    await a.mouse.up();
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=review]').style.left !== old,
+      before.review[0],
+    );
+    await click(a, 'Undo');
+    await b.waitForFunction(
+      (old) => document.querySelector('[data-shape=review]').style.left === old,
+      before.review[0],
+    );
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'review').innerText(), 'Legal');
+  },
+);
+
+test('adjust spacing leaves every card accessible in a narrow touch column', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openSpacingExample(p, true);
+  const grip = await selectSpacing(p, 'vertical');
+  const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+  await bar.locator('button').first().waitFor();
+  const side = await bar.boundingBox();
+  const control = await grip.boundingBox();
+  for (const id of ['draft', 'review', 'publish']) {
+    const box = await card(p, id).boundingBox();
+    for (const ui of [side, control]) {
+      assert.ok(
+        ui.x + ui.width <= box.x ||
+          ui.y + ui.height <= box.y ||
+          ui.x >= box.x + box.width ||
+          ui.y >= box.y + box.height,
+      );
+    }
+  }
+  await bar.getByRole('button', { name: 'Arrange flow', exact: true }).tap();
+  await layoutDialog(p).waitFor();
+  await p.keyboard.press('Escape');
+  await grip.waitFor();
+  await p.setViewportSize({ width: 1360, height: 840 });
+  await p.keyboard.press('Shift+1');
+  await p.waitForFunction(() => !document.querySelector('.pr-options')?.hasAttribute('data-column'));
+  assert.equal(await grip.getAttribute('aria-valuenow'), '72');
+});
+
+async function openOrderExample(p, vertical = false) {
+  const graph = JSON.parse(readFileSync('examples/reorder.foldot', 'utf8'));
+  if (vertical)
+    for (const e of graph.entities) {
+      const i = ['shape:draft', 'shape:print', 'shape:review', 'shape:send'].indexOf(e.id);
+      if (i >= 0) {
+        e.properties.x = 224;
+        e.properties.y = [300, 530, 750, 970][i];
+      }
+    }
+  const prior = p.url();
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'reorder.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await p.waitForURL((u) => prior !== u.href && u.hash.startsWith('#local='));
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const orderPicker = (p) => p.getByRole('combobox', { name: 'Item to move', exact: true });
+async function pickSequence(p) {
+  await card(p, 'draft').click();
+  await p.keyboard.press('Alt+Shift+c');
+  await action(p, 'Reorder selection').waitFor();
+}
+async function dragItem(p, from, to) {
+  await card(p, from).hover();
+  const handle = p.locator('[data-reorder=' + from + ']');
+  await handle.waitFor();
+  const r = await handle.boundingBox(),
+    b = await card(p, to).boundingBox();
+  await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 });
+  await p.locator('.pr-order-position').waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' reorder selection previews mixed gaps and preserves links and the pin through an offline copy',
+    {
+      skip: engine !== chromium && !process.env.COMPAT,
+      timeout: 65000,
+    },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openOrderExample(p);
+      await pickSequence(p);
+      const before = await printPositions(p);
+      const grab = async () => dragItem(p, 'print', 'review');
+      await grab();
+      const proposed = await printPositions(p);
+      assert.deepEqual(proposed.review, ['308px', '342px', '211px', '138px']);
+      assert.deepEqual(proposed.print, ['611px', '342px', '207px', '138px']);
+      assert.deepEqual(proposed.draft, before.draft);
+      assert.deepEqual(proposed.send, before.send);
+      assert.equal(await p.locator('.pr-order-position').innerText(), '3 / 4');
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), before);
+      await grab();
+      const path = () => p.locator('[data-wire]').evaluateAll((ns) => ns.map((n) => n.getAttribute('d')));
+      const preview = await path();
+      assert.equal(preview.length, 3);
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), proposed);
+      assert.deepEqual(await path(), preview);
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), proposed);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'reordered', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const original = JSON.parse(readFileSync('examples/reorder.foldot', 'utf8'));
+      for (const item of original.entities) {
+        if (item.id === 'shape:print') item.properties.x = 611;
+        if (item.id === 'shape:review') item.properties.x = 308;
+      }
+      assert.deepEqual(graph, original);
+      const next = await page(file);
+      await card(next, 'print').waitFor();
+      await next.keyboard.press('Shift+1');
+      assert.deepEqual(await printPositions(next), proposed);
+      const pin = next.locator('.pr-pin').first();
+      const box = await card(next, 'print').boundingBox(),
+        r = await pin.boundingBox();
+      assert.ok(r.x + r.width / 2 > box.x && r.x + r.width / 2 < box.x + box.width + 1);
+      await pin.click();
+      await next.getByText('Check the ink before printing.', { exact: true }).first().waitFor();
+    },
+  );
+test('reorder selection keyboard picks a layer without edits, moves it to both ends and restores focus', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openOrderExample(p);
+  await pickSequence(p);
+  const before = await printPositions(p);
+  const press = (k) => p.keyboard.press(k);
+  const picker = orderPicker(p);
+  await press('Alt+Shift+o');
+  await picker.waitFor();
+  assert.equal(await picker.inputValue(), 'draft');
+  assert.ok(await action(p, 'Move earlier').isDisabled());
+  await press('ArrowRight');
+  assert.equal(await picker.inputValue(), 'print');
+  assert.deepEqual(await printPositions(p), before);
+  await press('Shift+End');
+  assert.equal(await picker.inputValue(), 'print');
+  assert.equal((await printPositions(p)).print[0], '907px');
+  assert.ok(await action(p, 'Move later').isDisabled());
+  await press('Shift+Home');
+  assert.equal((await printPositions(p)).print[0], '64px');
+  await press('Shift+ArrowRight');
+  assert.deepEqual(await printPositions(p), before);
+  await picker.selectOption('review');
+  await click(p, 'Move earlier');
+  assert.equal((await printPositions(p)).review[0], '308px');
+  await click(p, 'Finish reordering');
+  await picker.waitFor({ state: 'detached' });
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await press('Control+z');
+  assert.deepEqual(await printPositions(p), before);
+  await press('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Reorder selection');
+  await query.press('Enter');
+  await picker.waitFor();
+  await press('Escape');
+  await picker.waitFor({ state: 'detached' });
+  assert.deepEqual(await printPositions(p), before);
+});
+test('reorder selection uses a touch column without hiding cards, supports dragging and rolls back touch cancellation', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openOrderExample(p, true);
+  await pickSequence(p);
+  const initial = await printPositions(p);
+  await action(p, 'Reorder selection').tap();
+  const picker = orderPicker(p);
+  await picker.waitFor();
+  const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+  const ui = await bar.boundingBox();
+  for (const id of ['draft', 'print', 'review', 'send']) {
+    const box = await card(p, id).boundingBox();
+    assert.ok(
+      ui.x + ui.width <= box.x ||
+        ui.y + ui.height <= box.y ||
+        ui.x >= box.x + box.width ||
+        ui.y >= box.y + box.height,
+    );
+  }
+  const targets = await bar
+    .locator('button,select')
+    .evaluateAll((ns) => ns.map((n) => [n.offsetWidth, n.offsetHeight]));
+  assert.deepEqual(
+    targets.filter(([w, h]) => w < 44 || h < 44),
+    [],
+  );
+  const cdp = await p.context().newCDPSession(p);
+  const pt = async (id) => {
+    const r = await card(p, id).boundingBox();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  };
+  const from = await pt('print'),
+    to = await pt('review');
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  for (const end of ['touchCancel', 'touchEnd']) {
+    await send('touchStart', [from]);
+    await send('touchMove', [to]);
+    await p.locator('.pr-order-position').waitFor();
+    assert.equal((await printPositions(p)).review[1], '530px');
+    await send(end, []);
+    await p.locator('.pr-order-position').waitFor({ state: 'detached' });
+    if (end === 'touchCancel') assert.deepEqual(await printPositions(p), initial);
+  }
+  assert.equal((await printPositions(p)).print[1], '750px');
+  assert.equal(await picker.inputValue(), 'print');
+  await action(p, 'Move earlier').tap();
+  assert.deepEqual(await printPositions(p), initial);
+  await action(p, 'Finish reordering').tap();
+  await picker.waitFor({ state: 'detached' });
+});
+test(
+  'reorder selection cancels a stale drag and preserves a peer label when undoing a later move',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openOrderExample(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await pickSequence(a);
+    await dragItem(a, 'print', 'review');
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'review').dblclick();
+    await editContent(b).fill('Legal');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Reorder again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await dragItem(a, 'print', 'review');
+    await a.mouse.up();
+    await b.waitForFunction(() => document.querySelector('[data-shape=review]').style.left === '308px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=review]').style.left === '607px');
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'review').innerText(), 'Legal');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' free drop keeps the size, outline and connector preview through keyboard and pointer changes',
+    { skip: engine !== chromium && !process.env.COMPAT },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await oneStep(p);
+      const ghost = p.locator('.pr-quick-preview');
+      const source = await p.locator('[data-kind=rect]').boundingBox();
+      const menu = stepMenu(p);
+      const path = p.locator('[data-quick-path]');
+      const point = [755, 510];
+      await dragTo(p, startHandle(p, 'right'), point, false);
+      await ghost.waitFor();
+      await p.mouse.up();
+      await menu.waitFor();
+      await p.locator('.pr-quick-preview.pr-rect').waitFor();
+      const before = await menu.boundingBox();
+      const hover = async (kind) => {
+        await menu.locator('[data-kind-choice=' + kind + ']').hover();
+        await p.locator('.pr-quick-preview.pr-' + kind).waitFor();
+        assert.deepEqual(await menu.boundingBox(), before);
+        const box = await ghost.boundingBox();
+        nearEdge(await middleOf(ghost), point);
+        assert.ok(
+          before.x > box.x + box.width ||
+            before.x + before.width < box.x ||
+            before.y > box.y + box.height ||
+            before.y + before.height < box.y,
+        );
+      };
+      await hover('note');
+      const note = await path.getAttribute('d');
+      await hover('diamond');
+      // An ellipse and a diamond of equal width can share the same inlet.
+      await p.keyboard.press('ArrowLeft');
+      await p.locator('.pr-quick-preview.pr-ellipse').waitFor();
+      const ellipse = await path.getAttribute('d');
+      assert.notEqual(ellipse, note);
+      assert.ok(await path.getAttribute('marker-end'));
+      // The line sample is now part of the picker. Preview the selected
+      // pattern on the actual path without moving the pending card.
+      assert.equal(await quickPattern(p).inputValue(), 'solid');
+      assert.equal(await path.getAttribute('stroke-dasharray'), null);
+      await p.keyboard.press('Alt+4');
+      await p.keyboard.press('Alt+4');
+      assert.equal(await quickPattern(p).inputValue(), 'short-dash');
+      const pattern = await patternPaint(path);
+      assert.equal(pattern.d, ellipse);
+      assert.ok(Number(pattern.offset) > 0);
+      assert.deepEqual(pattern.dash.split(' ').map((n) => n / pattern.width), [2, 2.5]);
+      assert.equal(Number(pattern.offset), Number(pattern.width));
+      assert.ok(await path.getAttribute('marker-end'));
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      assert.equal(await p.locator('[data-shape]').count(), 1);
+      const draft = await ghost.boundingBox();
+      nearEdge([draft.width, draft.height], [source.width, source.height]);
+      await p.keyboard.press('Enter');
+      await editContent(p).waitFor();
+      assert.ok(await editContent(p).evaluate((el) => el === document.activeElement));
+      assert.equal(await ghost.count(), 0);
+      const added = p.locator('[data-kind=ellipse]');
+      const committed = await added.boundingBox();
+      nearEdge([committed.width, committed.height], [draft.width, draft.height]);
+      nearEdge(await middleOf(added), point);
+      assert.equal(await p.locator('[data-wire]').getAttribute('d'), ellipse);
+      assert.deepEqual(await patternPaint(p.locator('[data-wire]'), true), pattern);
+      await editContent(p).fill('Release');
+      await editContent(p).press('Enter');
+      const copy = await page(await save(p, 'free-drop', 'Editable'));
+      await text(copy, 'Release').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 1);
+      assert.equal(await copy.locator('.pr-quick-preview,[data-quick-path]').count(), 0);
+      const reopened = await patternPaint(copy.locator('[data-wire]'), true);
+      assert.deepEqual(reopened.dash.split(' ').map((n) => n / reopened.width), [2, 2.5]);
+    },
+  );
+
+test('free drop clears the selection toolbar for the second tap and leaves both ends visible on phones', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height, x, y] of [
+    [844, 390, 599, 205],
+    [320, 568, 237, 253],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-drop.foldot');
+    const source = card(p, 'idea');
+    await source.waitFor();
+    await p.keyboard.press('v');
+    await p.keyboard.press('Shift+1');
+    await source.tap();
+    const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+    await bar.waitFor();
+    await startHandle(p, 'right').tap();
+    await bar.waitFor({ state: 'detached' });
+    await p.touchscreen.tap(x, y);
+    const menu = stepMenu(p);
+    await menu.waitFor();
+    const r = await menu.boundingBox();
+    for (const item of [source, p.locator('.pr-quick-preview')]) {
+      const g = await item.boundingBox();
+      assert.ok(
+        r.x + r.width <= g.x || r.x >= g.x + g.width || r.y + r.height <= g.y || r.y >= g.y + g.height,
+      );
+    }
+    assert.ok(
+      await menu
+        .locator('button')
+        .evaluateAll((nodes) => nodes.every((n) => n.offsetWidth >= 44 && n.offsetHeight >= 44)),
+    );
+    await menu.getByRole('menuitem', { name: /Cancel/ }).tap();
+    await menu.waitFor({ state: 'detached' });
+    assert.equal(await p.locator('[data-wire]').count(), 0);
+    await bar.waitFor();
+    await p.close();
+  }
+});
+
+async function openSwap(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/grid-order.foldot');
+  await p.waitForURL(/#local=/);
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' grid swap previews a cross-row exchange, cancels and hands off the original anchors offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSwap(p);
+      await pickSequence(p);
+      const before = await printPositions(p),
+        after = { ...before, ink: before.bind, bind: before.ink };
+      const paths = () => p.locator('[data-wire]').evaluateAll((ns) => ns.map((n) => n.getAttribute('d')));
+      const wires = await paths();
+      assert.equal(wires.length, 5);
+      for (const cancel of [true, false]) {
+        await dragItem(p, 'bind', 'ink');
+        await p.locator('.pr-order-position').filter({ hasText: 'R2 · C2' }).waitFor();
+        assert.deepEqual(await printPositions(p), after);
+        const draft = await paths();
+        assert.notDeepEqual(draft, wires);
+        if (cancel) await p.keyboard.press('Escape');
+        await p.mouse.up();
+        assert.deepEqual(await printPositions(p), cancel ? before : after);
+        assert.deepEqual(await paths(), cancel ? wires : draft);
+      }
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), after);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'studio', 'Editable');
+      const data = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      const expected = JSON.parse(readFileSync('examples/grid-order.foldot', 'utf8'));
+      for (const s of expected.entities) {
+        if (s.id === 'shape:bind') s.properties.y = 584;
+        if (s.id === 'shape:ink') s.properties.y = 350;
+      }
+      assert.deepEqual(data, expected);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      await q.keyboard.press('Shift+1');
+      assert.deepEqual(await printPositions(q), after);
+      await q.locator('.pr-pin').first().click();
+      await q.getByText('Check the binding before the show.', { exact: true }).first().waitFor();
+    },
+  );
+test('grid swap keyboard navigation follows rows and columns, keeps focus and never wraps at edges', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSwap(p);
+  await pickSequence(p);
+  const key = (k) => p.keyboard.press(k),
+    before = await printPositions(p),
+    picker = orderPicker(p);
+  await key('Alt+Shift+o');
+  await picker.waitFor();
+  assert.ok(await action(p, 'Swap left').isDisabled());
+  for (const [k, id] of [
+    ['ArrowUp', 'draft'],
+    ['ArrowRight', 'bind'],
+    ['ArrowDown', 'ink'],
+    ['ArrowRight', 'dry'],
+    ['ArrowRight', 'dry'],
+    ['Home', 'draft'],
+    ['End', 'dry'],
+  ]) {
+    await key(k);
+    assert.equal(await picker.inputValue(), id);
+  }
+  await key('Shift+ArrowRight');
+  assert.deepEqual(await printPositions(p), before);
+  await key('Shift+Home');
+  assert.equal(await picker.inputValue(), 'dry');
+  assert.deepEqual(await printPositions(p), { ...before, dry: before.draft, draft: before.dry });
+  await key('Shift+End');
+  assert.deepEqual(await printPositions(p), before);
+  await key('Enter');
+  await picker.waitFor({ state: 'detached' });
+  assert.ok(await p.locator('.pr-root').evaluate((e) => e === document.activeElement));
+});
+test('grid swap on narrow and landscape touch screens keeps all directions tappable and responds after a quick drag', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await openSwap(p);
+    await card(p, 'draft').tap();
+    await p.keyboard.press('Alt+Shift+c');
+    await action(p, 'Reorder selection').tap();
+    const bar = p.getByRole('toolbar', { name: 'Selection', exact: true });
+    await orderPicker(p).waitFor();
+    const all = await bar.evaluate((e) => {
+      const box = e.getBoundingClientRect();
+      return [...e.querySelectorAll('button,select')]
+        .filter((t) => {
+          const r = t.getBoundingClientRect();
+          return (
+            r.width < 44 ||
+            r.height < 44 ||
+            r.left < box.left - 1 ||
+            r.right > box.right + 1 ||
+            r.top < box.top - 1 ||
+            r.bottom > box.bottom + 1 ||
+            !t.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        })
+        .map((t) => t.getAttribute('aria-label'));
+    });
+    assert.deepEqual(all, []);
+    const before = await printPositions(p);
+    const cdp = await p.context().newCDPSession(p);
+    const dispatch = async (type, id) => {
+      const [x, y] = id ? await middleOf(card(p, id)) : [0, 0];
+      await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: id ? [{ x, y }] : [] });
+    };
+    await dispatch('touchStart', 'bind');
+    await dispatch('touchMove', 'ink');
+    await p.locator('.pr-order-position').filter({ hasText: 'R2 · C2' }).waitFor();
+    await dispatch('touchEnd');
+    await orderPicker(p).waitFor();
+    assert.deepEqual(await printPositions(p), { ...before, ink: before.bind, bind: before.ink });
+    await action(p, 'Swap up').tap();
+    assert.deepEqual(await printPositions(p), before);
+    await action(p, 'Finish reordering').tap();
+    await orderPicker(p).waitFor({ state: 'detached' });
+    await p.close();
+  }
+});
+test(
+  'grid swap keeps previews private, rejects stale input and syncs undo without losing a peer edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSwap(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await pickSequence(a);
+    await dragItem(a, 'bind', 'ink');
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('First proof');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Reorder again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await dragItem(a, 'bind', 'ink');
+    await a.mouse.up();
+    await b.waitForFunction(() => document.querySelector('[data-shape=bind]').style.top === '584px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=bind]').style.top === '350px');
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'proof').innerText(), 'First proof');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' grid spacing previews each axis independently and round trips the linked cards offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openSwap(p);
+      await pickSequence(p);
+      const h = spacingHandle(p),
+        v = spacingHandle(p, 'vertical');
+      const before = await printPositions(p);
+      const value = async (el) => Number(await el.getAttribute('aria-valuenow'));
+      assert.equal(await value(h), 104);
+      assert.equal(await value(v), 94);
+      await dragSpacing(p, v, 29, -20);
+      const preview = await printPositions(p);
+      assert.equal(await value(h), 104);
+      assert.ok((await value(v)) < 94);
+      assert.deepEqual(preview.bind, before.bind);
+      assert.equal(preview.ink[0], before.ink[0]);
+      assert.notEqual(preview.ink[1], before.ink[1]);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.deepEqual(await printPositions(p), before);
+      await dragSpacing(p, h, -33, 18);
+      const gap = await value(h);
+      assert.ok(gap < 104 && gap > 0);
+      assert.equal(await value(v), 94);
+      await p.mouse.up();
+      const expected = JSON.parse(readFileSync('examples/grid-order.foldot', 'utf8'));
+      for (const e of expected.entities) {
+        if (['shape:ink', 'shape:bind'].includes(e.id)) e.properties.x = 302 + gap;
+        if (['shape:dry', 'shape:proof'].includes(e.id)) e.properties.x = 540 + 2 * gap;
+      }
+      const after = await printPositions(p);
+      assert.equal(after.ink[0], 302 + gap + 'px');
+      assert.equal(after.ink[1], before.ink[1]);
+      assert.equal(after.proof[0], 540 + 2 * gap + 'px');
+      await click(p, 'Undo');
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await printPositions(p), after);
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'spaced', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      assert.deepEqual(graph, expected);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      await q.keyboard.press('Shift+1');
+      assert.deepEqual(await printPositions(q), after);
+      await pickSequence(q);
+      assert.equal(await value(spacingHandle(q)), gap);
+      assert.equal(await value(spacingHandle(q, 'vertical')), 94);
+    },
+  );
+test('grid spacing keyboard switches axes, edits exact decimals and cancels invalid input', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSwap(p);
+  await pickSequence(p);
+  const key = (k) => p.keyboard.press(k),
+    focus = (dir) => p.waitForFunction((d) => document.activeElement?.dataset.spacing === d, dir);
+  await key('Alt+Shift+g');
+  await focus('horizontal');
+  await key('Shift+ArrowLeft');
+  await key('Tab');
+  await focus('vertical');
+  await key('Home');
+  await key('Shift+Tab');
+  await focus('horizontal');
+  await key('Enter');
+  const before = await printPositions(p);
+  assert.equal(before.ink[1], '490px');
+  assert.equal(before.bind[0], '396px');
+  await click(p, 'Properties');
+  const h = p.getByLabel('Horizontal gap', { exact: true }),
+    v = p.getByLabel('Vertical gap', { exact: true });
+  assert.equal(await h.inputValue(), '94');
+  assert.equal(await v.inputValue(), '0');
+  await v.fill('-1');
+  await v.press('Enter');
+  assert.equal(await v.inputValue(), '0');
+  assert.deepEqual(await printPositions(p), before);
+  await v.fill('13.5');
+  await v.press('Enter');
+  await h.fill('22.75');
+  await h.press('Enter');
+  const after = await printPositions(p);
+  assert.equal(after.ink[1], '503.5px');
+  assert.equal(after.proof[0], '585.5px');
+  assert.equal(after.bind[0], '324.75px');
+  assert.equal(after.bind[1], '350px');
+  assert.deepEqual(after.draft, before.draft);
+  await key('Escape');
+  await click(p, 'Undo');
+  await click(p, 'Undo');
+  assert.deepEqual(await printPositions(p), before);
+});
+test('grid spacing handles mixed column gaps without disturbing the rows', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const graph = JSON.parse(readFileSync('examples/grid-order.foldot', 'utf8'));
+  graph.entities.find((s) => s.id === 'shape:bind').properties.x += 32;
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'mixed.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'draft').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await pickSequence(p);
+  await spacingHandle(p, 'vertical').waitFor();
+  assert.equal(await spacingHandle(p).count(), 0);
+  await click(p, 'Properties');
+  const h = p.getByLabel('Horizontal gap', { exact: true }),
+    v = p.getByLabel('Vertical gap', { exact: true });
+  assert.equal(await h.getAttribute('placeholder'), 'Mixed');
+  await v.fill('40');
+  await v.press('Enter');
+  assert.equal((await printPositions(p)).bind[0], '438px');
+  await h.fill('104');
+  await h.press('Enter');
+  await p.keyboard.press('Escape');
+  await spacingHandle(p).waitFor();
+  const after = await printPositions(p);
+  assert.equal(after.bind[0], '406px');
+  assert.equal(after.ink[1], '530px');
+});
+test('grid spacing touch targets remain separate and roll back a cancelled drag', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await openSwap(p);
+    await card(p, 'draft').tap();
+    await p.keyboard.press('Alt+Shift+c');
+    const v = spacingHandle(p, 'vertical');
+    await v.waitFor();
+    await p.waitForFunction(() => {
+      const els = [...document.querySelectorAll('[data-spacing]')];
+      return (
+        els.length === 2 &&
+        els.every((e) => {
+          const r = e.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            [r.left + 1, r.right - 1].every((x) =>
+              [r.top + 1, r.bottom - 1].every((y) => e.contains(document.elementFromPoint(x, y))),
+            )
+          );
+        })
+      );
+    });
+    const before = await printPositions(p),
+      cdp = await p.context().newCDPSession(p);
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    for (const cancel of [true, false]) {
+      const [x, y] = await middleOf(v);
+      await send('touchStart', [{ x, y }]);
+      await send('touchMove', [{ x, y: y - 12 }]);
+      await p.locator('[data-dragging][data-spacing=vertical]').waitFor();
+      const moved = await printPositions(p);
+      assert.notEqual(moved.ink[1], before.ink[1]);
+      assert.equal(moved.ink[0], before.ink[0]);
+      await send(cancel ? 'touchCancel' : 'touchEnd', []);
+      await p.locator('[data-dragging][data-spacing]').waitFor({ state: 'detached' });
+      assert.deepEqual(await printPositions(p), cancel ? before : moved);
+    }
+    await p.close();
+  }
+});
+test(
+  'grid spacing keeps previews private, rejects stale input and syncs undo without losing a peer edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSwap(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await printPositions(b);
+    await pickSequence(a);
+    await dragSpacing(a, spacingHandle(a, 'vertical'), 0, -22);
+    assert.deepEqual(await printPositions(b), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('First proof');
+    await editContent(b).press('Enter');
+    await a.getByText('The board changed. Adjust spacing again.', { exact: true }).waitFor();
+    await a.mouse.up();
+    assert.deepEqual(await printPositions(a), before);
+    await dragSpacing(a, spacingHandle(a, 'vertical'), 0, -22);
+    await a.mouse.up();
+    await b.waitForFunction(() => document.querySelector('[data-shape=ink]').style.top !== '584px');
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelector('[data-shape=ink]').style.top === '584px');
+    assert.deepEqual(await printPositions(b), before);
+    assert.equal(await card(b, 'proof').innerText(), 'First proof');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create hints disappear on input and stay out of empty labels and offline copies',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      // Keep testing a low-contrast surface even when Auto would choose a light stage.
+      await chooseWorkspace(p, 'theme');
+      await oneStep(p);
+      await startHandle(p, 'right').click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      const input = editContent(p);
+      const shown = (el) =>
+        el.evaluate((node) => node.matches(':placeholder-shown') && node === document.activeElement);
+      assert.equal(await input.getAttribute('placeholder'), 'Add text');
+      assert.equal(await input.inputValue(), '');
+      assert.ok(await shown(input));
+      // The default outlined card and its dark ink sit on the workspace.
+      const artwork = p.locator('[data-kind=ellipse]');
+      const style = () => artwork.evaluate((n) => n.getAttribute('style'));
+      const before = await style();
+      await p.emulateMedia({ colorScheme: 'dark' });
+      await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+      assert.ok(await input.evaluate((n) => getComputedStyle(n).backgroundColor !== 'rgba(0, 0, 0, 0)'));
+      assert.ok(await shown(input));
+      assert.equal(await style(), before);
+      await p.emulateMedia({ colorScheme: 'light' });
+      await p.locator('.pr-root[data-foldot-theme=light]').waitFor();
+      assert.ok(await shown(input));
+      assert.equal(await style(), before);
+      await input.fill('评审');
+      assert.equal(await shown(input), false);
+      await input.fill('');
+      assert.ok(await shown(input));
+      await input.press('Enter');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'empty-label', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(
+          readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0],
+          'base64',
+        ).toString('utf8'),
+      );
+      assert.equal(graph.entities.find((s) => s.type === 'ellipse').properties.text, '');
+      assert.ok(!JSON.stringify(graph).includes('Add text'));
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      const target = copy.locator('[data-kind=ellipse]');
+      await target.waitFor();
+      assert.equal(await target.innerText(), '');
+      await copy.keyboard.press('v');
+      await target.dblclick();
+      const edit = editContent(copy);
+      await edit.waitFor();
+      assert.ok(await shown(edit));
+      await edit.fill('Add text');
+      await edit.press('Enter');
+      assert.equal(await target.innerText(), 'Add text');
+      await click(copy, 'Undo');
+      assert.equal(await target.innerText(), '');
+    },
+  );
+test(
+  'quick create hints only appear in the active editor while a peer sees an empty shape',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      p = await page();
+    await oneStep(p);
+    await click(p, 'Share');
+    const url = await p.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const tab of [a, b]) {
+      await tab.goto(url);
+      await tab.getByText('Live', { exact: true }).waitFor();
+      await tab.keyboard.press('v');
+    }
+    await a.locator('[data-kind=rect]').dblclick();
+    await editContent(a).press('Control+Enter');
+    const next = b.locator('[data-kind=rect]').nth(1);
+    await next.waitFor();
+    assert.equal(await editContent(a).getAttribute('placeholder'), 'Add text');
+    assert.equal(await editContent(b).count(), 0);
+    assert.equal(await next.innerText(), '');
+    await editContent(a).fill('检查');
+    await editContent(a).press('Enter');
+    await next.getByText('检查', { exact: true }).waitFor();
+    await click(a, 'Undo');
+    await b.waitForFunction(() => document.querySelectorAll('[data-kind=rect]')[1]?.innerText === '');
+  },
+);
+
+const workspaceField = (p) => p.getByRole('combobox', { name: 'Workspace color', exact: true });
+async function chooseWorkspace(p, mode) {
+  await click(p, 'Zoom and navigation');
+  const field = workspaceField(p);
+  await field.selectOption(mode);
+  await field.focus();
+  await field.press('Escape');
+  await field.waitFor({ state: 'hidden' });
+}
+const workspacePaint = (p) => p.locator('.pr-stage').evaluate((el) => getComputedStyle(el).backgroundColor);
+const dayStage = 'rgb(245, 247, 246)',
+  nightStage = 'rgb(14, 27, 41)';
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' workspace color keeps transparent quick steps readable and offline files free of UI preferences',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await p.emulateMedia({ colorScheme: 'dark' });
+      await oneStep(p);
+      await p.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+      const first = p.locator('[data-kind=rect]').first();
+      assert.equal(await workspacePaint(p), dayStage);
+      assert.equal(await first.getAttribute('data-underlay'), 'light');
+      await startHandle(p, 'right').click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse' }).click();
+      const input = editContent(p);
+      await input.fill('Publish');
+      await input.press('Enter');
+      await p.keyboard.press('Escape');
+      const styles = () =>
+        p.locator('[data-shape]').evaluateAll((nodes) => nodes.map((el) => el.getAttribute('style')));
+      const before = await styles();
+      const firstFile = await save(p, 'light-stage', 'Editable');
+      await p.keyboard.press('Alt+Shift+w');
+      const field = workspaceField(p);
+      await p.waitForFunction(() => document.activeElement?.tagName === 'SELECT');
+      assert.equal(await field.inputValue(), 'auto');
+      await field.selectOption('theme');
+      assert.equal(await workspacePaint(p), nightStage);
+      await field.press('Escape');
+      assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+      assert.deepEqual(await styles(), before);
+      const next = await save(p, 'dark-stage', 'Editable');
+      assert.ok(readFileSync(firstFile).equals(readFileSync(next)));
+      const offline = await page(next);
+      await offline.emulateMedia({ colorScheme: 'dark' });
+      await offline.locator('.pr-root[data-foldot-theme=dark]').waitFor();
+      await offline.locator('[data-kind=ellipse]').waitFor();
+      assert.equal(await workspacePaint(offline), dayStage);
+      await chooseWorkspace(offline, 'dark');
+      assert.equal(await workspacePaint(offline), nightStage);
+      await offline.reload();
+      await offline.locator('[data-kind=ellipse]').waitFor();
+      assert.equal(await workspacePaint(offline), dayStage);
+      await click(p, 'Undo');
+      await p.locator('[data-kind=ellipse]').getByText('Publish').waitFor({ state: 'detached' });
+      assert.equal(await workspacePaint(p), nightStage);
+      await chooseWorkspace(p, 'auto');
+      assert.equal(await workspacePaint(p), dayStage);
+    },
+  );
+test('workspace color follows this device across tabs and quick actions, preserving an explicit board background', async (t) => {
+  const { page } = await setup(t),
+    independent = await page(),
+    shared = await independent.context().browser().newContext();
+  shared.setDefaultTimeout(7500);
+  const a = await shared.newPage(),
+    b = await shared.newPage();
+  await a.goto(app);
+  await b.goto(app);
+  await oneStep(a);
+  await b.locator('.pr-stage').waitFor();
+  await a.keyboard.press('Control+k');
+  const q = a.getByLabel('Find tools and actions');
+  await q.fill('Workspace color');
+  await q.press('Enter');
+  await a.waitForFunction(() => document.activeElement?.tagName === 'SELECT');
+  await workspaceField(a).selectOption('dark');
+  await b.locator('.pr-stage[data-workspace=dark]').waitFor();
+  await a.reload();
+  await a.locator('.pr-stage[data-workspace=dark]').waitFor();
+  assert.equal(await workspacePaint(a), nightStage);
+  await chooseWorkspace(b, 'light');
+  await a.locator('.pr-stage[data-workspace=light]').waitFor();
+  await openSwap(a);
+  assert.equal(await workspacePaint(a), 'rgb(250, 249, 244)');
+  await click(a, 'Zoom and navigation');
+  assert.ok(await workspaceField(a).isDisabled());
+  assert.equal(await workspaceField(a).inputValue(), 'paper');
+  await chooseWorkspace(b, 'dark');
+  assert.equal(await workspacePaint(a), 'rgb(250, 249, 244)');
+});
+for (const include of [false, true])
+  test(
+    'workspace color stays out of graph, SVG and PNG ' +
+      (include ? 'with canvas color' : 'with transparency'),
+    async (t) => {
+      const { page } = await setup(t),
+        p = await page();
+      await oneStep(p);
+      await p.keyboard.press('Escape');
+      if (include) {
+        await click(p, 'Export');
+        await p.getByRole('checkbox', { name: 'Include canvas color' }).check();
+        await p.keyboard.press('Escape');
+      }
+      const download = async (label) => {
+        await click(p, 'Export');
+        assert.equal(await p.getByRole('checkbox', { name: 'Include canvas color' }).isChecked(), include);
+        const [file] = await Promise.all([p.waitForEvent('download'), click(p, label)]);
+        await p.keyboard.press('Escape');
+        return readFileSync(await file.path());
+      };
+      await chooseWorkspace(p, 'light');
+      const labels = ['Save .foldot', 'Export SVG', 'Export PNG'];
+      const before = [];
+      for (const label of labels) before.push(await download(label));
+      await chooseWorkspace(p, 'dark');
+      for (const [i, label] of labels.entries()) assert.ok(before[i].equals(await download(label)), label);
+    },
+  );
+test(
+  'workspace color remains private when a collaborator edits a label and undoes the change',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await oneStep(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+    }
+    await chooseWorkspace(a, 'dark');
+    assert.equal(await workspacePaint(a), nightStage);
+    assert.equal(await workspacePaint(b), dayStage);
+    await b.locator('[data-kind=rect]').dblclick();
+    await editContent(b).fill('Ready');
+    await editContent(b).press('Enter');
+    await text(a, 'Ready').waitFor();
+    assert.equal(await workspacePaint(a), nightStage);
+    await click(b, 'Undo');
+    await text(a, 'Review brief').waitFor();
+    assert.equal(await workspacePaint(a), nightStage);
+    assert.equal(await workspacePaint(b), dayStage);
+  },
+);
+
+async function openReview(p, v) {
+  await click(p, 'Share');
+  await click(p, 'Get view link');
+  await v.goto(await p.getByLabel('View link', { exact: true }).inputValue());
+  const image = v.locator('.pr-viewer img');
+  await image.evaluate((el) => el.decode());
+  return image;
+}
+const reviewBackground = (v) =>
+  v.locator('.pr-viewer img').evaluate((el) => getComputedStyle(el.parentElement).backgroundColor);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' review workspace keeps the artwork intact across contrast, zoom and live label edits',
+    { skip: !process.env.SYNC || (engine !== chromium && !process.env.COMPAT), timeout: 85000 },
+    async (t) => {
+      const { page } = await setup(t, engine),
+        owner = await page(),
+        v = await page();
+      await oneStep(owner);
+      await v.emulateMedia({ colorScheme: 'dark' });
+      const img = await openReview(owner, v);
+      const svg = await img.getAttribute('src');
+      assert.equal(await reviewBackground(v), dayStage);
+      assert.equal(await v.locator('.pr-viewer').getAttribute('data-foldot-theme'), 'dark');
+      await v.locator('.pr-viewer').focus();
+      await v.keyboard.press('Alt+Shift+w');
+      const field = workspaceField(v);
+      assert.ok(await field.evaluate((e) => document.activeElement === e));
+      await field.selectOption('theme');
+      assert.equal(await reviewBackground(v), nightStage);
+      await field.selectOption('light');
+      await click(v, 'Zoom in');
+      await click(v, 'Fit');
+      assert.equal(await reviewBackground(v), dayStage);
+      assert.equal(await img.getAttribute('src'), svg);
+      assert.equal(await v.locator('.pr-stage').count(), 0);
+      assert.equal(await v.evaluate(() => localStorage.getItem('foldot:workspace-color')), null);
+      const editor = await page();
+      await editor.goto(await owner.getByLabel('Edit link', { exact: true }).inputValue());
+      await editor.getByText('Live', { exact: true }).waitFor();
+      await editor.keyboard.press('v');
+      await editor.locator('[data-kind=rect]').dblclick();
+      await editContent(editor).fill('Ready to print');
+      await editContent(editor).press('Enter');
+      await v.waitForFunction(() =>
+        decodeURIComponent(document.querySelector('.pr-viewer img')?.src || '').includes('Ready to print'),
+      );
+      assert.equal(await field.inputValue(), 'light');
+      await click(owner, 'Revoke view link');
+      await v.getByText('View link unavailable', { exact: true }).waitFor();
+      assert.equal(await img.count(), 0);
+    },
+  );
+test(
+  'review workspace respects saved paper on a narrow phone and restores the picker with undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page(),
+      v = await page(undefined, true);
+    await v.setViewportSize({ width: 320, height: 568 });
+    await v.emulateMedia({ colorScheme: 'dark' });
+    await oneStep(owner);
+    await openReview(owner, v);
+    assert.equal(await reviewBackground(v), dayStage);
+    const field = workspaceField(v);
+    const zoom = v.getByRole('group', { name: 'Review zoom' }).getByRole('button');
+    const onOneRow = async () => {
+      const positions = await zoom.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      assert.equal(positions.length, 3);
+      assert.equal(new Set(positions).size, 1);
+    };
+    await onOneRow();
+    await field.selectOption('dark');
+    assert.ok(
+      await v
+        .locator('.pr-viewer header')
+        .evaluate((e) =>
+          [...e.querySelectorAll('button,select')].every(
+            (el) =>
+              el.offsetWidth >= 44 && el.offsetHeight >= 44 && el.getBoundingClientRect().right <= innerWidth,
+          ),
+        ),
+    );
+    const editor = await page();
+    await editor.goto(await owner.getByLabel('Edit link', { exact: true }).inputValue());
+    await editor.getByText('Live', { exact: true }).waitFor();
+    await editor.getByLabel('Background color', { exact: true }).evaluate((el) => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(el, '#ffeebb');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await field.waitFor({ state: 'detached' });
+    await onOneRow();
+    assert.equal(await reviewBackground(v), 'rgb(255, 238, 187)');
+    await click(editor, 'Undo');
+    await field.waitFor();
+    assert.equal(await field.inputValue(), 'dark');
+    assert.equal(await reviewBackground(v), nightStage);
+    await click(owner, 'Revoke view link');
+    await v.getByText('View link unavailable', { exact: true }).waitFor();
+  },
+);
+test(
+  'review workspace chooses the backing per page and ignores hidden and framed content',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page(),
+      v = await page();
+    const label = {
+      id: 'title',
+      kind: 'text',
+      x: 10,
+      y: 15,
+      width: 175,
+      height: 80,
+      text: 'Black title',
+      ink: '#102339',
+      fill: '#ffffff',
+      size: 20,
+      z: 1,
+      angle: 0,
+    };
+    const data = {
+      title: 'Print examples',
+      version: 1,
+      pages: [
+        { id: 'first', name: 'Day' },
+        { id: 'second', name: 'Night' },
+      ],
+      shapes: [
+        label,
+        { ...label, id: 'unseen', ink: '#ffffff', text: 'Hidden title', hidden: true, z: 2 },
+        { ...label, id: 'night', page: 'second', ink: '#ffffff', text: 'White title', z: 3 },
+        {
+          ...label,
+          id: 'frame',
+          page: 'second',
+          kind: 'frame',
+          x: 15,
+          y: 135,
+          width: 280,
+          height: 125,
+          z: 4,
+        },
+        { ...label, id: 'inside', page: 'second', parent: 'frame', z: 5 },
+      ],
+    };
+    await owner.locator('input[accept*=".foldot,"]').setInputFiles({
+      name: 'contrast.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await card(owner, 'title').waitFor();
+    await v.emulateMedia({ colorScheme: 'light' });
+    const img = await openReview(owner, v);
+    assert.equal(await reviewBackground(v), dayStage);
+    assert.ok(!decodeURIComponent(await img.getAttribute('src')).includes('Hidden title'));
+    await v.getByLabel('View page').selectOption({ label: 'Night' });
+    assert.equal(await reviewBackground(v), nightStage);
+    await v.getByLabel('View page').selectOption({ label: 'Day' });
+    assert.equal(await reviewBackground(v), dayStage);
+    await click(owner, 'Revoke view link');
+    await v.getByText('View link unavailable', { exact: true }).waitFor();
+  },
+);
+
+const sequenceDialog = (p) => p.getByRole('dialog', { name: 'Connect in order', exact: true });
+const sequenceSteps = (dialog) => dialog.locator('ol b').allTextContents();
+async function sixNotes(p) {
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () =>
+      document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled' &&
+      !document.querySelector('[data-shape]'),
+  );
+  const root = p.locator('.pr-root');
+  await root.focus();
+  await root.evaluate((el) => {
+    const e = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData: new DataTransfer(),
+    });
+    e.clipboardData.setData('text/plain', 'Draft\nReview\nProof\nPublish\nBind\nPrint');
+    el.dispatchEvent(e);
+  });
+  await p.locator('.pr-note.pr-picked').nth(5).waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' connect in order previews pasted notes, preserves placement, undoes once and hands off a six-screen flow',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await sixNotes(p);
+      const d = sequenceDialog(p),
+        wires = p.locator('[data-wire]'),
+        before = await printPositions(p);
+      const open = async () => {
+        await p.keyboard.press('Alt+Shift+i');
+        await d.waitFor();
+      };
+      await open();
+      await d.getByLabel('Step order').selectOption('columns');
+      assert.deepEqual(await sequenceSteps(d), ['Draft', 'Publish', 'Review', 'Bind', 'Proof', 'Print']);
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      assert.equal(await wires.count(), 0);
+      assert.ok(await action(p, 'Connect in order').evaluate((el) => document.activeElement === el));
+      await open();
+      await d.getByLabel('Step order').selectOption('snake');
+      assert.deepEqual(await sequenceSteps(d), ['Draft', 'Review', 'Proof', 'Print', 'Bind', 'Publish']);
+      await d.getByRole('img').evaluate((el) => el.decode());
+      const svg = decodeURIComponent(await d.getByRole('img').getAttribute('src'));
+      assert.equal(await wires.count(), 0);
+      await d.getByRole('button', { name: 'Connect', exact: true }).click();
+      await d.waitFor({ state: 'detached' });
+      await wires.nth(4).waitFor({ state: 'attached' });
+      assert.deepEqual(await printPositions(p), before);
+      for (const path of await wires.evaluateAll((nodes) => nodes.map((el) => el.getAttribute('d'))))
+        assert.ok(svg.includes('d="' + path + '"'));
+      await click(p, 'Undo');
+      assert.equal(await wires.count(), 0);
+      assert.deepEqual(await printPositions(p), before);
+      await click(p, 'Redo');
+      assert.equal(await wires.count(), 5);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Control+a');
+      await open();
+      await d.getByLabel('Step order').selectOption('snake');
+      await d.getByText('5 already linked').waitFor();
+      await d.getByLabel('Preview prototype next').check();
+      await d.getByRole('button', { name: 'Preview', exact: true }).click();
+      const proto = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await proto.getByText('6 connected steps · 6 new screens').waitFor();
+      await previewAction(proto, 'Create screens').click();
+      await editorialFrames(p).nth(5).waitFor();
+      await p.keyboard.press('Escape');
+      const editable = await save(p, 'connected', 'Editable'),
+        play = await page(await save(p, 'connected-play', 'Presentation'));
+      for (const name of ['Review', 'Proof', 'Print', 'Bind', 'Publish', 'Restart'])
+        await play.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+      await slideText(play, 'Draft').waitFor();
+      const copy = await page(editable);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-wire]').nth(4).waitFor({ state: 'attached' });
+      assert.equal(await copy.locator('.pr-note').count(), 6);
+    },
+  );
+test('connect in order customizes the route with name buttons, keyboard and reverse, then reuses existing wires', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await sixNotes(p);
+  const d = sequenceDialog(p),
+    key = (k) => p.keyboard.press(k);
+  await key('Control+k');
+  const q = p.getByLabel('Find tools and actions');
+  await q.fill('Connect in order');
+  await q.press('Enter');
+  await d.waitFor();
+  await d.getByRole('button', { name: 'Reverse order' }).click();
+  assert.deepEqual(await sequenceSteps(d), ['Print', 'Bind', 'Publish', 'Proof', 'Review', 'Draft']);
+  await d.getByRole('button', { name: /Start with step 3/ }).click();
+  assert.equal((await sequenceSteps(d))[0], 'Publish');
+  await d.getByRole('button', { name: /Start with step 1/ }).focus();
+  await key('Shift+ArrowDown');
+  assert.equal((await sequenceSteps(d))[1], 'Publish');
+  await d.getByRole('button', { name: 'Elbow' }).click();
+  await key('Control+Enter');
+  await d.waitFor({ state: 'detached' });
+  const links = p.locator('[data-wire]');
+  assert.equal(await links.count(), 5);
+  await click(p, 'Connect in order');
+  await d.getByLabel('Step order').selectOption('selection');
+  assert.deepEqual(await sequenceSteps(d), ['Print', 'Publish', 'Bind', 'Proof', 'Review', 'Draft']);
+  await d.getByText('5 already linked').waitFor();
+  assert.equal(await links.count(), 5);
+  await key('Escape');
+  await key('Control+z');
+  assert.equal(await links.count(), 0);
+});
+test('connect in order keeps all six notes available on narrow touch displays and opens a prototype after one commit', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await sixNotes(p);
+    const d = sequenceDialog(p);
+    await action(p, 'Connect in order').tap();
+    await d.getByLabel('Step order').selectOption('snake');
+    await d.getByRole('button', { name: 'Move step 6 up' }).tap();
+    assert.equal((await sequenceSteps(d))[4], 'Publish');
+    await d.getByRole('button', { name: 'Straight' }).tap();
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select,footer label')].every(
+          (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+        ),
+      ),
+    );
+    await d.getByText('Preview prototype next').tap();
+    await d.getByRole('button', { name: 'Connect', exact: true }).tap();
+    const proto = p.getByRole('dialog', { name: 'Prototype from flow' });
+    await proto.getByText('6 connected steps · 6 new screens').waitFor();
+    await p.keyboard.press('Escape');
+    await proto.waitFor({ state: 'detached' });
+    assert.equal(await p.locator('[data-wire]').count(), 5);
+    await p.close();
+  }
+});
+test(
+  'connect in order keeps drafts private, refreshes after a peer edit and syncs one undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await sixNotes(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await click(a, 'Connect in order');
+    const dialog = sequenceDialog(a);
+    await dialog.getByLabel('Step order').selectOption('snake');
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await b.locator('.pr-note').filter({ hasText: 'Draft' }).dblclick();
+    await editContent(b).fill('First draft');
+    await editContent(b).press('Enter');
+    await dialog.getByText('The board changed. Refresh before connecting.').waitFor();
+    await dialog.getByRole('button', { name: 'Refresh preview' }).click();
+    await dialog.getByText('First draft', { exact: true }).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
+    await b.locator('[data-wire]').nth(4).waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').first().waitFor({ state: 'detached' });
+    await text(b, 'First draft').waitFor();
+    assert.equal(await b.locator('.pr-note').count(), 6);
+  },
+);
+
+async function openPrintBranches(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-branches.foldot');
+  await card(p, 'choice').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Control+a');
+}
+async function branchPlan(p, pattern = 'split-join') {
+  await click(p, 'Connect in order');
+  const d = sequenceDialog(p);
+  await d.getByLabel('Step order').selectOption('columns');
+  await d.getByLabel('Connection pattern').selectOption(pattern);
+  return d;
+}
+const branchField = (d, label) => d.getByLabel('Branch label for ' + label, { exact: true });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' branch connections lead through two labelled paths to the same screen and play offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openPrintBranches(p);
+      const before = await printPositions(p);
+      const d = await branchPlan(p);
+      const standard = branchField(d, 'Standard print'),
+        rush = branchField(d, 'Rush print');
+      await standard.fill('This week');
+      await standard.press('Enter');
+      assert.ok(await rush.evaluate((n) => n === document.activeElement));
+      await rush.fill('Today');
+      await d.getByText('4 steps · 4 new connectors').waitFor();
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      const picture = d.getByRole('img');
+      await picture.evaluate((n) => n.decode());
+      const svg = decodeURIComponent(await picture.getAttribute('src'));
+      assert.ok(svg.includes('This week') && svg.includes('Today'));
+      await d.getByLabel('Preview prototype next').check();
+      await p.keyboard.press('Control+Enter');
+      const proto = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await proto.getByText('4 connected steps · 4 new screens').waitFor();
+      assert.deepEqual(await printPositions(p), before);
+      const wires = p.locator('[data-wire]');
+      assert.equal(await wires.count(), 4);
+      for (const path of await wires.evaluateAll((ns) => ns.map((n) => n.getAttribute('d'))))
+        assert.ok(svg.includes('d="' + path + '"'));
+      for (const [label, step] of [
+        ['This week', 'Standard print'],
+        ['Today', 'Rush print'],
+      ]) {
+        await previewAction(proto, label).click();
+        await proto.getByText(new RegExp('Screen 0[23] · ' + step)).waitFor();
+        await previewAction(proto, 'Delivery').click();
+        await proto.getByText('Screen 04 · Delivery', { exact: true }).waitFor();
+        await previewAction(proto, 'Restart').click();
+      }
+      await previewAction(proto, 'Create screens').click();
+      await editorialFrames(p).nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      const editable = await save(p, 'branches', 'Editable'),
+        play = await page(await save(p, 'branches-play', 'Presentation'));
+      for (const [label, step] of [
+        ['Today', 'Rush print'],
+        ['This week', 'Standard print'],
+      ]) {
+        const choose = (name) => play.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+        await choose(label);
+        await slideText(play, step).waitFor();
+        await choose('Delivery');
+        await slideText(play, 'Delivery').waitFor();
+        await choose('Restart');
+      }
+      const copy = await page(editable);
+      await card(copy, 'choice').waitFor();
+      await copy.keyboard.press('Shift+1');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      await click(p, 'Undo');
+      await editorialFrames(p).first().waitFor({ state: 'detached' });
+      assert.equal(await wires.count(), 4);
+      await click(p, 'Undo');
+      assert.equal(await wires.count(), 0);
+      assert.deepEqual(await printPositions(p), before);
+    },
+  );
+test('branch connections keep names with cards, reject long labels, cancel and reuse existing edges', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openPrintBranches(p);
+  const d = await branchPlan(p);
+  const first = branchField(d, 'Standard print'),
+    second = branchField(d, 'Rush print');
+  await first.fill('🚀'.repeat(26));
+  await d.getByRole('alert').waitFor();
+  assert.equal(await first.getAttribute('aria-invalid'), 'true');
+  assert.ok(await previewAction(d, 'Connect').isDisabled());
+  await p.keyboard.press('Control+Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  assert.deepEqual(await sequenceSteps(d), ['Print run?', 'Standard print', 'Rush print', 'Delivery']);
+  await first.fill('This week');
+  await second.fill('Today');
+  await previewAction(d, 'Move step 3 up').click();
+  assert.equal(await first.inputValue(), 'This week');
+  assert.equal(await second.inputValue(), 'Today');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await branchPlan(p, 'branch');
+  await first.fill('Custom');
+  await previewAction(d, 'Straight').click();
+  await previewAction(d, 'Connect').click();
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await branchPlan(p);
+  await d.getByText('2 already linked').waitFor();
+  assert.equal(await first.count(), 0);
+  assert.equal(await d.locator('.pr-branch-field').getByText('Already linked', { exact: true }).count(), 2);
+  await previewAction(d, 'Connect').click();
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+test('branch connections support touch, convergence and keyboard changes of start and end', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await openPrintBranches(p);
+    await action(p, 'Connect in order').tap();
+    const d = sequenceDialog(p);
+    await d.getByLabel('Step order').selectOption('columns');
+    await d.getByLabel('Connection pattern').selectOption('merge');
+    await previewAction(d, 'Reverse order').tap();
+    assert.deepEqual(await sequenceSteps(d), ['Delivery', 'Rush print', 'Standard print', 'Print run?']);
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select,footer label,input[type=text]')].every(
+          (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+        ),
+      ),
+    );
+    await branchField(d, 'Delivery').fill('Return');
+    await previewAction(d, 'Elbow').tap();
+    await previewAction(d, 'Connect').tap();
+    assert.equal(await p.locator('[data-wire]').count(), 3);
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Control+a');
+    await p.keyboard.press('Alt+Shift+i');
+    await d.getByLabel('Step order').selectOption('columns');
+    await d.getByLabel('Connection pattern').selectOption('split-join');
+    await d.locator('.pr-sequence-name').nth(2).focus();
+    await p.keyboard.press('Shift+ArrowDown');
+    assert.deepEqual(await sequenceSteps(d), ['Print run?', 'Standard print', 'Delivery', 'Rush print']);
+    await p.keyboard.press('Escape');
+    await p.close();
+  }
+});
+test(
+  'branch connections refresh stale labels, stay private and publish in a single undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openPrintBranches(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    const d = await branchPlan(a);
+    await branchField(d, 'Rush print').fill('Today');
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await card(b, 'rush').dblclick();
+    await editContent(b).fill('Priority print');
+    await editContent(b).press('Enter');
+    await d.getByText('The board changed. Refresh before connecting.').waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await branchField(d, 'Priority print').inputValue(), 'Today');
+    await previewAction(d, 'Connect').click();
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'attached' });
+    await b.locator('.pr-stage').getByText('Today', { exact: true }).first().waitFor();
+    await click(a, 'Undo');
+    await b.locator('[data-wire]').first().waitFor({ state: 'detached' });
+    assert.equal(await card(b, 'rush').innerText(), 'Priority print');
+  },
+);
+
+async function choiceSource(p) {
+  await openPrintBranches(p);
+  const d = await branchPlan(p);
+  await branchField(d, 'Standard print').fill('This week');
+  await branchField(d, 'Rush print').fill('Today');
+  await previewAction(d, 'Connect').click();
+  await d.waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+}
+const choicesPanel = (p) => p.getByRole('dialog', { name: 'Edit choices', exact: true });
+const choiceLabels = (d) => d.getByRole('list', { name: 'Outgoing choices' }).locator('b').allTextContents();
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' edit choices reviews an order change, keeps the same buttons and plays the revised offline flow',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await choiceSource(p);
+      const source = card(p, 'choice');
+      await source.click();
+      await p.keyboard.press('Alt+Shift+p');
+      const preview = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await previewAction(preview, 'Create screens').click();
+      await editorialFrames(p).nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const actions = () =>
+        p
+          .locator('[data-kind=button]')
+          .evaluateAll((ns) =>
+            Object.fromEntries(ns.map((el) => [el.innerText, [el.dataset.shape, el.style.top]])),
+          );
+      const before = await actions();
+      await source.click();
+      await p.keyboard.press('Alt+Shift+t');
+      const d = choicesPanel(p);
+      await d.waitFor();
+      assert.deepEqual(await choiceLabels(d), ['This week', 'Today']);
+      assert.ok(await d.getByLabel('Review screens next').isChecked());
+      await previewAction(d, 'Move choice down').click();
+      assert.deepEqual(await choiceLabels(d), ['Today', 'This week']);
+      assert.deepEqual(await actions(), before);
+      await previewAction(d, 'Save choices').click();
+      const review = flowReview(p);
+      await review.getByText('Today → This week', { exact: true }).waitFor();
+      assert.deepEqual(await actions(), before);
+      await previewAction(review, 'Apply changes').click();
+      await review.waitFor({ state: 'detached' });
+      const sorted = await actions();
+      assert.deepEqual(sorted.Today, [before.Today[0], before['This week'][1]]);
+      assert.deepEqual(sorted['This week'], [before['This week'][0], before.Today[1]]);
+      await click(p, 'Undo');
+      assert.deepEqual(await actions(), before);
+      await click(p, 'Redo');
+      assert.deepEqual(await actions(), sorted);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const edit = await page(await save(p, 'revised', 'Editable'));
+      await card(edit, 'choice').waitFor();
+      await edit.keyboard.press('Shift+1');
+      await edit.keyboard.press('v');
+      await card(edit, 'choice').click();
+      await click(edit, 'Edit choices');
+      const offline = choicesPanel(edit);
+      assert.deepEqual(await choiceLabels(offline), ['Today', 'This week']);
+      await offline.getByLabel('Choice label').fill('Same day');
+      await edit.keyboard.press('Control+Enter');
+      await previewAction(flowReview(edit), 'Apply changes').click();
+      await flowReview(edit).waitFor({ state: 'detached' });
+      await edit.keyboard.press('Escape');
+      await edit.keyboard.press('Shift+1');
+      const copy = await page(await save(edit, 'revised-copy', 'Editable'));
+      await card(copy, 'choice').waitFor();
+      await copy.keyboard.press('Shift+1');
+      const play = await page(await save(copy, 'revised-play', 'Presentation'));
+      const stage = play.locator('.pr-play');
+      for (const [name, screen] of [
+        ['Same day', 'Rush print'],
+        ['This week', 'Standard print'],
+      ]) {
+        await stage.getByRole('button', { name, exact: true }).click();
+        await slideText(play, screen).waitFor();
+        await stage.getByRole('button', { name: 'Delivery', exact: true }).click();
+        await slideText(play, 'Delivery').waitFor();
+        await stage.getByRole('button', { name: 'Restart', exact: true }).click();
+      }
+    },
+  );
+test('edit choices handles focus, keyboard, parallel labels, retargeting and removal without moving any cards', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await choiceSource(p);
+  const before = await printPositions(p),
+    key = (k) => p.keyboard.press(k);
+  await card(p, 'choice').click();
+  await click(p, 'Edit choices');
+  const d = choicesPanel(p),
+    field = d.getByLabel('Choice label'),
+    target = d.getByLabel('Choice destination');
+  await field.waitFor();
+  assert.ok(await field.evaluate((n) => document.activeElement === n));
+  await field.fill('Private');
+  await key('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.ok(await action(p, 'Edit choices').evaluate((n) => document.activeElement === n));
+  await key('Control+k');
+  const query = p.getByLabel('Find tools and actions');
+  await query.fill('Edit choices');
+  await query.press('Enter');
+  await d.waitFor();
+  assert.deepEqual(await choiceLabels(d), ['This week', 'Today']);
+  await target.selectOption('rush');
+  await field.fill(' Today ');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await previewAction(d, 'Save choices').isDisabled());
+  await field.fill('Express');
+  await field.press('Enter');
+  assert.equal(await field.inputValue(), 'Today');
+  await previewAction(d, 'Add choice').click();
+  await target.selectOption('delivery');
+  await field.fill('Collect');
+  const list = d.getByRole('list', { name: 'Outgoing choices' });
+  await list.getByRole('button').last().focus();
+  await key('Shift+ArrowUp');
+  assert.deepEqual(await choiceLabels(d), ['Express', 'Collect', 'Today']);
+  await previewAction(d, 'Save choices').click();
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await click(p, 'Edit choices');
+  assert.deepEqual(await choiceLabels(d), ['Express', 'Collect', 'Today']);
+  await previewAction(d, 'Remove choice').click();
+  await d.getByText(/Saving will remove 1 connector/).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await previewAction(d, 'Save choices').click();
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 5);
+  await click(p, 'Undo');
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  assert.deepEqual(await printPositions(p), before);
+});
+test('edit choices on a narrow phone keeps targets in view and respects an invalid label', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await choiceSource(p);
+  await card(p, 'choice').tap();
+  await action(p, 'Edit choices').tap();
+  const d = choicesPanel(p),
+    field = d.getByLabel('Choice label');
+  await field.fill('🚀'.repeat(26));
+  await d.getByRole('alert').waitFor();
+  await field.press('Control+Enter');
+  assert.ok(await d.isVisible());
+  await field.fill('In 48 hours');
+  await previewAction(d, 'Move choice down').tap();
+  assert.ok(
+    await d.evaluate((el) =>
+      [...el.querySelectorAll('button,input[type=text],select')].every(
+        (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+      ),
+    ),
+  );
+  await previewAction(d, 'Save choices').tap();
+  await d.waitFor({ state: 'detached' });
+  await action(p, 'Edit choices').tap();
+  assert.deepEqual(await choiceLabels(d), ['Today', 'In 48 hours']);
+});
+test(
+  'edit choices refuses a stale draft and synchronizes one undo without erasing the peer label',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await choiceSource(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'choice').click();
+    await click(a, 'Edit choices');
+    const d = choicesPanel(a);
+    await d.getByLabel('Choice label').fill('Draft only');
+    assert.equal(await b.getByText('Draft only', { exact: true }).count(), 0);
+    await card(b, 'rush').dblclick();
+    await editContent(b).fill('Peer rush');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Reload choices').click();
+    assert.equal(await d.getByLabel('Choice label').inputValue(), 'This week');
+    await d.getByLabel('Choice label').fill('Pickup');
+    await previewAction(d, 'Move choice down').click();
+    await previewAction(d, 'Save choices').click();
+    await text(b, 'Pickup').first().waitFor();
+    await click(a, 'Undo');
+    await text(b, 'This week').first().waitFor();
+    assert.equal(await card(b, 'rush').innerText(), 'Peer rush');
+  },
+);
+
+async function sourceExample(p, legacy = false) {
+  const data = JSON.parse(readFileSync('examples/choice-links.foldot', 'utf8'));
+  if (legacy) data.relations = data.relations.filter((r) => r.kind !== 'sourceWire');
+  const url = p.url();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'press.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await p.waitForURL((u) => u.href !== url && u.hash.startsWith('#local='));
+  await p.waitForFunction(
+    (t) => document.querySelector('input[aria-label="Board name"]')?.value === t,
+    data.entities.find((e) => e.type === 'board').properties.title,
+  );
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  return data;
+}
+const sourceButton = (p, caption) => p.locator('[data-kind=button]').filter({ hasText: caption });
+const sourcePayload = (file) =>
+  JSON.parse(
+    Buffer.from(readFileSync(file, 'utf8').split('id="board">')[1].split('</script>')[0], 'base64').toString(
+      'utf8',
+    ),
+  );
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' choice links survive a deferred review, a parallel label swap and an editable offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const data = await sourceExample(p);
+      const linked = data.relations.filter((r) => r.kind === 'sourceWire');
+      assert.equal(linked.length, 5);
+      const original = await sourceButton(p, 'Rush print').getAttribute('data-shape');
+      assert.ok(linked.some((r) => r.from === 'shape:' + original && r.target === 'shape:rush'));
+      await card(p, 'review').click();
+      await p.keyboard.press('Alt+Shift+t');
+      const d = choicesPanel(p),
+        field = d.getByLabel('Choice label');
+      await field.fill('Rush print');
+      await field.press('Enter');
+      await field.fill('Standard print');
+      await d.getByLabel('Review screens next').uncheck();
+      await previewAction(d, 'Save choices').click();
+      await d.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      const pending = await save(p, 'pending-choices', 'Editable');
+      assert.deepEqual(
+        sourcePayload(pending).relations.filter((r) => r.kind === 'sourceWire'),
+        linked,
+      );
+      const q = await page(pending);
+      await q.locator('.pr-stage [data-shape]').first().waitFor();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, 'review').click();
+      await q.keyboard.press('Shift+f');
+      const review = flowReview(q);
+      await review.getByText('2 changes', { exact: true }).waitFor();
+      await previewAction(review, 'Apply changes').click();
+      await review.waitFor({ state: 'detached' });
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      assert.equal(await sourceButton(q, 'Standard print').getAttribute('data-shape'), original);
+      await sourceButton(q, 'Standard print').click();
+      await q.keyboard.press('Alt+Shift+k');
+      await q.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+      assert.equal(await q.getByLabel('Connector label', { exact: true }).inputValue(), 'Standard print');
+      await q.keyboard.press('Alt+Shift+k');
+      assert.equal(await q.locator('.pr-picked[data-shape]').getAttribute('data-shape'), original);
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      const saved = await save(q, 'linked-copy', 'Editable'),
+        copy = await page(saved);
+      await copy.locator('.pr-stage [data-shape]').first().waitFor();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await sourceButton(copy, 'Standard print').click();
+      await click(copy, 'Go to source connector');
+      await copy.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+      await copy.keyboard.press('Escape');
+      const play = await save(copy, 'linked-play', 'Presentation');
+      const slides = JSON.parse(readFileSync(play, 'utf8').split('id="slides">')[1].split('</script>')[0]);
+      assert.doesNotMatch(JSON.stringify(slides), /sourceWire|storySlot|sourceNote/);
+      const player = await page(play);
+      await link(player, /^Review$/);
+      await link(player, /^Standard print$/);
+      await link(player, /^Restart$/);
+      await link(player, /^Review$/);
+      await link(player, /^Rush print$/);
+      await link(player, /^Restart$/);
+    },
+  );
+test('choice links opt in on an older board, undo in a single step and export a compatible copy', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  const legacy = await sourceExample(p, true);
+  const button = sourceButton(p, 'Rush print');
+  const before = await save(p, 'unlinked', 'Editable');
+  assert.deepEqual(sourcePayload(before), legacy);
+  await button.click();
+  assert.equal(await action(p, 'Go to source connector').count(), 0);
+  await p.keyboard.press('Shift+f');
+  const review = flowReview(p),
+    bind = review.getByRole('checkbox', { name: 'Link 5 buttons to source connectors' });
+  await bind.waitFor();
+  assert.ok(!(await bind.isChecked()));
+  assert.ok(await previewAction(review, 'Apply changes').isDisabled());
+  await bind.check();
+  await previewAction(review, 'Apply changes').click();
+  await review.waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  const after = sourcePayload(await save(p, 'linked', 'Editable'));
+  assert.deepEqual(after.entities, legacy.entities);
+  assert.equal(after.relations.filter((r) => r.kind === 'sourceWire').length, 5);
+  await click(p, 'Export');
+  const dl = p.waitForEvent('download');
+  await click(p, 'Save without choice links');
+  const file = await dl;
+  assert.match(file.suggestedFilename(), /-compatible\.foldot$/);
+  assert.deepEqual(JSON.parse(readFileSync(await file.path(), 'utf8')), legacy);
+  await p.keyboard.press('Escape');
+  await click(p, 'Undo');
+  assert.deepEqual(sourcePayload(await save(p, 'undone', 'Editable')), legacy);
+  await click(p, 'Redo');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), after);
+});
+test('choice links navigate both ways on a narrow touch surface without changing the document', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  const graph = await sourceExample(p);
+  await sourceButton(p, 'Rush print').tap();
+  for (const name of ['Go to source connector', 'Go to linked buttons']) {
+    const btn = action(p, name);
+    const box = await btn.boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44);
+    await btn.tap();
+  }
+  assert.equal(await p.locator('.pr-picked[data-shape]').innerText(), 'Rush print');
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 1100, height: 780 });
+  assert.deepEqual(sourcePayload(await save(p, 'touched', 'Editable')), graph);
+});
+test(
+  'choice links sync an old board upgrade and survive a second editor reloading the room',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await sourceExample(owner, true);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await sourceButton(b, 'Rush print').click();
+    assert.equal(await action(b, 'Go to source connector').count(), 0);
+    await card(a, 'review').click();
+    await a.keyboard.press('Shift+f');
+    const review = flowReview(a);
+    await review.getByRole('checkbox', { name: 'Link 5 buttons to source connectors' }).check();
+    await previewAction(review, 'Apply changes').click();
+    await action(b, 'Go to source connector').waitFor();
+    await b.reload();
+    await b.getByText('Live', { exact: true }).waitFor();
+    await b.keyboard.press('v');
+    await b.keyboard.press('Shift+1');
+    await sourceButton(b, 'Rush print').click();
+    await click(b, 'Go to source connector');
+    await b.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+    await click(a, 'Undo');
+    await action(b, 'Go to linked buttons').waitFor({ state: 'detached' });
+    await click(a, 'Redo');
+    await action(b, 'Go to linked buttons').waitFor();
+  },
+);
+
+async function repeatSample(p) {
+  const seed = {
+    id: 'seed',
+    kind: 'rect',
+    width: 118,
+    height: 96,
+    fill: '#007668',
+    text: 'Proof',
+    ink: '#ffffff',
+    size: 20,
+    z: 1,
+    x: 0,
+    y: 0,
+    angle: 0,
+  };
+  const graph = {
+    version: 1,
+    title: 'Repeat',
+    grid: 'plain',
+    paper: '#f7f6ed',
+    shapes: [seed, { ...seed, id: 'other', text: 'Other', x: 295, y: 220, z: 2, fill: '#7A4B7A' }],
+  };
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'repeat.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await card(p, 'seed').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const repeatDialog = (p) => p.getByRole('dialog', { name: 'Repeat copies' });
+const copyPositions = (p) =>
+  p
+    .locator('[data-kind=rect]')
+    .evaluateAll((nodes) =>
+      nodes.map((el) => [
+        parseFloat(el.style.left),
+        parseFloat(el.style.top),
+        el.classList.contains('pr-picked'),
+      ]),
+    );
+async function pullCopy(p) {
+  const [x, y] = await middleOf(card(p, 'seed'));
+  await p.mouse.move(x, y);
+  await p.keyboard.down('Alt');
+  await p.mouse.down();
+  await p.mouse.move(x + 161, y + 22, { steps: 7 });
+  await p.locator('[data-kind=rect]').nth(2).waitFor();
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' smart duplicate previews the dragged object, cancels on Escape and repeats the final displacement until selection changes',
+    { skip: engine !== chromium && !process.env.COMPAT },
+    async (t) => {
+      const { page } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await repeatSample(p);
+      await click(p, 'Actual size');
+      await card(p, 'other').click();
+      await pullCopy(p);
+      assert.deepEqual(await copyPositions(p), [
+        [0, 0, true],
+        [295, 220, false],
+        [161, 22, false],
+      ]);
+      await press('Escape');
+      await p.mouse.up();
+      await p.keyboard.up('Alt');
+      assert.deepEqual(await copyPositions(p), [
+        [0, 0, true],
+        [295, 220, false],
+      ]);
+      await card(p, 'other').click();
+      await pullCopy(p);
+      await p.mouse.up();
+      await p.keyboard.up('Alt');
+      await press('Control+d');
+      assert.deepEqual((await copyPositions(p)).slice(-2), [
+        [161, 22, false],
+        [322, 44, true],
+      ]);
+      await press('Shift+ArrowDown');
+      await press('Control+d');
+      assert.deepEqual((await copyPositions(p)).at(-1), [483, 86, true]);
+      await press('Alt+Shift+m');
+      const modal = repeatDialog(p);
+      assert.equal(await modal.getByLabel('X offset').inputValue(), '161');
+      assert.equal(await modal.getByLabel('Y offset').inputValue(), '32');
+      await press('Escape');
+      await modal.waitFor({ state: 'hidden' });
+      await card(p, 'other').click();
+      await press('Control+d');
+      assert.deepEqual((await copyPositions(p)).at(-1), [305, 230, true]);
+      await press('Control+z');
+      assert.deepEqual((await copyPositions(p))[1], [295, 220, true]);
+    },
+  );
+  test(
+    engine.name() +
+      ' repeat copies validates offsets, restores the grid selection on redo and survives independent offline edits',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await repeatSample(p);
+      await card(p, 'seed').click();
+      await press('Alt+Shift+m');
+      const d = repeatDialog(p),
+        field = (name) => d.getByLabel(name, { exact: true }),
+        submit = previewAction(d, 'Create copies');
+      await field('Copies').waitFor();
+      assert.ok(await field('Copies').evaluate((el) => el === document.activeElement));
+      await field('Copies').fill('0');
+      await d.getByRole('alert').waitFor();
+      assert.ok(await submit.isDisabled());
+      await field('Copies').fill('2');
+      await field('Rotation').fill('15');
+      await field('X offset').fill('145');
+      await field('X offset').press('Shift+ArrowUp');
+      assert.equal(await field('X offset').inputValue(), '155');
+      await field('X offset').press('Enter');
+      await d.waitFor({ state: 'hidden' });
+      const offset = await copyPositions(p);
+      assert.deepEqual(offset.slice(-2), [
+        [155, 0, false],
+        [310, 0, true],
+      ]);
+      await press('Control+z');
+      await press('Control+Shift+z');
+      assert.deepEqual(await copyPositions(p), offset);
+      await press('Control+z');
+      await click(p, 'Repeat copies');
+      await previewAction(d, 'Grid').click();
+      await field('Copies').fill('5');
+      await field('Columns').fill('3');
+      await d.getByRole('img').evaluate((i) => i.decode());
+      assert.equal((await copyPositions(p)).length, 2);
+      await submit.click();
+      await d.waitFor({ state: 'hidden' });
+      const grid = await copyPositions(p);
+      assert.deepEqual(grid, [
+        [0, 0, true],
+        [295, 220, false],
+        [142, 0, true],
+        [284, 0, true],
+        [0, 120, true],
+        [142, 120, true],
+        [284, 120, true],
+      ]);
+      await press('Control+z');
+      assert.deepEqual(await copyPositions(p), grid.slice(0, 2));
+      await press('Control+Shift+z');
+      assert.deepEqual(await copyPositions(p), grid);
+      const receiver = await page(await save(p, 'labels', 'Editable'));
+      await text(receiver, 'Proof').nth(5).waitFor();
+      await receiver.keyboard.press('v');
+      await card(receiver, 'seed').dblclick();
+      await editContent(receiver).fill('Proof 1');
+      await editContent(receiver).press('Enter');
+      const copy = await page(await save(receiver, 'edited'));
+      await text(copy, 'Proof 1').waitFor();
+      assert.equal(await text(copy, 'Proof').count(), 5);
+      assert.equal(await text(p, 'Proof').count(), 6);
+    },
+  );
+}
+test(
+  'repeat copies keeps its preview private and preserves a peer edit across refresh and undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await repeatSample(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'seed').click();
+    await click(a, 'Repeat copies');
+    const d = repeatDialog(a);
+    await d.getByLabel('Copies', { exact: true }).fill('2');
+    await d.getByRole('img').evaluate((i) => i.decode());
+    assert.equal(await text(b, 'Proof').count(), 1);
+    await card(b, 'seed').dblclick();
+    await editContent(b).fill('Revised');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Create copies').click();
+    await text(b, 'Revised').nth(2).waitFor();
+    await a.keyboard.press('Control+z');
+    await text(b, 'Revised').nth(1).waitFor({ state: 'detached' });
+    assert.equal(await card(b, 'seed').innerText(), 'Revised');
+  },
+);
+
+test('repeat copies in touch landscape keeps the toolbar off the label and the first tap only selects', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/label-sheet.foldot');
+  const name = card(p, 'name');
+  await name.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await name.tap();
+  const toolbar = p.getByRole('toolbar', { name: 'Selection' });
+  await toolbar.waitFor();
+  const rect = await toolbar.boundingBox(),
+    label = await card(p, 'label').boundingBox();
+  assert.ok(rect.x >= label.x + label.width || rect.x + rect.width <= label.x);
+  assert.equal(await p.locator('[data-shape]').count(), 8);
+  await action(p, 'Repeat copies').tap();
+  const d = repeatDialog(p);
+  await previewAction(d, 'Grid').tap();
+  await d.getByLabel('Columns').fill('2');
+  await previewAction(d, 'Create copies').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('[data-shape]').count(), 32);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape]').count(), 8);
+});
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' choose next shape while typing commits the label and continues down until the selection changes',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 65000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await oneStep(p);
+      const d = stepMenu(p),
+        field = editContent(p),
+        wires = p.locator('[data-wire]'),
+        cells = p.locator('[data-shape]');
+      await press('Enter');
+      await field.fill('草稿');
+      await field.evaluate((el) =>
+        el.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            code: 'Enter',
+            ctrlKey: true,
+            shiftKey: true,
+            isComposing: true,
+            bubbles: true,
+          }),
+        ),
+      );
+      assert.equal(await field.inputValue(), '草稿');
+      assert.equal(await d.count(), 0);
+      await field.press('Shift+Enter');
+      assert.ok((await field.inputValue()).includes('\n'));
+      await field.fill('草稿');
+      await field.press('Control+Shift+Enter');
+      await d.waitFor();
+      await text(p, '草稿').waitFor();
+      assert.equal(await cells.count(), 1);
+      assert.equal(await wires.count(), 0);
+      await press('Shift+ArrowDown');
+      const checked = async (side) =>
+        assert.equal(
+          await d.getByRole('menuitemradio', { name: 'Create to ' + side }).getAttribute('aria-checked'),
+          'true',
+        );
+      await checked('bottom');
+      await press('d');
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await field.fill('评审');
+      await field.press('Meta+Shift+Enter');
+      await checked('bottom');
+      await press('o');
+      await field.fill('送印');
+      await field.press('Control+Enter');
+      await field.fill('发布');
+      await field.press('Enter');
+      await press('Escape');
+      await press('Shift+1');
+      assert.equal(await cells.count(), 4);
+      assert.equal(await wires.count(), 3);
+      const coords = await cells.evaluateAll((ns) =>
+        ns.map((n) => [n.dataset.kind, parseFloat(n.style.left), parseFloat(n.style.top)]),
+      );
+      assert.deepEqual(
+        coords.map((c) => c[0]),
+        ['rect', 'diamond', 'ellipse', 'ellipse'],
+      );
+      assert.ok(
+        coords.every((c, i) => c[1] === coords[0][1] && (!i || c[2] > coords[i - 1][2])),
+        JSON.stringify(coords),
+      );
+      await cells.first().click();
+      await press('Control+Shift+Enter');
+      await checked('right');
+      await press('Escape');
+      await d.waitFor({ state: 'hidden' });
+      assert.equal(await cells.count(), 4);
+      const reopened = await page(await save(p, 'vertical', 'Editable'));
+      await text(reopened, '发布').waitFor();
+      assert.equal(await reopened.locator('[data-wire]').count(), 3);
+    },
+  );
+}
+test('choose next shape on sticky notes supports four directions and leaves no wires or placeholder on undo', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Delete');
+  await p.keyboard.press('n');
+  await p.mouse.click(640, 355);
+  const f = editContent(p),
+    notes = p.locator('[data-kind=note]');
+  if (!(await f.count())) await p.keyboard.press('Enter');
+  await f.fill('First');
+  await f.press('Control+Shift+Enter');
+  const menu = stepMenu(p);
+  await menu.waitFor();
+  await menu.getByRole('menuitemradio', { name: 'Create to left' }).click();
+  await menu.getByRole('menuitem', { name: 'Sticky note', exact: true }).click();
+  await f.fill('Second');
+  await f.press('Control+Enter');
+  await f.press('Enter');
+  assert.equal(await notes.count(), 3);
+  const xs = await notes.evaluateAll((ns) => ns.map((n) => parseFloat(n.style.left)));
+  assert.ok(xs[0] > xs[1] && xs[1] > xs[2], JSON.stringify(xs));
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await click(p, 'Undo');
+  assert.equal(await notes.count(), 2);
+  await text(p, 'Second').waitFor();
+});
+
+test('choose next shape on a small touch screen keeps both steps clear, restores zoom and edits the approved shape', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await repeatSample(p);
+  const seed = card(p, 'seed');
+  await seed.tap();
+  await action(p, 'Zoom and navigation').tap();
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  const start = await seed.boundingBox();
+  await action(p, 'Quick create').tap();
+  const m = stepMenu(p);
+  const ghost = p.locator('.pr-quick-preview');
+  for (const side of ['bottom', 'left', 'top', 'right']) {
+    await m.getByRole('menuitemradio', { name: 'Create to ' + side }).tap();
+    const options = await m.boundingBox();
+    for (const el of [seed, ghost]) {
+      const r = await el.boundingBox();
+      assert.ok(
+        r.x >= 11 && r.x + r.width <= 309 && r.y >= 80 && r.y + r.height < options.y,
+        JSON.stringify({ r, options }),
+      );
+    }
+    assert.equal(await p.locator('[data-shape]').count(), 2);
+  }
+  await m.getByRole('menuitem', { name: /^Cancel/ }).tap();
+  await m.waitFor({ state: 'hidden' });
+  assert.deepEqual(await seed.boundingBox(), start);
+  await p.getByText('200%', { exact: true }).waitFor();
+  await p.keyboard.press('Control+Shift+Enter');
+  await m.getByRole('menuitemradio', { name: 'Create to bottom' }).tap();
+  await m.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  const f = editContent(p);
+  await f.fill('Team');
+  await f.press('Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  // The label and the action that created the empty step have separate history entries.
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-kind=ellipse]').innerText(), '');
+  assert.equal(await p.locator('[data-wire]').count(), 1);
+  await p.keyboard.press('Control+z');
+  await p.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+test(
+  'choose next shape shares the text but keeps the choice private until confirmed',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      host = await page();
+    await oneStep(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.locator('[data-kind=rect]').dblclick();
+    const field = editContent(a);
+    await field.fill('Checked');
+    await field.press('Control+Shift+Enter');
+    await stepMenu(a).waitFor();
+    await a.keyboard.press('Shift+ArrowDown');
+    await text(b, 'Checked').waitFor();
+    assert.equal(await b.locator('[data-wire],.pr-quick-preview').count(), 0);
+    await a.keyboard.press('o');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    await field.press('Enter');
+    assert.equal(await b.locator('[data-wire]').count(), 1);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await text(b, 'Checked').waitFor();
+  },
+);
+
+const quickLabel = (p) => p.getByLabel('New connector label', { exact: true });
+async function openBranch(p) {
+  await oneStep(p);
+  await p.keyboard.press('Control+Shift+Enter');
+  await stepMenu(p).waitFor();
+}
+async function labelBranch(p, label, shortcut) {
+  const f = quickLabel(p);
+  await p.keyboard.press('l');
+  assert.ok(await f.evaluate((el) => el === document.activeElement));
+  await f.fill(label);
+  await f.press('Enter');
+  await p.keyboard.press(shortcut);
+  await editContent(p).waitFor();
+}
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' named branches attach to one source while typing and survive offline playback and editing',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const key = (k) => p.keyboard.press(k),
+        edit = editContent(p);
+      await openBranch(p);
+      await labelBranch(p, '  Yes  ', 'r');
+      await edit.fill('Print');
+      await edit.press('Control+Alt+Enter');
+      await stepMenu(p).waitFor();
+      await text(p, 'Print').waitFor();
+      assert.equal(await quickLabel(p).inputValue(), '');
+      await labelBranch(p, 'No', 'o');
+      await edit.fill('Revise');
+      await edit.press('Enter');
+      await key('Escape');
+      await key('Shift+1');
+      const file = await save(p, 'two-choices', 'Editable');
+      const raw = sourcePayload(file),
+        rels = raw.relations.filter((r) => r.kind === 'from');
+      assert.equal(rels.length, 2);
+      assert.equal(rels[0].target, rels[1].target);
+      assert.deepEqual(
+        raw.entities.filter((s) => s.type === 'wire').map((s) => s.properties.text),
+        ['Yes', 'No'],
+      );
+      const next = await page(file);
+      await next.keyboard.press('v');
+      await next.keyboard.press('Shift+1');
+      await next.locator('[data-kind=rect]').filter({ hasText: 'Print' }).click();
+      await click(next, 'Add sibling branch');
+      await stepMenu(next).waitFor();
+      await quickLabel(next).fill('Unconfirmed');
+      await next.keyboard.press('Escape');
+      await stepMenu(next).waitFor({ state: 'hidden' });
+      assert.equal(await next.locator('.pr-picked').innerText(), 'Print');
+      await next.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickLabel(next).inputValue(), '');
+      await next.keyboard.press('Escape');
+      assert.equal(await next.locator('.pr-picked').innerText(), 'Print');
+      assert.equal(await next.locator('[data-wire]').count(), 2);
+      await next.locator('[data-kind=rect]').filter({ hasText: 'Review brief' }).click();
+      await next.keyboard.press('Alt+Shift+p');
+      const plan = next.getByRole('dialog', { name: 'Prototype from flow' });
+      await previewAction(plan, 'Create screens').click();
+      await next.locator('.pr-stage .pr-frame').nth(2).waitFor();
+      await next.keyboard.press('Escape');
+      const editable = await save(next, 'branches', 'Editable');
+      const complete = sourcePayload(editable);
+      assert.equal(complete.relations.filter((r) => r.kind === 'sourceWire').length, 2);
+      assert.ok(!JSON.stringify(complete).includes('Unconfirmed'));
+      const play = await page(await save(next, 'preview', 'Presentation'));
+      for (const [btn, name] of [
+        ['Yes', 'Print'],
+        ['No', 'Revise'],
+      ]) {
+        await play.locator('.pr-play').getByRole('button', { name: btn, exact: true }).click();
+        await play.locator('.pr-play').getByText(name, { exact: true }).waitFor();
+        await play.locator('.pr-play').getByRole('button', { name: 'Restart', exact: true }).click();
+      }
+    },
+  );
+}
+test('named branches preserve composition, reject long labels, keep text across direction changes and undo once', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openBranch(p);
+  const f = quickLabel(p);
+  await f.fill('中文');
+  await f.evaluate((el) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })),
+  );
+  assert.ok(await f.evaluate((el) => el === document.activeElement));
+  await f.fill('😀'.repeat(26));
+  await p.getByRole('alert').filter({ hasText: '25 characters' }).waitFor();
+  await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+  assert.equal(await p.locator('[data-shape]').count(), 1);
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await f.fill('同意  送印');
+  await f.press('Enter');
+  await p.keyboard.press('Shift+ArrowDown');
+  assert.equal(await p.locator('[data-quick-label]').textContent(), '同意 送印');
+  await p.keyboard.press('o');
+  await editContent(p).press('Enter');
+  assert.equal(await p.locator('[data-wire-label]').textContent(), '同意 送印');
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  assert.equal(await p.locator('[data-shape]').count(), 1);
+  await p.keyboard.press('Control+Shift+z');
+  await p.locator('[data-wire-label]').filter({ hasText: '同意 送印' }).waitFor();
+});
+test('named branches on a short touch screen stay clear of the view toolbar and connect sticky notes only on request', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'step.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        title: 'Steps',
+        shapes: [
+          {
+            id: 'start',
+            kind: 'note',
+            x: 0,
+            y: 0,
+            width: 142,
+            height: 110,
+            angle: 0,
+            fill: '#ffdc88',
+            ink: '#102339',
+            size: 18,
+            text: 'Proof',
+            z: 1,
+          },
+        ],
+      }),
+    ),
+  });
+  const seed = card(p, 'start');
+  await seed.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await seed.tap();
+  await action(p, 'Quick create').tap();
+  const m = stepMenu(p),
+    input = quickLabel(p);
+  await input.tap();
+  await input.fill('Approved');
+  await p.locator('[data-quick-label]').waitFor();
+  const rect = await p.locator('[data-next-shape]').boundingBox();
+  const zoom = await p.getByRole('toolbar', { name: 'View controls' }).boundingBox();
+  assert.ok(rect.y + rect.height <= zoom.y, JSON.stringify({ rect, zoom }));
+  const small = await m.evaluate((el) =>
+    [...el.querySelectorAll('button')]
+      .filter((btn) => btn.offsetWidth < 44 || btn.offsetHeight < 44)
+      .map((btn) => btn.title),
+  );
+  assert.deepEqual(small, []);
+  await m.getByRole('menuitem', { name: 'Sticky note', exact: true }).tap();
+  await editContent(p).press('Enter');
+  assert.equal(await p.locator('[data-kind=note]').count(), 2);
+  assert.equal(await p.locator('[data-wire-label]').textContent(), 'Approved');
+});
+test(
+  'named branches reject a peer deleting the original wire and keep the pending label private',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openBranch(owner);
+    await labelBranch(owner, 'Approve', 'r');
+    await editContent(owner).fill('Print');
+    await editContent(owner).press('Enter');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.locator('[data-kind=rect]').filter({ hasText: 'Print' }).click();
+    await a.keyboard.press('Control+Alt+Enter');
+    await quickLabel(a).fill('Draft only');
+    await a.locator('[data-quick-label]').waitFor();
+    assert.equal(await b.getByText('Draft only').count(), 0);
+    await b.locator('[data-wire-label]').click();
+    await b.keyboard.press('Delete');
+    await a.locator('[data-wire]').waitFor({ state: 'detached' });
+    await quickLabel(a).press('Enter');
+    await a.keyboard.press('o');
+    await a.getByText('The incoming connection changed. Choose the branch again.').waitFor();
+    for (const p of [a, b]) {
+      assert.equal(await p.locator('[data-shape]').count(), 2);
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+    }
+  },
+);
+
+const labelDialog = (p) => p.getByRole('dialog', { name: 'Arrange labels' });
+const captionAt = (p, id) => p.locator('[data-wire-label="' + id + '"]');
+const labelPoint = (locator) =>
+  locator.evaluate((n) => [Number(n.getAttribute('x')), Number(n.getAttribute('y'))]);
+async function openMuseum(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/museum-arrivals.foldot');
+  await captionAt(p, 'orange').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' arrange labels separates crossing captions, preserves routes and reopens an editable file offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openMuseum(p);
+      const pos = () => Promise.all(['blue', 'orange'].map((id) => labelPoint(captionAt(p, id))));
+      const paths = () =>
+        p.locator('[data-wire]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')));
+      const before = await pos(),
+        curves = await paths();
+      assert.ok(Math.abs(before[0][1] - before[1][1]) < 0.001);
+      const press = (k) => p.keyboard.press(k);
+      await press('Alt+Shift+y');
+      const d = labelDialog(p),
+        btn = (name) => previewAction(d, name);
+      await d.getByText('2 of 2 to move').waitFor();
+      const picture = async () =>
+        d.getByRole('img').evaluate(async (img) => {
+          await img.decode();
+          return img.src;
+        });
+      const proposed = await picture();
+      await btn('Before').click();
+      assert.notEqual(await picture(), proposed);
+      await btn('After').click();
+      assert.equal(await picture(), proposed);
+      await btn('Show full flow').click();
+      assert.notEqual(await picture(), proposed);
+      await btn('Start').click();
+      assert.ok((await d.getByRole('group', { name: 'Position changes' }).innerText()).includes('25%'));
+      await press('Escape');
+      await d.waitFor({ state: 'hidden' });
+      assert.deepEqual(await pos(), before);
+      await press('Alt+Shift+y');
+      await btn('Apply positions').click();
+      await d.waitFor({ state: 'hidden' });
+      const after = await pos();
+      assert.ok(Math.abs(after[0][1] - after[1][1]) > 28);
+      assert.deepEqual(await paths(), curves);
+      await press('Control+z');
+      assert.deepEqual(await pos(), before);
+      await press('Control+Shift+z');
+      assert.deepEqual(await pos(), after);
+      const offline = await save(p, 'museum', 'Editable');
+      const original = JSON.parse(readFileSync('examples/museum-arrivals.foldot', 'utf8'));
+      const graph = sourcePayload(offline);
+      for (const id of ['blue', 'orange']) {
+        const item = graph.entities.find((e) => e.id === 'shape:' + id);
+        assert.ok(item.properties.labelPercent > 5 && item.properties.labelPercent < 50);
+        delete item.properties.labelPercent;
+      }
+      assert.deepEqual(graph, original);
+      const q = await page(offline);
+      for (const [i, id] of ['blue', 'orange'].entries())
+        assert.deepEqual(await labelPoint(captionAt(q, id)), after[i]);
+      const pending = q.waitForEvent('download', { timeout: 15000 });
+      await click(q, 'Export');
+      await click(q, 'Export SVG');
+      const svg = readFileSync(await (await pending).path(), 'utf8');
+      for (const path of curves) assert.ok(svg.includes('d="' + path + '"'));
+      for (const [x, y] of after) assert.ok(svg.includes('x="' + x + '" y="' + y + '"'));
+    },
+  );
+}
+test('arrange labels on touch keeps selection scope, respects custom positions and returns focus to the toolbar', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openMuseum(p);
+  const orange = captionAt(p, 'orange'),
+    blue = captionAt(p, 'blue'),
+    before = await labelPoint(blue);
+  await orange.tap();
+  const open = action(p, 'Arrange labels');
+  await open.tap();
+  const d = labelDialog(p),
+    btn = (name) => previewAction(d, name);
+  await d.getByText('1 of 1 to move').waitFor();
+  assert.equal(await btn('Selection').getAttribute('aria-pressed'), 'true');
+  await btn('This page').tap();
+  await d.getByText('2 of 2 to move').waitFor();
+  await btn('Selection').tap();
+  await btn('End').tap();
+  await btn('Apply positions').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(await labelPoint(blue), before);
+  const placed = await labelPoint(orange);
+  assert.ok(placed[0] > before[0]);
+  await open.tap();
+  await btn('Start').tap();
+  assert.ok(await btn('Apply positions').isDisabled());
+  await d.getByLabel('Include positioned labels').tap();
+  assert.ok(await btn('Apply positions').isEnabled());
+  await btn('Cancel').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.ok(await open.evaluate((el) => el === document.activeElement));
+  assert.deepEqual(await labelPoint(orange), placed);
+  await open.tap();
+  await btn('Start').tap();
+  await d.getByLabel('Include positioned labels').tap();
+  await btn('Apply positions').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.ok((await labelPoint(orange))[0] < before[0]);
+});
+test(
+  'arrange labels keeps previews private and refreshes after a peer edit without losing it on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      host = await page();
+    await openMuseum(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const peer = captionAt(b, 'blue'),
+      before = await labelPoint(peer);
+    await a.keyboard.press('Alt+Shift+y');
+    const d = labelDialog(a);
+    await d.getByText('2 of 2 to move').waitFor();
+    assert.deepEqual(await labelPoint(peer), before);
+    await card(b, 'school').dblclick();
+    await editContent(b).fill('Classes');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Apply positions').click();
+    await b.waitForFunction(
+      (x) => Number(document.querySelector('[data-wire-label=blue]').getAttribute('x')) !== x,
+      before[0],
+    );
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(
+      (x) => Number(document.querySelector('[data-wire-label=blue]').getAttribute('x')) === x,
+      before[0],
+    );
+    assert.equal(await card(b, 'school').innerText(), 'Classes');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' arrange labels includes long captions in fit view, SVG and PNG without changing their text',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 70000 },
+    async (t) => {
+      const { page } = await setup(t, engine);
+      const p = await page(undefined, true);
+      const caption = 'Use the accessible entrance on the east side';
+      const a = {
+        kind: 'ellipse',
+        id: 'a',
+        text: 'Meet',
+        fill: '#7DE8D2',
+        ink: '#102339',
+        size: 18,
+        x: 50,
+        y: 0,
+        width: 92,
+        height: 72,
+        angle: 0,
+        z: 1,
+      };
+      const wire = {
+        ...a,
+        id: 'entry',
+        kind: 'wire',
+        text: caption,
+        from: 'a',
+        to: 'b',
+        width: 1,
+        height: 1,
+        z: 3,
+      };
+      const board = {
+        version: 1,
+        title: 'Arrival',
+        grid: 'plain',
+        shapes: [a, { ...a, id: 'b', y: 330, z: 2, text: 'Venue' }, wire],
+      };
+      await p.locator('input[accept*=".foldot,"]').setInputFiles({
+        name: 'museum.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(board)),
+      });
+      const label = captionAt(p, 'entry');
+      await label.waitFor();
+      await p.evaluate(() => document.fonts.ready);
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('Shift+1');
+      assert.ok(
+        await label.evaluate((el) => {
+          const b = el.getBoundingClientRect();
+          return b.left >= 12 && b.right <= innerWidth - 12;
+        }),
+      );
+      const exported = async (name) => {
+        await action(p, 'Export').tap();
+        const [download] = await Promise.all([
+          p.waitForEvent('download', { timeout: 15000 }),
+          action(p, name).tap(),
+        ]);
+        const bytes = readFileSync(await download.path());
+        await p.keyboard.press('Escape');
+        return bytes;
+      };
+      const svg = (await exported('Export SVG')).toString('utf8');
+      assert.ok(svg.includes('>' + caption + '</text>'));
+      const [left, top, width, height] = svg
+        .match(/viewBox="([^"]+)"/)[1]
+        .split(' ')
+        .map(Number);
+      assert.ok(left < 0 && width > 300 && left + width > 250);
+      const pixels = await exported('Export PNG');
+      const rendered = await p.evaluate(
+        async ({ encoded, captionY }) => {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + encoded;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0);
+          const row = ctx.getImageData(0, Math.round(image.height * captionY), image.width, 1).data;
+          const ink = [];
+          for (let i = 0; i < row.length; i += 4) if (row[i + 3]) ink.push(i / 4);
+          return [ink[0], ink.at(-1), image.width];
+        },
+        { encoded: pixels.toString('base64'), captionY: ((await labelPoint(label))[1] - top) / height },
+      );
+      assert.ok(
+        rendered[0] > 0 && rendered[1] < rendered[2] - 1 && rendered[1] - rendered[0] > rendered[2] * 0.5,
+        JSON.stringify(rendered),
+      );
+    },
+  );
+}
+
+test('arrange labels warns when the gap cannot fit a single caption and leaves the graph intact', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  const board = JSON.parse(readFileSync('examples/museum-arrivals.foldot', 'utf8'));
+  for (const e of board.entities) {
+    if (e.type === 'rect' && e.properties.x > 500) e.properties.x = 283;
+    if (e.type === 'wire') e.properties.text = 'No space for this long branch label';
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'short.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(board)),
+    });
+  await captionAt(p, 'blue').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Alt+Shift+y');
+  const d = labelDialog(p);
+  await d.getByText(/still overlap/).waitFor();
+  assert.ok(await previewAction(d, 'Apply positions').isDisabled());
+  await previewAction(d, 'Cancel').click();
+  assert.deepEqual(sourcePayload(await save(p, 'unchanged', 'Editable')), board);
+});
+
+const alignReference = (p) => p.getByLabel('Align to', { exact: true });
+const alignPoints = (p) =>
+  p
+    .locator('.pr-stage [data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((n) => [n.dataset.shape, [parseFloat(n.style.left), parseFloat(n.style.top)]]),
+      ),
+    );
+async function studioSelection(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/align-key.foldot');
+  await card(p, 'b').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Control+a');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' key alignment keeps the reference fixed, changes only coordinates and survives an editable handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 70000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await studioSelection(p);
+      const key = (s) => p.keyboard.press(s),
+        ref = alignReference(p);
+      const before = await alignPoints(p);
+      await key('Alt+Shift+v');
+      await ref.waitFor();
+      assert.equal(await ref.inputValue(), 'selection');
+      await card(p, 'b').click();
+      assert.equal(await ref.inputValue(), 'key:b');
+      assert.equal(await p.locator('[data-align-key]').count(), 1);
+      assert.deepEqual(await alignPoints(p), before);
+      await key('Alt+v');
+      const aligned = { a: [0, 113], b: [310, 87], c: [665, 119] };
+      assert.deepEqual(await alignPoints(p), aligned);
+      await key('Control+z');
+      assert.deepEqual(await alignPoints(p), before);
+      await key('Control+Shift+z');
+      assert.deepEqual(await alignPoints(p), aligned);
+      await click(p, 'Finish aligning');
+      assert.equal(await p.locator('[data-align-key]').count(), 0);
+      const file = await save(p, 'aligned', 'Editable');
+      const data = sourcePayload(file),
+        expected = JSON.parse(readFileSync('examples/align-key.foldot', 'utf8'));
+      for (const id of ['a', 'c'])
+        expected.entities.find((s) => s.id === 'shape:' + id).properties.y = aligned[id][1];
+      assert.deepEqual(data, expected);
+      const next = await page(file);
+      await card(next, 'a').waitFor();
+      assert.deepEqual(await alignPoints(next), aligned);
+      assert.equal(await next.locator('[data-wire]').count(), 2);
+      await next.locator('.pr-root').focus();
+      await next.keyboard.press('v');
+      await next.keyboard.press('Control+a');
+      await next.keyboard.press('Alt+Shift+v');
+      assert.equal(await alignReference(next).inputValue(), 'selection');
+      await next.keyboard.press('Escape');
+      await alignReference(next).waitFor({ state: 'hidden' });
+      await next.keyboard.press('Alt+w');
+      assert.deepEqual(await alignPoints(next), { a: [0, 87], b: [310, 87], c: [665, 87] });
+    },
+  );
+}
+test('key alignment on a short phone and landscape leaves all six controls clear and keeps the original zoom', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await studioSelection(p);
+  const stage = p.locator('.pr-world');
+  const transform = () => stage.evaluate((n) => n.style.transform);
+  const view = await transform();
+  await action(p, 'Alignment tools').tap();
+  const bar = p.getByRole('group', { name: 'Alignment', exact: true });
+  await bar.waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(
+      (w) => document.querySelector('.pr-align-dock')?.hasAttribute('data-side') === w > 680,
+      width,
+    );
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const issue = await bar.evaluate((el) =>
+      [...el.querySelectorAll('button,select')]
+        .filter((node) => {
+          const rect = node.getBoundingClientRect();
+          return (
+            node.offsetWidth < 44 ||
+            node.offsetHeight < 44 ||
+            rect.left < 0 ||
+            rect.right > innerWidth ||
+            rect.top < 0 ||
+            rect.bottom > innerHeight ||
+            !node.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+          );
+        })
+        .map((n) => n.getAttribute('aria-label')),
+    );
+    assert.deepEqual(issue, []);
+    assert.equal(await bar.getByRole('button').count(), 7);
+    const rect = await bar.boundingBox();
+    for (const id of ['a', 'b', 'c']) {
+      const item = await card(p, id).boundingBox();
+      assert.ok(
+        rect.y + rect.height <= item.y || item.x + item.width <= rect.x,
+        JSON.stringify({ item, rect }),
+      );
+    }
+  }
+  await alignReference(p).selectOption('key:b');
+  await action(p, 'Align vertical centers').tap();
+  assert.deepEqual(await alignPoints(p), { a: [0, 113], b: [310, 87], c: [665, 119] });
+  await p.setViewportSize({ width: 320, height: 568 });
+  await p.waitForFunction(() => !document.querySelector('.pr-align-dock')?.hasAttribute('data-side'));
+  await action(p, 'Finish aligning').tap();
+  await bar.waitFor({ state: 'hidden' });
+  assert.equal((await transform()).split(' ')[0], view.split(' ')[0]);
+});
+test('key alignment to a parent frame moves a selection together and aligns one child from the keyboard', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const frame = {
+    id: 'frame',
+    kind: 'frame',
+    width: 710,
+    height: 470,
+    x: 120,
+    y: 95,
+    angle: 0,
+    fill: '#ffffff',
+    text: 'Poster',
+    ink: '#122339',
+    size: 18,
+    z: 1,
+  };
+  const first = {
+    ...frame,
+    id: 'one',
+    kind: 'rect',
+    parent: frame.id,
+    x: 120,
+    y: 60,
+    width: 136,
+    height: 90,
+    text: 'One',
+    fill: '#A6E8CA',
+    z: 2,
+  };
+  const other = { ...first, id: 'two', x: 322, y: 207, width: 108, height: 56, text: 'Two', z: 3 };
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'poster.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Poster', shapes: [frame, first, other] })),
+    });
+  await card(p, 'two').waitFor();
+  const press = (k) => p.keyboard.press(k);
+  await p.locator('.pr-root').focus();
+  await press('v');
+  await press('Shift+1');
+  await card(p, 'one').click();
+  await press('Alt+h');
+  assert.deepEqual((await alignPoints(p)).one, [407, 155]);
+  await press('Control+z');
+  await card(p, 'two').click({ modifiers: ['Shift'] });
+  await click(p, 'Alignment tools');
+  await alignReference(p).selectOption('parent');
+  await click(p, 'Align bottom');
+  assert.deepEqual(await alignPoints(p), { frame: [120, 95], one: [240, 362], two: [442, 509] });
+  await press('Control+z');
+  assert.deepEqual(await alignPoints(p), { frame: [120, 95], one: [240, 155], two: [442, 302] });
+});
+test(
+  'key alignment keeps the choice private, respects a peer label and closes on a remote lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await studioSelection(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+Shift+v');
+    await card(a, 'b').click();
+    assert.equal(await alignReference(a).inputValue(), 'key:b');
+    assert.equal(await b.locator('[data-align-key]').count(), 0);
+    await card(b, 'b').dblclick();
+    await editContent(b).fill('Reviewed');
+    await editContent(b).press('Enter');
+    await text(a, 'Reviewed').waitFor();
+    await a.keyboard.press('Alt+v');
+    await b.waitForFunction(() => document.querySelector('[data-shape=a]').style.top === '113px');
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=a]').style.top === '0px');
+    assert.equal(await card(b, 'b').innerText(), 'Reviewed');
+    await card(b, 'b').click();
+    await click(b, 'Lock');
+    await alignReference(a).waitFor({ state: 'hidden' });
+    assert.equal(await a.locator('[data-align-key]').count(), 0);
+    assert.deepEqual(await alignPoints(a), await alignPoints(b));
+  },
+);
+
+const sizePanel = (p) => p.getByRole('dialog', { name: 'Match size' });
+const sizeBoxes = (p) =>
+  p
+    .locator('.pr-stage [data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((n) => [
+          n.dataset.shape,
+          ['left', 'top', 'width', 'height'].map((k) => parseFloat(n.style[k])),
+        ]),
+      ),
+    );
+async function openSizeBoard(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/match-size.foldot');
+  await card(p, 'draft').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Control+a');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' match size borrows the alignment key and preserves gaps and connectors across undo and an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        press = (k) => p.keyboard.press(k);
+      await openSizeBoard(p);
+      const before = await sizeBoxes(p);
+      await press('Alt+Shift+v');
+      await alignReference(p).waitFor();
+      await card(p, 'proof').click();
+      assert.equal(await alignReference(p).inputValue(), 'key:proof');
+      await press('Alt+Shift+q');
+      const d = sizePanel(p),
+        btn = (name) => previewAction(d, name),
+        ref = d.getByLabel('Match to');
+      await d.waitFor();
+      assert.ok(await ref.evaluate((n) => n === document.activeElement));
+      assert.equal(await ref.inputValue(), 'key:proof');
+      assert.ok(await d.getByLabel('Keep gaps').isChecked());
+      assert.equal(await d.getByLabel('Width', { exact: true }).inputValue(), '296');
+      const picture = () =>
+        d.getByRole('img').evaluate(async (img) => {
+          await img.decode();
+          return img.src;
+        });
+      const proposed = await picture();
+      await btn('Before').click();
+      assert.notEqual(await picture(), proposed);
+      await btn('After').click();
+      assert.equal(await picture(), proposed);
+      assert.deepEqual(await sizeBoxes(p), before);
+      await btn('Apply sizes').click();
+      await d.waitFor({ state: 'hidden' });
+      const expected = { draft: [-20, 157, 296, 182], proof: before.proof, press: [804, 157, 296, 182] };
+      assert.deepEqual(await sizeBoxes(p), expected);
+      assert.equal(await alignReference(p).inputValue(), 'key:proof');
+      await press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await press('Control+Shift+z');
+      assert.deepEqual(await sizeBoxes(p), expected);
+      await press('Escape');
+      await press('Escape');
+      const file = await save(p, 'same-size', 'Editable');
+      const graph = sourcePayload(file),
+        orig = JSON.parse(readFileSync('examples/match-size.foldot', 'utf8'));
+      assert.deepEqual(graph.relations, orig.relations);
+      for (const e of orig.entities.filter((e) => e.type === 'rect')) {
+        const [x, y, width, height] = expected[e.id.slice(6)];
+        Object.assign(e.properties, { x, y, width, height });
+      }
+      assert.deepEqual(graph, orig);
+      const q = await page(file);
+      await card(q, 'press').waitFor();
+      assert.deepEqual(await sizeBoxes(q), expected);
+      assert.equal(await q.locator('[data-wire]').count(), 2);
+      await click(q, 'Export');
+      const [dl] = await Promise.all([
+        q.waitForEvent('download', { timeout: 15000 }),
+        click(q, 'Export SVG'),
+      ]);
+      const svg = readFileSync(await dl.path(), 'utf8');
+      for (const text of ['Draft', 'Proof', 'Print', 'Check', 'Approve']) assert.ok(svg.includes(text));
+    },
+  );
+}
+test('match size accepts exact fields, validates bad input, warns before overlap, and cancels without writing', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openSizeBoard(p);
+  const before = await sizeBoxes(p);
+  const d = sizePanel(p),
+    btn = (name) => previewAction(d, name),
+    width = d.getByLabel('Width', { exact: true });
+  await click(p, 'Match size');
+  await width.fill('0');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await btn('Apply sizes').isDisabled());
+  await width.fill('490');
+  await width.press('Shift+ArrowUp');
+  assert.equal(await width.inputValue(), '500');
+  assert.equal(await d.getByLabel('Match to').inputValue(), 'custom');
+  await d.getByLabel('Keep gaps').uncheck();
+  await d.getByText('This size creates a new overlap.').waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(await sizeBoxes(p), before);
+  assert.ok(await action(p, 'Match size').evaluate((el) => document.activeElement === el));
+  await click(p, 'Match size');
+  await btn('Width').click();
+  await width.fill('200.5');
+  await d.getByLabel('Keep gaps').uncheck();
+  await width.press('Enter');
+  await d.waitFor({ state: 'hidden' });
+  const updated = await sizeBoxes(p);
+  for (const [id, [x, y, w, h]] of Object.entries(before)) {
+    assert.deepEqual(updated[id], [x + (w - 200.5) / 2, y, 200.5, h]);
+  }
+});
+test('match size on narrow touch screens shows a proportional preview and preserves the key object', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openSizeBoard(p);
+  await action(p, 'Match size').tap();
+  const d = sizePanel(p);
+  await d.getByLabel('Match to').selectOption('key:proof');
+  await previewAction(d, 'Width').tap();
+  await d.getByLabel('Keep proportions').tap();
+  assert.ok(await d.getByLabel('Keep proportions').isChecked());
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const geometry = await d.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const body = el.querySelector('.pr-step-body');
+      const small = [
+        ...el.querySelectorAll('button,select,input[type=number],label:has(input[type=checkbox])'),
+      ]
+        .filter((c) => c.offsetWidth < 44 || c.offsetHeight < 44)
+        .map((c) => c.getAttribute('aria-label') || c.innerText);
+      return [rect.x, rect.y, rect.right, rect.bottom, body.scrollWidth - body.clientWidth, small];
+    });
+    assert.ok(
+      geometry[0] >= 0 &&
+        geometry[1] >= 0 &&
+        geometry[2] <= width &&
+        geometry[3] <= height &&
+        geometry[4] <= 0,
+      JSON.stringify(geometry),
+    );
+    assert.deepEqual(geometry[5], []);
+  }
+  await previewAction(d, 'Apply sizes').tap();
+  await d.waitFor({ state: 'hidden' });
+  const sizes = await sizeBoxes(p);
+  assert.deepEqual(sizes.proof, [392, 157, 296, 182]);
+  assert.equal(sizes.draft[2], 296);
+  assert.ok(Math.abs(sizes.draft[3] - (124 * 296) / 216) < 0.01);
+  assert.ok(Math.abs(sizes.press[3] - (144 * 296) / 196) < 0.01);
+});
+test(
+  'match size keeps the preview private, rejects stale proposals and undoes only local changes',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openSizeBoard(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await sizeBoxes(b);
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+Shift+q');
+    const d = sizePanel(a);
+    await d.getByLabel('Match to').selectOption('key:proof');
+    await d.getByRole('img').evaluate((img) => img.decode());
+    assert.deepEqual(await sizeBoxes(b), before);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('Signed off');
+    await editContent(b).press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    assert.deepEqual(await sizeBoxes(b), before);
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Apply sizes').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=draft]').style.width === '296px');
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=draft]').style.width === '216px');
+    assert.equal(await card(b, 'proof').innerText(), 'Signed off');
+    assert.deepEqual(await sizeBoxes(b), before);
+  },
+);
+
+async function harborLayers(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/harbor-signals.foldot');
+  await card(p, 'morning-dot0').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.keyboard.press('Alt+o');
+  await p.getByLabel('Search layers').fill('ellipse');
+}
+const namePanel = (p) => p.getByRole('dialog', { name: 'Rename layers' });
+const nameRow = (p, id) => p.locator('[data-layer-key="' + id + '"]');
+async function renameSignals(p) {
+  const search = p.getByLabel('Search layers');
+  await search.press('Alt+Shift+x');
+  const d = namePanel(p);
+  await d.getByLabel('Name pattern').fill('Private motion {nn}');
+  await d.getByText('0 → 0 matches').waitFor();
+  await d.getByLabel('Restart per frame').check();
+  await d.getByText('0 → 3 matches').waitFor();
+  await previewAction(d, 'Apply names').click();
+  await d.waitFor({ state: 'hidden' });
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' rename layers numbers search results per frame and animates without leaking names into offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await harborLayers(p);
+      await renameSignals(p);
+      const q = p.getByLabel('Search layers');
+      await q.fill('Private motion');
+      assert.equal(await p.locator('.pr-layer-name').count(), 8);
+      for (const id of ['morning', 'evening'])
+        for (let i = 0; i < 3; i++)
+          assert.equal(await nameRow(p, id + '-dot' + i).innerText(), 'Private motion 0' + (i + 1));
+      await q.press('Escape');
+      await p.keyboard.press('Control+z');
+      const original = JSON.parse(readFileSync('examples/harbor-signals.foldot', 'utf8'));
+      assert.deepEqual(sourcePayload(await save(p, 'before-renaming', 'Editable')), original);
+      await p.keyboard.press('Control+Shift+z');
+      const source = await save(p, 'author-labels', 'Editable');
+      const graph = sourcePayload(source);
+      for (const item of original.entities.filter((e) => e.type === 'ellipse'))
+        item.properties.name = 'Private motion 0' + (Number(item.id.at(-1)) + 1);
+      assert.deepEqual(graph, original);
+      const edit = await page(source);
+      await card(edit, 'morning-dot0').waitFor();
+      const show = await save(edit, 'author-play', 'Presentation');
+      const payload = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /Private motion|morning-dot|evening-dot/);
+      assert.equal(Object.keys(payload.layerKeys).length, 6);
+      assert.equal(new Set(Object.values(payload.layerKeys)).size, 3);
+      const player = await page(show);
+      await player.emulateMedia({ reducedMotion: 'no-preference' });
+      await freezePlayback(player);
+      const dots = player.locator('[data-active-screen] .pr-ellipse');
+      const before = await dots.first().boundingBox();
+      await player.getByRole('button', { name: /See evening/ }).click();
+      // Unmatched titles and buttons must never render on top of one another.
+      const opacity = (side) =>
+        player
+          .locator('[' + side + '] :is(.pr-text,.pr-button)')
+          .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));
+      await animateTime(player, 210);
+      assert.deepEqual(await opacity('data-active-screen'), [0, 0, 0]);
+      assert.ok((await opacity('data-leaving')).every((v) => v > 0));
+      await animateTime(player, 640);
+      assert.deepEqual(await opacity('data-leaving'), [0, 0, 0]);
+      assert.ok((await opacity('data-active-screen')).every((v) => v > 0));
+      await animateTime(player, 425);
+      assert.deepEqual(
+        await dots.evaluateAll((ns) =>
+          ns.map((n) => n.getAnimations().map((a) => a.effect.getTiming().duration)),
+        ),
+        [[850], [850], [850]],
+      );
+      const mid = await dots.first().boundingBox();
+      await finishMotion(player);
+      const end = await dots.first().boundingBox();
+      assert.ok(before.width > mid.width && mid.width > end.width);
+      await player.getByRole('button', { name: /Back to morning/ }).click();
+      await finishMotion(player);
+      await player.getByRole('button', { name: /See evening/ }).waitFor();
+    },
+  );
+}
+test('rename layers flags lost matches, supports literal replacement and guards empty, long and composing drafts', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await harborLayers(p);
+  await renameSignals(p);
+  const q = p.getByLabel('Search layers');
+  await q.fill('Private motion');
+  await click(p, 'Rename matches (6)');
+  const d = namePanel(p),
+    pattern = d.getByLabel('Name pattern');
+  await pattern.fill('x'.repeat(161));
+  await d.getByRole('alert').waitFor();
+  assert.ok(await previewAction(d, 'Apply names').isDisabled());
+  await pattern.fill('Shared');
+  await d.getByText(/You will lose 3 existing animation matches/).waitFor();
+  await previewAction(d, 'Rename anyway').waitFor();
+  await pattern.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true }),
+    ),
+  );
+  assert.equal(await d.count(), 1);
+  await previewAction(d, 'Replace').click();
+  await d.getByLabel('Find in layer names').fill('Private motion');
+  await d.getByLabel('Replace with').fill('Sign $&');
+  await d.getByText('3 → 3 matches').waitFor();
+  await previewAction(d, 'Apply names').click();
+  await q.fill('Sign $&');
+  assert.equal(await nameRow(p, 'morning-dot0').innerText(), 'Sign $& 01');
+  await q.press('Escape');
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Alt+o');
+  await p.getByLabel('Search layers').fill('Private motion');
+  assert.equal(await nameRow(p, 'morning-dot0').innerText(), 'Private motion 01');
+});
+test('rename layers on touch selects exact rows, skips contextual parents and cancels without changing the selection', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await harborLayers(p);
+  await action(p, 'Select layers').tap();
+  await action(p, 'Select all').tap();
+  assert.equal(await p.locator('[data-layer-key][aria-pressed=true]').count(), 6);
+  assert.equal(await nameRow(p, 'morning').getAttribute('aria-pressed'), 'false');
+  await nameRow(p, 'morning-dot1').tap();
+  await action(p, 'Rename selected (5)').tap();
+  const d = namePanel(p);
+  await d.getByLabel('Name pattern').fill('Dot {nn}');
+  await d.getByLabel('Start at').fill('7');
+  await d.getByLabel('Reverse order').check();
+  await d.getByText('Dot 07').waitFor();
+  await previewAction(d, 'Cancel').tap();
+  assert.equal(await p.locator('[data-layer-key][aria-pressed=true]').count(), 5);
+  assert.equal(await nameRow(p, 'morning-dot1').innerText(), 'ellipse');
+  assert.equal(await action(p, 'Deselect all').count(), 0);
+  await action(p, 'Select layers').tap();
+  await nameRow(p, 'morning-dot1')
+    .locator('..')
+    .getByRole('button', { name: /Layer actions for/ })
+    .tap();
+  await nameRow(p, 'morning-dot1')
+    .locator('..')
+    .getByRole('button', { name: /Rename layer/ })
+    .tap();
+  const edit = p.getByLabel('Layer name', { exact: true });
+  await edit.fill('New dot');
+  await edit.press('Enter');
+  assert.equal(await nameRow(p, 'morning-dot1').innerText(), 'New dot');
+});
+test(
+  'rename layers keeps a preview private and refreshes after a peer rename before one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await harborLayers(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('Alt+o');
+      await p.getByLabel('Search layers').fill('ellipse');
+    }
+    await click(a, 'Rename matches (6)');
+    const d = namePanel(a);
+    await d.getByLabel('Name pattern').fill('Review · {name} {nn}');
+    assert.equal(await nameRow(b, 'morning-dot0').innerText(), 'ellipse');
+    await nameRow(b, 'morning-dot0')
+      .locator('..')
+      .getByRole('button', { name: /Rename layer/ })
+      .click();
+    const field = b.getByLabel('Layer name', { exact: true });
+    await field.fill('Edited');
+    await field.press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    await d.getByText('Review · Edited 01', { exact: true }).waitFor();
+    await previewAction(d, 'Apply names').click();
+    await nameRow(b, 'morning-dot0').filter({ hasText: 'Review · Edited 01' }).waitFor();
+    await a.keyboard.press('Escape');
+    await a.keyboard.press('Control+z');
+    await nameRow(b, 'morning-dot0')
+      .filter({ hasText: /^Edited$/ })
+      .waitFor();
+    assert.equal(await nameRow(b, 'evening-dot2').innerText(), 'ellipse');
+  },
+);
+test('rename layers extends and shrinks a filtered keyboard range across frames and limits select all to matches', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await harborLayers(p);
+  const search = p.getByLabel('Search layers'),
+    keys = p.locator('[data-layer-key][aria-pressed=true]');
+  await search.press('ArrowDown');
+  const key = (x) => p.keyboard.press(x);
+  await key('Shift+ArrowDown');
+  assert.equal(await keys.count(), 2);
+  await key('Shift+ArrowDown');
+  await key('Shift+ArrowDown');
+  assert.equal(await keys.count(), 4);
+  assert.equal(await nameRow(p, 'morning').getAttribute('aria-pressed'), 'false');
+  await key('Shift+ArrowUp');
+  assert.equal(await keys.count(), 3);
+  await key('Control+a');
+  assert.equal(await keys.count(), 6);
+  await key('Alt+Shift+x');
+  const d = namePanel(p);
+  await d.getByText('6 of 6 to rename').waitFor();
+  await d.getByLabel('Name pattern').press('Escape');
+  assert.ok(await action(p, 'Rename selected (6)').evaluate((n) => n === document.activeElement));
+  await key('Escape');
+  assert.equal(await search.count(), 0);
+  await key('Alt+Shift+x');
+  await namePanel(p).waitFor();
+  await namePanel(p).getByText('6 of 6 to rename').waitFor();
+});
+
+async function loadGallery(p, file = 'examples/gallery-check.foldot') {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles(file);
+  await card(p, 'check').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const galleryKind = (p, kind) => p.locator('[data-shape=check][data-kind=' + kind + ']');
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' convert sticky notes to a decision and back after creating four linked screens offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadGallery(p);
+      const original = JSON.parse(readFileSync('examples/gallery-check.foldot', 'utf8'));
+      const menu = changePicker(p),
+        decision = menu.getByRole('menuitem', { name: 'Diamond' });
+      await card(p, 'check').click();
+      const wires = await reviewWires(p);
+      await p.keyboard.press('Alt+Shift+s');
+      await menu.waitFor();
+      assert.equal(
+        await menu.getByRole('menuitem', { name: 'Sticky note' }).getAttribute('aria-current'),
+        'true',
+      );
+      await decision.hover();
+      await galleryKind(p, 'diamond').waitFor();
+      const preview = await reviewWires(p);
+      await p.keyboard.press('Escape');
+      await galleryKind(p, 'note').waitFor();
+      assert.deepEqual(await reviewWires(p), wires);
+      await click(p, 'Change shape');
+      await p.keyboard.press('d');
+      await galleryKind(p, 'diamond').waitFor();
+      assert.deepEqual(await reviewWires(p), preview);
+      await p.keyboard.press('Escape');
+      const changed = sourcePayload(await save(p, 'switch', 'Editable'));
+      const expected = structuredClone(original);
+      const note = expected.entities.find((i) => i.id === 'shape:check');
+      note.type = 'diamond';
+      note.properties.fitText = true;
+      assert.deepEqual(changed, expected);
+      await p.keyboard.press('Control+z');
+      await galleryKind(p, 'note').waitFor();
+      assert.deepEqual(sourcePayload(await save(p, 'switch-undo', 'Editable')), original);
+      await p.keyboard.press('Control+Shift+z');
+      await galleryKind(p, 'diamond').waitFor();
+      await card(p, 'hang').click();
+      await p.keyboard.press('Alt+Shift+p');
+      const plan = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await plan.getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(plan, 'Create screens').click();
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'gallery', 'Editable'),
+        screens = sourcePayload(file);
+      assert.equal(screens.relations.filter((r) => r.kind === 'sourceNote').length, 4);
+      assert.equal(screens.relations.filter((r) => r.kind === 'sourceWire').length, 3);
+      const q = await page(file);
+      await galleryKind(q, 'diamond').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, 'check').click();
+      await q.keyboard.press('Alt+Shift+s');
+      await q.keyboard.press('n');
+      await galleryKind(q, 'note').waitFor();
+      await q.keyboard.press('Escape');
+      const copy = sourcePayload(await save(q, 'returned', 'Editable'));
+      const back = structuredClone(screens);
+      const index = back.entities.findIndex((e) => e.id === 'shape:check');
+      back.entities[index] = original.entities.find((e) => e.id === 'shape:check');
+      assert.deepEqual(copy, back);
+      const show = await save(q, 'show', 'Presentation');
+      const slides = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(slides), /Check the center line|sourceWire|sourceNote|shape:check/);
+      const viewer = await page(show);
+      for (const [choice, title] of [
+        ['Yes', 'Open doors'],
+        ['No', 'Adjust'],
+      ]) {
+        await link(viewer, /^Check$/);
+        await link(viewer, new RegExp('^' + choice + '$'));
+        await viewer.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+        await link(viewer, /^Restart$/);
+      }
+    },
+  );
+test('convert sticky notes on touch keeps a small selection and its links clear of the menu, then restores the view', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await loadGallery(p);
+  const check = card(p, 'check'),
+    menu = changePicker(p);
+  const before = await check.boundingBox();
+  await check.tap();
+  await action(p, 'Change shape').tap();
+  await menu.waitFor();
+  const clear = async () => {
+    const panel = await menu.boundingBox();
+    for (const id of ['hang', 'check', 'open', 'adjust']) {
+      const box = await card(p, id).boundingBox();
+      assert.ok(
+        box.x + box.width <= panel.x ||
+          box.x >= panel.x + panel.width ||
+          box.y + box.height <= panel.y ||
+          box.y >= panel.y + panel.height,
+        JSON.stringify({ id, box, panel }),
+      );
+    }
+  };
+  await clear();
+  await p.keyboard.press('Escape');
+  assert.deepEqual(await check.boundingBox(), before);
+  await action(p, 'Change shape').tap();
+  await p.setViewportSize({ width: 844, height: 390 });
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await clear();
+  await menu.getByRole('menuitem', { name: 'Diamond' }).tap();
+  await galleryKind(p, 'diamond').waitFor();
+  await action(p, 'Change shape').tap();
+  await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await galleryKind(p, 'note').waitFor();
+  assert.equal((await reviewWires(p)).length, 3);
+});
+test('convert sticky notes in a mixed selection as one edit and refuse shapes that would drop a variable', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadGallery(p);
+  await card(p, 'check').click();
+  await p.keyboard.press('Alt+Shift+s');
+  await p.keyboard.press('d');
+  await galleryKind(p, 'diamond').waitFor();
+  await card(p, 'hang').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+Shift+s');
+  const menu = changePicker(p);
+  await menu.waitFor();
+  assert.equal(await menu.locator('[aria-current=true]').count(), 0);
+  await p.keyboard.press('o');
+  await galleryKind(p, 'ellipse').waitFor();
+  assert.equal(await card(p, 'hang').getAttribute('data-kind'), 'ellipse');
+  await p.keyboard.press('Control+z');
+  await galleryKind(p, 'diamond').waitFor();
+  assert.equal(await card(p, 'hang').getAttribute('data-kind'), 'note');
+  const shape = {
+    kind: 'note',
+    x: 0,
+    y: 0,
+    width: 172,
+    height: 172,
+    angle: 0,
+    fill: '#fff0ad',
+    ink: '#102339',
+    size: 20,
+    z: 1,
+    text: 'Count {{value}}',
+    id: 'bound',
+    displayVariable: 'count',
+  };
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'counter.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          version: 1,
+          title: 'Counter',
+          variables: [{ id: 'count', name: 'Visitors', initial: 5 }],
+          shapes: [shape],
+        }),
+      ),
+    });
+  await card(p, 'bound').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await card(p, 'bound').click();
+  await p.keyboard.press('Alt+Shift+s');
+  await menu.waitFor();
+  await menu.getByText(/Only these shapes/).waitFor();
+  assert.equal(await menu.getByRole('menuitem', { name: 'Diamond' }).count(), 0);
+  await p.keyboard.press('d');
+  await menu.waitFor();
+  await p.keyboard.press('r');
+  await menu.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'counter', 'Editable'));
+  assert.equal(graph.entities.find((e) => e.id === 'shape:bound').type, 'rect');
+  assert.ok(graph.relations.some((r) => r.kind === 'displayVariable' && r.from === 'shape:bound'));
+});
+test(
+  'convert sticky notes synchronizes a single confirmed change and undo after a collaborator revises the text',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await loadGallery(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'check').click();
+    await click(a, 'Change shape');
+    const menu = changePicker(a);
+    await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
+    await galleryKind(a, 'diamond').waitFor();
+    await galleryKind(b, 'note').waitFor();
+    await card(b, 'check').dblclick();
+    const edit = b.getByLabel('Edit content', { exact: true });
+    await edit.fill('Level now?');
+    await edit.press('Enter');
+    await menu.waitFor({ state: 'hidden' });
+    await galleryKind(a, 'note').filter({ hasText: 'Level now?' }).waitFor();
+    await a.keyboard.press('Alt+Shift+s');
+    await a.keyboard.press('d');
+    await galleryKind(b, 'diamond').waitFor();
+    await a.keyboard.press('Control+z');
+    await galleryKind(b, 'note').filter({ hasText: 'Level now?' }).waitFor();
+    assert.equal((await reviewWires(b)).length, 3);
+  },
+);
+
+async function blankForBulk(p) {
+  await click(p, 'Board menu');
+  await click(p, 'New board');
+  await p.waitForURL(/#local=/);
+  await p.waitForFunction(
+    () =>
+      document.querySelector('input[aria-label="Board name"]')?.value === 'Untitled' &&
+      !document.querySelector('[data-shape]'),
+  );
+  await p.locator('.pr-root').focus();
+}
+const bulkDialog = (p) => p.getByRole('dialog', { name: 'Bulk create', exact: true });
+const bulkExample = readFileSync('examples/bulk-create.txt', 'utf8').trim();
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' bulk create turns a list into a named decision, opens the prototype preview and replays both branches after an offline edit',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await blankForBulk(p);
+      const keys = (k) => p.keyboard.press(k),
+        d = bulkDialog(p),
+        field = d.getByLabel('Card text');
+      await keys('Alt+Shift+z');
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await previewAction(d, 'Try a decision').click();
+      assert.equal(await field.inputValue(), bulkExample);
+      await d.getByText('4 cards · 4 connectors').waitFor();
+      const img = d.getByRole('img', { name: 'Proposed cards' });
+      await img.evaluate((el) => el.decode());
+      const svg = decodeURIComponent(await img.getAttribute('src'));
+      assert.match(svg, /Delivery/);
+      assert.equal(await p.locator('[data-wire],[data-shape]').count(), 0);
+      await previewAction(d, 'Expand preview').click();
+      await previewAction(d, '100%').click();
+      await keys('Escape');
+      assert.ok(await previewAction(d, 'Expand preview').evaluate((n) => n === document.activeElement));
+      await d.getByLabel('Preview prototype next').check();
+      await keys('Control+Enter');
+      const create = p.getByRole('dialog', { name: 'Prototype from flow' });
+      await create.getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(create, 'Create screens').click();
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await keys('Escape');
+      await keys('Shift+1');
+      const file = await save(p, 'bulk', 'Editable'),
+        original = sourcePayload(file);
+      assert.equal(
+        original.entities.filter((s) => s.type === 'wire' && s.properties.routing === 'curve').length,
+        4,
+      );
+      assert.equal(original.entities.filter((s) => s.type === 'diamond').length, 1);
+      assert.equal(original.relations.filter((r) => r.kind === 'sourceWire').length, 4);
+      assert.equal(original.relations.filter((r) => r.kind === 'sourceNote').length, 4);
+      const item = original.entities.find((s) => s.type === 'note' && s.properties.text === 'Choose a store');
+      const q = await page(file);
+      await card(q, item.id.slice(6)).waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, item.id.slice(6)).dblclick();
+      const edit = q.getByLabel('Edit content', { exact: true });
+      await edit.fill('Choose a store and time');
+      await edit.press('Enter');
+      await q.keyboard.press('Shift+f');
+      const update = q.getByRole('dialog', { name: 'Update from flow' });
+      await previewAction(update, 'Apply changes').click();
+      await update.waitFor({ state: 'hidden' });
+      await q.keyboard.press('Escape');
+      const copy = sourcePayload(await save(q, 'copy', 'Editable'));
+      assert.deepEqual(copy.relations, original.relations);
+      assert.equal(copy.entities.find((s) => s.id === item.id).properties.text, 'Choose a store and time');
+      const show = await save(q, 'viewer', 'Presentation');
+      const payload = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /sourceNote|sourceWire|Pickup \|/);
+      const player = await page(show);
+      for (const [label, title] of [
+        ['Pickup', 'Choose a store and time'],
+        ['Delivery', 'Enter address'],
+      ]) {
+        await link(player, new RegExp('^' + label + '$'));
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+        await link(player, /^Confirm order$/);
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+test('bulk create on touch handles a spreadsheet and invalid columns, cancels locally and undoes the whole batch', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await blankForBulk(p);
+  const note = p.locator('[data-flyout=note]').first(),
+    d = bulkDialog(p),
+    field = d.getByLabel('Card text');
+  await note.tap();
+  await action(p, 'Bulk create').tap();
+  assert.ok(await previewAction(d, 'Create cards').isDisabled());
+  await field.fill('a'.repeat(257));
+  await d.getByRole('alert').waitFor();
+  await field.fill('1. 雾\t2. 风\n3. 晴\t4. 雪');
+  await d.getByLabel('Split by').selectOption('cells');
+  await d.getByLabel('Remove bullets and numbering').check();
+  await d.getByLabel('Columns').fill('0');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await previewAction(d, 'Create cards').isDisabled());
+  await d.getByLabel('Columns').fill('2');
+  await d.getByText('4 cards', { exact: true }).waitFor();
+  await previewAction(d, 'Cancel').tap();
+  assert.equal(await p.locator('[data-shape]').count(), 0);
+  assert.ok(await note.evaluate((n) => n === document.activeElement));
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Alt+Shift+z');
+  await field.fill('1. 雾\t2. 风\n3. 晴\t4. 雪');
+  await d.getByLabel('Split by').selectOption('cells');
+  await d.getByLabel('Remove bullets and numbering').check();
+  await d.getByLabel('Card type').selectOption('ellipse');
+  await d.getByRole('button', { name: 'Use #bad6ff' }).tap();
+  await previewAction(d, 'Create cards').tap();
+  await p.locator('[data-kind=ellipse]').nth(3).waitFor();
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'cells', 'Editable'));
+  assert.deepEqual(
+    graph.entities
+      .filter((s) => s.type === 'ellipse' && s.properties.fill === '#bad6ff')
+      .map((s) => s.properties.text),
+    ['雾', '风', '晴', '雪'],
+  );
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape]').count(), 0);
+  await p.keyboard.press('Control+Shift+z');
+  assert.equal(await p.locator('[data-kind=ellipse]').count(), 4);
+});
+test('bulk create respects IME, literal pipes and multiline paragraphs from Quick actions', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await blankForBulk(p);
+  await p.keyboard.press('Control+k');
+  const q = p.getByLabel('Find tools and actions');
+  await q.fill('Bulk create');
+  await q.press('Enter');
+  const d = bulkDialog(p),
+    field = d.getByLabel('Card text');
+  await field.fill('第一段\n下一行\n\nA | B\n\n最后');
+  await d.getByLabel('Split by').selectOption('paragraphs');
+  await d.getByLabel('Layout', { exact: true }).selectOption('chain');
+  await d.getByLabel('Columns').fill('2');
+  await previewAction(d, 'Elbow').click();
+  await field.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', ctrlKey: true, isComposing: true }),
+    ),
+  );
+  await d.getByText('3 cards · 2 connectors').waitFor();
+  assert.equal(await p.locator('[data-shape]').count(), 0);
+  await previewAction(d, 'Create flow').click();
+  await d.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'paragraphs', 'Editable'));
+  assert.deepEqual(
+    graph.entities.filter((s) => s.type === 'note').map((s) => s.properties.text),
+    ['第一段\n下一行', 'A | B', '最后'],
+  );
+  assert.equal(graph.entities.filter((s) => s.type === 'wire' && s.properties.routing === 'elbow').length, 2);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape],[data-wire]').count(), 0);
+});
+test(
+  'bulk create keeps the draft private and refreshes after a remote change before one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await loadGallery(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Alt+Shift+z');
+    const d = bulkDialog(a);
+    await previewAction(d, 'Try a decision').click();
+    await d.getByText(/Placed to the right/).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 3);
+    await card(b, 'check').dblclick();
+    const edit = b.getByLabel('Edit content', { exact: true });
+    await edit.fill('New label');
+    await edit.press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'The board changed' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await d.getByLabel('Card text').inputValue(), bulkExample);
+    await previewAction(d, 'Create flow').click();
+    await b.locator('[data-wire]').nth(6).waitFor({ state: 'attached' });
+    // New cards are placed beyond the occupied region. Verify the full document
+    // before fitting the receiver's viewport to include the new cards.
+    const graph = sourcePayload(await save(b, 'from-room', 'Editable'));
+    assert.equal(graph.entities.filter((e) => e.type === 'note' || e.type === 'diamond').length, 8);
+    assert.equal(graph.entities.filter((e) => e.type === 'wire').length, 7);
+    await b.locator('.pr-root').focus();
+    await b.keyboard.press('Shift+1');
+    assert.equal(await b.locator('[data-shape]').count(), 8);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-shape]').count(), 4);
+    assert.equal(await card(b, 'check').innerText(), 'New label');
+    const after = sourcePayload(await save(b, 'after-undo', 'Editable'));
+    const expected = JSON.parse(readFileSync('examples/gallery-check.foldot', 'utf8'));
+    expected.entities.find((e) => e.id === 'shape:check').properties.text = 'New label';
+    assert.deepEqual(after, expected);
+  },
+);
+test('bulk create previews every entry in a merge and keeps separate buttons for the common destination', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await blankForBulk(p);
+  await p.keyboard.press('Alt+Shift+z');
+  const panel = bulkDialog(p);
+  await panel.getByLabel('Card text').fill('Email | Receipt\nPrint | Paper order\nComplete');
+  await panel.getByLabel('Layout', { exact: true }).selectOption('merge');
+  await panel.getByLabel('Use label | title').check();
+  await panel.getByLabel('Preview all entries next').check();
+  await previewAction(panel, 'Create flow').click();
+  const preview = p.getByRole('dialog', { name: 'Use frame design' });
+  await previewAction(preview, 'Create screens').click();
+  await p.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'multi-start', 'Editable'));
+  const steps = graph.relations.filter((r) => r.kind === 'sourceNote');
+  assert.equal(steps.length, 3);
+  const target = graph.entities.find((s) => s.type === 'note' && s.properties.text === 'Complete');
+  const end = steps.find((r) => r.target === target.id).from;
+  const choices = graph.entities.filter(
+    (s) => s.type === 'button' && ['Email', 'Print'].includes(s.properties.text),
+  );
+  assert.equal(choices.length, 2);
+  for (const choice of choices)
+    assert.ok(graph.relations.some((r) => r.from === choice.id && r.kind === 'to' && r.target === end));
+  assert.equal(graph.relations.filter((r) => r.kind === 'sourceWire').length, 2);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('.pr-stage .pr-frame').count(), 0);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-shape],[data-wire]').count(), 0);
+});
+
+async function loadPosters(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-guides.foldot');
+  await card(p, 'day-title').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await p.evaluate(() => document.fonts.ready);
+}
+const rulerPanel = (p) => p.getByRole('dialog', { name: 'Manage guides' });
+const rulerMark = (p, name) => p.locator('.pr-rulers').getByRole('button', { name, exact: true });
+async function addPageGuide(p, axis, value) {
+  const d = rulerPanel(p);
+  await d.getByLabel('Direction').selectOption(axis);
+  const field = d.getByLabel('Guide position');
+  await field.fill(String(value));
+  await field.press('Enter');
+  await d
+    .getByRole('button', {
+      name: (axis === 'x' ? 'Vertical' : 'Horizontal') + ' ' + value,
+      exact: true,
+    })
+    .waitFor();
+}
+async function rulerDrag(p, x, y, a, b) {
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(a, b, { steps: 8 });
+  await p.locator('[data-guide-draft]').waitFor();
+  await p.mouse.up();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' page guides drag from rulers, snap a title, undo and reopen without overlay or metadata in presentation',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadPosters(p);
+      const original = JSON.parse(readFileSync('examples/print-guides.foldot', 'utf8'));
+      const key = (k) => p.keyboard.press(k);
+      await key('Shift+r');
+      const rail = p.locator('.pr-ruler-y .pr-ruler-strip');
+      await rail.waitFor();
+      const frame = await card(p, 'day').boundingBox();
+      const z = frame.width / 432;
+      const title = card(p, 'day-title');
+      const before = await title.boundingBox();
+      const left = frame.x + 40 * z;
+      await rulerDrag(p, 12, 350, left + 2, 350);
+      const marker = rulerMark(p, 'Vertical guide at 40');
+      await marker.waitFor();
+      const center = before.x + before.width / 2,
+        mid = before.y + before.height / 2;
+      await p.mouse.move(center, mid);
+      await p.mouse.down();
+      await p.mouse.move(center - 24 * z + 3, mid, { steps: 7 });
+      await p.mouse.up();
+      const moved = await title.boundingBox();
+      assert.ok(Math.abs(moved.x - left) < 0.1, JSON.stringify({ left, moved }));
+      await key('Control+z');
+      assert.deepEqual(await title.boundingBox(), before);
+      await key('Control+Shift+z');
+      await key('Escape');
+      await key('Shift+r');
+      await rail.waitFor({ state: 'hidden' });
+      const editable = await save(p, 'guided-posters', 'Editable');
+      const graph = sourcePayload(editable);
+      const sheet = graph.entities.find((s) => s.type === 'page');
+      assert.equal(sheet.properties.guides.length, 1);
+      const guide = sheet.properties.guides[0];
+      assert.equal(guide.axis, 'x');
+      assert.equal(guide.position, 40);
+      const expected = structuredClone(original);
+      expected.entities.find((s) => s.id === 'shape:day-title').properties.x = 40;
+      expected.entities.find((s) => s.type === 'page').properties.guides = [guide];
+      assert.deepEqual(graph, expected);
+      const q = await page(editable);
+      await card(q, 'day-title').waitFor();
+      assert.equal(await q.locator('.pr-rulers').count(), 0);
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('Shift+1');
+      await q.keyboard.press('Shift+r');
+      await rulerMark(q, 'Vertical guide at 40').waitFor();
+      const player = await save(q, 'poster-show', 'Presentation');
+      const payload = JSON.parse(readFileSync(player, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /guides/);
+      assert.ok(!JSON.stringify(payload).includes(guide.id));
+      const show = await page(player);
+      await link(show, /^Evening$/);
+      await link(show, /^Matinee$/);
+      assert.equal(await show.locator('.pr-rulers').count(), 0);
+    },
+  );
+test('page guides support negative decimals, keyboard nudge, lock, cancel and clear only unlocked lines', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await p.keyboard.press('Shift+Semicolon');
+  const d = rulerPanel(p);
+  await addPageGuide(p, 'x', -36.5);
+  await addPageGuide(p, 'y', 236);
+  const locked = d.getByRole('button', { name: 'Lock Horizontal guide at 236' });
+  await locked.click();
+  assert.ok(await d.getByRole('button', { name: 'Remove Horizontal guide at 236' }).isDisabled());
+  await previewAction(d, 'Done').click();
+  const line = rulerMark(p, 'Vertical guide at -36.5');
+  await line.focus();
+  await line.press('Shift+ArrowRight');
+  await rulerMark(p, 'Vertical guide at -26.5').press('ArrowLeft');
+  await rulerMark(p, 'Vertical guide at -27.5').waitFor();
+  await p.locator('.pr-ruler-corner').click();
+  await previewAction(d, 'Clear unlocked').click();
+  await previewAction(d, 'Cancel').click();
+  assert.equal(await d.locator('.pr-guide-row').count(), 2);
+  await previewAction(d, 'Clear unlocked').click();
+  await previewAction(d, 'Remove unlocked').click();
+  assert.equal(await d.locator('.pr-guide-row').count(), 1);
+  await previewAction(d, 'Done').click();
+  await p.keyboard.press('Control+z');
+  const restored = sourcePayload(await save(p, 'two', 'Editable')).entities.find((e) => e.type === 'page')
+    .properties.guides;
+  assert.deepEqual(
+    restored.map((g) => g.position).sort((a, b) => a - b),
+    [-27.5, 236],
+  );
+  assert.ok(restored.find((g) => g.axis === 'y').locked);
+});
+test('page guides on touch use selection edges and centers and undo just the last batch', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await loadPosters(p);
+  await card(p, 'day-title').tap();
+  await action(p, 'Zoom and navigation').tap();
+  await action(p, 'Manage guides').tap();
+  const d = rulerPanel(p);
+  await previewAction(d, 'Edges').tap();
+  assert.equal(await d.locator('.pr-guide-row').count(), 4);
+  await previewAction(d, 'Centers').tap();
+  assert.equal(await d.locator('.pr-guide-row').count(), 6);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await previewAction(d, 'Done').tap();
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 6);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 4);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 0);
+});
+test(
+  'page guides keep drags local, refuse a stale move and propagate undo after a peer adds a line',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await loadPosters(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await p.keyboard.press('Shift+r');
+      await p.locator('.pr-ruler-corner').waitFor();
+    }
+    await a.mouse.move(12, 280);
+    await a.mouse.down();
+    await a.mouse.move(300, 280, { steps: 5 });
+    await a.locator('[data-guide-draft]').waitFor();
+    assert.equal(await b.locator('[data-ruler-guide]').count(), 0);
+    await b.locator('.pr-ruler-corner').click();
+    await addPageGuide(b, 'y', 275);
+    await previewAction(rulerPanel(b), 'Done').click();
+    await rulerMark(a, 'Horizontal guide at 275').waitFor();
+    await a.mouse.up();
+    assert.equal(await a.locator('[data-ruler-guide]').count(), 1);
+    await a.locator('.pr-ruler-corner').click();
+    await addPageGuide(a, 'x', 88);
+    await previewAction(rulerPanel(a), 'Done').click();
+    await rulerMark(b, 'Vertical guide at 88').waitFor();
+    await a.keyboard.press('Control+z');
+    await rulerMark(b, 'Vertical guide at 88').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-ruler-guide]').count(), 1);
+    await rulerMark(b, 'Horizontal guide at 275').waitFor();
+  },
+);
+test('page guides snap a resize edge precisely, toggle independently and leave artwork untouched on clear', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await p.keyboard.press('Shift+Semicolon');
+  const d = rulerPanel(p);
+  await addPageGuide(p, 'x', 406);
+  await previewAction(d, 'Done').click();
+  const frame = await card(p, 'day').boundingBox(),
+    z = frame.width / 432;
+  const item = card(p, 'day-title');
+  const stretch = async () => {
+    await item.click();
+    const rect = await p.locator('[data-resize=e]').first().boundingBox();
+    const a = rect.x + rect.width / 2,
+      b = rect.y + rect.height / 2;
+    await p.mouse.move(a, b);
+    await p.mouse.down();
+    await p.mouse.move(a + 27 * z - 3, b, { steps: 6 });
+    await p.mouse.up();
+    await p.keyboard.press('Escape');
+    return (await item.boundingBox()).width / z;
+  };
+  const w = await stretch();
+  assert.ok(Math.abs(w - 342) < 0.05, String(w));
+  await p.keyboard.press('Control+z');
+  await p.locator('.pr-ruler-corner').click();
+  await d.getByLabel('Snap to guides').uncheck();
+  await previewAction(d, 'Done').click();
+  const free = await stretch();
+  assert.ok(free < 341 && free > 330, String(free));
+  await p.keyboard.press('Control+z');
+  await p.locator('.pr-ruler-corner').click();
+  await previewAction(d, 'Clear unlocked').click();
+  await previewAction(d, 'Remove unlocked').click();
+  await previewAction(d, 'Done').click();
+  assert.deepEqual(
+    sourcePayload(await save(p, 'clear', 'Editable')),
+    JSON.parse(readFileSync('examples/print-guides.foldot', 'utf8')),
+  );
+});
+test('page guides can be copied, dragged by the line, cancelled and returned to a ruler without moving nearby objects', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await p.keyboard.press('Shift+Semicolon');
+  const d = rulerPanel(p);
+  await addPageGuide(p, 'x', 474);
+  await previewAction(d, 'Done').click();
+  const frame = await card(p, 'day').boundingBox();
+  const x = frame.x + (474 * frame.width) / 432,
+    y = frame.y + 105;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + 22, y, { steps: 5 });
+  await p.locator('[data-guide-draft]').waitFor();
+  await p.keyboard.press('Escape');
+  await p.mouse.up();
+  await rulerMark(p, 'Vertical guide at 474').waitFor();
+  await p.keyboard.down('Alt');
+  await rulerDrag(p, x, y, x + 120, y);
+  await p.keyboard.up('Alt');
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 2);
+  await rulerDrag(p, x, y, x - 96, y);
+  await rulerMark(p, 'Vertical guide at 474').waitFor({ state: 'detached' });
+  const first = await p.locator('[data-guide]').first().boundingBox();
+  await rulerDrag(p, first.x + first.width / 2, first.y + first.height / 2, 8, 12);
+  assert.equal(await p.locator('[data-ruler-guide]').count(), 1);
+  assert.deepEqual(await card(p, 'day').boundingBox(), frame);
+});
+
+async function openCoast(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/coast-grid.foldot');
+  await card(p, 'cover-title').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const gridPanel = (p) => p.getByRole('dialog', { name: 'Layout grids', exact: true });
+const gridOverlay = (p, id) => p.locator('[data-grid-frame="' + id + '"]');
+async function chooseCoast(p, id = 'cover', extend = false) {
+  const frame = await card(p, id).boundingBox();
+  if (extend) await p.keyboard.down('Shift');
+  try {
+    await p.mouse.click(
+      frame.x + frame.width * (id === 'cover' ? 0.28 : 0.5),
+      frame.y + frame.height * (id === 'cover' ? 0.22 : 0.78),
+    );
+  } finally {
+    if (extend) await p.keyboard.up('Shift');
+  }
+}
+for (const e of [chromium, webkit, firefox])
+  test(
+    e.name() + ' layout grids adapt across two widths without altering the prototype or offline artwork',
+    { skip: e !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, e),
+        p = await page();
+      await openCoast(p);
+      const original = JSON.parse(readFileSync('examples/coast-grid.foldot', 'utf8'));
+      const d = gridPanel(p),
+        press = (k) => p.keyboard.press(k);
+      await chooseCoast(p);
+      await chooseCoast(p, 'route', true);
+      await press('Alt+g');
+      await d.getByText('132 px per column').waitFor();
+      assert.equal(await gridOverlay(p, 'cover').count(), 0);
+      await d.getByLabel('Preview frame').selectOption('route');
+      await d.getByText('60 px per column').waitFor();
+      await previewAction(d, 'Add grid').click();
+      await d.getByText('88 px per row').waitFor();
+      await d.getByLabel('Grid color').fill('#e46e51');
+      await previewAction(d, 'Apply grids').click();
+      await d.waitFor({ state: 'hidden' });
+      for (const id of ['cover', 'route']) assert.equal(await gridOverlay(p, id).locator('rect').count(), 8);
+      assert.equal(await gridOverlay(p, 'cover').locator('rect').first().getAttribute('width'), '132');
+      assert.equal(await gridOverlay(p, 'route').locator('rect').first().getAttribute('width'), '60');
+      await press('Escape');
+      await press('Shift+Quote');
+      await gridOverlay(p, 'cover').waitFor({ state: 'hidden' });
+      await press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'without-grid', 'Editable')), original);
+      await press('Control+Shift+z');
+      const edit = await save(p, 'gridded', 'Editable');
+      const after = sourcePayload(edit),
+        expected = structuredClone(original);
+      for (const frame of expected.entities.filter((e) => e.type === 'frame')) {
+        frame.properties.layoutGrids = [
+          {
+            kind: 'columns',
+            alignment: 'stretch',
+            count: 4,
+            margin: 24,
+            gutter: 16,
+            color: '#2865DF',
+            opacity: 0.12,
+          },
+          {
+            kind: 'rows',
+            alignment: 'stretch',
+            count: 4,
+            margin: 24,
+            gutter: 16,
+            color: '#e46e51',
+            opacity: 0.12,
+          },
+        ];
+      }
+      assert.deepEqual(after, expected);
+      const q = await page(edit);
+      await gridOverlay(q, 'route').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      const show = await save(q, 'coast-play', 'Presentation');
+      const payload = JSON.parse(readFileSync(show, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(payload), /layoutGrids|2865DF|e46e51/);
+      const player = await page(show);
+      await link(player, /^Explore the trail$/);
+      await link(player, /^Back to cover$/);
+      assert.equal(await player.locator('[data-grid-frame]').count(), 0);
+      await chooseCoast(q);
+      await q.keyboard.press('Alt+g');
+      const modal = gridPanel(q);
+      assert.ok(await previewAction(modal, 'Apply grids').isDisabled());
+      await previewAction(modal, 'Remove grid').click();
+      await previewAction(modal, 'Remove grid').click();
+      await previewAction(modal, 'Clear grids').click();
+      await gridOverlay(q, 'cover').waitFor({ state: 'detached' });
+      await gridOverlay(q, 'route').waitFor();
+      const copy = sourcePayload(await save(q, 'coast-copy', 'Editable'));
+      delete expected.entities.find((e) => e.id === 'shape:cover').properties.layoutGrids;
+      assert.deepEqual(copy, expected);
+    },
+  );
+test('layout grids keep touch controls reachable, protect invalid dimensions, and let a single layer hide independently', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openCoast(p);
+  const frame = await card(p, 'cover').boundingBox();
+  await p.touchscreen.tap(frame.x + frame.width * 0.28, frame.y + frame.height * 0.22);
+  await action(p, 'Layout grids').tap();
+  const d = gridPanel(p),
+    apply = previewAction(d, 'Apply grids');
+  await d.getByLabel('Count').fill('0');
+  await d.getByRole('alert').waitFor();
+  assert.ok(await apply.isDisabled());
+  await d.getByLabel('Count').fill('4');
+  await d.getByLabel('Margin').fill('300');
+  await d.getByText(/leave no room/).waitFor();
+  assert.ok(await apply.isDisabled());
+  await d.getByLabel('Margin').fill('24');
+  await previewAction(d, 'Duplicate grid').tap();
+  await d.getByLabel('Grid type').selectOption('square');
+  await d.getByLabel('Size', { exact: true }).fill('8');
+  await previewAction(d, 'Hide grid').tap();
+  await p.setViewportSize({ width: 844, height: 390 });
+  await previewAction(d, 'Show grid').waitFor();
+  assert.deepEqual(
+    await d.evaluate((el) =>
+      [...el.querySelectorAll('button,select,input:not([type=checkbox]),label:has(input[type=checkbox])')]
+        .filter((n) => n.offsetWidth < 44 || n.offsetHeight < 44)
+        .map((n) => n.title || n.innerText),
+    ),
+    [],
+  );
+  await apply.tap();
+  assert.equal(await gridOverlay(p, 'cover').locator('pattern').count(), 0);
+  assert.equal(await gridOverlay(p, 'cover').locator('rect').count(), 4);
+  await p.keyboard.press('Alt+g');
+  await d.getByLabel('Grid layer').selectOption('1');
+  await previewAction(d, 'Show grid').tap();
+  await apply.tap();
+  assert.equal(await gridOverlay(p, 'cover').locator('pattern').count(), 1);
+});
+test('layout grids prioritize the left margin over a nearby title center and align two axes in one drag', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await openCoast(p);
+  await chooseCoast(p);
+  await p.keyboard.press('Alt+g');
+  const d = gridPanel(p);
+  await previewAction(d, 'Add grid').click();
+  await previewAction(d, 'Apply grids').click();
+  await p.keyboard.press('Escape');
+  const f = await card(p, 'cover').boundingBox(),
+    tbox = await card(p, 'cover-title').boundingBox();
+  const z = f.width / 624,
+    x = tbox.x + tbox.width / 2,
+    y = tbox.y + tbox.height / 2;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x - 24 * z + 2, y - 4 * z + 1, { steps: 7 });
+  await p.mouse.up();
+  await p.keyboard.press('Escape');
+  const saved = sourcePayload(await save(p, 'align', 'Editable'));
+  const title = saved.entities.find((s) => s.id === 'shape:cover-title').properties;
+  assert.deepEqual([title.x, title.y], [24, 128]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await card(p, 'cover-title').boundingBox(), tbox);
+});
+test('layout grids snap a child and its resize edge to fixed columns while hiding the overlay releases the child', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openCoast(p);
+  await chooseCoast(p);
+  await click(p, 'Layout grids');
+  const d = gridPanel(p);
+  await d.getByLabel('Grid alignment').selectOption('start');
+  await d.getByLabel('Count').fill('2');
+  await d.getByLabel('Offset').fill('84');
+  await d.getByLabel('Width', { exact: true }).fill('240');
+  await previewAction(d, 'Apply grids').click();
+  await p.keyboard.press('Escape');
+  const title = card(p, 'cover-title'),
+    f = await card(p, 'cover').boundingBox(),
+    z = f.width / 624;
+  const shift = async (pixels) => {
+    const t = await title.boundingBox(),
+      x = t.x + t.width / 2,
+      y = t.y + t.height / 2;
+    await p.mouse.move(x, y);
+    await p.mouse.down();
+    await p.mouse.move(x + 36 * z + pixels, y, { steps: 6 });
+    await p.mouse.up();
+    return ((await title.boundingBox()).x - f.x) / z;
+  };
+  // The right edge of this 260-unit title lands on the second
+  // column at 340 before the left edge reaches the first at 84.
+  const nearest = await shift(-3);
+  assert.ok(Math.abs(nearest - 80) < 0.1, String(nearest));
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Escape');
+  const snapped = await shift(3);
+  assert.ok(Math.abs(snapped - 84) < 0.1, String(snapped));
+  await p.keyboard.press('Escape');
+  await title.click();
+  const grip = await p.locator('[data-resize=e]').first().boundingBox();
+  await p.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(grip.x + grip.width / 2 - 20 * z + 2, grip.y + grip.height / 2, { steps: 5 });
+  await p.mouse.up();
+  assert.ok(Math.abs((await title.boundingBox()).width / z - 240) < 0.1);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+Quote');
+  await gridOverlay(p, 'cover').waitFor({ state: 'hidden' });
+  const free = await shift(-3);
+  assert.ok(free < 83 && free > 78, String(free));
+});
+test(
+  'layout grids refresh after a collaborator changes the same frame and undo only the later change',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openCoast(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await chooseCoast(p);
+      await p.keyboard.press('Alt+g');
+      await gridPanel(p).waitFor();
+    }
+    await gridPanel(a).getByLabel('Count').fill('6');
+    assert.equal(await gridOverlay(b, 'cover').count(), 0);
+    await gridPanel(b).getByLabel('Count').fill('8');
+    await previewAction(gridPanel(b), 'Apply grids').click();
+    await gridPanel(a)
+      .getByText(/Grid settings changed/)
+      .waitFor();
+    await previewAction(gridPanel(a), 'Reload grids').click();
+    assert.equal(await gridPanel(a).getByLabel('Count').inputValue(), '8');
+    await gridPanel(a).getByLabel('Count').fill('5');
+    await previewAction(gridPanel(a), 'Apply grids').click();
+    await gridOverlay(b, 'cover').locator('rect').nth(5).waitFor({ state: 'detached' });
+    assert.equal(await gridOverlay(b, 'cover').locator('rect').count(), 5);
+    await a.keyboard.press('Control+z');
+    await gridOverlay(b, 'cover').locator('rect').nth(7).waitFor();
+    assert.equal(await gridOverlay(b, 'cover').locator('rect').count(), 8);
+  },
+);
+
+async function weekend(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/weekend-escapes.foldot');
+  await p.waitForFunction(
+    () => document.querySelector('[aria-label="Board name"]')?.value === 'Weekend escapes',
+  );
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await card(p, 'coast-book').waitFor();
+}
+const similarDialog = (p) => p.getByRole('dialog', { name: 'Select similar' });
+const selectedIds = (p) =>
+  p.locator('.pr-picked[data-shape]').evaluateAll((nodes) => nodes.map((el) => el.dataset.shape).sort());
+for (const engine of [chromium, firefox, webkit])
+  test(
+    engine.name() +
+      ' select similar filters across nested frames, keeps selection local and undoes one batch offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await weekend(p);
+      const initial = await save(p, 'weekend-before', 'Editable');
+      const ref = card(p, 'coast-book');
+      await ref.click();
+      await p.keyboard.press('Control+Alt+a');
+      const d = similarDialog(p);
+      const choose = (name) => d.getByRole('button', { name, exact: true }).click();
+      const count = async (expected) => d.getByRole('status').filter({ hasText: expected }).waitFor();
+      await count('6 of 6 selected');
+      const scope = d.getByRole('button', { name: 'Page', exact: true });
+      assert.ok(await scope.evaluate((el) => el === document.activeElement));
+      await choose('Type');
+      await count('Choose a property');
+      assert.ok(await d.getByRole('button', { name: 'Select', exact: true }).isDisabled());
+      await choose('Type');
+      await choose('Fill');
+      await count('4 of 4 selected');
+      await choose('Size');
+      await count('3 of 3 selected');
+      await choose('Frame');
+      await count('2 of 2 selected');
+      await choose('Siblings');
+      await count('1 of 1 selected');
+      await choose('Page');
+      await choose('Clear');
+      await count('0 of 3 selected');
+      await p.keyboard.press('Control+Enter');
+      assert.ok(await d.isVisible());
+      await choose('All');
+      await d.getByLabel(/Add cruise/).uncheck();
+      await count('2 of 3 selected');
+      await d.getByLabel('Zoom to fit').check();
+      if (engine === chromium) await shot(p, 'similar-filter');
+      await p.keyboard.press('Control+Enter');
+      await d.waitFor({ state: 'detached' });
+      assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+      assert.deepEqual(await selectedIds(p), ['coast-book', 'valley-book']);
+      const file = await save(p, 'weekend-after', 'Editable');
+      const graph = (file) =>
+        JSON.parse(
+          Buffer.from(
+            readFileSync(file, 'utf8').match(/id="board">([^<]+)<\/script>/)[1],
+            'base64',
+          ).toString(),
+        );
+      assert.deepEqual(graph(file), graph(initial));
+      const copy = await page(file);
+      assert.deepEqual(await selectedIds(copy), []);
+      await copy.keyboard.press('v');
+      await card(copy, 'coast-book').click();
+      await click(copy, 'Select similar');
+      await similarDialog(copy).getByRole('button', { name: 'Fill', exact: true }).click();
+      await similarDialog(copy).getByRole('button', { name: 'Size', exact: true }).click();
+      await similarDialog(copy)
+        .getByLabel(/Add cruise/)
+        .uncheck();
+      await similarDialog(copy).getByRole('button', { name: 'Select', exact: true }).click();
+      assert.deepEqual(await selectedIds(copy), ['coast-book', 'valley-book']);
+      await copy.keyboard.press('Delete');
+      for (const id of ['coast-book', 'valley-book']) assert.equal(await card(copy, id).count(), 0);
+      for (const id of ['extras-book', 'coast-map', 'valley-share']) await card(copy, id).waitFor();
+      await copy.keyboard.press('Control+z');
+      for (const id of ['coast-book', 'valley-book']) await card(copy, id).waitFor();
+      assert.ok(await action(copy, 'Undo').isDisabled());
+    },
+  );
+
+test('select similar cancels from touch, context menu and Quick actions and protects typing', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await weekend(p);
+  const ref = card(p, 'coast-book'),
+    d = similarDialog(p);
+  await ref.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: /Select similar/ }).click();
+  await d.waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'detached' });
+  assert.deepEqual(await selectedIds(p), ['coast-book']);
+  assert.ok(await action(p, 'Select similar').evaluate((el) => el === document.activeElement));
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Control+k');
+  await p.keyboard.type('Select similar');
+  await p.keyboard.press('Enter');
+  await d.waitFor();
+  await click(p, 'Close selection preview');
+  await ref.dblclick();
+  const field = editContent(p);
+  await field.fill('星期六');
+  await field.press('Control+Alt+a');
+  assert.equal(await d.count(), 0);
+  assert.equal(await field.inputValue(), '星期六');
+  const q = await page(undefined, true);
+  await weekend(q);
+  await card(q, 'coast-book').tap();
+  await action(q, 'Select similar').tap();
+  const modal = similarDialog(q);
+  await modal.getByRole('button', { name: 'Fill', exact: true }).tap();
+  assert.ok(
+    await modal
+      .locator('button,label')
+      .evaluateAll((els) => els.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
+  );
+  await modal.getByRole('button', { name: 'Cancel' }).tap();
+  assert.deepEqual(await selectedIds(q), ['coast-book']);
+});
+
+test(
+  'select similar requires a fresh preview after a peer lock and blocks an unavailable reference',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await weekend(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'coast-book').click();
+    await a.keyboard.press('Control+Alt+a');
+    const d = similarDialog(a);
+    await d.getByLabel(/Add cruise/).uncheck();
+    assert.equal(await similarDialog(b).count(), 0);
+    await card(b, 'valley-book').click();
+    await click(b, 'Lock');
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    await d.getByRole('button', { name: 'Refresh' }).click();
+    await d.getByText('4 of 5 selected').waitFor();
+    assert.equal(await d.getByLabel(/Join waitlist/).count(), 0);
+    assert.equal(await d.getByLabel(/Add cruise/).isChecked(), false);
+    await card(b, 'coast-book').click();
+    await click(b, 'Lock');
+    await d.getByRole('button', { name: 'Refresh' }).click();
+    await d.getByRole('alert').filter({ hasText: 'reference layer' }).waitFor();
+    assert.ok(await d.getByRole('button', { name: 'Select', exact: true }).isDisabled());
+    await a.keyboard.press('Control+Enter');
+    assert.ok(await d.isVisible());
+    await a.keyboard.press('Escape');
+    await d.waitFor({ state: 'detached' });
+  },
+);
+
+test('select similar can restyle a quick create chain across kinds without losing its connectors', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  const shape = {
+    kind: 'rect',
+    id: 'step',
+    x: 40,
+    y: 120,
+    width: 156,
+    height: 156,
+    radius: 12,
+    text: 'Step',
+    z: 1,
+    angle: 0,
+    fill: '#176AC4',
+    ink: '#ffffff',
+    size: 22,
+  };
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'Chain.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Quick create', grid: 'dots', shapes: [shape] })),
+  });
+  const ref = card(p, 'step');
+  await ref.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await ref.click();
+  await p.keyboard.press('Control+Enter');
+  await editContent(p).fill('by');
+  await startHandle(p, 'right').click();
+  await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+  const field = editContent(p);
+  assert.equal(await field.inputValue(), '');
+  assert.ok(await field.evaluate((el) => el === document.activeElement));
+  const end = await p.locator('[data-kind=ellipse]').boundingBox();
+  assert.equal(end.width, end.height);
+  await shot(p, 'quick-create-chain');
+  await field.fill('step');
+  await field.press('Enter');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await ref.click();
+  await p.keyboard.press('Control+Alt+a');
+  const d = similarDialog(p);
+  await d.getByRole('button', { name: 'Fill', exact: true }).click();
+  await d.getByRole('button', { name: 'Type', exact: true }).click();
+  await d.getByText('3 of 3 selected').waitFor();
+  await d.getByRole('button', { name: 'Select', exact: true }).click();
+  assert.equal((await selectedIds(p)).length, 3);
+  const fills = () =>
+    p.locator('[data-shape]').evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  const before = await fills();
+  await click(p, 'Color');
+  await click(p, 'Color #5346df');
+  assert.deepEqual(await fills(), Array(3).fill('rgb(83, 70, 223)'));
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+  await shot(p, 'quick-create-recolored');
+  await click(p, 'Undo');
+  assert.deepEqual(await fills(), before);
+  await p.keyboard.press('Control+k');
+  const find = p.getByLabel('Find tools and actions');
+  await find.fill('Edit selected dimensions');
+  await find.press('Enter');
+  const width = sizeField(p, 'Width');
+  assert.ok(await width.evaluate((el) => document.activeElement === el));
+  await width.press('Tab');
+  await p.keyboard.press('Tab');
+  await p.keyboard.press('Space');
+  assert.equal(await action(p, 'Keep proportions').getAttribute('aria-pressed'), 'true');
+  await width.fill('184');
+  await width.press('Enter');
+  assert.equal(await sizeField(p, 'Height').inputValue(), '184');
+  const steps = await p.locator('[data-shape]').evaluateAll((nodes) =>
+    nodes.map((el) => [el.dataset.kind, el.offsetLeft, el.offsetWidth, el.offsetHeight]),
+  );
+  assert.deepEqual(steps, [
+    ['rect', 40, 184, 184],
+    ['rect', 304, 184, 184],
+    ['ellipse', 568, 184, 184],
+  ]);
+  await shot(p, 'quick-create-sized');
+  await p.keyboard.press('Control+z');
+  assert.equal(await width.inputValue(), '156');
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+});
+
+test('select similar pages long names, protects IME and finds an offscreen layer at 200% zoom', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  const shapes = Array.from({ length: 82 }, (_, i) => ({
+    id: 'item-' + i,
+    kind: 'rect',
+    name: i === 81 ? '预订入口 / ' + 'Summer itinerary · '.repeat(7) : 'Other ' + i,
+    x: 185 * (i % 10),
+    y: 185 * Math.floor(i / 10),
+    width: 156,
+    height: 156,
+    radius: 12,
+    text: 'Step',
+    z: i + 1,
+    angle: 0,
+    fill: '#176AC4',
+    ink: '#ffffff',
+    size: 22,
+  }));
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Long.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Long labels', shapes })),
+    });
+  const ref = card(p, 'item-81');
+  await ref.waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await ref.click();
+  await click(p, 'Zoom and navigation');
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  await p.getByText('200%', { exact: true }).waitFor();
+  const root = p.locator('.pr-root');
+  await root.focus();
+  await root.dispatchEvent('keydown', {
+    key: 'a',
+    code: 'KeyA',
+    altKey: true,
+    ctrlKey: true,
+    isComposing: true,
+    bubbles: true,
+  });
+  const d = similarDialog(p);
+  assert.equal(await d.count(), 0);
+  await p.keyboard.press('Control+Alt+a');
+  await d.getByText('82 of 82 selected').waitFor();
+  const list = d.getByRole('group', { name: 'Matching layers' });
+  const rows = list.getByRole('checkbox');
+  assert.equal(await rows.count(), 40);
+  assert.match(await list.locator('label').first().innerText(), /Reference/);
+  for (const count of [80, 82]) {
+    await d.getByRole('button', { name: 'Show more' }).click();
+    assert.equal(await rows.count(), count);
+  }
+  assert.equal(await list.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+  await d.getByRole('button', { name: 'Clear', exact: true }).click();
+  await rows.last().check();
+  await d.getByLabel('Zoom to fit').check();
+  await d.getByRole('button', { name: 'Select', exact: true }).click();
+  await card(p, 'item-80').waitFor();
+  assert.deepEqual(await selectedIds(p), ['item-80']);
+});
+
+for (const engine of [chromium, firefox, webkit])
+  test(
+    engine.name() + ' quick create turns without covering the earlier steps or moving the saved view',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 70000 },
+    async (t) => {
+      const { page } = await setup(t, engine);
+      const p = await page();
+      await p.setViewportSize({ width: 1280, height: 812 });
+      const shapes = ['Idea', 'Prototype', 'Handoff'].map((text, i) => ({
+        kind: i === 2 ? 'ellipse' : 'rect',
+        id: 'card-' + i,
+        text,
+        x: 40 + i * 236,
+        y: 120,
+        width: 156,
+        height: 156,
+        angle: 0,
+        z: i + 1,
+        fill: '#176AC4',
+        ink: '#ffffff',
+        size: 21,
+      }));
+      await p.locator('input[accept*=".foldot,"]').setInputFiles({
+        name: 'Turn.foldot',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Turn', grid: 'dots', shapes })),
+      });
+      await card(p, 'card-2').waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      const cards = p.locator('[data-shape]');
+      const bounds = () => cards.evaluateAll((items) => items.map((el) => el.getBoundingClientRect().toJSON()));
+      for (const [index, direction] of [[2, 'Down'], [0, 'Up']]) {
+        await card(p, 'card-' + index).click();
+        const before = await bounds();
+        await p.keyboard.press('Control+Shift+Enter');
+        const menu = stepMenu(p);
+        await menu.waitFor();
+        await p.keyboard.press('Shift+Arrow' + direction);
+        await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
+        const preview = p.locator('.pr-quick-preview.pr-diamond');
+        await preview.waitFor();
+        const box = await menu.boundingBox();
+        for (const item of [...(await bounds()), await preview.boundingBox()]) {
+          assert.ok(
+            item.x + item.width <= box.x ||
+              box.x + box.width <= item.x ||
+              item.y + item.height <= box.y ||
+              box.y + box.height <= item.y,
+          );
+          assert.ok(item.x >= 0 && item.x + item.width <= 1280);
+        }
+        if (engine === chromium) await shot(p, 'quick-turn-' + direction);
+        await p.keyboard.press('Escape');
+        await menu.waitFor({ state: 'detached' });
+        assert.deepEqual(await bounds(), before);
+        assert.equal(await p.locator('[data-wire]').count(), 0);
+        await p.keyboard.press('Escape');
+      }
+    },
+  );
+
+async function openFieldExample(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/ridge-layout.foldot');
+  await card(p, 'copy-22').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const resetFont = (p) => p.getByRole('button', { name: /^Font size .*Reset to design$/ });
+const resetOpacity = 'Reset opacity to design';
+const fieldValues = (p) =>
+  card(p, 'copy-22').evaluate((el) => [
+    el.innerText,
+    el.style.fontSize,
+    el.style.opacity,
+    el.style.left,
+    el.style.width,
+  ]);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' selective appearance reset keeps local layout, follows future edits and reopens offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openFieldExample(p);
+      await inspectRidge(p, card(p, 'copy-22'));
+      await setRidgeNumber(p, 'Opacity %', 85);
+      const reset = resetFont(p);
+      await reset.waitFor();
+      const before = await fieldValues(p);
+      assert.equal(before[1], '26px');
+      assert.equal(before[2], '0.85');
+      assert.equal(await reset.locator('small').innerText(), '26 → 32');
+      await reset.press('Enter');
+      await reset.waitFor({ state: 'detached' });
+      assert.equal(await editContent(p).count(), 0);
+      assert.ok(
+        await p
+          .getByRole('button', { name: /^Opacity .*Reset to design$/ })
+          .evaluate((el) => el === document.activeElement),
+      );
+      const after = [...before];
+      after[1] = '32px';
+      assert.deepEqual(await fieldValues(p), after);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await fieldValues(p), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await fieldValues(p), after);
+      await click(p, 'Go to design');
+      await card(p, 'title').waitFor();
+      await setRidgeNumber(p, 'Font size', 30);
+      await p.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(p, 'Go to design').waitFor();
+      await ridgeOverview(p);
+      after[1] = '30px';
+      assert.deepEqual(await fieldValues(p), after);
+      const copy = await page(await save(p, 'reset-field', 'Editable'));
+      await copy.keyboard.press('Shift+1');
+      assert.deepEqual(await fieldValues(copy), after);
+      await card(copy, 'copy-22').click();
+      await copy.keyboard.press('Control+k');
+      await copy.keyboard.type(resetOpacity);
+      await copy.getByRole('option', { name: resetOpacity }).waitFor();
+      await copy.keyboard.press('Enter');
+      await action(copy, 'Properties').click();
+      assert.equal(await copy.getByRole('group', { name: 'Local appearance changes' }).count(), 0);
+      await action(copy, 'Reset X to design').waitFor();
+      await ridgeOverview(copy);
+      await click(copy, 'Undo');
+      assert.deepEqual(await fieldValues(copy), after);
+      const file = await save(copy, 'field-review', 'Presentation');
+      const data = JSON.parse(readFileSync(file, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(data.graph), /instanceOf|overrides|layoutLink|storySlot/);
+    },
+  );
+test('selective appearance reset targets stay reachable on a narrow touchscreen', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openFieldExample(p);
+  await card(p, 'copy-22').tap();
+  await action(p, 'Properties').tap();
+  const button = resetFont(p);
+  const box = await button.boundingBox();
+  assert.ok(box.height >= 44 && box.width >= 44);
+  await button.tap();
+  assert.equal((await fieldValues(p))[1], '32px');
+  assert.equal(await button.count(), 0);
+  assert.ok(await action(p, 'Go to design').evaluate((el) => el === document.activeElement));
+  await action(p, 'Reset X to design').tap();
+  assert.equal((await fieldValues(p))[3], '472px');
+});
+test(
+  'selective appearance reset follows a live design update and respects a peer lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const host = await page();
+    await openFieldExample(host);
+    await click(host, 'Share');
+    const url = await host.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await inspectRidge(p, card(p, 'copy-22'));
+    }
+    await click(b, 'Go to design');
+    await card(b, 'title').waitFor();
+    await setRidgeNumber(b, 'Font size', 28);
+    await resetFont(a).getByText('26 → 28', { exact: true }).waitFor();
+    await resetFont(a).click();
+    assert.equal((await fieldValues(a))[1], '28px');
+    await setRidgeNumber(b, 'Font size', 30);
+    await a.waitForFunction(() => document.querySelector('[data-shape=copy-22]')?.style.fontSize === '30px');
+    await a.keyboard.press('Control+z');
+    assert.equal((await fieldValues(a))[1], '26px');
+    await b.getByLabel('Go to linked screen').selectOption({ index: 2 });
+    await action(b, 'Go to design').waitFor();
+    await ridgeOverview(b);
+    await card(b, 'copy-22').click();
+    await click(b, 'Lock');
+    await resetFont(a).waitFor({ state: 'detached' });
+    assert.equal((await fieldValues(a))[1], '26px');
+  },
+);
+
+const compareDialog = (p) => p.getByRole('dialog', { name: 'Compare screen styles' });
+const screenSizes = (p) =>
+  p.evaluate(() =>
+    [12, 22, 32].map((i) => document.querySelector('[data-shape=copy-' + i + ']')?.style.fontSize),
+  );
+async function openStyleScreens(p) {
+  const graph = JSON.parse(readFileSync('examples/ridge-layout.foldot', 'utf8'));
+  for (const [id, patch] of [
+    ['copy-12', { size: 23, ink: '#97435C' }],
+    ['copy-22', { opacity: 0.85 }],
+    ['copy-32', { size: 25 }],
+    ['copy-43', { fill: '#843F59' }],
+  ]) {
+    const item = graph.entities.find((s) => s.id === 'shape:' + id).properties;
+    Object.assign(item, patch);
+    item.overrides.push(...Object.keys(patch));
+    if (id === 'copy-32') item.locked = true;
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Style.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'copy-22').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' compare screen styles previews across frames and preserves locked layers, layout and offline links',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 95000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openStyleScreens(p);
+      const before = await fieldValues(p);
+      await card(p, 'copy-22').click();
+      await p.keyboard.press('Control+Alt+l');
+      const d = compareDialog(p);
+      const filter = d.getByLabel('Filter by property');
+      await filter.waitFor();
+      assert.ok(await d.getByLabel('Filter by screen').evaluate((el) => el === document.activeElement));
+      assert.ok(await action(p, 'Reset styles').isDisabled());
+      await filter.selectOption('size');
+      const locked = d.getByRole('checkbox', { name: /Locked/ });
+      assert.ok(await locked.isDisabled());
+      const preview = d.getByRole('img', { name: 'After reset · Screen 02' });
+      const image = await preview.getAttribute('src');
+      await click(p, 'Select matches (2)');
+      await d.getByText('2 selected · 2 screens').waitFor();
+      assert.notEqual(await preview.getAttribute('src'), image);
+      assert.equal(await locked.isChecked(), false);
+      assert.deepEqual(await screenSizes(p), ['23px', '26px', '25px']);
+      await filter.selectOption('opacity');
+      await d.getByText(/2 outside filter/).waitFor();
+      await click(p, 'Selected only');
+      assert.equal(await d.getByRole('checkbox').count(), 2);
+      await click(p, 'Back to matches');
+      assert.equal(await d.getByRole('checkbox').count(), 1);
+      await click(p, 'Clear all');
+      await p.keyboard.press('Control+Enter');
+      assert.ok(await d.isVisible());
+      await filter.selectOption('size');
+      await click(p, 'Select matches (2)');
+      await p.keyboard.press('Control+Enter');
+      await d.waitFor({ state: 'detached' });
+      const sizes = ['32px', '32px', '25px'];
+      assert.deepEqual(await screenSizes(p), sizes);
+      assert.deepEqual(
+        await fieldValues(p),
+        before.map((value, i) => (i === 1 ? '32px' : value)),
+      );
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await screenSizes(p), ['23px', '26px', '25px']);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await screenSizes(p), sizes);
+      const q = await page(await save(p, 'style-checked', 'Editable'));
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      assert.deepEqual(await screenSizes(q), sizes);
+      await inspectRidge(q, card(q, 'copy-22'));
+      await click(q, 'Go to design');
+      await card(q, 'title').waitFor();
+      await setRidgeNumber(q, 'Font size', 29);
+      await click(q, 'Compare screen styles');
+      const review = compareDialog(q);
+      await review.getByLabel('Filter by property').selectOption('size');
+      assert.equal(await review.getByRole('checkbox').count(), 1);
+      assert.ok(await action(q, 'Select matches (0)').isDisabled());
+      await q.keyboard.press('Escape');
+      assert.ok(await action(q, 'Compare screen styles').evaluate((el) => el === document.activeElement));
+      await q.getByLabel('Go to linked screen').selectOption({ index: 2 });
+      await action(q, 'Go to design').waitFor();
+      await ridgeOverview(q);
+      assert.deepEqual(await screenSizes(q), ['29px', '29px', '25px']);
+      const result = await save(q, 'style-show', 'Presentation');
+      const data = JSON.parse(readFileSync(result, 'utf8').match(/id="slides">([^<]+)<\/script>/)[1]);
+      assert.doesNotMatch(JSON.stringify(data.graph), /overrides|layoutLink|instanceOf|storySlot/);
+    },
+  );
+test('compare screen styles on touch restores focus, handles empty filters and cancels from Quick actions', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openStyleScreens(p);
+  await card(p, 'copy-22').tap();
+  await action(p, 'Properties').tap();
+  await action(p, 'Compare screen styles').tap();
+  const d = compareDialog(p);
+  await d.getByLabel('Filter by screen').selectOption('copy-3');
+  await d.getByLabel('Filter by property').selectOption('size');
+  await d.getByText('No local styles match these filters.').waitFor();
+  await d.getByLabel('Filter by property').selectOption('fill');
+  assert.ok(
+    await d
+      .locator('button,select,label')
+      .evaluateAll((nodes) => nodes.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
+  );
+  await d.getByRole('checkbox').tap();
+  await action(p, 'Cancel').tap();
+  assert.ok(await action(p, 'Compare screen styles').evaluate((el) => el === document.activeElement));
+  await action(p, 'Close properties').tap();
+  await p.keyboard.press('Control+k');
+  await p.keyboard.type('Compare screen styles');
+  await p.keyboard.press('Enter');
+  await d.waitFor();
+  assert.ok(await action(p, 'Reset styles').isDisabled());
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  assert.deepEqual(await screenSizes(p), ['23px', '26px', '25px']);
+});
+test(
+  'compare screen styles keeps previews private and rejects a stale selection after a peer lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openStyleScreens(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'copy-22').click();
+    await a.keyboard.press('Control+Alt+l');
+    const d = compareDialog(a);
+    await d.getByLabel('Filter by property').selectOption('size');
+    await click(a, 'Select matches (2)');
+    assert.equal(await compareDialog(b).count(), 0);
+    assert.deepEqual(await screenSizes(b), ['23px', '26px', '25px']);
+    await card(b, 'copy-12').click();
+    await click(b, 'Lock');
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.equal(await action(a, 'Reset styles').count(), 0);
+    await click(a, 'Refresh preview');
+    assert.ok(await action(a, 'Reset styles').isDisabled());
+    await d.getByLabel('Filter by property').selectOption('size');
+    await click(a, 'Select matches (1)');
+    await click(a, 'Reset styles');
+    await b.waitForFunction(() => document.querySelector('[data-shape=copy-22]')?.style.fontSize === '32px');
+    assert.deepEqual(await screenSizes(b), ['23px', '32px', '25px']);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=copy-22]')?.style.fontSize === '26px');
+    assert.deepEqual(await screenSizes(b), ['23px', '26px', '25px']);
+  },
+);
+
+async function printCopy(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/print-copy.foldot');
+  await card(p, 'intro').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+async function findProof(p) {
+  await p.keyboard.press('Control+f');
+  const panel = p.locator('.pr-find');
+  await panel.getByLabel('Find text').fill('proof');
+  await panel.getByText('6 matches', { exact: true }).waitFor();
+  await click(p, 'Whole words');
+  await panel.getByText('5 matches', { exact: true }).waitFor();
+  await panel.getByLabel('Replacement').fill('sample');
+  return panel;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' checked replacements edit one formatted occurrence and a connector then undo together offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await printCopy(p);
+      const panel = await findProof(p);
+      const items = panel.getByRole('checkbox');
+      assert.equal(await items.count(), 4);
+      await items.nth(1).check();
+      await items.nth(3).check();
+      const query = panel.getByLabel('Find text');
+      await query.press('Enter');
+      await panel.getByText('1 of 5', { exact: true }).waitFor();
+      await query.press('Shift+Enter');
+      await panel.getByText('5 of 5', { exact: true }).waitFor();
+      await click(p, 'Previous match');
+      await panel.getByText('4 of 5', { exact: true }).waitFor();
+      await p.getByLabel('Connector label', { exact: true }).waitFor();
+      await action(p, 'Replace checked (2)').waitFor();
+      await query.press('Control+Enter');
+      await panel.getByText('Updated objects: 2').waitFor();
+      await click(p, 'Close search');
+      assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      assert.equal(await card(p, 'intro').innerText(), 'Check proof, then sample the final cover.');
+      assert.equal(await card(p, 'draft').innerText(), 'Prepare proof');
+      assert.equal(await p.locator('[data-wire-label=route]').textContent(), 'sample approved');
+      const file = await save(p, 'checked', 'Editable');
+      const graph = JSON.parse(
+        Buffer.from(readFileSync(file, 'utf8').match(/id="board">([^<]+)<\/script>/)[1], 'base64').toString(),
+      );
+      const props = (id) => graph.entities.find((e) => e.id === 'shape:' + id).properties;
+      assert.deepEqual(props('intro').marks, [
+        { format: 'bold', start: 6, end: 11 },
+        { format: 'italic', start: 18, end: 24 },
+      ]);
+      assert.equal(props('archive').text, 'Archive  /  Signed proof');
+      assert.equal(props('route').text, 'sample approved');
+      await p.keyboard.press('Control+z');
+      assert.equal(await card(p, 'intro').innerText(), 'Check proof, then proof the final cover.');
+      assert.equal(await p.locator('[data-wire-label=route]').textContent(), 'Proof approved');
+      const q = await page(file);
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await q.keyboard.press('Control+f');
+      await q.getByLabel('Find text').fill('sample');
+      await q.getByText('2 matches', { exact: true }).waitFor();
+      await q.getByLabel('Replacement').fill('draft');
+      await click(q, 'Replace all');
+      await q.getByText('Updated objects: 2').waitFor();
+      await click(q, 'Close search');
+      const revised = await page(await save(q, 'revised'));
+      assert.equal(await card(revised, 'intro').innerText(), 'Check proof, then draft the final cover.');
+      assert.equal(await revised.locator('[data-wire-label=route]').textContent(), 'draft approved');
+    },
+  );
+test('checked replacements respect a selected frame, keep touch navigation reachable and protect IME', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await printCopy(p);
+  await card(p, 'press').tap({ position: { x: 6, y: 8 } });
+  await p.keyboard.press('Control+f');
+  const panel = p.locator('.pr-find'),
+    query = panel.getByLabel('Find text');
+  await query.fill('proof');
+  await click(p, 'Selection');
+  await panel.getByText('5 matches', { exact: true }).waitFor();
+  const check = panel.getByRole('checkbox').nth(1);
+  await check.locator('..').tap();
+  await query.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true });
+  assert.equal(await p.getByRole('button', { name: /Show search results/ }).count(), 0);
+  await action(p, 'Next match').tap();
+  await p.getByRole('button', { name: /Show search results/ }).waitFor();
+  await action(p, 'Next match').tap();
+  await p.getByRole('button', { name: /Show search results/ }).tap();
+  assert.equal(await check.isChecked(), true);
+  assert.equal(await action(p, 'Selection').getAttribute('aria-pressed'), 'true');
+  assert.ok(
+    await panel
+      .locator('button,label')
+      .evaluateAll((els) => els.every((el) => el.offsetWidth >= 44 && el.offsetHeight >= 44)),
+  );
+  await query.press('Escape');
+  assert.equal(await panel.count(), 0);
+  assert.equal(await card(p, 'intro').innerText(), 'Check proof, then proof the final cover.');
+});
+test(
+  'checked replacements discard stale picks after a peer edit and synchronize a fresh batch',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await printCopy(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const panel = await findProof(a);
+    await panel.getByRole('checkbox').nth(2).check();
+    await card(b, 'draft').dblclick();
+    await editContent(b).fill('Prepare final');
+    await editContent(b).press('Enter');
+    await panel.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.equal(await action(a, 'Replace all').count(), 0);
+    await click(a, 'Review latest');
+    await panel.getByText('4 matches', { exact: true }).waitFor();
+    await panel.getByRole('checkbox').first().check();
+    await click(a, 'Replace checked (1)');
+    await b.locator('[data-shape=intro]').filter({ hasText: 'Check sample' }).waitFor();
+    await click(a, 'Close search');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-shape=intro]').filter({ hasText: 'Check proof' }).waitFor();
+    assert.equal(await card(b, 'draft').innerText(), 'Prepare final');
+  },
+);
+
+test('checked replacements keep 61 picks across pages and undo only the checked occurrences', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  const graph = JSON.parse(readFileSync('examples/print-copy.foldot', 'utf8'));
+  const first = graph.entities.find((e) => e.id === 'shape:title');
+  const repeated = Array(60).fill('ink').join(' ');
+  first.properties.text = repeated;
+  graph.entities.push(
+    { id: 'page:next', type: 'page', properties: { name: 'Next', position: 1 } },
+    { ...first, id: 'shape:next', properties: { ...first.properties, text: 'ink & ink', z: 9 } },
+  );
+  graph.relations.push({ from: 'shape:next', kind: 'page', target: 'page:next' });
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'Proof.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(graph)),
+  });
+  await card(p, 'title').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('Control+f');
+  const panel = p.locator('.pr-find');
+  const query = panel.getByLabel('Find text');
+  await query.fill('ink');
+  await panel.getByText('60 matches', { exact: true }).waitFor();
+  await click(p, 'All pages');
+  await panel.getByText('62 matches', { exact: true }).waitFor();
+  await panel.getByLabel('Replacement').fill('oil');
+  const boxes = panel.getByRole('checkbox');
+  assert.equal(await boxes.count(), 60);
+  for (const box of await boxes.all()) await box.check();
+  await click(p, 'Next results');
+  assert.equal(await boxes.count(), 2);
+  await boxes.last().check();
+  await click(p, 'Previous results');
+  assert.equal(await panel.locator('input:checked').count(), 60);
+  await query.press('Shift+Enter');
+  await panel.getByText('62 of 62', { exact: true }).waitFor();
+  await card(p, 'next').waitFor();
+  assert.ok(await boxes.last().isChecked());
+  await query.press('Enter');
+  await panel.getByText('1 of 62', { exact: true }).waitFor();
+  const bounds = await card(p, 'title').boundingBox();
+  assert.ok(bounds.x + bounds.width < (await panel.boundingBox()).x);
+  await click(p, 'Replace checked (61)');
+  await panel.getByText('Updated objects: 2').waitFor();
+  await query.press('Escape');
+  const snapshot = async (name) => {
+    const file = await save(p, name, 'Editable');
+    const data = readFileSync(file, 'utf8').match(/id="board">([^<]+)<\/script>/)[1];
+    const items = JSON.parse(Buffer.from(data, 'base64').toString()).entities;
+    return ['title', 'next'].map((id) => items.find((e) => e.id === 'shape:' + id).properties.text);
+  };
+  assert.deepEqual(await snapshot('batch'), [repeated.replaceAll('ink', 'oil'), 'ink & oil']);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await snapshot('undo'), [repeated, 'ink & ink']);
+});
+
+test('checked replacements leave a tall landscape result clear of search and formatting controls', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 844, height: 390 });
+  await printCopy(p);
+  await p.keyboard.press('Control+f');
+  const query = p.getByLabel('Find text');
+  await query.fill('proofreader');
+  await query.press('Enter');
+  const bar = p.getByRole('button', { name: /Show search results/ });
+  await bar.waitFor();
+  const bounds = await p.locator('.pr-find').boundingBox();
+  const note = await card(p, 'check').boundingBox();
+  assert.ok(note.y > bounds.y + bounds.height, JSON.stringify({ bounds, note }));
+  assert.equal(await p.locator('.pr-options:visible').count(), 0);
+  await bar.tap();
+  await p.keyboard.press('Control+f');
+  assert.ok(
+    await query.evaluate((el) => el === document.activeElement && el.selectionEnd === el.value.length),
+  );
+  await query.press('Escape');
+});
+
+test('quick create keeps the next port reachable after keyboard repeats at the viewport edge', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height, touch] of [
+    [1360, 840, false],
+    [390, 844, true],
+    [844, 390, true],
+  ]) {
+    const p = await page(undefined, touch);
+    await p.setViewportSize({ width, height });
+    await repeatSample(p);
+    await card(p, 'seed').click();
+    const field = editContent(p);
+    for (let i = 0; i < 4; i++) {
+      await p.keyboard.press('Control+Enter');
+      await field.fill('Step ' + (i + 2));
+    }
+    const port = startHandle(p, 'right');
+    const rect = await port.boundingBox();
+    assert.ok(rect.width >= (touch ? 43.99 : 23.99));
+    assert.ok(rect.x + rect.width <= width - 11, JSON.stringify({ width, rect }));
+    assert.ok(
+      await port.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+      }),
+    );
+    assert.equal(await p.locator('[data-wire]').count(), 4);
+    await shot(p, 'repeat-port-' + width);
+    if (touch) {
+      await port.tap();
+      await text(p, 'Step 5').waitFor();
+      await p.keyboard.press('Escape');
+    } else {
+      await port.click();
+      await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await field.fill('Done');
+      await field.press('Enter');
+      assert.equal(await p.locator('[data-wire]').count(), 5);
+      await text(p, 'Done').waitFor();
+    }
+    await p.close();
+  }
+});
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create keeps earlier steps readable while editing a horizontal flow in landscape',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page(undefined, true);
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-chain.foldot');
+      const end = card(p, 'last');
+      await end.waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      const original = await end.boundingBox();
+      await end.dblclick();
+      const field = editContent(p);
+      await field.fill('Final');
+      const clear = async (page) => {
+        const bar = page.getByRole('toolbar', { name: 'Selection' });
+        await bar.waitFor();
+        const overlaps = await bar.evaluate((el) => {
+          const a = el.getBoundingClientRect();
+          return [
+            ...document.querySelectorAll(
+              '[data-shape], [data-port], .pr-top, .pr-tools, .pr-zoom, .pr-actions',
+            ),
+          ]
+            .filter((node) => {
+              const b = node.getBoundingClientRect();
+              return (
+                b.width &&
+                b.height &&
+                b.left < a.right &&
+                b.right > a.left &&
+                b.top < a.bottom &&
+                b.bottom > a.top
+              );
+            })
+            .map(
+              (node) =>
+                node.getAttribute('data-shape') ??
+                node.getAttribute('data-port') ??
+                node.getAttribute('class'),
+            );
+        });
+        assert.deepEqual(overlaps, []);
+        const box = await bar.boundingBox();
+        assert.ok(box.x >= 8 && box.x + box.width <= 836 && box.height >= 44 && box.width >= 200);
+        assert.ok(await editContent(page).evaluate((el) => el === document.activeElement));
+      };
+      await clear(p);
+      assert.deepEqual(await end.boundingBox(), original);
+      if (engine === chromium) await shot(p, 'landscape-chain');
+      await field.press('Control+Enter');
+      await field.fill('Sent');
+      await clear(p);
+      assert.equal(await p.locator('[data-wire]').count(), 3);
+      await field.press('Enter');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const copy = await page(await save(p, 'landscape', 'Editable'), true);
+      await copy.setViewportSize({ width: 844, height: 390 });
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=ellipse]').filter({ hasText: 'Sent' }).dblclick();
+      await editContent(copy).waitFor();
+      await clear(copy);
+      await editContent(copy).fill('Delivered');
+      await editContent(copy).press('Enter');
+      await text(copy, 'Delivered').waitFor();
+      await copy.keyboard.press('Control+z');
+      await text(copy, 'Sent').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 3);
+    },
+  );
+
+async function quickChain(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-chain.foldot');
+  await card(p, 'last').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const findStep = (p) => p.getByRole('combobox', { name: 'Find existing step' });
+const existingPanel = (p) => p.getByRole('group', { name: 'Connect to existing step' });
+async function returnToStep(p, label = 'Try again') {
+  await card(p, 'last').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await quickLabel(p).fill(label);
+  await quickLabel(p).press('Enter');
+  await p.keyboard.press('e');
+  await findStep(p).fill('step');
+  await p.locator('[data-link-target=step]').waitFor();
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick link returns from a typed label to an existing step, undo and offline replay',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await quickChain(p);
+      const before = await card(p, 'last').boundingBox();
+      await returnToStep(p);
+      const search = findStep(p);
+      assert.ok(await search.evaluate((el) => document.activeElement === el));
+      await search.dispatchEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await search.fill('missing');
+      await existingPanel(p).getByText('No matching steps').waitFor();
+      assert.ok(await existingPanel(p).getByRole('button', { name: 'Connect', exact: true }).isDisabled());
+      await search.press('Escape');
+      await stepMenu(p).waitFor();
+      assert.equal(await quickLabel(p).inputValue(), 'Try again');
+      await p.keyboard.press('Escape');
+      assert.deepEqual(await card(p, 'last').boundingBox(), before);
+      await card(p, 'last').dblclick();
+      await editContent(p).fill('Review');
+      await editContent(p).press('Control+Shift+Enter');
+      await quickLabel(p).fill('Try again');
+      await click(p, 'Use existing');
+      assert.equal(await p.locator('.pr-quick-preview').count(), 0);
+      await search.press('ArrowDown');
+      await p.locator('[data-link-target=by]').waitFor();
+      await search.press('ArrowUp');
+      await p.locator('[data-link-target=step]').waitFor();
+      const path = await p.locator('[data-quick-path]').getAttribute('d');
+      const first = await p.locator('[data-wire=first-link]').getAttribute('d');
+      assert.equal(await p.locator('[data-shape]').count(), 3);
+      await search.press('Enter');
+      await existingPanel(p).waitFor({ state: 'hidden' });
+      assert.equal(await p.locator('[data-wire]').count(), 3);
+      assert.equal(await p.locator('[data-wire]').last().getAttribute('d'), path);
+      assert.equal(await p.locator('[data-wire=first-link]').getAttribute('d'), first);
+      assert.equal(await p.locator('.pr-picked').getAttribute('data-shape'), 'step');
+      await p.keyboard.press('Control+z');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      assert.equal(await card(p, 'last').innerText(), 'Review');
+      await p.keyboard.press('Control+Shift+z');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'return', 'Editable');
+      const graph = sourcePayload(file);
+      const edge = graph.entities.find((e) => e.properties.text === 'Try again');
+      assert.equal(edge.type, 'wire');
+      assert.equal(edge.properties.routing, 'curve');
+      assert.equal(edge.properties.fromPort, 'right');
+      assert.ok(edge.properties.autoRoute);
+      assert.deepEqual(
+        graph.relations
+          .filter((r) => r.from === edge.id && r.kind !== 'page')
+          .map((r) => [r.kind, r.target])
+          .sort(),
+        [
+          ['from', 'shape:last'],
+          ['to', 'shape:step'],
+        ],
+      );
+      const copy = await page(file);
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'last').click();
+      await copy.keyboard.press('Control+Shift+Enter');
+      await click(copy, 'Use existing');
+      await findStep(copy).fill('Step');
+      await existingPanel(copy).getByRole('alert').waitFor();
+      assert.ok(await existingPanel(copy).getByRole('button', { name: 'Connect', exact: true }).isDisabled());
+      await quickLabel(copy).fill('Another round');
+      await quickLabel(copy).press('Enter');
+      await findStep(copy).press('Enter');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      const again = await page(await save(copy, 'parallel-return'));
+      await again.locator('[data-wire-label]').filter({ hasText: 'Another round' }).waitFor();
+      assert.equal(await again.locator('[data-shape]').count(), 3);
+      assert.equal(await again.locator('[data-wire]').count(), 4);
+    },
+  );
+
+test('quick link on touch searches a large page and keeps its selected target clear at 200% zoom', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  const graph = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  const model = graph.entities.find((e) => e.id === 'shape:by');
+  for (let i = 0; i < 82; i++) {
+    const id = 'shape:proof-' + i;
+    graph.entities.push({
+      ...model,
+      id,
+      properties: { ...model.properties, text: 'Proof', name: '图层 ' + i, x: 900 + 210 * i, z: i + 6 },
+    });
+    graph.relations.push({ from: id, kind: 'page', target: 'page:first' });
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'proofs.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'last').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Control+f');
+  await p.getByLabel('Find text').fill('step');
+  await p.locator('.pr-result').last().tap();
+  await action(p, 'Close search').tap();
+  await click(p, 'Zoom and navigation');
+  const zoom = p.getByLabel('Zoom percentage');
+  await zoom.fill('200');
+  await zoom.press('Enter');
+  await p.getByText('200%', { exact: true }).waitFor();
+  await action(p, 'Quick create').tap();
+  await action(p, 'Use existing').tap();
+  const search = findStep(p),
+    d = existingPanel(p);
+  await search.fill('Proof');
+  const options = d.getByRole('listbox').getByRole('option');
+  assert.equal(await options.count(), 40);
+  for (const [width, height] of [[320, 568], [640, 406], [844, 390], [390, 844]]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => {
+      const panel = document.querySelector('[data-quick-link]');
+      const target = document.querySelector('[data-link-target]');
+      if (!target || !panel || panel.scrollHeight > panel.clientHeight + 1) return false;
+      const bounds = panel.getBoundingClientRect();
+      const card = target.getBoundingClientRect();
+      if (card.left < 0 || card.top < 0 || card.right > innerWidth || card.bottom > innerHeight)
+        return false;
+      const overlaps = (b) =>
+        b.right > bounds.left && b.left < bounds.right && b.bottom > bounds.top && b.top < bounds.bottom;
+      const bars = [...document.querySelectorAll('.pr-top,.pr-actions,.pr-zoom,.pr-tools')];
+      return !overlaps(card) && bars.every((bar) =>
+        getComputedStyle(bar).visibility === 'hidden' || !overlaps(bar.getBoundingClientRect()));
+    });
+    await quickLabel(p).fill('x'.repeat(26));
+    await d.getByRole('alert').waitFor();
+    assert.ok(await d.getByRole('button', { name: 'Connect', exact: true }).isDisabled());
+    await quickLabel(p).fill('');
+    await quickLabel(p).press('Enter');
+    await p.locator('[data-link-target]').waitFor();
+  }
+  await search.press('ArrowUp');
+  await p.locator('[data-link-target=proof-81]').waitFor();
+  assert.equal(await options.count(), 2);
+  await d.getByRole('button', { name: 'Previous' }).tap();
+  assert.equal(await options.count(), 40);
+  await search.fill('图层 81');
+  assert.equal(await options.count(), 1);
+  await options.tap();
+  assert.ok(
+    await d
+      .locator('input,button,select,[role=option]')
+      .evaluateAll((nodes) => nodes.every((el) => el.offsetHeight >= 44 && el.offsetWidth >= 44)),
+  );
+  await d.getByRole('button', { name: 'Back' }).tap();
+  await p.keyboard.press('Escape');
+  await p.getByText('200%', { exact: true }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+});
+
+test(
+  'quick link keeps the draft local and refreshes a peer revision before a shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await returnToStep(a);
+    await existingPanel(a).getByLabel('End side').selectOption('bottom');
+    await existingPanel(a).getByLabel('Connector path').selectOption('elbow');
+    assert.equal(await b.locator('[data-quick-path],[data-link-target]').count(), 0);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await card(b, 'step').dblclick();
+    await editContent(b).fill('Brief');
+    await editContent(b).press('Enter');
+    const d = existingPanel(a);
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.equal(await a.locator('[data-quick-path]').count(), 0);
+    await d.getByRole('button', { name: 'Refresh' }).click();
+    await findStep(a).fill('Brief');
+    assert.equal(await d.getByLabel('End side').inputValue(), 'bottom');
+    assert.equal(await d.getByLabel('Connector path').inputValue(), 'elbow');
+    const expected = await a.locator('[data-quick-path]').getAttribute('d');
+    await findStep(a).press('Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').last().getAttribute('d'), expected);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    assert.equal(await card(b, 'step').innerText(), 'Brief');
+  },
+);
+
+test('quick link closes a cycle offline and plays the return as a prototype button', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/return-flow.foldot');
+  await card(p, 'last').waitFor();
+  const start = await save(p, 'cycle-start', 'Editable');
+  const editor = await page(start);
+  await editor.keyboard.press('v');
+  await editor.keyboard.press('Shift+1');
+  await card(editor, 'last').dblclick();
+  await editContent(editor).press('Control+Shift+Enter');
+  await editor.keyboard.press('Shift+ArrowDown');
+  await quickLabel(editor).fill('Revise');
+  await quickLabel(editor).press('Enter');
+  await editor.keyboard.press('e');
+  const query = findStep(editor);
+  await query.fill('Brief');
+  await existingPanel(editor).getByLabel('End side').selectOption('bottom');
+  await editor.locator('[data-link-target=step]').waitFor();
+  await query.press('Enter');
+  await editor.keyboard.press('Escape');
+  const flow = await save(editor, 'cycle');
+  const changed = sourcePayload(flow);
+  const edge = changed.entities.find((e) => e.type === 'wire' && e.properties.text === 'Revise');
+  assert.equal(edge.properties.fromPort, 'bottom');
+  assert.equal(edge.properties.toPort, 'bottom');
+  const links = changed.relations.filter((r) => r.from === edge.id);
+  assert.equal(links.find((r) => r.kind === 'from').target, 'shape:last');
+  assert.equal(links.find((r) => r.kind === 'to').target, 'shape:step');
+  changed.entities = changed.entities.filter((e) => e !== edge);
+  changed.relations = changed.relations.filter((r) => r.from !== edge.id);
+  assert.deepEqual(changed, sourcePayload(start));
+  const next = await page(flow);
+  await next.keyboard.press('v');
+  await next.keyboard.press('Shift+1');
+  await card(next, 'step').click();
+  await next.keyboard.press('Alt+Shift+p');
+  const plan = next.getByRole('dialog', { name: 'Prototype from flow' });
+  await previewAction(plan, 'Create screens').click();
+  await next.locator('.pr-stage .pr-frame').nth(2).waitFor();
+  await next.keyboard.press('Escape');
+  const demo = await save(next, 'cycle-player', 'Presentation');
+  assert.doesNotMatch(readFileSync(demo, 'utf8'), /id="board"|Foldot board menu|<script[^>]+src=/);
+  const player = await page(demo);
+  for (const name of ['Proof', 'Review', 'Revise', 'Proof'])
+    await player.locator('.pr-play').getByRole('button', { name, exact: true }).click();
+  assert.equal(await player.locator('.pr-stage,.pr-top,.pr-tools').count(), 0);
+});
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' quick link keeps the destination readable and commits the previewed sides and path',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await quickChain(p);
+      await returnToStep(p);
+      const panel = existingPanel(p);
+      const start = panel.getByLabel('Start side'),
+        end = panel.getByLabel('End side'),
+        path = panel.getByLabel('Connector path');
+      const preview = p.locator('[data-quick-path]');
+      const target = p.locator('[data-link-target=step]');
+      const hit = await card(p, 'step').boundingBox();
+      const ring = await target.locator('.pr-selection-ring').boundingBox();
+      assert.ok(Math.abs(hit.width + 8 - ring.width) < 0.2);
+      const center = () =>
+        p.screenshot({
+          animations: 'disabled',
+          clip: {
+            x: hit.x + hit.width / 4,
+            y: hit.y + hit.height / 3,
+            width: hit.width / 2,
+            height: hit.height / 3,
+          },
+        });
+      const pixels = await center();
+      await target.evaluate((el) => {
+        el.style.visibility = 'hidden';
+      });
+      assert.ok(pixels.equals(await center()), 'The destination highlight must not paint over the label');
+      await target.evaluate((el) => {
+        el.style.removeProperty('visibility');
+      });
+      assert.equal(await start.inputValue(), 'right');
+      assert.equal(await end.inputValue(), '');
+      assert.equal(await path.inputValue(), 'curve');
+      await start.selectOption('bottom');
+      await end.selectOption('bottom');
+      const paths = new Set();
+      for (const value of ['straight', 'curve', 'elbow']) {
+        await path.selectOption(value);
+        paths.add(await preview.getAttribute('d'));
+      }
+      assert.equal(paths.size, 3);
+      const search = findStep(p);
+      for (const [key, expected] of [['1', 'straight'], ['2', 'curve'], ['3', 'elbow']]) {
+        await search.press('Alt+' + key);
+        assert.equal(await path.inputValue(), expected);
+        assert.equal(await search.inputValue(), 'step');
+      }
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await findStep(p).fill('by');
+      await p.locator('[data-link-target=by]').waitFor();
+      await findStep(p).fill('step');
+      await target.waitFor();
+      assert.equal(await end.inputValue(), 'bottom');
+      const expected = await preview.getAttribute('d');
+      await path.press('Control+Enter');
+      await panel.waitFor({ state: 'hidden' });
+      assert.equal(await p.locator('[data-wire]').count(), 3);
+      const line = p.locator('[data-wire]').last();
+      assert.equal(await line.getAttribute('d'), expected);
+      const id = await line.getAttribute('data-wire');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'sides', 'Editable');
+      const edge = sourcePayload(file).entities.find((e) => e.id === 'shape:' + id).properties;
+      assert.deepEqual(
+        [edge.fromPort, edge.toPort, edge.routing, edge.text],
+        ['bottom', 'bottom', 'elbow', 'Try again'],
+      );
+      await p.keyboard.press('Control+z');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await p.keyboard.press('Control+Shift+z');
+      assert.equal(await line.getAttribute('d'), expected);
+      const copy = await page(file);
+      assert.equal(await wireD(copy, id), expected);
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'step').click();
+      await copy.keyboard.press('Control+Shift+Enter');
+      await copy.keyboard.press('e');
+      const picker = existingPanel(copy);
+      assert.equal(await picker.getByLabel('End side').inputValue(), '');
+      // The return elbow is now the only incoming connector on the first step.
+      // Inherit its appearance, without reusing either of the bottom pins.
+      assert.equal(await picker.getByLabel('Start side').inputValue(), 'right');
+      assert.equal(await picker.getByLabel('Connector path').inputValue(), 'elbow');
+      await findStep(copy).press('Alt+0');
+      assert.equal(await picker.getByLabel('Connector path').inputValue(), 'curve');
+      await findStep(copy).press('Alt+8');
+      assert.equal(await picker.getByLabel('Connector path').inputValue(), 'elbow');
+      assert.equal(await picker.getByLabel('Start side').inputValue(), 'right');
+      assert.equal(await picker.getByLabel('End side').inputValue(), '');
+      await findStep(copy).press('Escape');
+      await copy.keyboard.press('Escape');
+      assert.equal(await copy.locator('[data-wire]').count(), 3);
+    },
+  );
+}
+
+test('quick link highlights a rotated destination over paper or photos at 200% without inheriting its paint', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  const source = await p
+    .locator('.pr-image img')
+    .first()
+    .evaluate(async (img) => {
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = 300;
+      c.height = 220;
+      c.getContext('2d').drawImage(img, 0, 0, 300, 220);
+      return c.toDataURL('image/jpeg');
+    });
+  const base = {
+    x: 0,
+    y: 0,
+    width: 320,
+    height: 240,
+    angle: 0,
+    kind: 'rect',
+    size: 20,
+    ink: '#ffffff',
+    fill: '#ffffff',
+    text: '',
+    locked: true,
+  };
+  const shapes = [
+    { ...base, id: 'paper', z: 1 },
+    { ...base, id: 'night', z: 2, x: 330, fill: '#102339' },
+    { ...base, id: 'photo', z: 3, x: 660, kind: 'image', source },
+    ...['light', 'dark', 'image'].map((id, i) => ({
+      ...base,
+      x: 85 + i * 330,
+      y: 80,
+      width: 150,
+      height: 80,
+      angle: 0.2,
+      id,
+      z: 4 + i,
+      locked: false,
+      fill: '#23466B',
+      opacity: 0.8,
+      text: id,
+    })),
+    {
+      ...base,
+      id: 'origin',
+      x: 420,
+      y: 270,
+      width: 140,
+      height: 64,
+      z: 7,
+      kind: 'ellipse',
+      locked: false,
+      fill: '#007668',
+      text: 'Review',
+    },
+  ];
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Backing.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({ version: 1, title: 'Backing', paper: '#ffffff', grid: 'plain', shapes }),
+      ),
+    });
+  await card(p, 'origin').waitFor();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  await card(p, 'origin').click();
+  await click(p, 'Zoom and navigation');
+  const z = p.getByLabel('Zoom percentage');
+  await z.fill('200');
+  await z.press('Enter');
+  await p.keyboard.press('Control+Shift+Enter');
+  await p.keyboard.press('e');
+  for (const scheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme: scheme });
+    await p.locator('.pr-root[data-foldot-theme=' + scheme + ']').waitFor();
+    for (const tone of ['light', 'dark', 'image']) {
+      await findStep(p).fill(tone);
+      const target = p.locator('[data-link-target=' + tone + ']');
+      await target.waitFor();
+      assert.equal(await target.getAttribute('data-underlay'), tone);
+      const visual = await target.evaluate((el) => [
+        getComputedStyle(el).backgroundColor,
+        getComputedStyle(el).opacity,
+        getComputedStyle(el.querySelector('.pr-ring-halo')).display,
+        el.style.transform,
+      ]);
+      assert.equal(visual[0], 'rgba(0, 0, 0, 0)');
+      assert.equal(visual[1], '1');
+      assert.equal(visual[2] === 'none', tone !== 'image');
+      assert.equal(visual[3], await card(p, tone).evaluate((el) => el.style.transform));
+      const a = await target.boundingBox(),
+        b = await card(p, tone).boundingBox();
+      assert.deepEqual(a, b);
+      if (tone === 'image') await shot(p, 'target-photo-' + scheme);
+    }
+  }
+  await findStep(p).press('Escape');
+  await p.keyboard.press('Escape');
+  await p.getByText('200%', { exact: true }).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+});
+
+const quickPathField = (p) => p.locator('[data-next-shape]').getByLabel('Connector path', { exact: true });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create previews the chosen path and continues it until selection changes',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page(),
+        press = (key) => p.keyboard.press(key);
+      await quickChain(p);
+      await card(p, 'step').click();
+      await press('Control+Shift+Enter');
+      const field = quickPathField(p),
+        label = quickLabel(p);
+      const preview = () => p.locator('[data-quick-path]').getAttribute('d');
+      assert.equal(await field.inputValue(), 'curve');
+      await press('l');
+      await label.fill('Review');
+      await label.dispatchEvent('keydown', {
+        code: 'Digit1',
+        altKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.equal(await field.inputValue(), 'curve');
+      await label.press('Alt+1');
+      assert.equal(await field.inputValue(), 'straight');
+      assert.equal(await label.inputValue(), 'Review');
+      const direct = await preview();
+      await label.press('Enter');
+      await press('Alt+3');
+      assert.equal(await field.inputValue(), 'elbow');
+      assert.notEqual(await preview(), direct);
+      await press('Shift+ArrowDown');
+      await press('Shift+ArrowRight');
+      assert.equal(await field.inputValue(), 'elbow');
+      await press('e');
+      await findStep(p).waitFor();
+      assert.equal(await field.inputValue(), 'elbow');
+      await findStep(p).press('Alt+2');
+      await findStep(p).press('Escape');
+      assert.equal(await field.inputValue(), 'curve');
+      await field.selectOption('elbow');
+      await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).focus();
+      const approved = await preview();
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      if (engine === chromium) await shot(p, 'quick-path');
+      await press('Enter');
+      const editor = editContent(p);
+      await editor.waitFor();
+      assert.equal(await p.locator('[data-wire]').last().getAttribute('d'), approved);
+      await editor.fill('Inspect');
+      await editor.press('Control+Enter');
+      await editor.fill('Keep');
+      await editor.press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'elbow');
+      await press('Alt+1');
+      await press('Escape');
+      await press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'elbow');
+      await press('Escape');
+      await press('Escape');
+      await press('Shift+1');
+      await card(p, 'step').click();
+      await press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'curve');
+      await field.press('Escape');
+      await stepMenu(p).waitFor({ state: 'hidden' });
+      await press('Escape');
+      const file = await save(p, 'quick-path', 'Editable');
+      const routes = (file) =>
+        sourcePayload(file)
+          .entities.filter((e) => e.type === 'wire')
+          .map((e) => e.properties.routing)
+          .sort();
+      assert.deepEqual(routes(file), ['curve', 'curve', 'elbow', 'elbow']);
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=diamond]').filter({ hasText: 'Inspect' }).click();
+      await copy.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickPathField(copy).inputValue(), 'elbow');
+      await quickLabel(copy).fill('Return');
+      await quickLabel(copy).press('Enter');
+      await copy.keyboard.press('Alt+1');
+      await copy.keyboard.press('o');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Escape');
+      assert.equal(await copy.locator('[data-wire]').count(), 5);
+      await copy.keyboard.press('Control+z');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      await copy.keyboard.press('Control+Shift+z');
+      const again = await save(copy, 'repeat-branch');
+      assert.deepEqual(routes(again), ['curve', 'curve', 'elbow', 'elbow', 'straight']);
+    },
+  );
+
+test('quick create selects an elbow on a free drop and saves the approved route', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  await dragTo(p, startHandle(p, 'right'), [668, 548]);
+  await quickPathField(p).selectOption('elbow');
+  const choice = stepMenu(p).getByRole('menuitem', { name: 'Ellipse' });
+  await choice.focus();
+  const d = await p.locator('[data-quick-path]').getAttribute('d');
+  await choice.click();
+  assert.equal(await p.locator('[data-wire]').getAttribute('d'), d);
+  await editContent(p).press('Control+Shift+Enter');
+  assert.equal(await quickPathField(p).inputValue(), 'elbow');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  const file = await save(p, 'free-elbow', 'Editable');
+  assert.equal(sourcePayload(file).entities.find((e) => e.type === 'wire').properties.routing, 'elbow');
+});
+
+test(
+  'quick create shares only the confirmed elbow and undoes it with the card',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'step').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await quickLabel(a).fill('Review');
+    await quickLabel(a).press('Enter');
+    await a.keyboard.press('Alt+3');
+    const shape = stepMenu(a).getByRole('menuitem', { name: 'Diamond' });
+    await shape.focus();
+    const approved = await a.locator('[data-quick-path]').getAttribute('d');
+    assert.equal(await b.locator('[data-quick-path],.pr-quick-preview').count(), 0);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await shape.click();
+    await editContent(a).press('Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Review' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').last().getAttribute('d'), approved);
+    await a.keyboard.press('Escape');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=diamond]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    assert.equal(await b.locator('[data-shape]').count(), 3);
+  },
+);
+
+test('quick create keeps path controls and caption readable on a small touch screen', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await quickChain(p);
+  await card(p, 'step').tap();
+  await action(p, 'Quick create').tap();
+  const field = quickPathField(p);
+  await field.selectOption('elbow');
+  await quickLabel(p).fill('Review');
+  const label = p.locator('[data-quick-label]');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => {
+      const el = document.querySelector('[data-quick-label]');
+      const r = document.querySelector('[data-next-shape]').getBoundingClientRect();
+      return (
+        el &&
+        parseFloat(getComputedStyle(el).fontSize) * el.getScreenCTM().a >= 11.99 &&
+        r.x >= 0 &&
+        r.y >= 0 &&
+        r.right <= innerWidth &&
+        r.bottom <= innerHeight
+      );
+    });
+    assert.equal(await label.textContent(), 'Review');
+    const box = await field.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44);
+    assert.equal(await field.inputValue(), 'elbow');
+  }
+  await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).tap();
+  await editContent(p).press('Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+});
+
+test('quick create keeps an automatic destination visible and restores the view on cancel', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [640, 406]]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await quickChain(p);
+    const source = card(p, 'step');
+    await source.tap();
+    const original = await source.boundingBox();
+    await p.keyboard.press('Alt+Shift+n');
+    const route = quickPathField(p);
+    await route.selectOption('straight');
+    await p.waitForFunction(() => {
+      const draft = document.querySelector('.pr-quick-preview');
+      if (!draft) return false;
+      const picker = document.querySelector('[data-drop-picker]').getBoundingClientRect();
+      return [draft, document.querySelector('[data-shape=step]')].every((node) => {
+        const r = node.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+          (r.right <= picker.left || r.left >= picker.right || r.top >= picker.bottom || r.bottom <= picker.top);
+      });
+    });
+    assert.ok((await route.boundingBox()).width >= 88);
+    await route.press('Escape');
+    await stepMenu(p).waitFor({ state: 'hidden' });
+    assert.deepEqual(await source.boundingBox(), original);
+    assert.equal(await p.locator('[data-wire]').count(), 2);
+    await p.close();
+  }
+});
+
+const quickPattern = (p) => p.locator('[data-next-shape]').getByLabel('Line pattern', { exact: true });
+const patternPaint = (line, committed = false) =>
+  line.evaluate((node, saved) => {
+    const path = saved ? node.previousElementSibling : node;
+    const attr = (key) => path.getAttribute(key);
+    return {
+      d: attr('d'),
+      dash: attr('stroke-dasharray'),
+      offset: attr('stroke-dashoffset'),
+      length: attr('pathLength'),
+      width: attr('stroke-width'),
+    };
+  }, committed);
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' quick create combines six line patterns with paths and repeats only the committed choice',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      const press = (key) => p.keyboard.press(key);
+      await quickChain(p);
+      await card(p, 'step').click();
+      await press('Control+Shift+Enter');
+      const field = quickPattern(p),
+        line = p.locator('[data-quick-path]');
+      assert.equal(await field.inputValue(), 'solid');
+      await press('l');
+      await quickLabel(p).fill('Check');
+      await quickLabel(p).dispatchEvent('keydown', {
+        code: 'Digit4',
+        altKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.equal(await field.inputValue(), 'solid');
+      const patterns = new Set();
+      for (const style of ['dotted', 'short-dash', 'dashed', 'long-dash', 'dash-dot', 'solid']) {
+        await press('Alt+4');
+        assert.equal(await field.inputValue(), style);
+        const paint = await patternPaint(line);
+        patterns.add(paint.dash);
+        assert.equal(paint.dash === null, style === 'solid');
+        if (paint.dash) {
+          const period = paint.dash
+            .split(' ')
+            .map(Number)
+            .reduce((a, b) => a + b);
+          assert.ok(Math.abs(paint.length / period - Math.round(paint.length / period)) < 1e-6);
+          assert.ok(Number(paint.offset) > 0);
+        }
+      }
+      assert.equal(patterns.size, 6);
+      await quickLabel(p).press('Enter');
+      await field.selectOption('dash-dot');
+      await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).focus();
+      await press('Alt+3');
+      await press('Shift+ArrowDown');
+      await press('Shift+ArrowRight');
+      assert.equal(await field.inputValue(), 'dash-dot');
+      assert.equal(await quickPathField(p).inputValue(), 'elbow');
+      assert.equal(await quickLabel(p).inputValue(), 'Check');
+      await press('e');
+      await findStep(p).waitFor();
+      assert.equal(await field.inputValue(), 'dash-dot');
+      await findStep(p).press('Escape');
+      const approved = await patternPaint(line);
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await press('Enter');
+      const editor = editContent(p);
+      await editor.waitFor();
+      assert.deepEqual(await patternPaint(p.locator('[data-wire]').last(), true), approved);
+      await editor.fill('Inspect');
+      await editor.press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'dash-dot');
+      await field.selectOption('dotted');
+      await field.press('Escape');
+      await press('Control+Enter');
+      await editor.fill('Sign off');
+      await editor.press('Enter');
+      await press('Escape');
+      await press('Shift+1');
+      await card(p, 'last').click();
+      await press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'solid');
+      await press('Escape');
+      await press('Escape');
+      const file = await save(p, 'quick-pattern', 'Editable');
+      const styles = (file) =>
+        sourcePayload(file)
+          .entities.filter((e) => e.type === 'wire')
+          .map((e) => (e.properties.dash ?? 'solid') + '/' + e.properties.routing)
+          .sort();
+      assert.deepEqual(styles(file), ['dash-dot/elbow', 'dash-dot/elbow', 'solid/curve', 'solid/curve']);
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=diamond]').filter({ hasText: 'Inspect' }).click();
+      await copy.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickPattern(copy).inputValue(), 'dash-dot');
+      await quickPattern(copy).selectOption('long-dash');
+      await stepMenu(copy).getByRole('menuitem', { name: 'Ellipse' }).click();
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Escape');
+      await copy.keyboard.press('Control+z');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      await copy.keyboard.press('Control+Shift+z');
+      const second = await save(copy, 'new-pattern');
+      assert.deepEqual(styles(second), [
+        'dash-dot/elbow',
+        'dash-dot/elbow',
+        'long-dash/elbow',
+        'solid/curve',
+        'solid/curve',
+      ]);
+    },
+  );
+}
+
+test(
+  'quick link line pattern stays local until a peer sees the confirmed return and its undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await returnToStep(a);
+    await findStep(a).press('Alt+4');
+    const field = quickPattern(a);
+    assert.equal(await field.inputValue(), 'dotted');
+    await existingPanel(a).getByLabel('Start side').selectOption('bottom');
+    await existingPanel(a).getByLabel('End side').selectOption('bottom');
+    await quickPathField(a).selectOption('elbow');
+    await field.selectOption('long-dash');
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await card(b, 'step').dblclick();
+    await editContent(b).fill('Opening');
+    await editContent(b).press('Enter');
+    const panel = existingPanel(a);
+    await panel.getByRole('button', { name: 'Refresh' }).click();
+    await findStep(a).fill('Opening');
+    assert.equal(await field.inputValue(), 'long-dash');
+    const approved = await patternPaint(a.locator('[data-quick-path]'));
+    assert.ok(approved.dash);
+    await field.press('Control+Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    const received = await patternPaint(b.locator('[data-wire]').last(), true);
+    assert.equal(received.d, approved.d);
+    const units = (p) => p.dash.split(' ').map((n) => Math.round(n / p.width));
+    assert.deepEqual(units(received), [8, 4]);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    assert.equal(await card(b, 'step').innerText(), 'Opening');
+  },
+);
+
+test('quick create line pattern on a free drop remains reachable on a touch screen', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openSignal(p);
+  await p.keyboard.press('l');
+  await p.touchscreen.tap(...(await edgeLocation(p, 'synth', 0.995, 0.22)));
+  await p.touchscreen.tap(302, 628);
+  const select = quickPattern(p);
+  const r = await select.boundingBox();
+  assert.ok(r.width >= 44 && r.height >= 44);
+  await select.selectOption('short-dash');
+  await quickPathField(p).selectOption('straight');
+  await stepMenu(p).getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await editContent(p).press('Enter');
+  await p.keyboard.press('Escape');
+  const paint = await patternPaint(p.locator('[data-wire]').last(), true);
+  assert.deepEqual(
+    paint.dash.split(' ').map((n) => Number(n) / paint.width),
+    [2, 2.5],
+  );
+});
+
+test('quick create line pattern stays visible when a repeated port snaps to a destination', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await quickChain(p);
+  await card(p, 'step').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await p.keyboard.press('Shift+ArrowDown');
+  await quickPattern(p).selectOption('dashed');
+  await stepMenu(p).getByRole('menuitem', { name: 'Rectangle' }).click();
+  await editContent(p).press('Enter');
+  const point = await edgeOf(p, 'by', 'bottom');
+  await dragTo(p, startHandle(p, 'right'), point, false);
+  const draft = p.locator('[data-connection-preview]');
+  await draft.waitFor();
+  await p.waitForFunction(([x, y]) => {
+    const line = document.querySelector('[data-connection-preview]');
+    if (!line) return false;
+    const end = line.getPointAtLength(line.getTotalLength()).matrixTransform(line.getScreenCTM());
+    return Math.hypot(end.x - x, end.y - y) < 1.5;
+  }, point);
+  const paint = await patternPaint(draft);
+  assert.deepEqual(
+    paint.dash.split(' ').map((n) => Math.round(n / paint.width)),
+    [4, 3],
+  );
+  await p.mouse.up();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  const saved = await patternPaint(p.locator('[data-wire]').last(), true);
+  assert.equal(saved.d, paint.d);
+  assert.deepEqual(
+    saved.dash.split(' ').map((n) => Math.round(n / saved.width)),
+    [4, 3],
+  );
+});
+
+const quickPin = (p, end) => p.locator('[data-link-pin=' + end + ']');
+async function preciseReturn(p) {
+  await quickChain(p);
+  await returnToStep(p);
+  const d = existingPanel(p);
+  await d.getByLabel('Start side').selectOption('bottom');
+  await d.getByLabel('End side').selectOption('bottom');
+  await quickPattern(p).selectOption('dash-dot');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' quick link drags both ends, cancels a draft and preserves precise points offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await preciseReturn(p);
+      const d = existingPanel(p),
+        start = d.getByLabel('Start side'),
+        end = d.getByLabel('End side');
+      const path = p.locator('[data-quick-path]');
+      const initial = await path.getAttribute('d');
+      const before = await card(p, 'step').boundingBox();
+      const target = await edgeLocation(p, 'step', 0.28, 1);
+      await dragTo(p, quickPin(p, 'toPort'), target, false);
+      await p.waitForFunction(() => document.querySelector('[aria-label="End side"]').value === 'point');
+      assert.deepEqual(await card(p, 'step').boundingBox(), before);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.equal(await path.getAttribute('d'), initial);
+      assert.equal(await end.inputValue(), 'bottom');
+      await dragTo(p, quickPin(p, 'toPort'), target);
+      assert.equal(await end.inputValue(), 'point');
+      const point = await edgeLocation(p, 'last', 0.8, 0.9);
+      await dragTo(p, quickPin(p, 'fromPort'), point);
+      assert.equal(await start.inputValue(), 'point');
+      assert.equal(await findStep(p).inputValue(), 'step');
+      assert.equal(await quickLabel(p).inputValue(), 'Try again');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      const preview = await path.getAttribute('d');
+      await end.selectOption('custom');
+      const x = p.getByLabel('End X percent');
+      assert.ok(Math.abs(Number(await x.inputValue()) - 28) < 1);
+      await x.fill('75');
+      await x.press('Escape');
+      assert.equal(await path.getAttribute('d'), preview);
+      assert.ok(await end.evaluate((el) => document.activeElement === el));
+      await end.press('Control+Enter');
+      const wire = p.locator('[data-wire]').last();
+      assert.equal(await wire.getAttribute('d'), preview);
+      await p.keyboard.press('Control+z');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await p.keyboard.press('Control+Shift+z');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'precise-positions', 'Editable');
+      const edge = sourcePayload(file).entities.find(
+        (e) => e.type === 'wire' && e.properties.text === 'Try again',
+      );
+      const { fromPort, toPort, dash } = edge.properties;
+      assert.equal(dash, 'dash-dot');
+      assert.ok(Math.abs(toPort.u - 0.28) < 0.01 && toPort.v === 1);
+      assert.ok(Math.abs(fromPort.u - 0.8) < 0.01 && Math.abs(fromPort.v - 0.9) < 0.01);
+      const copy = await page(file);
+      const id = edge.id.slice('shape:'.length);
+      assert.equal(await wireD(copy, id), preview);
+      assert.equal(await copy.locator('[data-link-pin],[data-quick-path]').count(), 0);
+      const again = sourcePayload(await save(copy, 'precise-copy'));
+      assert.deepEqual(
+        again.entities.find((e) => e.id === edge.id),
+        edge,
+      );
+    },
+  );
+}
+
+test('quick link edits percentages without closing search or covering phone controls', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [640, 406],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await preciseReturn(p);
+    const pin = quickPin(p, 'toPort'),
+      d = p.locator('[data-quick-link]');
+    const hit = await pin.boundingBox();
+    assert.ok(hit.width >= 44 && hit.height >= 44);
+    await pin.tap();
+    const field = p.getByLabel('End X percent');
+    await field.fill('105');
+    await d.getByRole('alert').waitFor();
+    const set = d.getByRole('button', { name: 'Set point' });
+    assert.ok(await set.isDisabled());
+    await field.fill('26.5');
+    await field.dispatchEvent('keydown', { code: 'Enter', key: 'Enter', isComposing: true, bubbles: true });
+    assert.ok(await set.isVisible());
+    await set.tap();
+    const rect = await d.boundingBox();
+    assert.ok(
+      rect.y + rect.height <= height && rect.x >= 0 && rect.x + rect.width <= width,
+      JSON.stringify(rect),
+    );
+    const zoom = p.locator('.pr-zoom');
+    if (await zoom.isVisible()) {
+      const bar = await zoom.boundingBox();
+      assert.ok(rect.y + rect.height <= bar.y || rect.x + rect.width <= bar.x || rect.x >= bar.x + bar.width);
+    }
+    await findStep(p).press('Alt+5');
+    await p.getByLabel('Start X percent').fill('80');
+    await p.getByLabel('Start Y percent').fill('90');
+    await set.tap();
+    await findStep(p).press('Alt+6');
+    assert.equal(await field.inputValue(), '26.5');
+    await field.press('Enter');
+    await existingPanel(p).getByRole('button', { name: 'Connect', exact: true }).tap();
+    assert.equal(await p.locator('[data-wire]').count(), 3);
+    await p.close();
+  }
+});
+
+test(
+  'quick link rejects a stale point draft and keeps the peer edit on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await returnToStep(a);
+    await existingPanel(a).getByLabel('End side').selectOption('bottom');
+    await findStep(a).press('Alt+6');
+    await a.getByLabel('End X percent').fill('35');
+    assert.equal(await b.locator('[data-link-pin],[data-quick-path]').count(), 0);
+    await card(b, 'step').dblclick();
+    await editContent(b).fill('Changed');
+    await editContent(b).press('Enter');
+    await existingPanel(a).getByRole('button', { name: 'Refresh' }).click();
+    await findStep(a).fill('Changed');
+    assert.equal(await existingPanel(a).getByLabel('End side').inputValue(), 'bottom');
+    await findStep(a).press('Alt+6');
+    await a.getByLabel('End X percent').fill('42');
+    await a.getByLabel('End X percent').press('Enter');
+    const approved = await a.locator('[data-quick-path]').getAttribute('d');
+    await findStep(a).press('Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').last().getAttribute('d'), approved);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
+    assert.equal(await card(b, 'step').innerText(), 'Changed');
+  },
+);
+
+async function openDesks(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/visitor-desks.foldot');
+  await card(p, 'desk').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+
+async function swapDesks(p) {
+  await card(p, 'desk').click();
+  await p.keyboard.press('Alt+Shift+t');
+  const choices = choicesPanel(p);
+  await choices.waitFor();
+  const target = choices.getByLabel('Choice destination');
+  await target.selectOption('west');
+  await choices.getByRole('list', { name: 'Outgoing choices' }).getByRole('button').nth(1).click();
+  await target.selectOption('east');
+  await p.keyboard.press('Control+Enter');
+  await flowReview(p).waitFor();
+}
+
+const deskRoutes = (data) =>
+  data.relations
+    .filter((r) => r.kind === 'sourceWire')
+    .map((r) => {
+      const dest = data.relations.find((d) => d.from === r.from && d.kind === 'to').target;
+      const target = data.relations.find((s) => s.from === dest && s.kind === 'sourceNote').target;
+      return [r.from, r.target, target];
+    });
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' redirected choices retain painted buttons and source identity through delayed review, undo and offline playback',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openDesks(p);
+      await swapDesks(p);
+      const d = flowReview(p);
+      await d.getByText('2 changes', { exact: true }).waitFor();
+      assert.deepEqual(
+        await d
+          .locator('dd')
+          .evaluateAll((items) =>
+            items.map((el) => [el.querySelector('strong').textContent, el.querySelector('span').textContent]),
+          ),
+        [
+          ['Guest', 'Screen 02 · East desk'],
+          ['Guest', 'Screen 03 · West desk'],
+          ['Member', 'Screen 03 · West desk'],
+          ['Member', 'Screen 02 · East desk'],
+        ],
+      );
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      const pending = await save(p, 'redirect-pending', 'Editable');
+      const original = sourcePayload(pending);
+      assert.deepEqual(deskRoutes(original), [
+        ['shape:layer-7', 'shape:visitor', 'shape:east'],
+        ['shape:layer-8', 'shape:member', 'shape:west'],
+      ]);
+      const copy = await page(pending);
+      await card(copy, 'desk').waitFor();
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'desk').click();
+      await copy.keyboard.press('Shift+f');
+      const preview = flowReview(copy);
+      await preview.getByText('2 changes', { exact: true }).waitFor();
+      await previewAction(preview, 'Apply changes').click();
+      await preview.waitFor({ state: 'detached' });
+      await copy.keyboard.press('Escape');
+      const updated = sourcePayload(await save(copy, 'destinations'));
+      assert.deepEqual(original.entities, updated.entities);
+      assert.deepEqual(deskRoutes(updated), [
+        ['shape:layer-7', 'shape:visitor', 'shape:west'],
+        ['shape:layer-8', 'shape:member', 'shape:east'],
+      ]);
+      await copy.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'desks-undo')), original);
+      await copy.keyboard.press('Control+Shift+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'desks-redo')), updated);
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'desk').click();
+      await copy.keyboard.press('Shift+f');
+      await preview.getByText('No changes to apply', { exact: true }).waitFor();
+      await copy.keyboard.press('Escape');
+      await preview.waitFor({ state: 'detached' });
+      await copy.keyboard.press('Escape');
+      const playback = await save(copy, 'desks-play', 'Presentation');
+      const slides = readFileSync(playback, 'utf8').split('id="slides">')[1].split('</script>')[0];
+      assert.doesNotMatch(slides, /sourceNote|sourceWire|storySlot/);
+      const player = await page(playback);
+      for (const [name, screen] of [
+        ['Guest', 'West desk'],
+        ['Member', 'East desk'],
+      ]) {
+        await link(player, name);
+        await slideText(player, screen).waitFor();
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+
+test(
+  'redirected choices reject a stale preview and restore both destinations on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openDesks(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await swapDesks(a);
+    await card(b, 'west').dblclick();
+    await editContent(b).fill('West reception');
+    await editContent(b).press('Enter');
+    const d = flowReview(a);
+    await previewAction(d, 'Refresh preview').click();
+    await previewAction(d, 'Apply changes').click();
+    await d.waitFor({ state: 'detached' });
+    await card(b, 'layer-3').waitFor();
+    await b.locator('[data-kind=text]').filter({ hasText: 'West reception' }).waitFor();
+    await b.keyboard.press('Escape');
+    const after = sourcePayload(await save(b, 'desks-peer', 'Editable'));
+    assert.deepEqual(
+      deskRoutes(after).map((r) => r[2]),
+      ['shape:west', 'shape:east'],
+    );
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=text]').filter({ hasText: 'West desk' }).waitFor();
+    const undone = sourcePayload(await save(b, 'desks-peer-undo', 'Editable'));
+    assert.deepEqual(
+      deskRoutes(undone).map((r) => r[2]),
+      ['shape:east', 'shape:west'],
+    );
+    assert.equal(await card(b, 'west').innerText(), 'West reception');
+  },
+);
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' selective review applies only one redirect and passes the rest to an offline editor',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openDesks(p);
+      await swapDesks(p);
+      const review = flowReview(p);
+      const all = review.getByRole('checkbox', { name: 'Select all changes' });
+      const guest = review.getByRole('checkbox', { name: /Navigation.*Guest/ });
+      const member = review.getByRole('checkbox', { name: /Navigation.*Member/ });
+      await all.press('Space');
+      assert.ok(await previewAction(review, 'Apply changes').isDisabled());
+      await guest.press('Space');
+      await review.getByText('1 of 2 selected', { exact: true }).waitFor();
+      assert.equal(await member.isChecked(), false);
+      assert.ok(await all.evaluate((el) => el.indeterminate));
+      assert.equal(await review.getByText('Later', { exact: true }).count(), 1);
+      await guest.dispatchEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.ok(await review.isVisible());
+      await guest.press('Control+Enter');
+      await review.waitFor({ state: 'detached' });
+      await p.keyboard.press('Escape');
+      const partial = await save(p, 'guest-only', 'Editable');
+      const data = sourcePayload(partial);
+      assert.deepEqual(
+        deskRoutes(data).map((r) => r[2]),
+        ['shape:west', 'shape:west'],
+      );
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(
+        deskRoutes(sourcePayload(await save(p, 'undo-guest', 'Editable'))).map((r) => r[2]),
+        ['shape:east', 'shape:west'],
+      );
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(sourcePayload(await save(p, 'redo-guest', 'Editable')), data);
+      const copy = await page(partial);
+      await card(copy, 'desk').waitFor();
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'desk').click();
+      await copy.keyboard.press('Shift+f');
+      const next = flowReview(copy);
+      await next.getByText('1 change', { exact: true }).waitFor();
+      assert.equal(await next.locator('dl').count(), 1);
+      assert.match(await next.locator('dl').innerText(), /Member/);
+      await previewAction(next, 'Apply changes').click();
+      await next.waitFor({ state: 'detached' });
+      await copy.keyboard.press('Escape');
+      const done = sourcePayload(await save(copy, 'finish-both'));
+      assert.deepEqual(done.entities, data.entities);
+      assert.deepEqual(
+        deskRoutes(done).map((r) => r[2]),
+        ['shape:west', 'shape:east'],
+      );
+      const player = await page(await save(copy, 'selected-play', 'Presentation'));
+      for (const [name, screen] of [
+        ['Guest', 'West desk'],
+        ['Member', 'East desk'],
+      ]) {
+        await link(player, name);
+        await slideText(player, screen).waitFor();
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+}
+
+test(
+  'selective review keeps new peer changes unchecked after refresh and shared undo preserves their edit',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openDesks(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const before = await wireD(b, 'visitor');
+    await swapDesks(a);
+    await b.waitForFunction(
+      (path) => document.querySelector('[data-wire=visitor]')?.getAttribute('d') !== path,
+      before,
+    );
+    const d = flowReview(a);
+    await d.getByRole('checkbox', { name: /Navigation.*Member/ }).uncheck();
+    await card(b, 'west').dblclick();
+    await editContent(b).fill('West reception');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').click();
+    await d.getByText('1 of 3 selected', { exact: true }).waitFor();
+    assert.ok(!(await d.getByRole('checkbox', { name: /Title.*West reception/ }).isChecked()));
+    assert.ok(!(await d.getByRole('checkbox', { name: /Navigation.*Member/ }).isChecked()));
+    // Open the peer's preview before applying. Wait for the actual revision
+    // notification instead of sampling the refresh button during sync.
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('Shift+1');
+    await card(b, 'desk').click();
+    await b.keyboard.press('Shift+f');
+    const current = flowReview(b);
+    await current.getByText('3 changes', { exact: true }).waitFor();
+    await previewAction(d, 'Apply changes').click();
+    await d.waitFor({ state: 'detached' });
+    await previewAction(current, 'Refresh preview').click();
+    await current.getByText('2 changes', { exact: true }).waitFor();
+    await current.getByRole('checkbox', { name: /Navigation.*Member/ }).waitFor();
+    await current.getByRole('checkbox', { name: /Title.*West reception/ }).waitFor();
+    await b.keyboard.press('Escape');
+    await current.waitFor({ state: 'detached' });
+    await b.keyboard.press('Escape');
+    assert.deepEqual(
+      deskRoutes(sourcePayload(await save(b, 'partial-peer', 'Editable'))).map((r) => r[2]),
+      ['shape:west', 'shape:west'],
+    );
+    await a.keyboard.press('Control+z');
+    await a.keyboard.press('Escape');
+    assert.deepEqual(
+      deskRoutes(sourcePayload(await save(a, 'partial-peer-undo', 'Editable'))).map((r) => r[2]),
+      ['shape:east', 'shape:west'],
+    );
+    assert.equal(await card(a, 'west').innerText(), 'West reception');
+  },
+);
+
+async function openHouse(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/open-house.foldot');
+  await card(p, 'desk').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+
+async function reviewHouse(p) {
+  await card(p, 'desk').click();
+  await p.keyboard.press('Shift+f');
+  const d = flowReview(p);
+  await d.waitFor();
+  return d;
+}
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' filtered prototype review applies just one title, keeps hidden choices and hands off seven changes',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openHouse(p);
+      const original = sourcePayload(await save(p, 'open-house', 'Editable'));
+      const d = await reviewHouse(p);
+      await d.getByText('8 changes', { exact: true }).waitFor();
+      const press = (key) => p.keyboard.press(key);
+      const find = d.getByRole('searchbox', { name: 'Find prototype changes' });
+      await press('Control+f');
+      assert.ok(await find.evaluate((el) => document.activeElement === el));
+      await find.fill('missing');
+      await d.getByText('No matching changes', { exact: true }).waitFor();
+      const apply = previewAction(d, 'Apply shown');
+      assert.ok(await apply.isDisabled());
+      await press('Control+Enter');
+      assert.ok(await d.isVisible());
+      await press('Escape');
+      await d.getByText('8 changes', { exact: true }).waitFor();
+      const field = d.getByLabel('Filter by change type');
+      await field.selectOption('Title');
+      const all = d.getByLabel('Select matching changes');
+      await all.uncheck();
+      await d.getByText('0 of 3 selected', { exact: true }).waitFor();
+      await previewAction(d, 'Show all').click();
+      await d.getByText('5 of 8 selected', { exact: true }).waitFor();
+      await d.getByLabel('Filter by screen').selectOption('layer-2');
+      await field.selectOption('Title');
+      await find.fill('Ｅast desk reception');
+      assert.equal(await d.locator('li').count(), 1);
+      await d.getByRole('checkbox', { name: /Title.*East reception/ }).check();
+      await find.dispatchEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.ok(await d.isVisible());
+      await find.press('Control+Enter');
+      await d.waitFor({ state: 'detached' });
+      await press('Escape');
+      const file = await save(p, 'title-only', 'Editable'),
+        data = sourcePayload(file);
+      const changed = data.entities.filter(
+        (e, i) => JSON.stringify(e) !== JSON.stringify(original.entities[i]),
+      );
+      assert.deepEqual(
+        changed.map((e) => e.id),
+        ['shape:layer-11'],
+      );
+      assert.deepEqual(data.relations, original.relations);
+      await press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'before-title', 'Editable')), original);
+      await press('Control+Shift+z');
+      assert.deepEqual(sourcePayload(await save(p, 'after-title', 'Editable')), data);
+      const q = await page(file);
+      await card(q, 'desk').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      const next = await reviewHouse(q);
+      await next.getByText('7 changes', { exact: true }).waitFor();
+      assert.equal(await next.getByRole('searchbox').inputValue(), '');
+      await previewAction(next, 'Apply changes').click();
+      await next.waitFor({ state: 'detached' });
+      await q.keyboard.press('Escape');
+      const play = await page(await save(q, 'open-house-play', 'Presentation'));
+      for (const [name, screen] of [
+        ['Visitor pass', 'East reception'],
+        ['Member pass', 'West reception'],
+      ]) {
+        await link(play, name);
+        await slideText(play, screen).waitFor();
+        await link(play, /^Restart$/);
+      }
+    },
+  );
+
+test(
+  'filtered prototype review waits for the peer refresh and confines shared undo to one screen',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openHouse(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const d = await reviewHouse(a);
+    await d.getByLabel('Filter by screen').selectOption('layer-2');
+    await d.getByLabel('Filter by change type').selectOption('Title');
+    await d.getByRole('searchbox').fill('East');
+    await card(b, 'west').dblclick();
+    await editContent(b).fill('New West');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await d.getByRole('searchbox').inputValue(), 'East');
+    assert.equal(await d.getByLabel('Filter by screen').inputValue(), 'layer-2');
+    await previewAction(d, 'Apply shown').click();
+    await d.waitFor({ state: 'detached' });
+    await card(b, 'layer-11').filter({ hasText: 'East reception' }).waitFor();
+    assert.equal(await card(b, 'layer-15').innerText(), 'West desk');
+    await a.keyboard.press('Control+z');
+    await card(b, 'layer-11').filter({ hasText: 'East desk' }).waitFor();
+    assert.equal(await card(b, 'west').innerText(), 'New West');
+  },
+);
+const dimensions = (p) => p.getByRole('group', { name: 'Size per object' });
+const sizeField = (p, label) => dimensions(p).getByLabel(label, { exact: true });
+const sameWidth = {
+  draft: [60, 186, 240, 124],
+  proof: [416, 157, 240, 182],
+  press: [772, 176, 240, 144],
+};
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' selected dimensions edit each step in place and hand off both connectors offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openSizeBoard(p);
+      const before = await sizeBoxes(p);
+      await p.keyboard.press('Alt+q');
+      const width = sizeField(p, 'Width'),
+        height = sizeField(p, 'Height');
+      await width.waitFor();
+      assert.ok(await width.evaluate((el) => document.activeElement === el));
+      assert.equal(await width.getAttribute('placeholder'), 'Mixed');
+      assert.equal(await width.inputValue(), '');
+      await width.fill('215.25');
+      await width.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true });
+      assert.equal(await width.inputValue(), '215.25');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await width.press('Escape');
+      assert.equal(await width.inputValue(), '');
+      await width.fill('0');
+      await width.press('Enter');
+      await dimensions(p).getByRole('alert').filter({ hasText: 'positive' }).waitFor();
+      assert.deepEqual(await sizeBoxes(p), before);
+      await width.fill('240');
+      await width.press('Tab');
+      assert.ok(await height.evaluate((el) => document.activeElement === el));
+      assert.deepEqual(await sizeBoxes(p), sameWidth);
+      assert.equal(await width.inputValue(), '240');
+      assert.equal(await height.inputValue(), '');
+      await height.fill('120,5');
+      await height.press('Shift+ArrowUp');
+      await height.press('ArrowDown');
+      await height.press('Enter');
+      assert.equal(await height.inputValue(), '129.5');
+      for (const [id, [left, top, w, h]] of Object.entries(await sizeBoxes(p))) {
+        assert.deepEqual([left, top, w, h], [sameWidth[id][0], 183.25, 240, 129.5]);
+      }
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), sameWidth);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await sizeBoxes(p), sameWidth);
+      if (await dimensions(p).isVisible()) await click(p, 'Close properties');
+      const file = await save(p, 'same-width', 'Editable');
+      const orig = JSON.parse(readFileSync('examples/match-size.foldot', 'utf8'));
+      for (const e of orig.entities.filter((e) => e.type === 'rect')) {
+        const [x, y, width, height] = sameWidth[e.id.slice(6)];
+        Object.assign(e.properties, { x, y, width, height });
+      }
+      assert.deepEqual(sourcePayload(file), orig);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      assert.deepEqual(await sizeBoxes(q), sameWidth);
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Control+a', 'Alt+q', 'Tab']) await q.keyboard.press(key);
+      await sizeField(q, 'Height').fill('136');
+      await sizeField(q, 'Height').press('Enter');
+      await click(q, 'Close properties');
+      const copy = await page(await save(q, 'same-height'));
+      await card(copy, 'press').waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 2);
+      assert.deepEqual(
+        Object.values(await sizeBoxes(copy)).map((box) => box.slice(2)),
+        Array(3).fill([240, 136]),
+      );
+    },
+  );
+}
+
+test('selected dimensions keep individual proportions and clear the phone sheet on touch', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openSizeBoard(p);
+  const original = await card(p, 'draft').boundingBox();
+  await action(p, 'Properties').tap();
+  const link = action(p, 'Keep proportions');
+  await link.tap();
+  assert.equal(await link.getAttribute('aria-pressed'), 'true');
+  const field = sizeField(p, 'Width');
+  await field.tap();
+  await field.fill('270');
+  await field.press('Enter');
+  const boxes = await sizeBoxes(p);
+  assert.equal(boxes.draft[3], 155);
+  assert.ok(Math.abs(boxes.press[3] - (144 * 270) / 196) < 0.01);
+  assert.ok(Math.abs(boxes.proof[3] - (182 * 270) / 296) < 0.01);
+  for (const el of [link, field, sizeField(p, 'Height')]) {
+    const rect = await el.boundingBox();
+    assert.ok(rect.height >= 44 && rect.width >= 44);
+  }
+  const panel = await p.locator('.pr-inspector').boundingBox();
+  for (const id of ['draft', 'proof', 'press']) {
+    const box = await card(p, id).boundingBox();
+    assert.ok(box.y + box.height < panel.y && box.x >= 0 && box.x + box.width <= 390);
+  }
+  await action(p, 'Close properties').tap();
+  await action(p, 'Undo').tap();
+  assert.equal((await sizeBoxes(p)).draft[2], 216);
+  assert.deepEqual(await card(p, 'draft').boundingBox(), original);
+});
+
+test(
+  'selected dimensions reject a stale draft and undo keeps peer edits',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openSizeBoard(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+q');
+    const width = sizeField(a, 'Width');
+    await width.fill('240');
+    const before = await sizeBoxes(b);
+    await card(b, 'proof').dblclick();
+    await editContent(b).fill('Peer title');
+    await editContent(b).press('Enter');
+    await card(a, 'proof').getByText('Peer title', { exact: true }).waitFor();
+    await width.press('Enter');
+    await dimensions(a).getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    assert.deepEqual(await sizeBoxes(a), before);
+    assert.deepEqual(await sizeBoxes(b), before);
+    await width.fill('240');
+    await width.press('Enter');
+    await b.waitForFunction(() => document.querySelector('[data-shape=press]').style.width === '240px');
+    assert.deepEqual(await sizeBoxes(b), sameWidth);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=press]').style.width === '196px');
+    assert.equal(await card(b, 'proof').innerText(), 'Peer title');
+    assert.deepEqual(await sizeBoxes(b), before);
+  },
+);
+
+test('selected dimensions keep the toolbar clear at short and intermediate widths', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openSizeBoard(p);
+  await action(p, 'Properties').tap();
+  for (const [width, height] of [
+    [640, 406],
+    [844, 390],
+    [940, 700],
+    [1280, 812],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(
+      ([w, h]) => {
+        const root = document.querySelector('.pr-root');
+        const panel = root.querySelector('.pr-inspector').getBoundingClientRect();
+        return (
+          root.clientWidth === w &&
+          root.clientHeight === h &&
+          [...root.querySelectorAll('.pr-options, .pr-zoom, [data-shape]')].every((el) => {
+            const box = el.getBoundingClientRect();
+            return !box.width || box.right <= panel.x || box.bottom <= panel.y || box.top >= panel.bottom;
+          })
+        );
+      },
+      [width, height],
+    );
+    assert.ok(await sizeField(p, 'Width').isVisible());
+  }
+});
+
+const widerSteps = {
+  draft: [60, 186, 232, 124],
+  proof: [408, 157, 312, 182],
+  press: [836, 176, 212, 144],
+};
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' relative sizing adjusts a mixed row from the keyboard and scales it offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openSizeBoard(p);
+      const before = await sizeBoxes(p);
+      await p.keyboard.press('Alt+q');
+      const width = sizeField(p, 'Width');
+      await width.press('Shift+ArrowUp');
+      await width.press('ArrowDown');
+      assert.equal(await width.inputValue(), '+9');
+      await width.press('Escape');
+      assert.equal(await width.inputValue(), '');
+      for (const bad of ['-196', '-101%', '/0', '1e3', '+0x1', '++4', '*2%', '-2+8']) {
+        await width.fill(bad);
+        await width.press('Enter');
+        await dimensions(p).getByRole('alert').waitFor();
+        assert.deepEqual(await sizeBoxes(p), before);
+      }
+      await width.fill('+16');
+      await width.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true });
+      assert.deepEqual(await sizeBoxes(p), before);
+      await width.press('Tab');
+      assert.deepEqual(await sizeBoxes(p), widerSteps);
+      assert.equal(await width.inputValue(), '');
+      await sizeField(p, 'Height').press('Escape');
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await sizeBoxes(p), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await sizeBoxes(p), widerSteps);
+      const file = await save(p, 'wider', 'Editable');
+      const data = sourcePayload(file);
+      const orig = JSON.parse(readFileSync('examples/match-size.foldot', 'utf8'));
+      for (const e of orig.entities.filter((e) => e.type === 'rect')) {
+        const [x, y, width, height] = widerSteps[e.id.slice(6)];
+        Object.assign(e.properties, { x, y, width, height });
+      }
+      assert.deepEqual(data, orig);
+      const q = await page(file);
+      await card(q, 'draft').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Control+a', 'Alt+Shift+q']) await q.keyboard.press(key);
+      const d = sizePanel(q),
+        apply = previewAction(d, 'Apply sizes');
+      await d.getByLabel('Match to').selectOption('scale');
+      const scale = d.getByLabel('Scale percentage');
+      assert.equal(await scale.inputValue(), '100');
+      assert.ok(await apply.isDisabled());
+      await scale.fill('115');
+      await scale.press('Shift+ArrowUp');
+      assert.equal(await scale.inputValue(), '125');
+      const preview = () =>
+        d.getByRole('img').evaluate(async (img) => {
+          await img.decode();
+          return img.src;
+        });
+      const after = await preview();
+      await previewAction(d, 'Before').click();
+      assert.notEqual(await preview(), after);
+      await previewAction(d, 'After').click();
+      assert.equal(await preview(), after);
+      assert.deepEqual(await sizeBoxes(q), widerSteps);
+      await apply.click();
+      await d.waitFor({ state: 'detached' });
+      const scaled = {
+        draft: [60, 170.5, 290, 155],
+        proof: [466, 134.25, 390, 227.5],
+        press: [972, 158, 265, 180],
+      };
+      assert.deepEqual(await sizeBoxes(q), scaled);
+      const copy = await save(q, 'scaled');
+      assert.deepEqual(sourcePayload(copy).relations, data.relations);
+      const r = await page(copy);
+      await card(r, 'press').waitFor();
+      assert.deepEqual(await sizeBoxes(r), scaled);
+      assert.equal(await r.locator('[data-wire]').count(), 2);
+    },
+  );
+}
+
+test('relative sizing accepts decimal increments, ratios and percentages without changing the other axis', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await openSizeBoard(p);
+  const before = await sizeBoxes(p);
+  await p.keyboard.press('Alt+q');
+  const height = sizeField(p, 'Height');
+  for (const [input, expected] of [
+    ['−8,5', 115.5],
+    ['+10%', 136.4],
+    ['-25%', 93],
+    ['125%', 155],
+    ['*1.5', 186],
+    ['/2', 62],
+    ['×2', 248],
+    ['÷2', 62],
+  ]) {
+    await height.fill(input);
+    await height.press('Enter');
+    const boxes = await sizeBoxes(p);
+    assert.equal(boxes.draft[3], expected);
+    for (const id of Object.keys(before)) assert.equal(boxes[id][2], before[id][2]);
+    await p.keyboard.press('Control+z');
+    assert.deepEqual(await sizeBoxes(p), before);
+    if (!(await height.isVisible())) await p.keyboard.press('Alt+q');
+  }
+});
+
+test('relative sizing on touch previews both axes, refuses an oversized subtraction and respects proportions', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openSizeBoard(p);
+  const before = await sizeBoxes(p);
+  await action(p, 'Match size').tap();
+  const d = sizePanel(p),
+    source = d.getByLabel('Match to'),
+    amount = d.getByLabel('Amount per object');
+  await source.selectOption('subtract');
+  await amount.fill('124');
+  const apply = previewAction(d, 'Apply sizes');
+  assert.ok(await apply.isDisabled());
+  await d.getByRole('alert').filter({ hasText: 'positive' }).waitFor();
+  await amount.fill('12');
+  assert.ok(await apply.isEnabled());
+  await source.selectOption('add');
+  assert.equal(await amount.inputValue(), '0');
+  await amount.fill('16');
+  await previewAction(d, 'Width').tap();
+  await d.getByLabel('Keep proportions').check();
+  await d.getByLabel('Keep gaps').uncheck();
+  assert.deepEqual(await sizeBoxes(p), before);
+  await apply.tap();
+  await d.waitFor({ state: 'detached' });
+  const boxes = await sizeBoxes(p);
+  for (const [id, [x, y, w, h]] of Object.entries(before)) {
+    const [left, top, width, height] = boxes[id];
+    assert.equal(width, w + 16);
+    assert.equal(left, x - 8);
+    assert.ok(Math.abs(height - (width * h) / w) < 0.01);
+    assert.ok(Math.abs(top + height / 2 - y - h / 2) < 0.01);
+  }
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await sizeBoxes(p), before);
+});
+
+test(
+  'relative sizing refreshes a changed peer width before applying and undo restores the new baseline',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openSizeBoard(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      for (const key of ['v', 'Shift+1']) await p.keyboard.press(key);
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+Shift+q');
+    const d = sizePanel(a);
+    await d.getByLabel('Match to').selectOption('add');
+    await previewAction(d, 'Width').click();
+    await d.getByLabel('Amount per object').fill('16');
+    assert.equal((await sizeBoxes(b)).draft[2], 216);
+    await card(b, 'draft').click();
+    await click(b, 'Properties');
+    const width = b.getByLabel('Width', { exact: true });
+    await width.fill('208');
+    await width.press('Enter');
+    await d.getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    const latest = await sizeBoxes(b);
+    assert.deepEqual(latest.draft, [60, 186, 208, 124]);
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await d.getByLabel('Amount per object').inputValue(), '16');
+    await previewAction(d, 'Apply sizes').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=draft]').style.width === '224px');
+    assert.deepEqual((await sizeBoxes(b)).proof, widerSteps.proof);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=draft]').style.width === '208px');
+    assert.deepEqual(await sizeBoxes(b), latest);
+  },
+);
+
+async function openCurveStudy(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/curve-study.foldot');
+  await card(p, 'curve').waitFor();
+  await p.locator('.pr-root').focus();
+  for (const key of ['v', 'Shift+1', 'Control+a']) await p.keyboard.press(key);
+}
+const curvePaths = (p) =>
+  card(p, 'curve')
+    .locator('path')
+    .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')));
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' object dimensions resize Bézier artwork, hit path and editable copies in sync',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openCurveStudy(p);
+      const original = 'M 0 120 C 80 120 160 0 240 0';
+      const resized = 'M 0 120 C 140 120 280 0 420 0';
+      assert.deepEqual(await curvePaths(p), [original, original]);
+      await p.keyboard.press('Alt+q');
+      const w = p.getByRole('spinbutton', { name: 'Width', exact: true });
+      const singleHeight = p.getByRole('spinbutton', { name: 'Height', exact: true });
+      await w.waitFor();
+      assert.ok(await w.evaluate((el) => document.activeElement === el));
+      assert.equal(await w.getAttribute('aria-valuenow'), '240');
+      assert.equal(await singleHeight.getAttribute('aria-valuenow'), '120');
+      await w.press('Shift+ArrowUp');
+      assert.equal(await w.getAttribute('aria-valuenow'), '250');
+      await w.press('Escape');
+      assert.equal(await w.getAttribute('aria-valuenow'), '240');
+      await w.fill('+16');
+      assert.equal(await w.getAttribute('aria-valuenow'), '256');
+      await w.fill('175%');
+      assert.equal(await w.getAttribute('aria-valuenow'), '420');
+      assert.equal(await w.getAttribute('aria-valuetext'), 'Width → 420 px');
+      assert.equal(await singleHeight.getAttribute('aria-valuenow'), '120');
+      await w.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, isComposing: true });
+      assert.deepEqual(await curvePaths(p), [original, original]);
+      await w.press('Enter');
+      assert.equal(await w.getAttribute('aria-valuenow'), '420');
+      assert.equal(await w.getAttribute('aria-valuetext'), null);
+      assert.deepEqual(await curvePaths(p), [resized, resized]);
+      assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 420, 120]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await curvePaths(p), [original, original]);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await curvePaths(p), [resized, resized]);
+      if (await dimensions(p).isVisible()) await click(p, 'Close properties');
+      const file = await save(p, 'curve', 'Editable');
+      const orig = JSON.parse(readFileSync('examples/curve-study.foldot', 'utf8'));
+      const item = orig.entities.find((e) => e.id === 'shape:curve');
+      item.properties.width = 420;
+      item.properties.points = [
+        [0, 120, 0, 0, 140, 0],
+        [420, 0, -140, 0, 0, 0],
+      ];
+      assert.deepEqual(sourcePayload(file), orig);
+      const q = await page(file);
+      await card(q, 'curve').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const k of ['v', 'Shift+1', 'Control+a', 'Control+k']) await q.keyboard.press(k);
+      const query = q.getByLabel('Find tools and actions');
+      await query.fill('Edit selected dimensions');
+      await query.press('Enter');
+      await click(q, 'Keep proportions');
+      const h = sizeField(q, 'Height');
+      await h.fill('/2');
+      assert.equal(await h.getAttribute('aria-valuenow'), '60');
+      assert.equal(await h.getAttribute('aria-valuetext'), '210 × 60 px');
+      await dimensions(q).getByText('210 × 60 px', { exact: true }).waitFor();
+      assert.deepEqual((await sizeBoxes(q)).curve, [110, 140, 420, 120]);
+      await h.press('Enter');
+      assert.deepEqual((await sizeBoxes(q)).curve, [110, 140, 210, 60]);
+      const small = 'M 0 60 C 70 60 140 0 210 0';
+      assert.deepEqual(await curvePaths(q), [small, small]);
+      await click(q, 'Close properties');
+      const copy = await page(await save(q, 'curve-copy'));
+      await card(copy, 'curve').waitFor();
+      assert.deepEqual(await curvePaths(copy), [small, small]);
+      await click(copy, 'Export');
+      const [download] = await Promise.all([copy.waitForEvent('download'), click(copy, 'Export SVG')]);
+      const svg = readFileSync(await download.path(), 'utf8');
+      assert.ok(svg.includes(small));
+      assert.ok(!svg.includes(original));
+    },
+  );
+}
+
+test('object dimensions keep a single path visible beside the inspector and above touch controls', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openCurveStudy(p);
+  await action(p, 'Properties').tap();
+  const field = sizeField(p, 'Width');
+  await action(p, 'Keep proportions').tap();
+  await field.fill('+120');
+  await field.press('Enter');
+  assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 360, 180]);
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [640, 406],
+    [844, 390],
+    [1280, 812],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(
+      ([w, h]) => {
+        const root = document.querySelector('.pr-root');
+        const panel = root.querySelector('.pr-inspector').getBoundingClientRect();
+        const box = root.querySelector('[data-shape=curve]').getBoundingClientRect();
+        return (
+          root.clientWidth === w &&
+          root.clientHeight === h &&
+          box.x >= 0 &&
+          box.y >= 0 &&
+          box.right <= w &&
+          box.bottom <= h &&
+          (box.right <= panel.x || box.bottom <= panel.y)
+        );
+      },
+      [width, height],
+    );
+    const turn = await p.locator('[data-shape=curve] [data-turn]').boundingBox();
+    assert.ok(turn.y >= 64, JSON.stringify(turn));
+    for (const el of [field, sizeField(p, 'Height'), action(p, 'Keep proportions')]) {
+      const r = await el.boundingBox();
+      assert.ok(r.width >= 44 && r.height >= 44);
+    }
+  }
+  await action(p, 'Close properties').tap();
+  await p.keyboard.press('Control+z');
+  assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 240, 120]);
+});
+
+test(
+  'object dimensions reject a stale input and one undo keeps the peer curve and control points',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await openCurveStudy(owner);
+    await owner.keyboard.press('Escape');
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      for (const k of ['v', 'Shift+1', 'Control+a', 'Alt+q']) await p.keyboard.press(k);
+    }
+    const w = sizeField(a, 'Width'),
+      h = sizeField(b, 'Height');
+    await click(a, 'Resize origin');
+    await a
+      .getByRole('group', { name: 'Fixed point' })
+      .getByRole('button', { name: 'Right', exact: true })
+      .click();
+    await w.fill('420');
+    await h.fill('180');
+    await h.press('Enter');
+    const reaches = (p, axis, n) =>
+      p.waitForFunction(
+        ([k, value]) => document.querySelector('[data-shape=curve]').style[k] === value,
+        [axis, n + 'px'],
+      );
+    await reaches(a, 'height', 180);
+    await w.press('Enter');
+    await dimensions(a).getByRole('alert').filter({ hasText: 'board changed' }).waitFor();
+    const peer = 'M 0 180 C 80 180 160 0 240 0';
+    assert.deepEqual(await curvePaths(a), [peer, peer]);
+    await w.fill('420');
+    await w.press('Enter');
+    await reaches(b, 'width', 420);
+    assert.deepEqual((await sizeBoxes(b)).curve, [-70, 140, 420, 180]);
+    const next = 'M 0 180 C 140 180 280 0 420 0';
+    assert.deepEqual(await curvePaths(b), [next, next]);
+    await a.keyboard.press('Control+z');
+    await reaches(b, 'width', 240);
+    assert.deepEqual((await sizeBoxes(b)).curve, [110, 140, 240, 180]);
+    assert.deepEqual(await curvePaths(b), [peer, peer]);
+  },
+);
+
+test(
+  'object dimensions keep an independent draft through a peer move and still undo only local changes',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(), b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'step').click();
+    await a.keyboard.press('Alt+q');
+    const width = sizeField(a, 'Width');
+    await width.fill('+40');
+    await card(b, 'last').click();
+    await b.keyboard.press('Shift+ArrowDown');
+    const reaches = (p, id, field, value) =>
+      p.waitForFunction(
+        ([id, key, n]) => document.querySelector('[data-shape=' + id + ']').style[key] === n + 'px',
+        [id, field, value],
+      );
+    await reaches(a, 'last', 'top', 130);
+    assert.equal(await width.inputValue(), '+40');
+    assert.equal(await width.getAttribute('aria-valuenow'), '196');
+    await width.press('Enter');
+    await reaches(b, 'step', 'width', 196);
+    await a.keyboard.press('Control+z');
+    await reaches(b, 'step', 'width', 156);
+    assert.deepEqual((await sizeBoxes(b)).last, [512, 130, 156, 156]);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+  },
+);
+
+test('object dimensions lock a new image ratio by default and allow an independent height', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await openCurveStudy(p);
+  await p.keyboard.press('Escape');
+  const data = await p.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 240;
+    c.height = 120;
+    const g = c.getContext('2d');
+    g.fillStyle = '#477287';
+    g.fillRect(0, 0, 240, 120);
+    return c.toDataURL().split(',')[1];
+  });
+  await p
+    .locator('input[accept^="image/"]')
+    .setInputFiles({ name: 'Sample.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
+  const photo = p.locator('.pr-stage .pr-image');
+  await photo.waitFor();
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  await photo.click();
+  await click(p, 'Properties');
+  const w = sizeField(p, 'Width'),
+    h = sizeField(p, 'Height'),
+    link = action(p, 'Keep proportions');
+  assert.equal(await link.getAttribute('aria-pressed'), 'true');
+  const before = [Number(await w.inputValue()), Number(await h.inputValue())];
+  await w.fill('320');
+  await w.press('Enter');
+  assert.equal(await h.inputValue(), '160');
+  await link.click();
+  await h.fill('130');
+  await h.press('Enter');
+  assert.equal(await w.inputValue(), '320');
+  assert.equal(await h.inputValue(), '130');
+  await p.keyboard.press('Control+z');
+  assert.equal(await h.inputValue(), '160');
+  await p.keyboard.press('Control+z');
+  assert.deepEqual([Number(await w.inputValue()), Number(await h.inputValue())], before);
+});
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' resize origin fixes a point, restores focus and resets on offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openCurveStudy(p);
+      await p.keyboard.press('Alt+q');
+      const origin = action(p, 'Resize origin');
+      const selected = () => p.evaluate(() => document.activeElement.getAttribute('aria-label'));
+      await origin.press('Enter');
+      assert.equal(await selected(), 'Top left');
+      await p.keyboard.press('End');
+      assert.equal(await selected(), 'Bottom right');
+      await p.keyboard.press('Escape');
+      assert.equal(await selected(), 'Resize origin');
+      assert.equal(await origin.getAttribute('aria-expanded'), 'false');
+      await origin.press('Enter');
+      await p.keyboard.press('ArrowRight');
+      await p.keyboard.press('ArrowDown');
+      assert.equal(await selected(), 'Center');
+      await p.keyboard.press('Enter');
+      assert.equal(await selected(), 'Resize origin');
+      await dimensions(p).getByText('Fixed point · Center').waitFor();
+      assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 240, 120]);
+      await click(p, 'Keep proportions');
+      const w = sizeField(p, 'Width');
+      await w.fill('175%');
+      await w.press('Enter');
+      assert.deepEqual((await sizeBoxes(p)).curve, [20, 95, 420, 210]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 240, 120]);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual((await sizeBoxes(p)).curve, [20, 95, 420, 210]);
+      await click(p, 'Close properties');
+      const file = await save(p, 'anchored', 'Editable');
+      const expected = JSON.parse(readFileSync('examples/curve-study.foldot', 'utf8'));
+      Object.assign(expected.entities.find((e) => e.id === 'shape:curve').properties, {
+        x: 20,
+        y: 95,
+        width: 420,
+        height: 210,
+        points: [
+          [0, 210, 0, 0, 140, 0],
+          [420, 0, -140, 0, 0, 0],
+        ],
+      });
+      assert.deepEqual(sourcePayload(file), expected);
+      const q = await page(file);
+      await card(q, 'curve').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Shift+1', 'Control+a', 'Alt+q']) await q.keyboard.press(key);
+      await click(q, 'Resize origin');
+      assert.equal(await action(q, 'Keep X and Y').getAttribute('aria-pressed'), 'true');
+      const grid = q.getByRole('group', { name: 'Fixed point' });
+      await grid.getByRole('button', { name: 'Bottom right' }).click();
+      const h = sizeField(q, 'Height');
+      await h.fill('-60');
+      await h.press('Enter');
+      assert.deepEqual((await sizeBoxes(q)).curve, [20, 155, 420, 150]);
+      await click(q, 'Resize origin');
+      await click(q, 'Keep X and Y');
+      await h.fill('80');
+      await h.press('Enter');
+      assert.deepEqual((await sizeBoxes(q)).curve, [20, 155, 420, 80]);
+    },
+  );
+}
+
+test('resize origin clears narrow sheets and returns to visible touch inputs', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openCurveStudy(p);
+  await action(p, 'Properties').tap();
+  const check = async (root, count) => {
+    const controls = await root.locator('button, input').evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const r = el.getBoundingClientRect();
+        const panel = el.closest('.pr-inspector').getBoundingClientRect();
+        return (
+          r.width >= 44 &&
+          r.height >= 44 &&
+          r.y >= panel.y &&
+          r.bottom <= panel.bottom &&
+          el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        );
+      }),
+    );
+    assert.deepEqual(controls, Array(count).fill(true));
+  };
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [568, 320],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction((w) => document.querySelector('.pr-root').clientWidth === w, width);
+    await action(p, 'Resize origin').tap();
+    const grid = p.getByRole('group', { name: 'Fixed point' });
+    await grid.waitFor();
+    await check(grid, 9);
+    await grid.getByRole('button', { name: 'Top right' }).tap();
+    await check(dimensions(p), 4);
+    const turn = await card(p, 'curve').locator('[data-turn]').boundingBox();
+    assert.ok(turn.y >= 64, JSON.stringify(turn));
+  }
+  const w = sizeField(p, 'Width');
+  await w.fill('360');
+  await w.press('Enter');
+  assert.deepEqual((await sizeBoxes(p)).curve, [-10, 140, 360, 120]);
+});
+
+test('resize origin on a Quick create step preserves both Bézier routes and their offline relations', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-chain.foldot');
+  await card(p, 'step').waitFor();
+  await p.locator('.pr-root').focus();
+  for (const key of ['v', 'Shift+1']) await p.keyboard.press(key);
+  const paths = () => p.locator('[data-wire]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')));
+  const before = await paths();
+  assert.equal(before.length, 2);
+  assert.ok(before.every((path) => path.includes('C')));
+  await card(p, 'step').click();
+  await p.keyboard.press('Alt+q');
+  await click(p, 'Resize origin');
+  await p
+    .getByRole('group', { name: 'Fixed point' })
+    .getByRole('button', { name: 'Right', exact: true })
+    .click();
+  await click(p, 'Keep proportions');
+  const width = sizeField(p, 'Width');
+  await width.fill('+40');
+  await width.press('Enter');
+  assert.deepEqual((await sizeBoxes(p)).step, [0, 100, 196, 196]);
+  assert.deepEqual(await paths(), before);
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const graph = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  const file = await save(p, 'anchored-step', 'Editable');
+  const result = sourcePayload(file);
+  Object.assign(graph.entities.find((e) => e.id === 'shape:step').properties, {
+    width: 196,
+    height: 196,
+    x: 0,
+    y: 100,
+  });
+  assert.deepEqual(result, graph);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual((await sizeBoxes(p)).step, [40, 120, 156, 156]);
+  assert.deepEqual(await paths(), before);
+});
+
+const continueStep = (p) => action(p, 'Add next connected shape');
+const chooseStep = (p) => action(p, 'Choose next shape');
+const nextBranch = (p) => action(p, 'Add sibling branch');
+const writingLayout = (p) =>
+  p.evaluate(() => {
+    const label = document.querySelector('[aria-label="Edit content"]');
+    const bar = document.querySelector('.pr-options');
+    const input = label.getBoundingClientRect(),
+      rect = bar.getBoundingClientRect();
+    const targets = [...bar.querySelectorAll('[aria-keyshortcuts]')];
+    const usable = targets.every((n) => {
+      const box = n.getBoundingClientRect();
+      return (
+        box.width >= 44 &&
+        box.height >= 44 &&
+        n.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+      );
+    });
+    const clear =
+      input.top >= rect.bottom ||
+      input.bottom <= rect.top ||
+      input.left >= rect.right ||
+      input.right <= rect.left;
+    const visible =
+      input.left >= 0 && input.right <= innerWidth && input.top >= 0 && input.bottom <= innerHeight;
+    return { active: document.activeElement === label, visible, clear, usable, actions: targets.length };
+  });
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' continue from a label by touch, change direction and add a sibling offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page(undefined, true);
+      await quickChain(p);
+      await card(p, 'last').dblclick();
+      const field = editContent(p);
+      await field.fill('Check');
+      await field.evaluate((n) => n.setSelectionRange(2, 4));
+      const initial = await card(p, 'last').getAttribute('style');
+      for (const [width, height] of [
+        [390, 844],
+        [844, 390],
+        [320, 568],
+        [568, 320],
+        [681, 480],
+        [640, 406],
+        [390, 844],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))),
+            ),
+        );
+        const m = await writingLayout(p);
+        assert.deepEqual(
+          m,
+          { active: true, visible: true, clear: true, usable: true, actions: 3 },
+          width + ' ' + JSON.stringify(m),
+        );
+        assert.equal(await field.inputValue(), 'Check');
+        assert.deepEqual(await field.evaluate((n) => [n.selectionStart, n.selectionEnd]), [2, 4]);
+        assert.equal(await card(p, 'last').getAttribute('style'), initial);
+      }
+      await field.fill('Check');
+      await chooseStep(p).tap();
+      const menu = stepMenu(p);
+      await menu.waitFor();
+      await menu.getByRole('menuitemradio', { name: 'Create to bottom' }).tap();
+      await quickPathField(p).selectOption('elbow');
+      await menu.getByRole('menuitem', { name: 'Diamond', exact: true }).tap();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await field.fill('Ready?');
+      await continueStep(p).tap();
+      assert.equal(await field.inputValue(), '');
+      await field.fill('Print');
+      await nextBranch(p).tap();
+      await menu.waitFor();
+      assert.equal(await quickPathField(p).inputValue(), 'elbow');
+      await quickLabel(p).fill('No');
+      await menu.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+      await field.fill('Revise');
+      await field.press('Enter');
+      await p.keyboard.press('Escape');
+      await p.setViewportSize({ width: 1280, height: 820 });
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'continued', 'Editable');
+      const graph = sourcePayload(file);
+      const find = (name) => graph.entities.find((n) => n.properties.text === name);
+      const decision = find('Ready?'),
+        yes = find('Print'),
+        no = find('Revise');
+      assert.equal(yes.type, 'diamond');
+      assert.equal(decision.type, 'diamond');
+      assert.equal(no.type, 'ellipse');
+      assert.equal(decision.properties.x, yes.properties.x);
+      assert.ok(decision.properties.y < yes.properties.y);
+      const outgoing = graph.relations
+        .filter((r) => r.kind === 'from' && r.target === decision.id)
+        .map((r) => r.from);
+      assert.equal(outgoing.length, 2);
+      const edges = graph.entities.filter((n) => n.type === 'wire');
+      assert.equal(edges.length, 5);
+      assert.equal(edges.filter((n) => n.properties.routing === 'elbow').length, 3);
+      assert.ok(outgoing.includes(find('No').id));
+      const q = await page(file);
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Shift+1']) await q.keyboard.press(key);
+      await q.locator('[data-kind=ellipse]').filter({ hasText: 'Revise' }).dblclick();
+      await editContent(q).fill('Edit');
+      await continueStep(q).click();
+      await editContent(q).press('Enter');
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      assert.equal(await q.locator('[data-wire]').count(), 6);
+      await q.keyboard.press('Control+z');
+      await text(q, 'Edit').waitFor();
+      const copy = sourcePayload(await save(q, 'continued-again'));
+      no.properties.text = 'Edit';
+      assert.deepEqual(copy, graph);
+    },
+  );
+}
+
+test('continue from a label leaves IME text and canceled clicks alone, and keeps sticky notes independent', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Enter');
+  const input = editContent(p);
+  await input.fill('校稿');
+  await input.dispatchEvent('compositionstart', { bubbles: true });
+  await continueStep(p).click();
+  await chooseStep(p).click();
+  assert.equal(await stepMenu(p).count(), 0);
+  assert.ok(await input.evaluate((el) => document.activeElement === el));
+  assert.equal(await input.inputValue(), '校稿');
+  await input.dispatchEvent('compositionend', { bubbles: true });
+  await continueStep(p).hover();
+  await p.mouse.down();
+  await p.mouse.move(100, 500);
+  await p.mouse.up();
+  assert.ok(await input.evaluate((el) => document.activeElement === el));
+  await chooseStep(p).click();
+  await stepMenu(p).waitFor();
+  await p.keyboard.press('Escape');
+  await text(p, '校稿').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('n');
+  await p.mouse.click(800, 360);
+  await input.fill('Idea');
+  await action(p, 'Add next sticky note').click();
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await nextBranch(p).count(), 0);
+  await input.fill('Question');
+  await input.press('Enter');
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'notes-in-a-row', 'Editable'));
+  assert.deepEqual(
+    graph.entities.filter((n) => n.type === 'note').map((n) => n.properties.text),
+    ['Idea', 'Question'],
+  );
+  assert.equal(graph.entities.filter((n) => n.type === 'wire').length, 0);
+});
+
+test(
+  'continue from a label rejects a conflicting draft and syncs only confirmed choices',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await oneStep(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await p.locator('[data-kind=rect]').dblclick();
+    }
+    await editContent(a).fill('My draft');
+    await editContent(b).fill('Changed remotely');
+    await editContent(b).press('Enter');
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('r');
+    await b.mouse.click(1100, 630);
+    await a.locator('[data-kind=rect]').nth(1).waitFor();
+    await continueStep(a).click();
+    await a.getByLabel('Your draft').waitFor();
+    assert.equal(await a.getByLabel('Your draft').inputValue(), 'My draft');
+    assert.equal(await a.locator('[data-wire]').count(), 0);
+    await click(a, 'Close draft');
+    await a.locator('[data-kind=rect]').filter({ hasText: 'Changed remotely' }).dblclick();
+    await editContent(a).fill('Resolved');
+    await chooseStep(a).click();
+    await stepMenu(a).waitFor();
+    await text(b, 'Resolved').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview,[data-wire]').count(), 0);
+    await a.keyboard.press('o');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    await editContent(a).press('Enter');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+    await text(b, 'Resolved').waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+  },
+);
+
+const extendDialog = (p) => p.getByRole('dialog', { name: 'Extend flow', exact: true });
+async function startExtension(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/named-branches.foldot');
+  await card(p, 'review').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' extend flow starts a named prototype at the selected shape and keeps both choices after an offline edit',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await startExtension(p);
+      await card(p, 'review').click();
+      await p.keyboard.press('Alt+Shift+j');
+      const d = extendDialog(p),
+        field = d.getByLabel('New steps');
+      await field.waitFor();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await previewAction(d, 'Try branches').click();
+      await d.getByText('3 new cards · 4 connectors').waitFor();
+      const img = d.getByRole('img', { name: 'Proposed cards' });
+      await img.evaluate((el) => el.decode());
+      assert.match(decodeURIComponent(await img.getAttribute('src')), /Ready\?/);
+      assert.equal(await p.locator('[data-shape]').count(), 1);
+      await d.getByLabel('Preview prototype next').check();
+      await p.keyboard.press('Control+Enter');
+      await flowPreview(p).getByText('4 connected steps · 4 new screens').waitFor();
+      await previewAction(flowPreview(p), 'Create screens').click();
+      await p.locator('.pr-stage .pr-frame').nth(3).waitFor();
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'extended', 'Editable'),
+        original = sourcePayload(file);
+      const expected = JSON.parse(readFileSync('examples/named-branches.foldot', 'utf8'));
+      assert.deepEqual(
+        original.entities.find((e) => e.id === 'shape:review'),
+        expected.entities.find((e) => e.id === 'shape:review'),
+      );
+      for (const kind of ['sourceNote', 'sourceWire'])
+        assert.equal(original.relations.filter((r) => r.kind === kind).length, 4);
+      assert.equal(
+        original.relations.filter((r) => r.kind === 'from' && r.target === 'shape:review').length,
+        2,
+      );
+      const proof = original.entities.find((e) => e.type === 'rect' && e.properties.text === 'Print proof');
+      assert.equal(proof.properties.fill, '#245FC6');
+      const q = await page(file),
+        item = card(q, proof.id.slice(6));
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await item.dblclick();
+      const edit = q.getByLabel('Edit content', { exact: true });
+      await edit.fill('Print a second proof');
+      await edit.press('Enter');
+      await q.keyboard.press('Shift+f');
+      const update = q.getByRole('dialog', { name: 'Update from flow' });
+      await previewAction(update, 'Apply changes').click();
+      await update.waitFor({ state: 'hidden' });
+      await q.keyboard.press('Escape');
+      const copy = sourcePayload(await save(q, 'copy', 'Editable'));
+      assert.deepEqual(copy.relations, original.relations);
+      assert.equal(copy.entities.find((s) => s.id === proof.id).properties.text, 'Print a second proof');
+      const show = await save(q, 'show', 'Presentation');
+      const html = readFileSync(show, 'utf8');
+      assert.doesNotMatch(html, /id="board"|Foldot board menu/);
+      assert.doesNotMatch(html.match(/id="slides">([^<]+)<\/script>/)[1], /sourceWire|sourceNote|Yes \|/);
+      const player = await page(show);
+      for (const [label, title] of [
+        ['Yes', 'Print a second proof'],
+        ['No', 'Revise draft'],
+      ]) {
+        await link(player, new RegExp('^' + label + '$'));
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+        await link(player, /^Final review$/);
+        await link(player, /^Restart$/);
+      }
+    },
+  );
+test('extend flow on touch keeps the draft through rotation, changes only new steps and supports a single undo', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await startExtension(p);
+  await card(p, 'review').tap();
+  const trigger = action(p, 'Extend flow'),
+    d = extendDialog(p),
+    field = d.getByLabel('New steps');
+  await trigger.tap();
+  assert.ok(await previewAction(d, 'Add steps').isDisabled());
+  await field.fill('审'.repeat(257));
+  await d.getByRole('alert').waitFor();
+  await previewAction(d, 'Cancel').tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.ok(await trigger.evaluate((el) => el === document.activeElement));
+  await trigger.tap();
+  await field.fill('送审\n复核\n签字');
+  await d.getByLabel('Wrap after').fill('2');
+  await previewAction(d, 'Extend up').tap();
+  await p.setViewportSize({ width: 844, height: 390 });
+  assert.equal(await field.inputValue(), '送审\n复核\n签字');
+  assert.equal(await previewAction(d, 'Extend up').getAttribute('aria-pressed'), 'true');
+  await d.getByLabel('Card type').selectOption('ellipse');
+  await d.getByLabel('Match source colors').uncheck();
+  await previewAction(d, 'Use #bad6ff').tap();
+  await previewAction(d, 'Elbow').tap();
+  await previewAction(d, 'Add steps').tap();
+  await d.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'sheet', 'Editable'));
+  const added = graph.entities.filter((e) => e.type === 'ellipse').map((e) => e.properties);
+  assert.deepEqual(
+    added.map((s) => s.text),
+    ['送审', '复核', '签字'],
+  );
+  assert.ok(added.every((s) => s.fill === '#bad6ff'));
+  const [a, b, c] = added;
+  assert.ok(a.y < 0 && b.y < a.y && c.y === b.y && c.x > b.x);
+  assert.equal(graph.entities.filter((e) => e.type === 'wire' && e.properties.routing === 'elbow').length, 3);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(
+    sourcePayload(await save(p, 'undo', 'Editable')),
+    JSON.parse(readFileSync('examples/named-branches.foldot', 'utf8')),
+  );
+  await p.keyboard.press('Control+Shift+z');
+  assert.deepEqual(sourcePayload(await save(p, 'redo', 'Editable')), graph);
+});
+test('extend flow uses the context menu and Quick actions, ignores composition and requires an unlocked source', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await startExtension(p);
+  const source = card(p, 'review'),
+    d = extendDialog(p);
+  await source.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Extend flow', exact: true }).click();
+  await d.waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Extend flow');
+  await search.press('Enter');
+  const field = d.getByLabel('New steps');
+  await field.fill('已确认 | 排版\n退回 | 修改');
+  await d.getByLabel('Layout', { exact: true }).selectOption('branch');
+  await d.getByLabel('Use label | title').check();
+  await previewAction(d, 'Extend left').click();
+  await field.focus();
+  await field.evaluate((el) =>
+    el.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', ctrlKey: true, isComposing: true }),
+    ),
+  );
+  await d.getByText('2 new cards · 2 connectors').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await field.press('Control+Enter');
+  await d.waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('[data-wire]').count(), 2);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Shift+1');
+  await source.click();
+  await click(p, 'Lock');
+  await p.keyboard.press('Alt+Shift+j');
+  assert.equal(await d.count(), 0);
+  assert.equal(await p.locator('[data-extend-flow]').count(), 0);
+});
+test(
+  'extend flow pauses on a peer lock and preserves their new title through refresh and undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await startExtension(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await card(p, 'review').click();
+    }
+    await click(a, 'Extend flow');
+    const d = extendDialog(a),
+      field = d.getByLabel('New steps');
+    await field.fill('Check\nSend');
+    await d.getByText('2 new cards · 2 connectors').waitFor();
+    await click(b, 'Lock');
+    await previewAction(d, 'Refresh preview').click();
+    assert.ok(await previewAction(d, 'Add steps').isDisabled());
+    assert.equal(await b.locator('[data-shape]').count(), 1);
+    await click(b, 'Unlock');
+    await card(b, 'review').dblclick();
+    const edit = b.getByLabel('Edit content', { exact: true });
+    await edit.fill('Reviewed?');
+    await edit.press('Enter');
+    await card(a, 'review').filter({ hasText: 'Reviewed?' }).waitFor();
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await field.inputValue(), 'Check\nSend');
+    await d.getByText('Reviewed?', { exact: true }).waitFor();
+    const before = sourcePayload(await save(b, 'before-extension', 'Editable'));
+    await previewAction(d, 'Add steps').click();
+    await b.locator('[data-wire]').nth(1).waitFor({ state: 'attached' });
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').first().waitFor({ state: 'detached' });
+    const after = sourcePayload(await save(b, 'peer', 'Editable'));
+    assert.equal(before.entities.find((e) => e.id === 'shape:review').properties.text, 'Reviewed?');
+    assert.deepEqual(after, before);
+  },
+);
+test('extend flow in Help and long connector labels stay legible in each direction', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await startExtension(p);
+  await click(p, 'Help');
+  await click(p, 'Keyboard shortcuts');
+  const help = p.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await help.getByLabel('Search shortcuts').fill('Extend flow');
+  await help.getByText('Extend flow from a note or shape', { exact: true }).waitFor();
+  await p.keyboard.press('Escape');
+  await help.waitFor({ state: 'hidden' });
+  const d = extendDialog(p),
+    field = d.getByLabel('New steps');
+  for (const direction of ['right', 'left', 'up', 'down']) {
+    await card(p, 'review').click();
+    await p.keyboard.press('Alt+Shift+j');
+    await previewAction(d, 'Try branches').click();
+    await field.fill(
+      'Confirmed by the director | Print proof\n请交给产品负责人及项目经理重新确认 | Revise draft\nFinal review',
+    );
+    await previewAction(d, 'Extend ' + direction).click();
+    await previewAction(d, 'Add steps').click();
+    await d.waitFor({ state: 'hidden' });
+    await p.keyboard.press('Escape');
+    const labels = p.locator('[data-wire-label]');
+    await labels.nth(1).waitFor();
+    const overlaps = await labels.evaluateAll((nodes) => {
+      const rect = (n) => n.getBoundingClientRect();
+      const cards = [...document.querySelectorAll('[data-shape]')].map(rect);
+      const captions = nodes.map(rect);
+      return captions.some((a, i) =>
+        [...captions.slice(i + 1), ...cards].some(
+          (b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top,
+        ),
+      );
+    });
+    assert.equal(overlaps, false, direction);
+    await p.keyboard.press('Control+z');
+    await p.keyboard.press('Shift+1');
+  }
+});
+
+const newLineField = (d, name) => d.getByLabel(name, { exact: true });
+async function openStyledChain(p) {
+  const graph = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  Object.assign(graph.entities.find((e) => e.id === 'shape:second-link').properties, {
+    routing: 'elbow',
+    dash: 'dash-dot',
+    weight: 4,
+    stroke: '#007668',
+    startTip: 'circle',
+    endTip: 'triangle',
+  });
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Review.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(graph)),
+    });
+  await card(p, 'last').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  return graph;
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' flow line style inherits the incoming wire, previews all patterns and survives an offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const graph = await openStyledChain(p);
+      await card(p, 'last').click();
+      await p.keyboard.press('Alt+Shift+j');
+      const d = extendDialog(p),
+        field = d.getByLabel('New steps'),
+        pattern = newLineField(d, 'Line pattern');
+      await field.fill('Review\nPublish');
+      assert.equal(await pattern.inputValue(), 'dash-dot');
+      assert.equal(await previewAction(d, 'Elbow').getAttribute('aria-pressed'), 'true');
+      await field.dispatchEvent('keydown', {
+        bubbles: true,
+        isComposing: true,
+        altKey: true,
+        code: 'Digit4',
+      });
+      assert.equal(await pattern.inputValue(), 'dash-dot');
+      const styles = new Set();
+      for (const name of ['solid', 'dotted', 'short-dash', 'dashed', 'long-dash', 'dash-dot']) {
+        await field.press('Alt+4');
+        assert.equal(await pattern.inputValue(), name);
+        const svg = decodeURIComponent(
+          await d.getByRole('img', { name: 'Proposed cards' }).getAttribute('src'),
+        );
+        assert.match(svg, /#007668/);
+        assert.match(svg, /marker-start/);
+        assert.match(svg, /marker-end/);
+        styles.add(svg.match(/stroke-dasharray="([^"]+)"/)?.[1]);
+      }
+      assert.equal(styles.size, 6);
+      await previewAction(d, 'Line style').click();
+      const start = newLineField(d, 'Start tip'),
+        end = newLineField(d, 'End tip');
+      assert.equal(await start.inputValue(), 'circle');
+      assert.equal(await end.inputValue(), 'triangle');
+      await previewAction(d, 'Swap tips').click();
+      assert.equal(await end.inputValue(), 'circle');
+      await previewAction(d, 'Reset line style').click();
+      assert.equal(await start.inputValue(), 'none');
+      assert.equal(await pattern.inputValue(), 'solid');
+      await previewAction(d, 'Match incoming line').click();
+      assert.equal(await newLineField(d, 'Line weight').inputValue(), '4');
+      assert.equal(await newLineField(d, 'Line color').inputValue(), '#007668');
+      await field.press('Alt+1');
+      assert.equal(await previewAction(d, 'Straight').getAttribute('aria-pressed'), 'true');
+      await field.press('Alt+2');
+      assert.equal(await previewAction(d, 'Bézier curve').getAttribute('aria-pressed'), 'true');
+      await field.press('Alt+3');
+      await previewAction(d, 'Extend down').click();
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await field.press('Control+Enter');
+      await d.waitFor({ state: 'hidden' });
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'styled-flow', 'Editable'),
+        data = sourcePayload(file);
+      for (const item of graph.entities)
+        assert.deepEqual(
+          data.entities.find((e) => e.id === item.id),
+          item,
+        );
+      const links = data.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+      assert.equal(links.length, 4);
+      for (const w of links.slice(2)) {
+        for (const key of ['routing', 'dash', 'weight', 'stroke', 'startTip', 'endTip'])
+          assert.equal(w[key], links[1][key]);
+        assert.equal(w.fromPort, undefined);
+      }
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'original', 'Editable')), graph);
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=ellipse]').filter({ hasText: 'Publish' }).click();
+      await copy.keyboard.press('Alt+Shift+j');
+      const next = extendDialog(copy);
+      assert.equal(await newLineField(next, 'Line pattern').inputValue(), 'dash-dot');
+      await next.getByLabel('New steps').fill('Archive');
+      await previewAction(next, 'Line style').click();
+      await newLineField(next, 'Start tip').selectOption('diamond');
+      await newLineField(next, 'End tip').selectOption('arrow');
+      await newLineField(next, 'Line weight').selectOption('3');
+      await newLineField(next, 'Line color').fill('#dc4249');
+      await previewAction(next, 'Add steps').click();
+      await next.waitFor({ state: 'hidden' });
+      await copy.keyboard.press('Escape');
+      const saved = sourcePayload(await save(copy, 'offline-copy', 'Editable'));
+      const wires = saved.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+      assert.deepEqual(wires.slice(0, 4), links);
+      const last = wires.at(-1);
+      assert.deepEqual(
+        [last.startTip, last.endTip, last.stroke, last.weight, last.dash, last.routing],
+        ['diamond', 'arrow', '#dc4249', 3, 'dash-dot', 'elbow'],
+      );
+    },
+  );
+test('flow line style on touch customizes new branches and leaves the reused connectors intact', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openPrintBranches(p);
+  const d = await branchPlan(p, 'branch');
+  await newLineField(d, 'Line pattern').selectOption('short-dash');
+  await previewAction(d, 'Line style').tap();
+  await newLineField(d, 'End tip').selectOption('bar');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height });
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select,input[type=color]')].every(
+          (n) => n.offsetWidth >= 44 && n.offsetHeight >= 44,
+        ),
+      ),
+    );
+    assert.ok(await d.locator('.pr-step-body').evaluate((el) => el.scrollWidth === el.clientWidth));
+  }
+  await previewAction(d, 'Connect').tap();
+  await branchPlan(p);
+  await d.getByText('2 already linked').waitFor();
+  await newLineField(d, 'Line pattern').selectOption('dotted');
+  await previewAction(d, 'Line style').tap();
+  await newLineField(d, 'Start tip').selectOption('circle');
+  await previewAction(d, 'Connect').tap();
+  await p.keyboard.press('Escape');
+  const data = sourcePayload(await save(p, 'mixed', 'Editable'));
+  const wires = data.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+  assert.equal(wires.filter((w) => w.dash === 'short-dash' && w.endTip === 'bar').length, 3);
+  assert.equal(wires.filter((w) => w.dash === 'dotted' && w.startTip === 'circle').length, 2);
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+});
+test('flow line style in bulk create is private until confirmation and does not affect a grid', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await blankForBulk(p);
+  await p.keyboard.press('Alt+Shift+z');
+  const d = bulkDialog(p),
+    field = d.getByLabel('Card text');
+  await field.fill('Draft\nCheck\nSend');
+  await field.press('Alt+4');
+  assert.equal(await newLineField(d, 'Line pattern').count(), 0);
+  await d.getByLabel('Layout', { exact: true }).selectOption('chain');
+  assert.equal(await newLineField(d, 'Line pattern').inputValue(), 'solid');
+  await field.press('Alt+4');
+  await previewAction(d, 'Line style').click();
+  await newLineField(d, 'End tip').selectOption('diamond');
+  await d.getByLabel('Layout', { exact: true }).selectOption('row');
+  assert.equal(await newLineField(d, 'Line pattern').count(), 0);
+  await previewAction(d, 'Create cards').click();
+  await p.keyboard.press('Escape');
+  const saved = sourcePayload(await save(p, 'plain', 'Editable'));
+  const cards = saved.entities.filter((e) => e.type === 'note');
+  assert.equal(cards.length, 3);
+  assert.ok(cards.every((e) => !e.properties.endTip && !e.properties.dash));
+  assert.equal(saved.entities.filter((e) => e.type === 'wire').length, 0);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Alt+Shift+z');
+  await previewAction(d, 'Try a decision').click();
+  await field.press('Alt+3');
+  await newLineField(d, 'Line pattern').selectOption('long-dash');
+  await previewAction(d, 'Line style').click();
+  await newLineField(d, 'End tip').selectOption('diamond');
+  await previewAction(d, 'Create flow').click();
+  await p.keyboard.press('Escape');
+  const links = sourcePayload(await save(p, 'decision', 'Editable')).entities.filter(
+    (e) => e.type === 'wire',
+  );
+  assert.equal(links.length, 4);
+  assert.ok(
+    links.every(
+      ({ properties: w }) => w.dash === 'long-dash' && w.endTip === 'diamond' && w.routing === 'elbow',
+    ),
+  );
+});
+test(
+  'flow line style refreshes an incoming peer edit while keeping the manual override and one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openStyledChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'last').click();
+    await click(a, 'Extend flow');
+    const d = extendDialog(a);
+    await d.getByLabel('New steps').fill('Order\nInspect');
+    await newLineField(d, 'Line pattern').selectOption('dotted');
+    await previewAction(d, 'Line style').click();
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    // A straight run of an elbow has no bend field or CSS height.
+    const point = await b.locator('[data-wire="second-link"]').evaluate((path) => {
+      const mid = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return { x: mid.x, y: mid.y };
+    });
+    await b.mouse.click(point.x, point.y);
+    await click(b, 'Line style');
+    await click(b, 'Line weight 8');
+    await b.keyboard.press('Escape');
+    await previewAction(d, 'Refresh preview').waitFor();
+    assert.ok(await newLineField(d, 'Line pattern').isDisabled());
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await newLineField(d, 'Line pattern').inputValue(), 'dotted');
+    assert.equal(await newLineField(d, 'Line weight').inputValue(), '8');
+    const before = sourcePayload(await save(b, 'reweighted', 'Editable'));
+    await previewAction(d, 'Add steps').click();
+    await b.locator('[data-wire]').nth(3).waitFor({ state: 'attached' });
+    const after = sourcePayload(await save(b, 'received', 'Editable'));
+    assert.equal(
+      after.entities.filter(
+        (e) => e.type === 'wire' && e.properties.dash === 'dotted' && e.properties.weight === 8,
+      ).length,
+      2,
+    );
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);
+
+test('flow line style help prioritizes topic keywords over incidental text and restores keyboard focus', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await quickChain(p);
+  await p.keyboard.press('/');
+  const help = p.getByRole('dialog', { name: 'Help Center' });
+  const search = help.getByLabel('Search Help Center');
+  for (const [term, title] of [
+    ['extend flow', 'Capture ideas on sticky notes'],
+    ['match incoming line', 'Draw and style connectors'],
+    ['BÉZIER', 'Draw and style connectors'],
+    ['line pattern', 'Draw and style connectors'],
+  ]) {
+    await search.fill(term);
+    await search.press('Enter');
+    await help.getByRole('heading', { name: title }).waitFor();
+    await click(p, 'Help Center');
+    assert.ok((await p.locator(':focus').innerText()).includes(title));
+    assert.equal(await search.inputValue(), term);
+  }
+});
+
+const styleChain = async (p) => {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/line-style.foldot');
+  await card(p, 'last').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+};
+const styleOfWire = async (element, saved = false) =>
+  element.evaluate((node, saved) => {
+    const line = saved ? node.previousElementSibling : node;
+    const tip = (key) => {
+      const id = line.getAttribute(key)?.slice(5, -1);
+      const path = id && document.getElementById(id)?.querySelector('path');
+      return path && [path.getAttribute('d'), path.getAttribute('stroke'), path.getAttribute('fill')];
+    };
+    const attr = (name) => line.getAttribute(name);
+    return {
+      d: attr('d'),
+      color: attr('stroke'),
+      width: attr('stroke-width'),
+      pattern: attr('stroke-dasharray'),
+      offset: attr('stroke-dashoffset'),
+      length: attr('pathLength'),
+      start: tip('marker-start'),
+      end: tip('marker-end'),
+    };
+  }, saved);
+const styledEdges = (data) => data.entities.filter((e) => e.type === 'wire').map((e) => e.properties);
+const lineValues = ({ routing, stroke, dash, weight, startTip, endTip }) => ({
+  routing,
+  stroke,
+  dash,
+  weight,
+  startTip,
+  endTip,
+});
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick style matches the inbound paint, preserves the preview and repeats after going offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await styleChain(p);
+      const wires = p.locator('[data-wire]'),
+        preview = p.locator('[data-quick-path]'),
+        press = (k) => p.keyboard.press(k);
+      await card(p, 'last').click();
+      const old = await styleOfWire(wires.last(), true);
+      await press('Control+Shift+Enter');
+      await press('Shift+ArrowDown');
+      const menu = stepMenu(p),
+        rect = menu.getByRole('menuitem', { name: 'Rectangle', exact: true });
+      await rect.focus();
+      assert.equal(await quickPathField(p).inputValue(), 'elbow');
+      assert.equal(await quickPattern(p).inputValue(), 'dash-dot');
+      const proposed = await styleOfWire(preview);
+      for (const key of ['color', 'width', 'pattern', 'start', 'end'])
+        assert.deepEqual(proposed[key], old[key], key);
+      await press('l');
+      await quickLabel(p).fill('Next');
+      await quickLabel(p).dispatchEvent('keydown', {
+        bubbles: true,
+        isComposing: true,
+        altKey: true,
+        code: 'Digit0',
+      });
+      assert.equal(await quickPattern(p).inputValue(), 'dash-dot');
+      await press('Alt+9');
+      const swap = await styleOfWire(preview);
+      assert.deepEqual(swap.start, old.end);
+      assert.deepEqual(swap.end, old.start);
+      await press('Alt+0');
+      assert.equal(await quickPathField(p).inputValue(), 'curve');
+      assert.equal(await quickPattern(p).inputValue(), 'solid');
+      assert.equal((await styleOfWire(preview)).start, undefined);
+      await press('Alt+8');
+      assert.equal(await quickLabel(p).inputValue(), 'Next');
+      await quickLabel(p).press('Enter');
+      await rect.focus();
+      const approved = await styleOfWire(preview);
+      assert.equal(await wires.count(), 2);
+      await rect.press('Enter');
+      const edit = editContent(p);
+      await edit.waitFor();
+      assert.deepEqual(await styleOfWire(wires.last(), true), approved);
+      await edit.fill('Review');
+      await edit.press('Control+Enter');
+      await edit.fill('Ship');
+      await edit.press('Enter');
+      await press('Escape');
+      await press('Shift+1');
+      const file = await save(p, 'styled', 'Editable'),
+        original = sourcePayload(file);
+      const saved = styledEdges(original);
+      assert.equal(saved.length, 4);
+      for (const edge of saved.slice(2)) assert.deepEqual(lineValues(edge), lineValues(saved[1]));
+      assert.deepEqual(
+        saved.slice(2).map((w) => [w.fromPort, w.toPort, w.text]),
+        [
+          ['bottom', undefined, 'Next'],
+          ['bottom', undefined, ''],
+        ],
+      );
+      const copy = await page(file);
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=rect]').filter({ hasText: 'Ship' }).click();
+      await copy.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickPattern(copy).inputValue(), 'dash-dot');
+      await quickPattern(copy).selectOption('swap');
+      await stepMenu(copy).getByRole('menuitem', { name: 'Diamond', exact: true }).click();
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Escape');
+      const updated = sourcePayload(await save(copy, 'sibling', 'Editable'));
+      const after = styledEdges(updated);
+      assert.deepEqual(after.slice(0, 4), saved);
+      assert.deepEqual(lineValues(after[4]), {
+        ...lineValues(saved[1]),
+        startTip: 'triangle',
+        endTip: 'circle',
+      });
+      assert.equal(after[3].fromPort, 'bottom');
+      assert.equal(typeof after[4].fromPort, 'object');
+      assert.equal(after[4].fromPort.v, 1);
+      assert.ok(Math.abs(after[4].fromPort.u - 0.5) > 0.15);
+      const child = updated.entities.find((e) => e.type === 'wire' && e.properties.startTip === 'triangle');
+      const parent = updated.entities.find((e) => e.type === 'rect' && e.properties.text === 'Review');
+      assert.ok(
+        updated.relations.some((r) => r.kind === 'from' && r.from === child.id && r.target === parent.id),
+      );
+      await copy.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'after-undo', 'Editable')), original);
+    },
+  );
+test('quick style keeps manual anchors in the destination picker and clears them on return to shapes', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await styleChain(p);
+  await returnToStep(p);
+  const d = existingPanel(p);
+  await d.getByLabel('Start side').selectOption('bottom');
+  await d.getByLabel('End side').selectOption('bottom');
+  await quickPattern(p).selectOption('reset');
+  assert.equal(await quickPattern(p).inputValue(), 'solid');
+  await quickPattern(p).selectOption('match');
+  for (const side of ['Start side', 'End side'])
+    assert.equal(await d.getByLabel(side).inputValue(), 'bottom');
+  assert.equal(await quickLabel(p).inputValue(), 'Try again');
+  await findStep(p).press('Escape');
+  const rect = stepMenu(p).getByRole('menuitem', { name: 'Rectangle', exact: true });
+  await rect.focus();
+  const approved = await styleOfWire(p.locator('[data-quick-path]'));
+  await rect.press('Enter');
+  await editContent(p).waitFor();
+  assert.deepEqual(await styleOfWire(p.locator('[data-wire]').last(), true), approved);
+  await editContent(p).press('Enter');
+  await p.keyboard.press('Escape');
+  const links = styledEdges(sourcePayload(await save(p, 'new-card', 'Editable')));
+  assert.equal(links[2].fromPort, 'right');
+  assert.equal(links[2].toPort, undefined);
+  assert.deepEqual(lineValues(links[2]), lineValues(links[1]));
+});
+test('quick style touch controls keep the current path and tips at phone widths and apply a return wire', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await styleChain(p);
+  await card(p, 'last').tap();
+  await action(p, 'Quick create').tap();
+  const select = quickPattern(p),
+    preview = p.locator('[data-quick-path]');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    // Let ResizeObserver update the picker before measuring the rotated viewport.
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await select.selectOption('reset');
+    assert.equal(await select.inputValue(), 'solid');
+    await select.selectOption('match');
+    assert.equal(await select.inputValue(), 'dash-dot');
+    const box = await select.boundingBox();
+    assert.ok(
+      box.width >= 44 &&
+        box.height >= 44 &&
+        box.x >= 0 &&
+        box.x + box.width <= width &&
+        box.y >= 0 &&
+        box.y + box.height <= height,
+    );
+  }
+  await stepMenu(p).getByRole('menuitem', { name: 'Use existing' }).tap();
+  await findStep(p).fill('step');
+  await p.locator('[data-link-target=step]').waitFor();
+  await quickLabel(p).fill('Return');
+  await existingPanel(p).getByLabel('Start side').selectOption('bottom');
+  await existingPanel(p).getByLabel('End side').selectOption('bottom');
+  await select.selectOption('swap');
+  const draft = await styleOfWire(preview);
+  assert.equal(draft.color, '#007668');
+  await previewAction(existingPanel(p), 'Connect').tap();
+  await p.keyboard.press('Escape');
+  const saved = styledEdges(sourcePayload(await save(p, 'return', 'Editable')));
+  assert.equal(saved.length, 3);
+  assert.deepEqual(lineValues(saved[2]), { ...lineValues(saved[1]), startTip: 'triangle', endTip: 'circle' });
+  assert.deepEqual([saved[2].fromPort, saved[2].toPort, saved[2].text], ['bottom', 'bottom', 'Return']);
+});
+test(
+  'quick style shares only the approved wire and follows peer changes on the next step',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await styleChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'last').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await a.keyboard.press('Alt+9');
+    assert.equal(await b.locator('[data-quick-path]').count(), 0);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await a.keyboard.press('Escape');
+    const pt = await b.locator('[data-wire=second-link]').evaluate((path) => {
+      const mid = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return [mid.x, mid.y];
+    });
+    await b.mouse.click(...pt);
+    await click(b, 'Line style');
+    await click(b, 'Line color #dc4249');
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('Escape');
+    await a.waitForFunction(
+      () =>
+        document.querySelector('[data-wire=second-link]')?.previousElementSibling.getAttribute('stroke') ===
+        '#dc4249',
+    );
+    const before = sourcePayload(await save(b, 'recolored', 'Editable'));
+    await a.keyboard.press('Control+Shift+Enter');
+    const rect = stepMenu(a).getByRole('menuitem', { name: 'Rectangle', exact: true });
+    await rect.focus();
+    const draft = await styleOfWire(a.locator('[data-quick-path]'));
+    assert.equal(draft.color, '#dc4249');
+    await rect.press('Enter');
+    await editContent(a).press('Enter');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'attached' });
+    const links = styledEdges(sourcePayload(await save(b, 'received', 'Editable')));
+    assert.deepEqual(lineValues(links[2]), lineValues(links[1]));
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'peer', 'Editable')), before);
+  },
+);
+
+const movePanel = (p) => p.getByRole('group', { name: 'Selection position', exact: true });
+const moveField = (p, axis) => movePanel(p).getByRole('spinbutton', { name: axis, exact: true });
+const chainPosition = async (p) =>
+  card(p, 'step').evaluate((el) => [parseFloat(el.style.left), parseFloat(el.style.top)]);
+const openMove = async (p) => {
+  await quickChain(p);
+  await p.keyboard.press('Control+a');
+  await p.keyboard.press('Alt+x');
+  await moveField(p, 'X').waitFor();
+};
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' selection position moves a whole flow by its center and offsets an offline copy in one undo',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openMove(p);
+      const g = movePanel(p),
+        x = moveField(p, 'X'),
+        y = moveField(p, 'Y');
+      assert.ok(await x.evaluate((el) => el === document.activeElement));
+      assert.equal(await x.inputValue(), '40');
+      assert.equal(await y.inputValue(), '120');
+      const anchor = action(g, 'Position reference');
+      await anchor.click();
+      const grid = g.getByRole('group', { name: 'Reference point' });
+      await grid.waitFor();
+      await p.keyboard.press('ArrowRight');
+      await p.keyboard.press('ArrowDown');
+      assert.ok(await action(grid, 'Center').evaluate((el) => el === document.activeElement));
+      await p.keyboard.press('Enter');
+      assert.ok(await anchor.evaluate((el) => el === document.activeElement));
+      assert.equal(await x.inputValue(), '354');
+      assert.equal(await y.inputValue(), '198');
+      await x.fill('400');
+      await x.press('Tab');
+      await y.fill('245,5');
+      await y.dispatchEvent('keydown', { code: 'Enter', key: 'Enter', isComposing: true, bubbles: true });
+      assert.deepEqual(await chainPosition(p), [40, 120]);
+      await g.getByText('Move by X 46 · Y 47.5').waitFor();
+      await y.press('Enter');
+      assert.deepEqual(await chainPosition(p), [86, 167.5]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await chainPosition(p), [40, 120]);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await chainPosition(p), [86, 167.5]);
+      await click(p, 'Close properties');
+      await p.keyboard.press('Escape');
+      const edited = await save(p, 'center', 'Editable');
+      const expected = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+      const shift = (dx, dy) => {
+        for (const e of expected.entities.filter((e) => ['rect', 'ellipse'].includes(e.type))) {
+          e.properties.x += dx;
+          e.properties.y += dy;
+        }
+      };
+      shift(46, 47.5);
+      assert.deepEqual(sourcePayload(edited), expected);
+      const q = await page(edited);
+      await card(q, 'last').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const k of ['v', 'Shift+1', 'Control+a', 'Alt+x']) await q.keyboard.press(k);
+      const panel = movePanel(q);
+      await panel.getByText('Page · Top left').waitFor();
+      await action(panel, 'Move by').click();
+      await moveField(q, 'X').fill('-12.5');
+      await moveField(q, 'Y').fill('20');
+      await moveField(q, 'Y').press('Shift+ArrowUp');
+      await action(panel, 'Move').click();
+      assert.deepEqual(await chainPosition(q), [73.5, 197.5]);
+      await click(q, 'Close properties');
+      await q.keyboard.press('Escape');
+      shift(-12.5, 30);
+      const copy = await save(q, 'next', 'Editable');
+      assert.deepEqual(sourcePayload(copy), expected);
+      const final = await page(copy);
+      await card(final, 'step').waitFor();
+      assert.equal(await final.locator('[data-wire]').count(), 2);
+      assert.deepEqual(await chainPosition(final), [73.5, 197.5]);
+    },
+  );
+test('selection position from Quick actions handles invalid, out-of-range and signed coordinates with cancellation', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await quickChain(p);
+  await p.keyboard.press('Control+a');
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Move selection');
+  await search.press('Enter');
+  const g = movePanel(p),
+    x = moveField(p, 'X'),
+    y = moveField(p, 'Y');
+  await x.waitFor();
+  await x.fill('3.5e6');
+  assert.equal(await x.getAttribute('aria-invalid'), 'true');
+  assert.ok(await action(g, 'Move').isDisabled());
+  await y.fill('900');
+  await y.press('Enter');
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+  await y.press('Escape');
+  assert.equal(await x.inputValue(), '40');
+  await x.fill('99999999');
+  await x.press('Enter');
+  await g.getByRole('alert').filter({ hasText: 'board limits' }).waitFor();
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+  await action(g, 'Cancel').click();
+  await x.fill('−44.25');
+  await x.press('ArrowDown');
+  await x.press('Enter');
+  assert.deepEqual(await chainPosition(p), [-45.25, 120]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+  await click(p, 'Close properties');
+  await p.keyboard.press('F1');
+  const help = p.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await help.getByLabel('Search shortcuts').fill('Move selection');
+  await help.getByText('Move selection', { exact: true }).waitFor();
+});
+test('selection position keeps all reference points usable on touch and survives rotation with a draft', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openMove(p);
+  const g = movePanel(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await action(g, 'Position reference').tap();
+    const grid = g.getByRole('group', { name: 'Reference point' });
+    await grid.waitFor();
+    assert.ok(
+      await grid.evaluate((g) =>
+        [...g.querySelectorAll('button')].every((n) => {
+          const r = n.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      ),
+      width + 'px',
+    );
+    await action(grid, 'Bottom right').tap();
+    assert.equal(await moveField(p, 'X').inputValue(), '668');
+    assert.equal(await moveField(p, 'Y').inputValue(), '276');
+  }
+  await moveField(p, 'X').fill('600');
+  await p.setViewportSize({ width: 320, height: 568 });
+  await moveField(p, 'Y').fill('260');
+  await action(g, 'Move').tap();
+  assert.deepEqual(await chainPosition(p), [-28, 104]);
+  await action(p, 'Close properties').tap();
+  await action(p, 'More tools').tap();
+  await action(p, 'Undo').tap();
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+});
+test(
+  'selection position refreshes a peer move and keeps a concurrent rename through one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+x');
+    const g = movePanel(a);
+    await action(g, 'Move by').click();
+    await moveField(a, 'X').fill('24');
+    await moveField(a, 'Y').fill('-40');
+    assert.deepEqual(await chainPosition(b), [40, 120]);
+    await card(b, 'step').click();
+    await b.keyboard.press('Shift+ArrowRight');
+    await action(g, 'Refresh').waitFor();
+    await moveField(a, 'X').press('Enter');
+    assert.deepEqual(await chainPosition(a), [50, 120]);
+    assert.equal(await moveField(a, 'Y').inputValue(), '-40');
+    await card(b, 'last').dblclick();
+    await editContent(b).fill('Finish');
+    await editContent(b).press('Enter');
+    await card(a, 'last').filter({ hasText: 'Finish' }).waitFor();
+    const before = sourcePayload(await save(b, 'moved', 'Editable'));
+    await action(g, 'Move').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=step]').style.left === '74px');
+    assert.deepEqual(await chainPosition(b), [74, 80]);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=step]').style.left === '50px');
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);
+
+async function posterSelection(p) {
+  await card(p, 'day-title').click();
+  await card(p, 'night-title').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+x');
+  await movePanel(p).waitFor();
+  assert.equal(await p.locator('.pr-position').count(), 1);
+  assert.equal(await p.locator('.pr-selection-size').count(), 0);
+}
+const posterRow = (p, name) => movePanel(p).getByRole('button', { name: new RegExp(name) });
+const posterData = () => JSON.parse(readFileSync('examples/print-guides.foldot', 'utf8'));
+const localLayer = (data, id) => data.entities.find((e) => e.id === 'shape:' + id).properties;
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' frame position matches poster margins, keeps both interactions and moves the offline copy',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadPosters(p);
+      await posterSelection(p);
+      const panel = movePanel(p),
+        x = moveField(p, 'X'),
+        y = moveField(p, 'Y');
+      assert.equal(await x.inputValue(), '64');
+      await action(panel, 'Per frame').click();
+      assert.equal(await x.inputValue(), '');
+      assert.equal(await x.getAttribute('placeholder'), 'Mixed');
+      assert.equal(await y.inputValue(), '345');
+      await posterRow(p, 'Evening').focus();
+      await p.keyboard.press('Enter');
+      assert.equal(await x.inputValue(), '40');
+      await panel.getByText('1 layer will move').waitFor();
+      assert.equal(await card(p, 'day-title').evaluate((n) => n.offsetLeft), 64);
+      await x.press('Enter');
+      assert.equal(await card(p, 'day-title').evaluate((n) => n.offsetLeft), 40);
+      await p.keyboard.press('Control+z');
+      assert.equal(await card(p, 'day-title').evaluate((n) => n.offsetLeft), 64);
+      await p.keyboard.press('Control+Shift+z');
+      await click(p, 'Close properties');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'matched', 'Editable');
+      const expected = posterData();
+      localLayer(expected, 'day-title').x = 40;
+      assert.deepEqual(sourcePayload(file), expected);
+      const q = await page(file);
+      await card(q, 'night-title').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await posterSelection(q);
+      await action(movePanel(q), 'Move by').click();
+      await moveField(q, 'X').fill('8.25');
+      await moveField(q, 'Y').fill('-10');
+      await action(movePanel(q), 'Move').click();
+      await click(q, 'Close properties');
+      await q.keyboard.press('Escape');
+      for (const id of ['day-title', 'night-title'])
+        Object.assign(localLayer(expected, id), { x: 48.25, y: 335 });
+      assert.deepEqual(sourcePayload(await save(q, 'shifted', 'Editable')), expected);
+      const player = await page(await save(q, 'posters', 'Presentation'));
+      await link(player, /^Evening$/);
+      await player.locator('.pr-play').getByText('Nightfall', { exact: true }).waitFor();
+      await link(player, /^Matinee$/);
+      await player.locator('.pr-play').getByText('Daylight', { exact: true }).waitFor();
+    },
+  );
+test('frame position compares local coordinates on touch and warns before moving out of frames', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await loadPosters(p);
+  await posterSelection(p);
+  const g = movePanel(p);
+  await action(g, 'Per frame').tap();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await g.evaluate((g) =>
+        [...g.querySelectorAll('button,input')]
+          .filter((n) => n.offsetWidth)
+          .every((n) => n.offsetHeight >= 44 && n.offsetWidth >= 44),
+      ),
+    );
+    await posterRow(p, 'Evening').tap();
+    assert.equal(await moveField(p, 'X').inputValue(), '40');
+    await action(g, 'Cancel').tap();
+  }
+  await action(g, 'Position reference').tap();
+  await action(g.getByRole('group', { name: 'Reference point' }), 'Bottom right').tap();
+  await moveField(p, 'X').fill('460');
+  await g.getByText('Outside 2 frames').waitFor();
+  await moveField(p, 'X').press('Escape');
+  assert.equal(await moveField(p, 'X').inputValue(), '');
+  await moveField(p, 'Y').fill('410');
+  await action(g, 'Move').tap();
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const expected = posterData();
+  for (const id of ['day-title', 'night-title']) localLayer(expected, id).y = 338;
+  assert.deepEqual(sourcePayload(await save(p, 'matched-bottom', 'Editable')), expected);
+});
+test('frame position moves a mixed page selection as one block and resets the inspector when membership changes', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await posterSelection(p);
+  const g = movePanel(p);
+  await moveField(p, 'X').fill('54');
+  await moveField(p, 'Y').fill('330');
+  await action(g, 'Move').click();
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const original = posterData();
+  localLayer(original, 'day-title').x = 54;
+  localLayer(original, 'night-title').x = 30;
+  for (const id of ['day-title', 'night-title']) localLayer(original, id).y = 330;
+  assert.deepEqual(sourcePayload(await save(p, 'page', 'Editable')), original);
+  await p.keyboard.press('Control+z');
+  await posterSelection(p);
+  await action(g, 'Per frame').click();
+  await moveField(p, 'X').fill('30');
+  await card(p, 'night-title').click({ modifiers: ['Shift'] });
+  await g.waitFor({ state: 'detached' });
+  await card(p, 'night-title').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+x');
+  await g.waitFor();
+  assert.equal(await p.locator('.pr-position').count(), 1);
+  assert.equal(await moveField(p, 'X').inputValue(), '64');
+  assert.equal(await action(g, 'Move to').getAttribute('aria-pressed'), 'true');
+});
+test(
+  'frame position keeps a local draft private and preserves peer frame motion on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await loadPosters(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await posterSelection(a);
+    const g = movePanel(a);
+    await action(g, 'Per frame').click();
+    await moveField(a, 'X').fill('48');
+    assert.equal(await card(b, 'day-title').evaluate((n) => n.offsetLeft), 64);
+    await card(b, 'night').click({ position: { x: 8, y: 80 } });
+    await b.keyboard.press('Shift+ArrowRight');
+    await action(g, 'Refresh').waitFor();
+    assert.ok(await posterRow(a, 'Evening').isDisabled());
+    await action(g, 'Refresh').click();
+    assert.equal(await moveField(a, 'X').inputValue(), '48');
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    assert.equal(localLayer(before, 'night').x, 526);
+    await action(g, 'Move').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-title]').offsetLeft === 48);
+    const after = sourcePayload(await save(b, 'shared', 'Editable'));
+    for (const id of ['day-title', 'night-title']) assert.equal(localLayer(after, id).x, 48);
+    assert.deepEqual(after.relations, before.relations);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-title]').offsetLeft === 64);
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);
+
+const framePicker = (p) => p.getByRole('dialog', { name: 'Move to frame', exact: true });
+const frameParent = (data, id) => data.relations.find((r) => r.kind === 'parent' && r.from === 'shape:' + id);
+const frameXY = (p, id) => card(p, id).evaluate((el) => [el.offsetLeft, el.offsetTop]);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' move to frame previews placement, undoes once, extracts offline and plays both links',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadPosters(p);
+      const orb = 'day-orb',
+        d = framePicker(p),
+        search = d.getByLabel('Find a frame'),
+        mode = d.getByLabel('Placement', { exact: true });
+      await card(p, orb).click();
+      await p.keyboard.press('Alt+m');
+      await search.waitFor();
+      assert.ok(await search.evaluate((el) => el === document.activeElement));
+      await d.getByText('X 169 · Y 227').waitFor();
+      await search.press('ArrowDown');
+      await d.getByText(/remove the frame assignment/).waitFor();
+      await search.press('ArrowUp');
+      await search.fill('missing');
+      await d.getByText('No matching frames.').waitFor();
+      assert.ok(await action(d, 'Move').isDisabled());
+      await search.fill('eve');
+      await mode.selectOption('space');
+      await d.getByRole('alert').filter({ hasText: 'No clear space found' }).waitFor();
+      await d.getByRole('img', { name: 'Current destination' }).evaluate((img) => img.decode());
+      assert.ok(await action(d, 'Move').isDisabled());
+      await mode.selectOption('canvas');
+      await d.getByText(/Extends outside/).waitFor();
+      await mode.selectOption('local');
+      await d.getByText('X 295 · Y 84').waitFor();
+      await mode.selectOption('custom');
+      const x = d.getByLabel('X', { exact: true }),
+        y = d.getByLabel('Y', { exact: true });
+      assert.equal(await x.inputValue(), '295');
+      await x.fill('1e-');
+      assert.equal(await x.getAttribute('aria-invalid'), 'true');
+      assert.ok(await action(d, 'Move').isDisabled());
+      await x.fill('285');
+      await y.fill('72');
+      await d.getByText(/Overlaps existing/).waitFor();
+      await y.evaluate((el) =>
+        el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', isComposing: true })),
+      );
+      await d.getByRole('img', { name: 'Proposed placement' }).waitFor();
+      assert.deepEqual(await frameXY(p, orb), [295, 84]);
+      await y.press('Enter');
+      await d.waitFor({ state: 'hidden' });
+      assert.deepEqual(await frameXY(p, orb), [801, 72]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await frameXY(p, orb), [295, 84]);
+      await p.keyboard.press('Control+Shift+z');
+      const file = await save(p, 'placed', 'Editable'),
+        expected = posterData();
+      frameParent(expected, orb).target = 'shape:night';
+      Object.assign(localLayer(expected, orb), { x: 285, y: 72 });
+      assert.deepEqual(sourcePayload(file), expected);
+      const q = await page(file);
+      await card(q, orb).waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, orb).click();
+      await q.keyboard.press('Alt+m');
+      const field = framePicker(q).getByLabel('Find a frame');
+      await field.fill('Page');
+      await field.press('Enter');
+      await framePicker(q).waitFor({ state: 'hidden' });
+      assert.deepEqual(await frameXY(q, orb), [801, 72]);
+      const rel = frameParent(expected, orb);
+      expected.relations = expected.relations.filter((r) => r !== rel);
+      localLayer(expected, orb).x = 801;
+      assert.deepEqual(sourcePayload(await save(q, 'extracted', 'Editable')), expected);
+      const player = await page(await save(q, 'playing', 'Presentation'));
+      await link(player, /^Evening$/);
+      await player.locator('.pr-play').getByText('Nightfall', { exact: true }).waitFor();
+      await link(player, /^Matinee$/);
+      await player.locator('.pr-play').getByText('Daylight', { exact: true }).waitFor();
+    },
+  );
+test('move to frame uses Quick actions and context menu, finds space and restores a cancelled draft', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(),
+    d = framePicker(p);
+  await loadPosters(p);
+  const id = 'day-program',
+    label = card(p, id);
+  await label.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Move to frame', exact: true }).click();
+  await d.waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(sourcePayload(await save(p, 'original', 'Editable')), posterData());
+  await label.click();
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Move to frame');
+  await search.press('Enter');
+  await d.getByLabel('Placement', { exact: true }).selectOption('space');
+  await d.getByText('X 40 · Y 313').waitFor();
+  await d.getByText('Text color matches the frame fill.', { exact: true }).waitFor();
+  await click(d, 'Move');
+  assert.deepEqual(await frameXY(p, id), [556, 313]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), posterData());
+});
+test('move to frame restores Properties focus and keeps touch controls reachable after rotation', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await loadPosters(p);
+  await card(p, 'day-orb').tap();
+  await action(p, 'Properties').tap();
+  const open = action(p, 'Move to frame'),
+    d = framePicker(p);
+  await open.tap();
+  await action(d, 'Cancel').tap();
+  assert.ok(await open.evaluate((el) => el === document.activeElement));
+  await open.tap();
+  await d.getByLabel('Placement', { exact: true }).selectOption('custom');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await d.evaluate((el) => {
+        const body = el.querySelector('.pr-step-body');
+        return (
+          body.scrollWidth <= body.clientWidth &&
+          [...el.querySelectorAll('button,input,select')]
+            .filter((n) => n.offsetWidth)
+            .every((n) => n.offsetWidth >= 44 && n.offsetHeight >= 44)
+        );
+      }),
+    );
+    const x = d.getByLabel('X', { exact: true });
+    await x.tap();
+    await x.fill('85');
+  }
+  await action(d, 'Move').tap();
+  assert.deepEqual(await frameXY(p, 'day-orb'), [601, 227]);
+});
+test(
+  'move to frame pauses for a peer move and a lock without silently falling back to Page',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await loadPosters(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue(),
+      a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const orb = 'day-orb',
+      d = framePicker(a);
+    await card(a, orb).click();
+    await a.keyboard.press('Alt+m');
+    await d.getByLabel('Placement', { exact: true }).selectOption('local');
+    assert.deepEqual(await frameXY(b, orb), [295, 84]);
+    await card(b, 'night').click({ position: { x: 8, y: 80 } });
+    await b.keyboard.press('Shift+ArrowRight');
+    await click(d, 'Refresh');
+    await d.getByText('X 295 · Y 84').waitFor();
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    await click(d, 'Move');
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-orb]').offsetLeft === 821);
+    const after = sourcePayload(await save(b, 'placed', 'Editable'));
+    assert.equal(frameParent(after, orb).target, 'shape:night');
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-orb]').offsetLeft === 295);
+    assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), before);
+    await a.keyboard.press('Escape');
+    await a.keyboard.press('Shift+1');
+    await card(a, orb).click();
+    await a.keyboard.press('Alt+m');
+    await d.getByRole('img', { name: 'Proposed placement' }).waitFor();
+    await card(b, 'night').click({ position: { x: 8, y: 80 } });
+    await click(b, 'Lock');
+    await click(d, 'Refresh');
+    await d.getByText('Choose another destination.').waitFor();
+    assert.ok(await action(d, 'Move').isDisabled());
+    await d.getByLabel('Find a frame').press('Enter');
+    await d.waitFor();
+    await click(d, 'Cancel');
+    assert.equal(
+      frameParent(sourcePayload(await save(a, 'still-here', 'Editable')), orb).target,
+      'shape:day',
+    );
+  },
+);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create moves a connected row into a frame and keeps polygon shapes visible while typing offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const first = {
+        kind: 'rect',
+        id: 'step',
+        x: 40,
+        y: 100,
+        width: 156,
+        height: 156,
+        radius: 12,
+        text: 'Step',
+        z: 2,
+        angle: 0,
+        fill: '#176AC4',
+        ink: '#ffffff',
+        size: 22,
+      };
+      const stage = {
+        kind: 'frame',
+        id: 'stage',
+        x: 20,
+        y: 354,
+        width: 1180,
+        height: 420,
+        text: 'Storyboard · ' + '演示稿 '.repeat(12) + 'Release',
+        fill: '#ffffff',
+        ink: '#102339',
+        z: 1,
+        angle: 0,
+        size: 20,
+      };
+      await p
+        .locator('input[accept*=".foldot,"]')
+        .setInputFiles({
+          name: 'Flow.foldot',
+          mimeType: 'application/json',
+          buffer: Buffer.from(
+            JSON.stringify({ version: 1, title: 'Storyboard', grid: 'dots', shapes: [stage, first] }),
+          ),
+        });
+      async function fit(page) {
+        await card(page, 'step').waitFor();
+        await page.locator('.pr-root').focus();
+        await page.keyboard.press('v');
+        await page.keyboard.press('Shift+1');
+      }
+      async function choose(page, kind) {
+        await click(page, 'Choose next shape');
+        await page
+          .getByRole('menu', { name: 'Connect to new shape' })
+          .getByRole('menuitem', { name: kind, exact: true })
+          .click();
+      }
+      await fit(p);
+      await card(p, 'step').dblclick();
+      await click(p, 'Add next connected shape');
+      await editContent(p).fill('by');
+      await choose(p, 'Ellipse');
+      await editContent(p).fill('step');
+      await editContent(p).press('Enter');
+      await p.keyboard.press('Escape');
+      const before = sourcePayload(await save(p, 'chain', 'Editable'));
+      const ids = before.entities
+        .filter((e) => ['rect', 'ellipse'].includes(e.type))
+        .map((e) => e.id.slice(6));
+      assert.equal(ids.length, 3);
+      await fit(p);
+      for (const id of ids) await card(p, id).click({ modifiers: id === ids[0] ? [] : ['Shift'] });
+      await p.keyboard.press('Alt+m');
+      const d = framePicker(p);
+      await d.getByLabel('Find a frame').fill('演示稿');
+      await d.getByText('3 layers').waitFor();
+      await d.getByLabel('Placement', { exact: true }).selectOption('space');
+      await d.getByText('X 276 · Y 132').waitFor();
+      await click(d, 'Move');
+      await d.waitFor({ state: 'hidden' });
+      const file = await save(p, 'in-frame', 'Editable'),
+        moved = sourcePayload(file);
+      const wires = (g) => g.entities.filter((e) => e.type === 'wire');
+      for (const id of ids) assert.equal(frameParent(moved, id)?.target, 'shape:stage');
+      assert.deepEqual(
+        moved.relations.filter((r) => r.kind !== 'parent'),
+        before.relations,
+      );
+      assert.deepEqual(wires(moved), wires(before));
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      const q = await page(file);
+      await fit(q);
+      await card(q, ids.at(-1)).dblclick();
+      await choose(q, 'Diamond');
+      const input = editContent(q),
+        diamond = q.locator('[data-kind=diamond]');
+      await input.fill('Done?');
+      const body = diamond.locator('polygon');
+      assert.ok(await body.isVisible());
+      assert.equal((await body.getAttribute('fill')).toLowerCase(), first.fill.toLowerCase());
+      assert.ok(
+        await input.evaluate(
+          (el) =>
+            el === document.activeElement && getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)',
+        ),
+      );
+      assert.equal(await diamond.locator('span,.pr-fitted-text').count(), 0);
+      await input.press('Enter');
+      await q.keyboard.press('Escape');
+      const updated = sourcePayload(await save(q, 'continued', 'Editable'));
+      assert.equal(wires(updated).length, 3);
+      assert.equal(
+        updated.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length,
+        4,
+      );
+      assert.equal(updated.entities.find((e) => e.type === 'diamond').properties.text, 'Done?');
+      for (const r of moved.relations)
+        assert.ok(updated.relations.some((n) => JSON.stringify(n) === JSON.stringify(r)));
+    },
+  );
+
+const growthDialog = (p) => p.getByRole('dialog', { name: 'Continue the flow' });
+const growthStart = (parent = 'stage') => ({
+  id: 'order',
+  kind: 'diamond',
+  x: 210,
+  y: 74,
+  width: 140,
+  height: 140,
+  angle: 0,
+  size: 20,
+  text: 'Ready?',
+  z: 2,
+  parent,
+  ink: '#ffffff',
+  fill: '#176ac4',
+});
+const growthStage = {
+  id: 'stage',
+  kind: 'frame',
+  x: 30,
+  y: 60,
+  width: 390,
+  height: 288,
+  angle: 0,
+  size: 18,
+  text: 'Review',
+  z: 1,
+  ink: '#102339',
+  fill: '#ffffff',
+};
+async function openGrowth(p, shapes = [growthStage, growthStart()]) {
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Review.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Review', grid: 'dots', shapes })),
+    });
+  await card(p, 'order').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const stageWidth = (p) => card(p, 'stage').evaluate((el) => el.offsetWidth);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create frame expansion confirms one step, preserves the original and continues offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openGrowth(p);
+      const before = sourcePayload(await save(p, 'before', 'Editable'));
+      await card(p, 'order').click();
+      await p.keyboard.press('Control+Shift+Enter');
+      await p.getByLabel('New connector label').fill('Yes');
+      await p.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+      const d = growthDialog(p);
+      await d.getByText('390 × 288 → 594 × 288').waitFor();
+      await d.getByRole('img').evaluate((img) => img.decode());
+      assert.equal(await stageWidth(p), 390);
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      await click(d, 'Place on page');
+      await d.getByRole('img', { name: 'New step on the page' }).waitFor();
+      await click(d, 'Expand frame');
+      await d.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true });
+      await d.waitFor();
+      await p.keyboard.press('Control+Enter');
+      await editContent(p).waitFor();
+      assert.ok(await editContent(p).evaluate((el) => el === document.activeElement));
+      assert.equal(await stageWidth(p), 594);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.equal(await stageWidth(p), 594);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const next = p.locator('[data-kind=rect]');
+      await next.dblclick();
+      await editContent(p).fill('Dispatch');
+      await editContent(p).press('Enter');
+      const file = await save(p, 'expanded', 'Editable'),
+        g = sourcePayload(file);
+      assert.equal(g.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length, 2);
+      assert.equal(g.entities.find((e) => e.type === 'wire').properties.text, 'Yes');
+      assert.deepEqual(localLayer(g, 'order'), localLayer(before, 'order'));
+      const q = await page(file);
+      await card(q, 'order').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await q.locator('[data-kind=rect]').dblclick();
+      await editContent(q).press('Control+Enter');
+      await growthDialog(q).waitFor();
+      await q.keyboard.press('Enter');
+      await editContent(q).fill('Received');
+      await editContent(q).press('Enter');
+      const copy = sourcePayload(await save(q, 'sixth', 'Editable'));
+      assert.equal(localLayer(copy, 'stage').width, 814);
+      assert.equal(copy.entities.filter((e) => e.type === 'wire').length, 2);
+      assert.equal(copy.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length, 3);
+      const player = await page(await save(q, 'playing', 'Presentation'));
+      for (const title of ['Ready?', 'Dispatch', 'Received'])
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+      assert.equal(await player.locator('.pr-stage,.pr-tools').count(), 0);
+    },
+  );
+test('quick create frame expansion on touch preserves page placement, cancellation and focus across rotation', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true),
+    d = growthDialog(p);
+  await openGrowth(p);
+  await card(p, 'order').tap();
+  await action(p, 'Quick create').tap();
+  await p.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  await d.waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button')].every((b) => {
+          const r = b.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      ),
+    );
+  }
+  await action(d, 'Cancel').tap();
+  assert.equal(await stageWidth(p), 390);
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await action(p, 'Quick create').tap();
+  await p.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  await action(d, 'Place on page').tap();
+  await action(d, 'Add to page').tap();
+  await editContent(p).fill('Later');
+  await editContent(p).press('Enter');
+  const g = sourcePayload(await save(p, 'on-page', 'Editable')),
+    item = g.entities.find((e) => e.properties.text === 'Later');
+  assert.equal(localLayer(g, 'stage').width, 390);
+  assert.ok(!g.relations.some((r) => r.kind === 'parent' && r.from === item.id));
+  const player = await page(await save(p, 'page-play', 'Presentation'));
+  await player.locator('.pr-play').getByText('Ready?', { exact: true }).waitFor();
+  assert.equal(await player.getByText('Later', { exact: true }).count(), 0);
+});
+test('quick create frame expansion requires explicit approval for overlap and preserves adjacent artwork', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(),
+    d = growthDialog(p);
+  await openGrowth(p, [
+    growthStage,
+    growthStart(),
+    { ...growthStage, id: 'second', z: 3, x: 536, text: 'Delivery' },
+  ]);
+  const before = sourcePayload(await save(p, 'before', 'Editable'));
+  await card(p, 'order').click();
+  await p.keyboard.press('Control+Enter');
+  const consent = d.getByRole('checkbox', { name: 'Allow overlap with Delivery' });
+  await consent.waitFor();
+  assert.ok(await action(d, 'Expand and add').isDisabled());
+  await p.keyboard.press('Control+Enter');
+  await d.waitFor();
+  await consent.check();
+  await click(d, 'Place on page');
+  await click(d, 'Expand frame');
+  assert.ok(!(await consent.isChecked()));
+  await consent.check();
+  await click(d, 'Expand and add');
+  await editContent(p).press('Escape');
+  const after = sourcePayload(await save(p, 'approved', 'Editable'));
+  assert.deepEqual(localLayer(after, 'second'), localLayer(before, 'second'));
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
+});
+test(
+  'quick create frame expansion rejects stale approvals and keeps a peer edit after shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openGrowth(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue(),
+      a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'order').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await a.getByLabel('New connector label').fill('Yes');
+    await a.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+    const d = growthDialog(a);
+    await d.waitFor();
+    assert.equal(await stageWidth(b), 390);
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await card(b, 'order').click();
+    await b.keyboard.press('Shift+ArrowRight');
+    await click(d, 'Review again');
+    assert.equal(await a.getByLabel('New connector label').inputValue(), 'Yes');
+    await a.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+    await d.getByText('390 × 288 → 604 × 288').waitFor();
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    await click(d, 'Expand and add');
+    await editContent(a).press('Escape');
+    await b.locator('[data-kind=rect]').waitFor();
+    assert.equal(await stageWidth(b), 604);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=rect]').waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'shared-undo', 'Editable')), before);
+  },
+);

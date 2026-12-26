@@ -12,6 +12,7 @@ import {
   FoldotTheme,
   useInterfaceTheme,
   type InterfaceTheme,
+  type WorkspaceColor,
   type EditorContext,
   Presence,
   WorkshopTimer,
@@ -39,6 +40,16 @@ function readTheme(): InterfaceTheme {
     /* The system setting works without storage. */
   }
   return 'system';
+}
+const workspaceKey = 'foldot:workspace-color';
+function readWorkspace(): WorkspaceColor {
+  try {
+    const value = location.protocol !== 'file:' && localStorage.getItem(workspaceKey);
+    if (value === 'theme' || value === 'light' || value === 'dark') return value;
+  } catch {
+    // Offline files and storage-restricted hosts start with Auto.
+  }
+  return 'auto';
 }
 const densityKey = 'foldot:toolbar-density';
 function readCompact() {
@@ -97,6 +108,15 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       /* Retain this tab's preference. */
     }
   }
+  const [workspaceColor, setWorkspaceColor] = useState(readWorkspace);
+  function changeWorkspace(value: WorkspaceColor) {
+    setWorkspaceColor(value);
+    try {
+      if (location.protocol !== 'file:') localStorage.setItem(workspaceKey, value);
+    } catch {
+      // Keep the choice in this tab.
+    }
+  }
   const [compact, setCompact] = useState(readCompact);
   function changeDensity() {
     setCompact(!compact);
@@ -110,6 +130,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   useEffect(() => {
     function read(event: StorageEvent) {
       if (event.key === themeKey || event.key === null) setPreference(readTheme());
+      if (event.key === workspaceKey || event.key === null) setWorkspaceColor(readWorkspace());
       if (event.key === densityKey || event.key === null) setCompact(readCompact());
     }
     window.addEventListener('storage', read);
@@ -289,6 +310,8 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     <FoldotTheme.Provider value={theme}>
       <Foldot
         density={compact ? 'compact' : 'standard'}
+        workspaceColor={workspaceColor}
+        onWorkspaceColorChange={changeWorkspace}
         key={id + generation}
         board={board}
         editorRef={editor}

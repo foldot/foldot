@@ -6,6 +6,76 @@
 
 Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成可交互、可交接的作品，也让开发者在同一张画布上构建专业工具。我们以 Miro 和 Figma 的工作流、交互和完成度为参照。产品仍处于 Alpha 阶段，[这些差距](workflows.md)还需要补齐。
 
+## 开发分支
+
+[输入标签时继续画流程](guide.md#continue-from-a-label)。直接点工具栏续画、切换下一形状或增加同级分支。横竖屏切换时保留文字选区和缩放比例。
+
+[指定缩放定位点](guide.md#keep-a-point-fixed)。在属性面板固定一个角、边中点或中心，再调整宽高。React 宿主可向 `planMatchSize` 传入 `origin`。
+
+[单个对象的尺寸编辑](guide.md#resize-one-object)与多选共用同一套输入方式。曲线的控制柄和点击区域随尺寸变化，单张图片默认等比缩放。
+
+[按各自尺寸增减或缩放](guide.md#resize-by-an-amount-or-percentage)。在宽高不一致时也能按方向键微调，在 **Match size** 中可预览整批修改，确认后一次撤销。
+
+[多选后直接修改宽高](guide.md#edit-selected-dimensions)，可保留各自的比例、原间距和连线。React 宿主可用 `measureMatchSize` 读取每一轴是否等值。
+
+[筛选原型变化](guide.md#find-prototype-changes)。可按屏幕、属性和文字查找，只应用当前勾选的结果及列出的关联项。
+
+[分批应用原型更新](guide.md#apply-selected-prototype-changes)。新增屏幕及关联跳转一起生效，接手人可离线处理剩余变化。
+
+[核对按钮跳转的变化](guide.md#redirect-linked-choices)。调整分支目的地后，沿用与连线关联的按钮，保留手工配色和位置。没有对应屏幕的目标需要先纳入更新。
+
+[新建节点时选择路径和线型](guide.md#choose-a-connector-path-in-quick-create)，可连续沿用或从同一来源再拉出分支。React 宿主通过 `connectionRule` 检查本次连线的路径和线型。
+
+[连接已有步骤](guide.md#connect-to-an-existing-step)可以从快速创建面板搜索节点，让分支汇合或连回上一步。确认前可[拖动两端或输入精确位置](guide.md#adjust-the-connection-points)，实时预览路径。React 宿主通过 `reviewQuickLinks` 获取目标并校验连接。
+
+[按出现位置替换文字](guide.md#replace-selected-matches)支持文本、表格单元格和连接线标签。画板和 React SDK 共用同一套匹配、替换与撤销逻辑。
+
+[跨屏对比样式](guide.md#compare-screen-styles)支持按关联屏幕或属性筛选，预览恢复效果，一次应用和撤销。画板和 SDK 复用同一套操作。
+
+[单独恢复样式](guide.md#reset-a-single-style)可以让字号、颜色等属性重新跟随原稿，保留其他本地修改。React SDK 提供相同的字段查询与恢复操作。
+
+[选择相似对象](guide.md#select-matching-objects)可以在本页、当前画框或同级图层中组合条件，逐项核对后再批量编辑。React SDK 提供相同的查询能力。
+
+[导出前检查](guide.md#review-before-export)会列出当前演示范围涉及的原型更新、保留的修改和新增步骤。SDK 提供相同的 `prototypeUpdates` 接口。
+
+[选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。
+
+[在画框边缘继续画流程](guide.md#continue-past-a-frame-edge)。快速创建时可以预览扩框，也可以把下一步放到页面顶层。React 宿主可通过 `planFramedStep` 查看同样的方案。
+
+[移入画框](guide.md#move-to-frame)。搜索同页自由布局画框，预览空位或指定坐标，也可以把选区原地移回页面顶层。React 宿主可用 `reviewFrameMove` 实现同样的操作。
+
+[跨画框统一位置](guide.md#match-positions-across-frames)。可以套用某个画框的坐标，或输入各画框内的统一目标位置。也可以按页面坐标整组平移。图层留在原画框中，一次撤销恢复原布局。
+
+[精确移动选区](guide.md#move-a-selection-precisely)。输入偏移量，或把选区的角、边中点或中心放到指定坐标。画板和 React 宿主使用同一套移动逻辑，两个坐标可一起撤销。
+
+[沿用连线样式](guide.md#continue-a-styled-connector)。快速创建时可以预览和沿用入线的路径、颜色、粗细、线型和两端标记，也可以互换标记。新增同级分支会在同一条边上寻找空位。离线可编辑文件也支持这些操作。
+
+[预览新增连线的样式](guide.md#style-new-connectors)。续画时，如果进入选中节点的可见连线样式一致，新线会沿用这套样式。批量创建、按顺序连接也能预设新线的路径、线型、颜色、粗细和两端标记。React 应用可用 `incomingConnectorStyle` 读取入线样式。
+
+[续画流程](guide.md#extend-flow)可以把清单接到选中的便签或图形上，生成顺序步骤、并行分支或汇合到同一终点的分支。起点和原有连线保留原来的 ID。React 应用可向 `planBulkCreate` 传入 `fromId` 和 `direction`。
+
+[批量创建](guide.md#bulk-create)能把文字列表、段落或粘贴的单元格变成可编辑的卡片，也可同时生成连线，接着预览原型。画板和第三方应用共用 SDK 的布局与连线规则。
+
+[便签和图形双向转换](guide.md#turn-a-sticky-note-into-a-decision)保留对象 ID、评论、连线端点和原型来源。配套服务支持合并同时发生的换形和图形参数修改。
+
+[画框布局网格](guide.md#layout-grids)支持列、行和方格。画框设置可共享，整个编辑器的显示开关只影响自己。预览、吸附和 SDK 使用同一套尺寸计算。
+
+[标尺与参考线](guide.md#rulers-and-guides)可以为同一页的作品设置共享边距。可编辑文件保留参考线，演示和图片不显示。
+
+[批量重命名图层](guide.md#rename-layers)支持预览名称和智能动画配对变化。编辑器和 React SDK 共用同一套匹配规则，整批修改可一次撤销。
+
+[统一尺寸](guide.md#match-size)可以沿用对齐时选定的基准对象，调整一组图层并保留原间距。编辑器和 React SDK 共用同一套尺寸计算和撤销操作。
+
+在开发分支可以[对齐到基准对象](guide.md#align-to-a-key-object)，也可以把多个对象作为整体对齐到父画框。
+
+开发分支的[连线标签整理](guide.md#arrange-labels)支持预览与批量移动标签，保留连线路径和原有画板格式。
+
+[具名分支](guide.md#named-branches)支持在画流程时给连线命名。生成原型后，标签会变成可点击的按钮。SDK 允许宿主在新建步骤和连线之前校验拟用的文字。
+
+开发分支可以试用[连续选形](guide.md#choose-next-shape)和[批量复制](guide.md#repeat-copies)。画流程时，输入文字后能直接选下一个图形和方向。做排版时，可以沿用上一次拖动的距离，或指定份数和网格间距。
+
+本开发分支已支持[原型按钮与连线双向定位](guide.md#trace-a-prototype-button)、并行选项关联持久化和旧原型按需补关联。三个仓库请使用配套版本。这些变更仍在等待合并。
+
 ## main 已支持
 
 - [寻找图层空位](guide.md#find-space-for-a-layer)。在预览里检查图形重叠，让新增图层避开单屏手改内容。

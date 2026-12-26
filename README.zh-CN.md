@@ -10,15 +10,155 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 筛选原型改动
+
+在开发分支打开[开放日签到画板](examples/open-house.foldot)，选中 **Welcome** 后按 **Shift + F**。在审核面板中按 **Ctrl/⌘ + F**，[搜索 East reception](docs/guide.md#find-prototype-changes)，只更新东侧接待处的标题。接手人可以在可编辑 HTML 中继续处理其余七项。
+
+## 分批更新原型
+
+在开发分支中可以[只应用选中的原型改动](docs/guide.md#apply-selected-prototype-changes)。接手人打开可编辑 HTML，选中来源节点按 **Shift + F**，就能离线核对剩余变化。
+
+## 预览分支跳转的变化
+
+在本开发分支打开[访客签到示例](examples/visitor-desks.foldot)，选中 **Check in**，按 **Alt/Option + Shift + T** 交换两条分支的目的地。保存后可以[核对每个按钮原来和即将打开的屏幕](docs/guide.md#redirect-linked-choices)。按钮保留原来的颜色和位置，接手人也能在可编辑 HTML 里继续审核。
+
+## 连续创建时沿用连线路径
+
+在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Brief**，按 **Ctrl/⌘ + Shift + Enter**，选择 **Elbow**，从线型样例中选择 **Dashed**，再选择 **Diamond**。输入文字后按 **Ctrl/⌘ + Enter**，即可[沿用虚线折线创建下一步](docs/guide.md#choose-a-connector-path-in-quick-create)。
+
+## 边写边连回已有步骤
+
+在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Review**。按 **Ctrl/⌘ + Shift + Enter**，再按 **E**，搜索 **Brief**，将起点和终点都设为 **Bottom**，可预览曲线、直线和折线。点击 **Connect** 前，可拖动圆点或[输入起点和终点的百分比](docs/guide.md#adjust-the-connection-points)。确认后只增加一条返回线。[为返回线命名并离线演示整个流程](docs/guide.md#connect-to-an-existing-step)。
+
+## 只替换勾选的文字
+
+在本开发分支打开[印前校对示例](examples/print-copy.foldot)，按 **Ctrl/⌘ + F** 查找 `proof`。[勾选同一句里的第二处和连接线标签](docs/guide.md#replace-selected-matches)，一次替换。第一处仍为粗体，第二处保留斜体。一次撤销可恢复两处。
+
+## 跨屏对比样式
+
+在本开发分支选中关联屏幕里的标题，按 **Ctrl/⌘ + Alt/Option + L**，即可[对比多屏样式](docs/guide.md#compare-screen-styles)。按属性筛选，核对前后效果后再恢复勾选的字段。整批修改可以一次撤销。
+
+## 单独恢复样式
+
+在本开发分支打开[山径俱乐部](examples/ridge-layout.foldot)，选中第二屏标题 **Choose a date**。在属性面板点[字号 26 → 32](docs/guide.md#reset-a-single-style)，让字号重新跟随原稿，同时保留当前颜色、不透明度和排版。离线文件也能继续编辑。
+
+## 选择相似对象
+
+在本开发分支打开[周末旅行](examples/weekend-escapes.foldot)，选中 **Reserve**，按 **Ctrl/⌘ + Alt/Option + A**，再勾选填充和尺寸。取消勾选 **Add cruise**，就能一起修改两个页面设计中的主按钮。[试试按画框筛选和批量修改流程图配色](docs/guide.md#select-matching-objects)。
+
+## 画框布局网格
+
+在本开发分支打开[海岸漫步](examples/coast-grid.foldot)，选中两个画框，按 **Alt/Option + G**。设置四列并保留相同的边距、间隔，宽封面每列为 132 个画板单位，窄路线卡每列为 60。可以分别预览，一次应用。[试试行、方格和吸附](docs/guide.md#layout-grids)。
+
+## 标尺与参考线
+
+在本开发分支打开[回旋海报](examples/print-guides.foldot)。按 **Shift + R**，从左侧标尺拖出一条参考线，对齐第一张海报的深色竖条左缘。把 **Daylight** 标题拖到这条线上，就能让它也留出 40 个画板单位的左边距。[设置精确坐标、锁定参考线并离线交接](docs/guide.md#rulers-and-guides)。
+
+## 导出 PDF
+
+在本开发分支打开[海岸漫步](examples/coast-grid.foldot)，选择 **Export → Export PDF**。每个顶层画框按阅读顺序生成一页 PDF。隐藏图层、评论、参考线和布局网格不会进入文件，作品文字和外观会保留，适合交给评审人。
+
+## 批量创建
+
+在本开发分支按 **Alt/Option + Shift + Z**，选择 **Try a decision**。四行文字会生成自取和寄送两条路线。勾选 **Preview prototype next**，按 **Ctrl/⌘ + Enter**，即可预览四屏原型。两个选项最后都进入确认订单页。[试试自己的列表或表格](docs/guide.md#bulk-create)。
+
+## 把便签变成判断节点
+
+在本开发分支打开[画展开幕](examples/gallery-check.foldot)，选中黄色的 **Level?** 便签。按 **Alt/Option + Shift + S**，再按 **D**，原便签就变成菱形。两条分支和评论仍连在原来的对象上。在同一菜单里按 **N** 可以换回便签。[试试交接四屏原型](docs/guide.md#turn-a-sticky-note-into-a-decision)。
+
+## 批量重命名图层
+
+在本开发分支打开[海湾信号](examples/harbor-signals.foldot)。按 **Alt/Option + O**，搜索 `ellipse`，点 **Rename matches (6)**。输入 `信号 {nn}`，勾选 **Restart per frame**。预览会显示两屏之间新增了三对动画匹配。应用后播放原型，就能看到圆点从早晨到傍晚的变化。[试试离线交接](docs/guide.md#rename-layers)。
+
+## 调整曲线尺寸
+
+在[贝塞尔曲线示例](examples/curve-study.foldot)中选中蓝线，按 **Alt/Option + Q**，点亮链条后输入 `175%`。曲线会从 240 × 120 放大到 420 × 210，控制柄随之缩放，线宽保持不变。[试试离线编辑](docs/guide.md#resize-one-object)。
+
+## 统一尺寸
+
+多选图形后按 **Alt/Option + Q**，输入 `240` 并回车，即可把每个图形的宽度设为 240。需要保留各自的宽高比时，先点亮链条按钮。[在属性面板直接修改宽高](docs/guide.md#edit-selected-dimensions)。输入 `+16` 可以让每个图形各加宽 16，输入 `125%` 可以按各自原宽度放大四分之一。手机上可在 **Match size → Scale each** 中[预览缩放效果](docs/guide.md#resize-by-an-amount-or-percentage)。
+
+在本开发分支打开[印刷排期](examples/match-size.foldot)，全选三个步骤，按 **Alt/Option + Shift + Q**，在 **Match to** 中选择 **Proof**。左右两张卡会匹配中间的尺寸，两个间距保持不变。[查看等宽、等高与等比缩放操作](docs/guide.md#match-size)。
+
+## 对齐到基准对象
+
+在本开发分支打开[设计交付示例](examples/align-key.foldot)，全选三个步骤。按 **Alt/Option + Shift + V** 后点击 **Review**，再按 **Alt/Option + V**。中间的菱形保持原位，左右两步会移到同一水平线上。[查看六种对齐操作](docs/guide.md#align-to-a-key-object)。
+
+## 分开交叉线上的标签
+
+在本开发分支打开[博物馆入馆路线](examples/museum-arrivals.foldot)。两条线的文字叠在交叉点。按 **Alt/Option + Shift + Y**，对比整理前后，再点 **Apply positions**。文字会沿线移动，曲线和箭头保持原位。[查看操作说明](docs/guide.md#arrange-labels)
+
+## 画分支时直接给箭头命名
+
+在本开发分支打开[印前评审示例](examples/named-branches.foldot)，选中 **Ready?**。按 **Ctrl/⌘ + Shift + Enter** 打开快速创建，按 **L**，输入「通过」并按 Enter。按 **R** 接一个矩形，输入「印刷」。再按 **Ctrl/⌘ + Alt/Option + Enter**，就能从同一个判断节点接出「退回」分支。[用两条线的标签生成原型按钮](docs/guide.md#named-branches)
+
+![预览从判断节点接出的第二条分支](docs/named-branches.png)
+
+## 一边打字，一边选下一个图形
+
+在本开发分支画一个矩形，输入「接单」。按 **Ctrl/⌘ + Enter**，输入「打样」。再按 **Ctrl/⌘ + Shift + Enter** 打开选形菜单，按 **O** 接一个椭圆。光标已经在椭圆里，可以直接输入「送审」。用 **Shift + 方向键** 在菜单里转向，再按 **Ctrl/⌘ + Enter** 就能沿新方向继续。[查看操作步骤](docs/guide.md#choose-next-shape)
+
+![两个矩形已连到新建的椭圆，光标正在等待输入](docs/choose-next.png)
+
+## 按上一次的距离复制，或排成网格
+
+在本开发分支打开[贴纸样例](examples/label-sheet.foldot)。选中贴纸，按 **Alt/Option + Shift + M**，切到 **Grid**，填 **5** 份副本和 **3** 列。算上原件，一共两行六张，每张都能单独改。如果只想排成一排，按住 Alt/Option 拖出第一份，再按 **Ctrl/⌘ + D** 就能沿用这次位移。[查看操作说明](docs/guide.md#repeat-copies)
+
+## 在原型按钮和来源连线之间跳转
+
+在本开发分支打开[印前审核示例](examples/choice-links.foldot)，点第 02 屏的 **Rush print** 按钮。按 **Alt/Option + Shift + K** 定位来源连线，再按一次返回。原生文件与可编辑 HTML 都会保留关联。已有画板可选择补关联，交给上一版使用时可导出兼容副本。[查看步骤](docs/guide.md#trace-a-prototype-button)
+
+## 编辑已有分支
+
+在本开发分支打开[带原型的印务台](examples/edit-choices.foldot)，选中 **Print run?**，按 **Alt/Option + Shift + T**。可以集中改名、排序、更换目标、增加或移除选项。保存后先核对待更新的按钮，再决定是否应用到已生成的原型。[图文操作](docs/guide.md#edit-choices)
+
+## 分支与汇合
+
+在本开发分支打开[印务台](examples/print-branches.foldot)，全选四张卡片，按 **Alt/Option + Shift + I**。选择 **Columns** 和 **Branch and rejoin**，给两条分支输入「本周」「今天」。勾选 **Preview prototype next** 再连接，就能试走两条路线。它们都会到达交付页。[图文步骤](docs/guide.md#branch-and-rejoin)
+
+## 按顺序连接
+
+在本开发分支粘贴多行文字，选中便签，按 **Alt/Option + Shift + I**。按行、列、蛇形或选中顺序预览，可指定起点、反转顺序和微调每一步。勾选 **Preview prototype next**，点 **Connect** 接着预览可点击原型。新连线可以一次撤销。[六张便签示例](examples/sequence.foldot) · [图文步骤](docs/guide.md#connect-in-order)
+
+## 工作台底色
+
+在本开发分支，深色界面也能配浅色工作台。按 **Alt/Option + Shift + W**，或打开右下角 **Zoom and navigation → Workspace color**。**Auto** 根据当前页文字和线条选择底色，也可以选跟随界面、浅色或深色。偏好只留在本机，文档指定的画纸颜色优先。[查看图示](docs/guide.md#workspace-color)
+
+### 只读分享
+
+本开发分支的只读页面优先显示画板指定的画纸色。未指定画纸时，每页单独判断底色。接收者可以用顶部的对比度控件调节自己的视图，不会改变作品或其他人的界面。[查看步骤](docs/guide.md#workspace-color-in-review)
+
 ## 界面主题
 
 在 main 版左上角的 **Foldot** 菜单选择 **System**（跟随系统）、**Light**（浅色）或 **Dark**（深色）。同一浏览器的同站点标签页会同步选择。接手人打开离线 HTML 时，默认沿用自己设备的系统主题。画纸设置、对象、撤销历史和导出作品不受影响。[键盘与触摸操作](docs/guide.md#interface-themes) · [走查清单与待办](docs/interface-audit.md)
 
 ![深色工作台上的三个浅色原型画框](docs/interface-dark.png)
 
+## 从流程图生成原型
+
+在当前开发分支打开[两条发布路线](examples/launch-routes.foldot)。选中 **Publish**，按 **Alt/Option + Shift + P**，在 **Start at** 选择 **Draft** 或 **Press proof**，就能预览对应路线。自己画流程时，也可以在输入最后一步文字时直接按这个快捷键。[选择起点](docs/guide.md#choose-a-starting-step)
+
+打开[春季刊流程](examples/editorial-flow.foldot)，选中黄色便签，按 **Alt/Option + Shift + P**。在预览里试走 **Review → Request changes → Resubmit** 和 **Review → Approve**。确认后点 **Create screens**，四个步骤会生成四个可以继续编辑的屏幕。[操作说明](docs/guide.md#prototype-from-flow)
+
+![在生成原型前试走评审分支](docs/flow-prototype.png)
+
+便签和八种流程图形可以混用。只跟随从起点出发的可见连线和直接链接。改动原图后，选中源步骤或生成的屏幕，按 **Shift F** 复核变化，再决定是否应用。使用图形来源关联前请同步升级 Canvas、SDK 和 Server，旧版本可能拒绝这类引用。
+
+### 两个选择，同一个目标
+
+打开[印刷方式示例](examples/press-options.foldot)，选中 **Submit the draft**，按 **Alt/Option + Shift + P**，点击 **Review**。普通印刷和加急印刷分别有一个按钮，都跳到同一张交付页面。双击加急连线改名，再选中菱形按 **Shift F**。核对提案里只有加急按钮变化，再应用。[操作说明](docs/guide.md#parallel-choices)
+
+### 跨画框生成原型
+
+打开[跨组交接示例](examples/studio-handoff.foldot)，选中 Editorial 内的 **Submit proof**，按 **Alt/Option + Shift + P**，沿箭头到达 Print room 里的两种结果。新屏幕位于源画框下方，原图自动布局保持不变。演示交接时选择 **Flow 1**。选择 **All visible frames** 也会导出源画框和工作备注。[查看操作](docs/guide.md#prototype-across-frames)
+
+### 长流程与屏幕查找
+
+打开[图书制作示例](examples/press-run.foldot)，选中 **Pitch**，按 **Alt/Option + Shift + P**，点击 **Go to screen**，输入 **13** 或 **Binding** 并按 Enter。确认后一次生成 16 屏。播放时按 **G** 可在当前流程内跳转。长流程按画板剩余对象容量检查。生成三位数步骤编号前，请同步升级三个仓库。[操作说明](docs/guide.md#navigate-a-long-prototype)
+
 ## 从便签到离线交接
 
-在 main 新建画板，粘贴三行短句，每行一个步骤。选中 2 至 12 张同页、未编组、未锁定的顶层便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
+在 main 新建画板，粘贴三行短句，每行一个步骤。选中 至少两张同页、未编组、未锁定的便签，点 **Properties → Create prototype**，再点 **Present**。有分支时，先连接便签，连线上的文字会成为按钮文案。没有连线时按从上到下、同一行从左到右的顺序生成。原便签保留，新画框和按钮可以单独编辑，一次撤销会移除全部生成内容。
 
 ![原便签与生成的可点击流程](docs/notes-flow.png)
 
@@ -82,6 +222,8 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 从便签更新原型
 
+在开发分支里打开 [Island pass](examples/island-pass.foldot)，选择 **Export → Review Island pass**。交付前可以核对便签和原型的差异，保留原来的三屏演示，或加入新步骤后导出四屏演示。[导出前检查](docs/guide.md#review-before-export)
+
 在 main 版打开 **Templates → Prototype → [Island pass](examples/island-pass.foldot)**，选中黄色便签，按 **Shift F** 查看标题、颜色和按钮的变化。手工改过的登船牌标题会保留。展开 **Include more notes**，勾选 **View tide times** 并应用。打开 Present 即可点击四屏流程。一次撤销可还原整次更新。
 
 ![将第四张便签加入已有原型](docs/island-pass.png)
@@ -126,11 +268,53 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 协作时请一起升级画板、SDK 和服务端。alpha.80 尚未支持这两个属性。也可交付从 main 导出的可编辑 HTML。
 
+### 连续画出三个步骤
+
+在当前开发分支画一个矩形，按 Enter 输入「草稿」。按 **Ctrl/⌘ Enter** 接出第二个矩形，输入「评审」。光标还在文字里时，点右侧的加号，选椭圆，接着输入「发布」。两个箭头自动连接。新图形里的 **Add text** 只在编辑时提示输入，也可以保留空白。[查看图示](docs/guide.md#quick-create-on-four-sides)
+
+### 分别调整行距和列距
+
+在当前开发分支打开[印刷工作室](examples/grid-order.foldot)，点 **Sketch**，按 **Alt/Option + Shift + C** 全选六张卡。拖动横向数字调整同一行的卡片间距，拖动纵向数字调整行距。也可以按 **Alt/Option + Shift + G** 聚焦间距，用 **Tab** 切换方向，再按方向键微调。需要小数值或看到 **Mixed** 时，打开 **Properties → Grid gaps**。[查看步骤](docs/guide.md#adjust-grid-gaps)
+
+### 网格换位
+
+在当前开发分支打开[印刷工作室](examples/grid-order.foldot)，选中 **Sketch**，按 **Alt/Option + Shift + C**。把 **Bind** 的手柄拖到 **Ink** 上。两个对象交换位置，五条连线随之理顺，评论仍跟着 Bind。手机上点 **Reorder selection**，选 Bind，再点 **Swap down**。键盘按 **Alt/Option + Shift + O**，用方向键选对象，按住 Shift 再用方向键换位。[查看步骤](docs/guide.md#swap-cards-in-a-grid)
+
+### 拖动换位
+
+在当前开发分支打开[小刊物示例](examples/reorder.foldot)。点 **Draft**，按 **Alt/Option + Shift + C** 选中整条流程，把 **Print** 上方的手柄拖到 **Review** 后面。各处间距保持原值，评论跟随 Print，三条连线仍指向原来的对象。[触摸和键盘用法](docs/guide.md#reorder-a-selection)
+
+### 在画布上直接调间距
+
+在当前开发分支打开[三步示例](examples/spacing.foldot)。点 **Draft**，按 **Alt/Option + Shift + C**，再拖动第一个间隔下的 **72**。另一个间隔会一起变化。键盘可用 **Alt/Option + Shift + G** 聚焦，再按方向键微调。[调整竖排与精确间距](docs/guide.md#adjust-spacing-on-the-canvas)
+
+### 整理流程
+
+在当前开发分支中，打开[印制间](examples/press-layout.foldot)，选中 **Draft**，按 **Alt/Option + Shift + A**。预览四种方向，调整步骤和分支间距，检查重叠后一次整理六个步骤。[按步骤试用](docs/guide.md#arrange-a-flow)
+
+### 按连线选择步骤
+
+打开[路径示例](examples/parcel-paths.foldot)，选中 **Dispatch**，按 **Alt/Option + Shift + R**。可以预览整条流程、上游、下游、相邻步骤和最短路径。选步骤能一起移动，选连线能批量改样式。[操作指南](docs/guide.md#select-connected-steps)
+
+![同时预览从下单到签收的两条最短路径](docs/connected-selection.png)
+
+### 把一段流程接到另一条线上
+
+打开[发货示例](examples/dispatch-review.foldot)，选中绿色连线，按 **Alt/Option + Shift + J**。确认普通邮寄和加急快递都回到查看物流，再点击 **Insert flow**。也可以选中下面三个步骤，一起拖到绿色连线上。一次撤销恢复原图。[操作指南](docs/guide.md#insert-a-connected-flow)
+
+![在接入主线前检查两个寄送分支](docs/insert-flow.png)
+
+### 拖动已有便签接入流程
+
+打开[校样示例](examples/print-check.foldot)，按 **V**，将黄色的 **Proofread** 便签拖到连线上。看到两段高亮连线后松手，便签的评论、文字和样式都会保留。拖动中按住 **Shift** 可只移动便签。也可先选中连线，按 **Alt/Option + Shift + E** 选择已有对象。[操作说明](docs/guide.md#drag-a-note-into-a-flow)
+
+![带着原来的评论把校对便签接入排版和印刷之间](docs/move-step.png)
+
 ### 沿连线插入步骤
 
-在 main 版选中一条连接线，按 **Alt/Option + Shift + N** 或点击 **Insert step**。选形状，沿路径调整插入位置，输入名称后按回车。一次撤销可恢复原连线。若插入的是便签，还可继续[生成可点击原型](docs/guide.md#insert-a-step-on-a-connector)。
+打开[小窑手记](examples/kiln-route.foldot)，点击曲线中点偏右的位置，再点旁边的 **＋**。选择 **Chevron**，输入「素烧」并按回车。两段连线继承原线样式，一次撤销就能恢复原图。也可以在选中线段后按 **Alt/Option + Shift + Enter**。原来的 **Alt/Option + Shift + N** 从中点开始。[试试离线交接](docs/guide.md#insert-a-step-on-a-connector)
 
-![在草稿和发布之间插入评审步骤](docs/insert-step.png)
+![沿曲线插入素烧，预览两段新连线](docs/insert-step.png)
 
 ### 在自动布局中插入步骤
 
@@ -154,9 +338,17 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 打开[审稿流程](examples/review.foldot)，选中 **Review**，按 **Alt/Option + Shift + S**，悬停 **Diamond** 查看连线如何跟随轮廓。按 Enter 确认，按 Esc 取消。支持多选后批量换形和一次撤销。使用共享文字样式时，请同步升级画板、SDK 和协作后端。[操作说明](docs/guide.md#change-a-shape-in-place)
 
+### 拖出下一步，先预览再确认
+
+在当前开发分支打开[从草稿到发布](examples/quick-drop.foldot)，选中 Draft，把右侧连接点拖到空白处。用方向键预览形状，按 Enter 创建并输入文字，按 Esc 取消。手机上先点连接点，再点目标位置。预览只有自己可见，确认后新图形和连线可一起撤销。[试做可编辑的离线交接](docs/guide.md#preview-a-connected-shape)
+
 ### 四向快速创建
 
+在本开发分支[打开三步流程](examples/quick-chain.foldot)，双击圆形，按 **Ctrl/⌘ + Shift + Enter**，再按 **Shift + ↓** 和 **D**，即可向下接一个菱形。
+
 在 main 版选中图形，悬停边缘连接点，点加号并选择下一个形状，直接输入文字。再点原图形旁的加号可添加平行分支。点便签的加号会新增一张独立便签。也可按 **Alt/Option + Shift + 方向键** 指定方向。在选择器里悬停预览形状，按 **Shift + 方向键** 保留形状并切换方向，按 **Enter** 插入。[操作说明](docs/guide.md#quick-create-on-four-sides)
+
+在当前开发分支里，输入文字时也可以直接点边缘连接点，保存文字并继续画。按 **Alt/Option + B** 打开形状库，试试搜索「圆形」「判断」或「折线」。用上下方向键浏览，按 Enter 选用工具。
 
 ![从原图形的同一侧预览另一条分支并选择形状](docs/quick-create.png)
 
@@ -421,6 +613,12 @@ docker compose up -d --build --wait
 同一浏览器、同一网址下的多个本地标签页会同步已提交的修改，旧标签页写入前也会合并最新快照。保存失败时可重试或下载副本。共享房间断线时会单独提示本机保存状态，看到 Live 才表示同步完成。
 
 多人编辑时，如果一人删除了页面，另一人离线新增的内容会显示在 Recovered page。被同时删除的目标所对应的连线和回复不会阻止保存。撤销删除可以恢复关联。导出的 HTML 和 JSON 只保留当前内容。
+
+## 本地回归
+
+在配套的 Compose 服务启动后，运行 `npx playwright install --with-deps chromium firefox webkit`，再运行 `SYNC=1 COMPAT=1 npm test`，即可执行与 CI 一致的画板、协作和跨浏览器测试。只检查导入、持久化和离线播放时，可运行 `COMPAT=1 node --test test/compat.test.mjs`。
+
+持续集成分成两组，每组使用独立的画板和协作服务。WebKit 组匹配名称以 `webkit ` 开头的用例，另一组执行其余用例。两组都通过后，必需检查 `test` 才会通过。复现单组时保留末尾空格，分别运行 `SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-name-pattern='^webkit ' test/*.test.mjs` 或 `SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-skip-pattern='^webkit ' test/*.test.mjs`。
 
 ## 开发者示例
 

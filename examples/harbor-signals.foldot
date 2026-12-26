@@ -1,0 +1,421 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#E4EBEF",
+        "title": "Harbor signals",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:morning",
+      "type": "frame",
+      "properties": {
+        "fill": "#FDF9EF",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Morning",
+        "z": 1,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 468,
+        "width": 472
+      }
+    },
+    {
+      "id": "shape:morning-caption",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#182E48",
+        "size": 16,
+        "text": "HARBOR  /  03",
+        "z": 2,
+        "align": "left",
+        "x": 40,
+        "y": 29,
+        "angle": 0,
+        "height": 30,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:morning-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#182E48",
+        "size": 39,
+        "text": "Morning tide",
+        "z": 3,
+        "align": "left",
+        "x": 40,
+        "y": 67,
+        "angle": 0,
+        "height": 61,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:morning-dot0",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#5F8EFB",
+        "ink": "#182E48",
+        "size": 17,
+        "stroke": "#5F8EFB",
+        "text": "",
+        "z": 4,
+        "x": 46,
+        "y": 174,
+        "angle": 0,
+        "height": 128,
+        "width": 128
+      }
+    },
+    {
+      "id": "shape:morning-dot1",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#59BEBC",
+        "ink": "#182E48",
+        "size": 17,
+        "stroke": "#59BEBC",
+        "text": "",
+        "z": 5,
+        "x": 193,
+        "y": 195,
+        "angle": 0,
+        "height": 86,
+        "width": 86
+      }
+    },
+    {
+      "id": "shape:morning-dot2",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#FFB744",
+        "ink": "#182E48",
+        "size": 17,
+        "stroke": "#FFB744",
+        "text": "",
+        "z": 6,
+        "x": 330,
+        "y": 206,
+        "angle": 0,
+        "height": 64,
+        "width": 64
+      }
+    },
+    {
+      "id": "shape:morning-btn",
+      "type": "button",
+      "properties": {
+        "fill": "#182E48",
+        "ink": "#FDF9EF",
+        "size": 19,
+        "interaction": {
+          "transition": {
+            "effect": "smart",
+            "easing": "ease-in-out",
+            "duration": 850
+          },
+          "action": "navigate"
+        },
+        "text": "See evening",
+        "z": 7,
+        "radius": 12,
+        "x": 40,
+        "y": 363,
+        "angle": 0,
+        "height": 62,
+        "width": 392
+      }
+    },
+    {
+      "id": "shape:evening",
+      "type": "frame",
+      "properties": {
+        "fill": "#192A46",
+        "ink": "#252432",
+        "size": 17,
+        "text": "Evening",
+        "z": 8,
+        "x": 550,
+        "y": 0,
+        "angle": 0,
+        "height": 468,
+        "width": 472
+      }
+    },
+    {
+      "id": "shape:evening-caption",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#F3F4FF",
+        "size": 16,
+        "text": "HARBOR  /  03",
+        "z": 9,
+        "align": "left",
+        "x": 40,
+        "y": 29,
+        "angle": 0,
+        "height": 30,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:evening-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#F3F4FF",
+        "size": 39,
+        "text": "Evening tide",
+        "z": 10,
+        "align": "left",
+        "x": 40,
+        "y": 67,
+        "angle": 0,
+        "height": 61,
+        "width": 390
+      }
+    },
+    {
+      "id": "shape:evening-dot0",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#BB9AFD",
+        "ink": "#F3F4FF",
+        "size": 17,
+        "stroke": "#BB9AFD",
+        "text": "",
+        "z": 11,
+        "x": 78,
+        "y": 206,
+        "angle": 0,
+        "height": 64,
+        "width": 64
+      }
+    },
+    {
+      "id": "shape:evening-dot1",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#F79369",
+        "ink": "#F3F4FF",
+        "size": 17,
+        "stroke": "#F79369",
+        "text": "",
+        "z": 12,
+        "x": 193,
+        "y": 195,
+        "angle": 0,
+        "height": 86,
+        "width": 86
+      }
+    },
+    {
+      "id": "shape:evening-dot2",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#FFE288",
+        "ink": "#F3F4FF",
+        "size": 17,
+        "stroke": "#FFE288",
+        "text": "",
+        "z": 13,
+        "x": 298,
+        "y": 174,
+        "angle": 0,
+        "height": 128,
+        "width": 128
+      }
+    },
+    {
+      "id": "shape:evening-btn",
+      "type": "button",
+      "properties": {
+        "fill": "#F3F4FF",
+        "ink": "#192A46",
+        "size": 19,
+        "interaction": {
+          "transition": {
+            "effect": "smart",
+            "easing": "ease-in-out",
+            "duration": 850
+          },
+          "action": "navigate"
+        },
+        "text": "Back to morning",
+        "z": 14,
+        "radius": 12,
+        "x": 40,
+        "y": 363,
+        "angle": 0,
+        "height": 62,
+        "width": 392
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:morning",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-caption",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-caption",
+      "kind": "parent",
+      "target": "shape:morning"
+    },
+    {
+      "from": "shape:morning-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-title",
+      "kind": "parent",
+      "target": "shape:morning"
+    },
+    {
+      "from": "shape:morning-dot0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-dot0",
+      "kind": "parent",
+      "target": "shape:morning"
+    },
+    {
+      "from": "shape:morning-dot1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-dot1",
+      "kind": "parent",
+      "target": "shape:morning"
+    },
+    {
+      "from": "shape:morning-dot2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-dot2",
+      "kind": "parent",
+      "target": "shape:morning"
+    },
+    {
+      "from": "shape:morning-btn",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:morning-btn",
+      "kind": "parent",
+      "target": "shape:morning"
+    },
+    {
+      "from": "shape:morning-btn",
+      "kind": "to",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-caption",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-caption",
+      "kind": "parent",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-title",
+      "kind": "parent",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening-dot0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-dot0",
+      "kind": "parent",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening-dot1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-dot1",
+      "kind": "parent",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening-dot2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-dot2",
+      "kind": "parent",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening-btn",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:evening-btn",
+      "kind": "parent",
+      "target": "shape:evening"
+    },
+    {
+      "from": "shape:evening-btn",
+      "kind": "to",
+      "target": "shape:morning"
+    }
+  ]
+}
