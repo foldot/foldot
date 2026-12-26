@@ -1160,6 +1160,22 @@ Choose **Center** to grow evenly around the center, or a corner to keep that cor
 
 The choice applies to the current object while Properties stays open. The board and editable exports store the resulting geometry only. Auto layout controls the position of its children. For several objects use [Match size](#match-size).
 
+### Move a selection precisely
+
+On the development branch you can place an entire selection using one pair of coordinates. All selected layers move the same distance. Their spacing, sizes, connections and stacking order stay intact.
+
+1. Open [Quick create](../examples/quick-chain.foldot). Press **Ctrl/⌘ + A**, then **Alt/Option + X**. You can also choose **Move selection** in Quick actions or open **Properties** on a multiple selection.
+2. Choose **Move to**. The X and Y fields initially show the top left of the combined visual bounds. Choose **Position reference → Center** to see X 354 and Y 198. Use the arrow keys to navigate the nine points, then press Enter to choose one.
+3. Enter **400** for X and **245.5** for Y. Tab between fields. The summary shows how far the selection will move. Press **Enter** or choose **Move** to commit both coordinates. The first rectangle now starts at X 86 and Y 167.5. Undo once to restore the entire row. Escape or **Cancel** discards a draft.
+4. Choose **Move by** for distances. Enter **−12** and **32** to move left 12 and down 32. Arrow keys change a field by one unit. Hold Shift for ten. When placing the selection absolutely, a negative number is a coordinate. Leave an axis untouched to preserve its full precision.
+5. Export **Editable HTML** and open the file offline. The layers keep their positions. The reference point is local to the inspector. Choose another reference or distance and save a copy.
+
+![Selection center set to X 400 and Y 245.5 before moving three connected shapes](selection-position.png)
+
+![The nine reference points in Properties](selection-reference.png)
+
+Coordinates are relative to the shared parent frame, or the page for top-level layers. Rotated layers contribute their visible rectangular bounds. A selected frame carries its children once. Select complete groups in the same free layout. Locked, hidden, linked or automatically positioned layers cannot be moved this way. If another editor changes the selection geometry, choose **Refresh** and review the new distance before moving. A rename that leaves the geometry unchanged can be kept without refreshing.
+
 ### Edit selected dimensions
 
 On this development branch, open [Print run](../examples/match-size.foldot). Press **V**, then **Ctrl/⌘ + A** to select all three connected steps.

@@ -393,6 +393,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Test both themes at 1360 × 840, 320 × 568, 390 × 844, 844 × 390 and 640 × 420. Check the 44 px touch controls, rotation and keyboard focus. Compare exported SVG and PNG bytes and the reopened board. Confirm a peer sees only committed lines, and that undo preserves another editor’s color choice.
 - Physical keyboards, touch devices, platform picker announcements and screen readers remain unverified. Very short or crowded edges may need manual adjustment.
 
+## Selection position on the development branch
+
+- Open the [three-step example](guide.md#move-a-selection-precisely). Check Alt/Option + X, Quick actions, keyboard reference selection, signed decimals, blank or invalid edits, board limits, IME and Escape. Tab between both coordinates and confirm one undo. Check readback in an offline copy.
+- Inspect all nine touch targets and keyboard focus on light and dark backgrounds at 1360 × 840, 320 × 568, 390 × 844, 844 × 390 and 640 × 420. Rotate with a draft. Check that the panel keeps the inputs and the action row reachable. Verify SVG and PNG across themes. Physical keyboards, devices and screen readers still need separate checks.
+- In a room, move a selected object from a second client and confirm the draft requires refresh. Rename another selected step. Confirm the move on the first client and undo. Compare the complete graph on the second client with its version after the rename.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

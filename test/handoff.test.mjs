@@ -18653,3 +18653,212 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'peer', 'Editable')), before);
   },
 );
+
+const movePanel = (p) => p.getByRole('group', { name: 'Selection position', exact: true });
+const moveField = (p, axis) => movePanel(p).getByRole('spinbutton', { name: axis, exact: true });
+const chainPosition = async (p) =>
+  card(p, 'step').evaluate((el) => [parseFloat(el.style.left), parseFloat(el.style.top)]);
+const openMove = async (p) => {
+  await quickChain(p);
+  await p.keyboard.press('Control+a');
+  await p.keyboard.press('Alt+x');
+  await moveField(p, 'X').waitFor();
+};
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' selection position moves a whole flow by its center and offsets an offline copy in one undo',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openMove(p);
+      const g = movePanel(p),
+        x = moveField(p, 'X'),
+        y = moveField(p, 'Y');
+      assert.ok(await x.evaluate((el) => el === document.activeElement));
+      assert.equal(await x.inputValue(), '40');
+      assert.equal(await y.inputValue(), '120');
+      const anchor = action(g, 'Position reference');
+      await anchor.click();
+      const grid = g.getByRole('group', { name: 'Reference point' });
+      await grid.waitFor();
+      await p.keyboard.press('ArrowRight');
+      await p.keyboard.press('ArrowDown');
+      assert.ok(await action(grid, 'Center').evaluate((el) => el === document.activeElement));
+      await p.keyboard.press('Enter');
+      assert.ok(await anchor.evaluate((el) => el === document.activeElement));
+      assert.equal(await x.inputValue(), '354');
+      assert.equal(await y.inputValue(), '198');
+      await x.fill('400');
+      await x.press('Tab');
+      await y.fill('245,5');
+      await y.dispatchEvent('keydown', { code: 'Enter', key: 'Enter', isComposing: true, bubbles: true });
+      assert.deepEqual(await chainPosition(p), [40, 120]);
+      await g.getByText('Move by X 46 · Y 47.5').waitFor();
+      await y.press('Enter');
+      assert.deepEqual(await chainPosition(p), [86, 167.5]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await chainPosition(p), [40, 120]);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual(await chainPosition(p), [86, 167.5]);
+      await click(p, 'Close properties');
+      await p.keyboard.press('Escape');
+      const edited = await save(p, 'center', 'Editable');
+      const expected = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+      const shift = (dx, dy) => {
+        for (const e of expected.entities.filter((e) => ['rect', 'ellipse'].includes(e.type))) {
+          e.properties.x += dx;
+          e.properties.y += dy;
+        }
+      };
+      shift(46, 47.5);
+      assert.deepEqual(sourcePayload(edited), expected);
+      const q = await page(edited);
+      await card(q, 'last').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const k of ['v', 'Shift+1', 'Control+a', 'Alt+x']) await q.keyboard.press(k);
+      const panel = movePanel(q);
+      await panel.getByText('Page · Top left').waitFor();
+      await action(panel, 'Move by').click();
+      await moveField(q, 'X').fill('-12.5');
+      await moveField(q, 'Y').fill('20');
+      await moveField(q, 'Y').press('Shift+ArrowUp');
+      await action(panel, 'Move').click();
+      assert.deepEqual(await chainPosition(q), [73.5, 197.5]);
+      await click(q, 'Close properties');
+      await q.keyboard.press('Escape');
+      shift(-12.5, 30);
+      const copy = await save(q, 'next', 'Editable');
+      assert.deepEqual(sourcePayload(copy), expected);
+      const final = await page(copy);
+      await card(final, 'step').waitFor();
+      assert.equal(await final.locator('[data-wire]').count(), 2);
+      assert.deepEqual(await chainPosition(final), [73.5, 197.5]);
+    },
+  );
+test('selection position from Quick actions handles invalid, out-of-range and signed coordinates with cancellation', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await quickChain(p);
+  await p.keyboard.press('Control+a');
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Move selection');
+  await search.press('Enter');
+  const g = movePanel(p),
+    x = moveField(p, 'X'),
+    y = moveField(p, 'Y');
+  await x.waitFor();
+  await x.fill('3.5e6');
+  assert.equal(await x.getAttribute('aria-invalid'), 'true');
+  assert.ok(await action(g, 'Move').isDisabled());
+  await y.fill('900');
+  await y.press('Enter');
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+  await y.press('Escape');
+  assert.equal(await x.inputValue(), '40');
+  await x.fill('99999999');
+  await x.press('Enter');
+  await g.getByRole('alert').filter({ hasText: 'board limits' }).waitFor();
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+  await action(g, 'Cancel').click();
+  await x.fill('−44.25');
+  await x.press('ArrowDown');
+  await x.press('Enter');
+  assert.deepEqual(await chainPosition(p), [-45.25, 120]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+  await click(p, 'Close properties');
+  await p.keyboard.press('F1');
+  const help = p.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await help.getByLabel('Search shortcuts').fill('Move selection');
+  await help.getByText('Move selection', { exact: true }).waitFor();
+});
+test('selection position keeps all reference points usable on touch and survives rotation with a draft', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 320, height: 568 });
+  await openMove(p);
+  const g = movePanel(p);
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await action(g, 'Position reference').tap();
+    const grid = g.getByRole('group', { name: 'Reference point' });
+    await grid.waitFor();
+    assert.ok(
+      await grid.evaluate((g) =>
+        [...g.querySelectorAll('button')].every((n) => {
+          const r = n.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      ),
+      width + 'px',
+    );
+    await action(grid, 'Bottom right').tap();
+    assert.equal(await moveField(p, 'X').inputValue(), '668');
+    assert.equal(await moveField(p, 'Y').inputValue(), '276');
+  }
+  await moveField(p, 'X').fill('600');
+  await p.setViewportSize({ width: 320, height: 568 });
+  await moveField(p, 'Y').fill('260');
+  await action(g, 'Move').tap();
+  assert.deepEqual(await chainPosition(p), [-28, 104]);
+  await action(p, 'Close properties').tap();
+  await action(p, 'More tools').tap();
+  await action(p, 'Undo').tap();
+  assert.deepEqual(await chainPosition(p), [40, 120]);
+});
+test(
+  'selection position refreshes a peer move and keeps a concurrent rename through one shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await a.keyboard.press('Control+a');
+    await a.keyboard.press('Alt+x');
+    const g = movePanel(a);
+    await action(g, 'Move by').click();
+    await moveField(a, 'X').fill('24');
+    await moveField(a, 'Y').fill('-40');
+    assert.deepEqual(await chainPosition(b), [40, 120]);
+    await card(b, 'step').click();
+    await b.keyboard.press('Shift+ArrowRight');
+    await action(g, 'Refresh').waitFor();
+    await moveField(a, 'X').press('Enter');
+    assert.deepEqual(await chainPosition(a), [50, 120]);
+    assert.equal(await moveField(a, 'Y').inputValue(), '-40');
+    await card(b, 'last').dblclick();
+    await editContent(b).fill('Finish');
+    await editContent(b).press('Enter');
+    await card(a, 'last').filter({ hasText: 'Finish' }).waitFor();
+    const before = sourcePayload(await save(b, 'moved', 'Editable'));
+    await action(g, 'Move').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=step]').style.left === '74px');
+    assert.deepEqual(await chainPosition(b), [74, 80]);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=step]').style.left === '50px');
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);
