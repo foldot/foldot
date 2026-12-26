@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[输入标签时继续画流程](guide.md#continue-from-a-label)。直接点工具栏续画、切换下一形状或增加同级分支。横竖屏切换时保留文字选区和缩放比例。
+
 [指定缩放定位点](guide.md#keep-a-point-fixed)。在属性面板固定一个角、边中点或中心，再调整宽高。React 宿主可向 `planMatchSize` 传入 `origin`。
 
 [单个对象的尺寸编辑](guide.md#resize-one-object)与多选共用同一套输入方式。曲线的控制柄和点击区域随尺寸变化，单张图片默认等比缩放。

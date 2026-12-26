@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Continue from a label](guide.md#continue-from-a-label) with controls for the next shape, direction and sibling branches. The active label follows changes to the editor size without changing zoom.
+
 [Keep a point fixed](guide.md#keep-a-point-fixed) while changing dimensions. Hold any corner, edge midpoint or center in Properties or pass `origin` to `planMatchSize` in React.
 
 [Resize one object](guide.md#resize-one-object) using the same numeric controls as a multiple selection. Paths scale with their handles and single images start with proportions locked.

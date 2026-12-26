@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Continue from a label on the development branch
+
+- Try [the three continuation controls](guide.md#continue-from-a-label) with touch and a pointer. Check an independent sticky note, a corner, a sibling, one incoming wire, a canceled click, composition events and a rejected connection in an independent SDK host.
+- Change width while text is selected at 320, 390, 568, 640, 681, 844 and desktop sizes. Verify focus, caret range, active zoom, tap targets, missing edge space and returning to the drawing controls. Try both themes, landscape and 200% zoom. Compare editable data and PNG and SVG output.
+- Have a peer change the same words. Recover the draft, confirm a new step, undo once and inspect both editors. Check editable HTML offline and verify the saved copy. Physical phone keyboards, suggestion strips and screen readers remain open.
+
 ## Resize origin on the development branch
 
 - [Enlarge the first step](guide.md#keep-a-point-fixed) with its right midpoint fixed. Compare both connector paths, the saved graph and the restored size after undo. For a rotated object, check all nine points against an attached comment.

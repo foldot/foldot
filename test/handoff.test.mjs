@@ -17575,3 +17575,217 @@ test('resize origin on a Quick create step preserves both Bézier routes and the
   assert.deepEqual((await sizeBoxes(p)).step, [40, 120, 156, 156]);
   assert.deepEqual(await paths(), before);
 });
+
+const continueStep = (p) => action(p, 'Add next connected shape');
+const chooseStep = (p) => action(p, 'Choose next shape');
+const nextBranch = (p) => action(p, 'Add sibling branch');
+const writingLayout = (p) =>
+  p.evaluate(() => {
+    const label = document.querySelector('[aria-label="Edit content"]');
+    const bar = document.querySelector('.pr-options');
+    const input = label.getBoundingClientRect(),
+      rect = bar.getBoundingClientRect();
+    const targets = [...bar.querySelectorAll('[aria-keyshortcuts]')];
+    const usable = targets.every((n) => {
+      const box = n.getBoundingClientRect();
+      return (
+        box.width >= 44 &&
+        box.height >= 44 &&
+        n.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+      );
+    });
+    const clear =
+      input.top >= rect.bottom ||
+      input.bottom <= rect.top ||
+      input.left >= rect.right ||
+      input.right <= rect.left;
+    const visible =
+      input.left >= 0 && input.right <= innerWidth && input.top >= 0 && input.bottom <= innerHeight;
+    return { active: document.activeElement === label, visible, clear, usable, actions: targets.length };
+  });
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' continue from a label by touch, change direction and add a sibling offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page(undefined, true);
+      await quickChain(p);
+      await card(p, 'last').dblclick();
+      const field = editContent(p);
+      await field.fill('Check');
+      await field.evaluate((n) => n.setSelectionRange(2, 4));
+      const initial = await card(p, 'last').getAttribute('style');
+      for (const [width, height] of [
+        [390, 844],
+        [844, 390],
+        [320, 568],
+        [568, 320],
+        [681, 480],
+        [640, 406],
+        [390, 844],
+      ]) {
+        await p.setViewportSize({ width, height });
+        await p.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))),
+            ),
+        );
+        const m = await writingLayout(p);
+        assert.deepEqual(
+          m,
+          { active: true, visible: true, clear: true, usable: true, actions: 3 },
+          width + ' ' + JSON.stringify(m),
+        );
+        assert.equal(await field.inputValue(), 'Check');
+        assert.deepEqual(await field.evaluate((n) => [n.selectionStart, n.selectionEnd]), [2, 4]);
+        assert.equal(await card(p, 'last').getAttribute('style'), initial);
+      }
+      await field.fill('Check');
+      await chooseStep(p).tap();
+      const menu = stepMenu(p);
+      await menu.waitFor();
+      await menu.getByRole('menuitemradio', { name: 'Create to bottom' }).tap();
+      await quickPathField(p).selectOption('elbow');
+      await menu.getByRole('menuitem', { name: 'Diamond', exact: true }).tap();
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await field.fill('Ready?');
+      await continueStep(p).tap();
+      assert.equal(await field.inputValue(), '');
+      await field.fill('Print');
+      await nextBranch(p).tap();
+      await menu.waitFor();
+      assert.equal(await quickPathField(p).inputValue(), 'elbow');
+      await quickLabel(p).fill('No');
+      await menu.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+      await field.fill('Revise');
+      await field.press('Enter');
+      await p.keyboard.press('Escape');
+      await p.setViewportSize({ width: 1280, height: 820 });
+      await p.keyboard.press('Shift+1');
+      const file = await save(p, 'continued', 'Editable');
+      const graph = sourcePayload(file);
+      const find = (name) => graph.entities.find((n) => n.properties.text === name);
+      const decision = find('Ready?'),
+        yes = find('Print'),
+        no = find('Revise');
+      assert.equal(yes.type, 'diamond');
+      assert.equal(decision.type, 'diamond');
+      assert.equal(no.type, 'ellipse');
+      assert.equal(decision.properties.x, yes.properties.x);
+      assert.ok(decision.properties.y < yes.properties.y);
+      const outgoing = graph.relations
+        .filter((r) => r.kind === 'from' && r.target === decision.id)
+        .map((r) => r.from);
+      assert.equal(outgoing.length, 2);
+      const edges = graph.entities.filter((n) => n.type === 'wire');
+      assert.equal(edges.length, 5);
+      assert.equal(edges.filter((n) => n.properties.routing === 'elbow').length, 3);
+      assert.ok(outgoing.includes(find('No').id));
+      const q = await page(file);
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Shift+1']) await q.keyboard.press(key);
+      await q.locator('[data-kind=ellipse]').filter({ hasText: 'Revise' }).dblclick();
+      await editContent(q).fill('Edit');
+      await continueStep(q).click();
+      await editContent(q).press('Enter');
+      await q.keyboard.press('Escape');
+      await q.keyboard.press('Shift+1');
+      assert.equal(await q.locator('[data-wire]').count(), 6);
+      await q.keyboard.press('Control+z');
+      await text(q, 'Edit').waitFor();
+      const copy = sourcePayload(await save(q, 'continued-again'));
+      no.properties.text = 'Edit';
+      assert.deepEqual(copy, graph);
+    },
+  );
+}
+
+test('continue from a label leaves IME text and canceled clicks alone, and keeps sticky notes independent', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Enter');
+  const input = editContent(p);
+  await input.fill('校稿');
+  await input.dispatchEvent('compositionstart', { bubbles: true });
+  await continueStep(p).click();
+  await chooseStep(p).click();
+  assert.equal(await stepMenu(p).count(), 0);
+  assert.ok(await input.evaluate((el) => document.activeElement === el));
+  assert.equal(await input.inputValue(), '校稿');
+  await input.dispatchEvent('compositionend', { bubbles: true });
+  await continueStep(p).hover();
+  await p.mouse.down();
+  await p.mouse.move(100, 500);
+  await p.mouse.up();
+  assert.ok(await input.evaluate((el) => document.activeElement === el));
+  await chooseStep(p).click();
+  await stepMenu(p).waitFor();
+  await p.keyboard.press('Escape');
+  await text(p, '校稿').waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('n');
+  await p.mouse.click(800, 360);
+  await input.fill('Idea');
+  await action(p, 'Add next sticky note').click();
+  assert.equal(await input.inputValue(), '');
+  assert.equal(await nextBranch(p).count(), 0);
+  await input.fill('Question');
+  await input.press('Enter');
+  await p.keyboard.press('Escape');
+  const graph = sourcePayload(await save(p, 'notes-in-a-row', 'Editable'));
+  assert.deepEqual(
+    graph.entities.filter((n) => n.type === 'note').map((n) => n.properties.text),
+    ['Idea', 'Question'],
+  );
+  assert.equal(graph.entities.filter((n) => n.type === 'wire').length, 0);
+});
+
+test(
+  'continue from a label rejects a conflicting draft and syncs only confirmed choices',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await oneStep(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      await p.locator('[data-kind=rect]').dblclick();
+    }
+    await editContent(a).fill('My draft');
+    await editContent(b).fill('Changed remotely');
+    await editContent(b).press('Enter');
+    await b.keyboard.press('Escape');
+    await b.keyboard.press('r');
+    await b.mouse.click(1100, 630);
+    await a.locator('[data-kind=rect]').nth(1).waitFor();
+    await continueStep(a).click();
+    await a.getByLabel('Your draft').waitFor();
+    assert.equal(await a.getByLabel('Your draft').inputValue(), 'My draft');
+    assert.equal(await a.locator('[data-wire]').count(), 0);
+    await click(a, 'Close draft');
+    await a.locator('[data-kind=rect]').filter({ hasText: 'Changed remotely' }).dblclick();
+    await editContent(a).fill('Resolved');
+    await chooseStep(a).click();
+    await stepMenu(a).waitFor();
+    await text(b, 'Resolved').waitFor();
+    assert.equal(await b.locator('.pr-quick-preview,[data-wire]').count(), 0);
+    await a.keyboard.press('o');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    await editContent(a).press('Enter');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+    await text(b, 'Resolved').waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+  },
+);

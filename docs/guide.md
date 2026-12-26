@@ -744,6 +744,26 @@ When you click or drag a point while writing, the editor saves your label first.
 
 For repeated drawing, open **Shapes and lines → More shapes** or press **Alt/Option + B** to focus search. Try **circle**, **判断**, or **straight connector**. Use ↑ and ↓ to browse, then press Enter to activate a tool. Click or drag on the canvas to draw. Esc in search clears the query, then closes the library. Large canvases keep the library open while drawing. At widths up to 680 px or heights up to 480 px it closes after picking a tool. Recent shapes, search and hover previews stay out of saved and shared board data.
 
+### Continue from a label
+
+On the development branch, open [Quick create](../examples/quick-chain.foldot) and double-click the last circle. You can keep drawing directly from the formatting bar while the text cursor is in the shape.
+
+| Button | Keyboard | What happens |
+| --- | --- | --- |
+| Arrow | Ctrl/⌘ + Enter | Continue with the same shape. A sticky note creates a separate sticky note. |
+| Choose next shape | Ctrl/⌘ + Shift + Enter | Preview a different shape, direction and connector. Cancel keeps the label you just typed. |
+| Add sibling branch | Ctrl/⌘ + Alt/Option + Enter | Start another path from the previous step. This needs one eligible incoming connector. |
+
+![Two rectangles and a circle with the three continuation controls at the start of the formatting bar](quick-turn.png)
+
+1. Type **Check** and choose **Choose next shape**. Point down and select **Diamond**. Type **Ready?**.
+2. Use the arrow to continue down. Type **Print**, then choose **Add sibling branch**. Enter **No** in the connector label and choose **Ellipse**. Type **Revise**. Both paths start at Ready?.
+3. Press Enter and export **Editable HTML**. Reopen the file offline, double-click Revise and continue the diagram. Save a copy to pass it on.
+
+On a short phone the formatting bar moves to the bottom during entry. Swipe across it for the other tools. When a connection point cannot fit, use **Choose next shape** to select its direction. Finish composing a character before continuing. If someone else changed the same words, recover your draft before adding a step.
+
+![The label stays visible above the bottom toolbar while typing on a narrow phone](quick-turn-phone.png)
+
 ### Choose a connector path in Quick create
 
 On this development branch, open [Print review](../examples/return-flow.foldot). Start a second branch beside the existing proof.
