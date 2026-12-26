@@ -16,7 +16,7 @@ On this development branch, select **Brief** in [Print review](examples/return-f
 
 ## Rejoin a flow while typing
 
-On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief**, set both sides to **Bottom** and choose **Connect**. Preview the path before confirming. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).
+On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief**, set both sides to **Bottom** and choose **Connect**. Drag either endpoint along the outline or [enter exact percentages](docs/guide.md#adjust-the-connection-points) before confirming. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).
 
 ## Replace selected matches
 

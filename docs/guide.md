@@ -733,6 +733,16 @@ With focus in the step search field, **Alt/Option + 1** previews a straight line
 
 Search includes eligible notes and diagram shapes on this page. Use the layer or frame name to distinguish repeated titles. The list pages through 40 results at a time. Hidden, locked, grouped and component layers are excluded. A second connection to the same destination needs distinct nonempty captions on both lines. Show hidden connectors before adding another one. A collaborator's edit invalidates the preview. Choose **Refresh** and check the destination before connecting again. An embedded editor may have additional connection rules.
 
+### Adjust the connection points
+
+With **Use existing** open, drag either small circle along its shape. A rectangle, diamond or ellipse keeps the point on its outline. The view stays still during a drag. Press **Esc** before releasing to restore the previous point. Clicking or tapping a circle opens its percentage fields.
+
+In [Print review](../examples/return-flow.foldot), preview the return from **Review** to **Brief**. Press **Alt/Option + 5**, set the start to X 80%, Y 90% and choose **Set point**. Press **Alt/Option + 6** and set the end to X 32%, Y 100%. The position is measured from the upper left before rotation. An interior value snaps to the nearest edge. **Enter** accepts the fields and **Esc** cancels the adjustment.
+
+![A return path from a circle to a precise position on the bottom edge of Brief](quick-edge.png)
+
+You can also choose **Custom** or **Edit point** under **Start** and **End**. This works even when the handles are too close together to drag. Choose **Auto** to release a point. Nothing reaches your collaborators until you choose **Connect**. If someone changes the board while you are typing, refresh and review the endpoints again.
+
 ### Named branches
 
 On this development branch, open [Print review](../examples/named-branches.foldot). The example starts with one decision. Give each route a short name so readers know where to go.

@@ -16188,3 +16188,167 @@ test('quick create line pattern stays visible when a repeated port snaps to a de
     [4, 3],
   );
 });
+
+const quickPin = (p, end) => p.locator('[data-link-pin=' + end + ']');
+async function preciseReturn(p) {
+  await quickChain(p);
+  await returnToStep(p);
+  const d = existingPanel(p);
+  await d.getByLabel('Start side').selectOption('bottom');
+  await d.getByLabel('End side').selectOption('bottom');
+  await quickPattern(p).selectOption('dash-dot');
+}
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' quick link drags both ends, cancels a draft and preserves precise points offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await preciseReturn(p);
+      const d = existingPanel(p),
+        start = d.getByLabel('Start side'),
+        end = d.getByLabel('End side');
+      const path = p.locator('[data-quick-path]');
+      const initial = await path.getAttribute('d');
+      const before = await card(p, 'step').boundingBox();
+      const target = await edgeLocation(p, 'step', 0.28, 1);
+      await dragTo(p, quickPin(p, 'toPort'), target, false);
+      await p.waitForFunction(() => document.querySelector('[aria-label="End side"]').value === 'point');
+      assert.deepEqual(await card(p, 'step').boundingBox(), before);
+      await p.keyboard.press('Escape');
+      await p.mouse.up();
+      assert.equal(await path.getAttribute('d'), initial);
+      assert.equal(await end.inputValue(), 'bottom');
+      await dragTo(p, quickPin(p, 'toPort'), target);
+      assert.equal(await end.inputValue(), 'point');
+      const point = await edgeLocation(p, 'last', 0.8, 0.9);
+      await dragTo(p, quickPin(p, 'fromPort'), point);
+      assert.equal(await start.inputValue(), 'point');
+      assert.equal(await findStep(p).inputValue(), 'step');
+      assert.equal(await quickLabel(p).inputValue(), 'Try again');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      const preview = await path.getAttribute('d');
+      await end.selectOption('custom');
+      const x = p.getByLabel('End X percent');
+      assert.ok(Math.abs(Number(await x.inputValue()) - 28) < 1);
+      await x.fill('75');
+      await x.press('Escape');
+      assert.equal(await path.getAttribute('d'), preview);
+      assert.ok(await end.evaluate((el) => document.activeElement === el));
+      await end.press('Control+Enter');
+      const wire = p.locator('[data-wire]').last();
+      assert.equal(await wire.getAttribute('d'), preview);
+      await p.keyboard.press('Control+z');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await p.keyboard.press('Control+Shift+z');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'precise-positions', 'Editable');
+      const edge = sourcePayload(file).entities.find(
+        (e) => e.type === 'wire' && e.properties.text === 'Try again',
+      );
+      const { fromPort, toPort, dash } = edge.properties;
+      assert.equal(dash, 'dash-dot');
+      assert.ok(Math.abs(toPort.u - 0.28) < 0.01 && toPort.v === 1);
+      assert.ok(Math.abs(fromPort.u - 0.8) < 0.01 && Math.abs(fromPort.v - 0.9) < 0.01);
+      const copy = await page(file);
+      const id = edge.id.slice('shape:'.length);
+      assert.equal(await wireD(copy, id), preview);
+      assert.equal(await copy.locator('[data-link-pin],[data-quick-path]').count(), 0);
+      const again = sourcePayload(await save(copy, 'precise-copy'));
+      assert.deepEqual(
+        again.entities.find((e) => e.id === edge.id),
+        edge,
+      );
+    },
+  );
+}
+
+test('quick link edits percentages without closing search or covering phone controls', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [640, 406],
+  ]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await preciseReturn(p);
+    const pin = quickPin(p, 'toPort'),
+      d = p.locator('[data-quick-link]');
+    const hit = await pin.boundingBox();
+    assert.ok(hit.width >= 44 && hit.height >= 44);
+    await pin.tap();
+    const field = p.getByLabel('End X percent');
+    await field.fill('105');
+    await d.getByRole('alert').waitFor();
+    const set = d.getByRole('button', { name: 'Set point' });
+    assert.ok(await set.isDisabled());
+    await field.fill('26.5');
+    await field.dispatchEvent('keydown', { code: 'Enter', key: 'Enter', isComposing: true, bubbles: true });
+    assert.ok(await set.isVisible());
+    await set.tap();
+    const rect = await d.boundingBox();
+    assert.ok(
+      rect.y + rect.height <= height && rect.x >= 0 && rect.x + rect.width <= width,
+      JSON.stringify(rect),
+    );
+    const zoom = p.locator('.pr-zoom');
+    if (await zoom.isVisible()) {
+      const bar = await zoom.boundingBox();
+      assert.ok(rect.y + rect.height <= bar.y || rect.x + rect.width <= bar.x || rect.x >= bar.x + bar.width);
+    }
+    await findStep(p).press('Alt+5');
+    await p.getByLabel('Start X percent').fill('80');
+    await p.getByLabel('Start Y percent').fill('90');
+    await set.tap();
+    await findStep(p).press('Alt+6');
+    assert.equal(await field.inputValue(), '26.5');
+    await field.press('Enter');
+    await existingPanel(p).getByRole('button', { name: 'Connect', exact: true }).tap();
+    assert.equal(await p.locator('[data-wire]').count(), 3);
+    await p.close();
+  }
+});
+
+test(
+  'quick link rejects a stale point draft and keeps the peer edit on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await returnToStep(a);
+    await existingPanel(a).getByLabel('End side').selectOption('bottom');
+    await findStep(a).press('Alt+6');
+    await a.getByLabel('End X percent').fill('35');
+    assert.equal(await b.locator('[data-link-pin],[data-quick-path]').count(), 0);
+    await card(b, 'step').dblclick();
+    await editContent(b).fill('Changed');
+    await editContent(b).press('Enter');
+    await existingPanel(a).getByRole('button', { name: 'Refresh' }).click();
+    await findStep(a).fill('Changed');
+    assert.equal(await existingPanel(a).getByLabel('End side').inputValue(), 'bottom');
+    await findStep(a).press('Alt+6');
+    await a.getByLabel('End X percent').fill('42');
+    await a.getByLabel('End X percent').press('Enter');
+    const approved = await a.locator('[data-quick-path]').getAttribute('d');
+    await findStep(a).press('Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').last().getAttribute('d'), approved);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
+    assert.equal(await card(b, 'step').innerText(), 'Changed');
+  },
+);

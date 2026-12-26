@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Adjust both endpoints before connecting
+
+- In [Print review](../examples/return-flow.foldot) drag both ends of a return path. Cancel a drag, adjust a point from the keyboard, reject invalid percentages, then confirm. Compare the preview to the saved wire, undo and redo, and reopen a second editable HTML copy.
+- Check focus after cancel and accept, input composition, compact touch targets, long searches and the bottom toolbar at 320, 390, 640 and 844 px. A peer edit must invalidate the draft. Refresh before connecting and undo only the local change.
+- Hardware checks remain for pen capture and mobile keyboards. At very low zoom, use the side menus when the two hit areas would overlap.
+
 ## Quick create path selector on the development branch
 
 - Cycle all six patterns with **Alt/Option + 4**. Compare the preview and final wire for the dash lengths, offset, path and fit at the arrow. Change the shape and direction, switch to an existing destination, refresh after a peer edit and cancel another draft. Check the saved pattern on a sibling after reopening offline, a free drop on touch and a dragged port snapping to an existing object.
