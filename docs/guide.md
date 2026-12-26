@@ -802,6 +802,22 @@ On a short phone the formatting bar moves to the bottom during entry. Swipe acro
 
 ![The label stays visible above the bottom toolbar while typing on a narrow phone](quick-turn-phone.png)
 
+### Continue past a frame edge
+
+On the development branch, open [Checkout flow](../examples/checkout-flow.foldot). Select **Done?** and press **Ctrl/⌘ + Shift + Enter**. On touch screens, tap **Quick create** on the selection toolbar. Choose **Rectangle**.
+
+1. The rectangle would extend beyond the right edge. Compare **Expand frame** and **Place on page**. The first preview grows the frame from 1180 × 420 to 1400 × 420. The second keeps its original dimensions and leaves the new step out of the presentation.
+2. Choose **Expand and add** or press **Ctrl/⌘ + Enter**. Type **Dispatch** and press Enter. Undo the label, then undo once more to remove the rectangle and its connector and restore the original frame. Escape in the preview cancels placement.
+3. Save **Editable HTML**, open it offline and select Dispatch. Press **Ctrl/⌘ + Enter** to repeat, confirm expansion and type **Received**. Export **Presentation HTML** to play the six steps together.
+
+![Review the proposed fifth step and the new size before expanding Checkout flow](expand-frame.png)
+
+![The same expansion controls with a narrow touch viewport](expand-frame-phone.png)
+
+Expansion is available for automatic Quick create placement in a free layout. When the usual position would cross the edge, Foldot first looks for a nearby gap in the chosen direction. A step that fits stays in its source frame without a prompt. Dragging to a chosen position still uses the drop location. The preview lists changes to enclosing frames and leaves 24 units on each expanded side. Original artwork keeps its canvas position. If expansion would newly intersect a visible sibling, review the overlap before allowing it. A peer edit invalidates the preview. **Review again** reopens the shape picker when the source is still available.
+
+Grouped, rotated, linked or automatically arranged frames and locked layers that need repositioning can prevent expansion. The check uses object bounds and ignores wires and comments. Check line crossings and long labels visually. Pages with over 1,000 objects show the dimensions without a thumbnail.
+
 ### Choose a connector path in Quick create
 
 On this development branch, open [Print review](../examples/return-flow.foldot). Start a second branch beside the existing proof.

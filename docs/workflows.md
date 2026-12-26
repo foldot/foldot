@@ -4,6 +4,7 @@ Run the [local board](../README.md) with collaboration enabled. Use two separate
 
 | Workflow | Try it | Expected result | Remaining work |
 | --- | --- | --- | --- |
+| Continue past an edge | [Add Dispatch](guide.md#continue-past-a-frame-edge) to Checkout flow on the development branch. | Preview 1400 × 420, add the step, reopen offline and include Received in the next presentation. | Free layouts. Check long labels, manual routes and existing overlaps visually. |
 | Continue on a phone | [Edit the last circle](guide.md#continue-from-a-label). Turn the phone and add a diamond and two paths. | The draft and selection stay visible. Both branches start at the diamond and can be edited offline. | Physical keyboards and screen readers. A merge needs an explicit branch source. |
 | Keep a connector endpoint still | [Widen the first square](guide.md#keep-a-point-fixed) in Quick create with the right midpoint fixed. | Both paths stay unchanged. Reopen the editable file with the new width and the default position rule. | One freely positioned object at a time. Arbitrary custom points and multi-object origins remain open. |
 | Rejoin an existing step | On the development branch, [connect Review back to Brief](guide.md#connect-to-an-existing-step). | Three cards, three connectors. Revise returns to Brief in the offline prototype. One undo removes the wire before generating screens. | Destinations are on the same page. Cross-page navigation uses prototype links. |

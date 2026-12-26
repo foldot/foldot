@@ -40,6 +40,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 [选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。
 
+[在画框边缘继续画流程](guide.md#continue-past-a-frame-edge)。快速创建时可以预览扩框，也可以把下一步放到页面顶层。React 宿主可通过 `planFramedStep` 查看同样的方案。
+
 [移入画框](guide.md#move-to-frame)。搜索同页自由布局画框，预览空位或指定坐标，也可以把选区原地移回页面顶层。React 宿主可用 `reviewFrameMove` 实现同样的操作。
 
 [跨画框统一位置](guide.md#match-positions-across-frames)。可以套用某个画框的坐标，或输入各画框内的统一目标位置。也可以按页面坐标整组平移。图层留在原画框中，一次撤销恢复原布局。

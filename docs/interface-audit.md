@@ -413,6 +413,11 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 
 - [Continue the flow](guide.md#continue-a-flow-inside-a-frame) in the offline editor. Check the new diamond during typing and the original connections after saving. Test triangle, polygon, star, chevron and callout labels in both themes. Keep the shape visible and restore the old label on Escape.
 
+## Frame edges in Quick create on the development branch
+
+- Follow [Checkout flow](guide.md#continue-past-a-frame-edge) through both placements. Compare the [desktop](expand-frame.png) and [narrow](expand-frame-phone.png) previews in light and dark themes. Check keyboard focus, touch rotation, IME, cancellation, long names and overlap approval. Physical keyboards, phones and screen readers need separate checks.
+- Check one undo before naming a new step, a peer move during preview and a shared undo after confirming. Reopen an editable file offline, add a sixth step and verify both presentations. Compare exported SVG and PNG across themes. Test nested growth, constrained siblings and pinned comments in the SDK.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

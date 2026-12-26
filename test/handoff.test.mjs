@@ -19367,3 +19367,230 @@ for (const engine of [chromium, webkit, firefox])
         assert.ok(updated.relations.some((n) => JSON.stringify(n) === JSON.stringify(r)));
     },
   );
+
+const growthDialog = (p) => p.getByRole('dialog', { name: 'Continue the flow' });
+const growthStart = (parent = 'stage') => ({
+  id: 'order',
+  kind: 'diamond',
+  x: 210,
+  y: 74,
+  width: 140,
+  height: 140,
+  angle: 0,
+  size: 20,
+  text: 'Ready?',
+  z: 2,
+  parent,
+  ink: '#ffffff',
+  fill: '#176ac4',
+});
+const growthStage = {
+  id: 'stage',
+  kind: 'frame',
+  x: 30,
+  y: 60,
+  width: 390,
+  height: 288,
+  angle: 0,
+  size: 18,
+  text: 'Review',
+  z: 1,
+  ink: '#102339',
+  fill: '#ffffff',
+};
+async function openGrowth(p, shapes = [growthStage, growthStart()]) {
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Review.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 1, title: 'Review', grid: 'dots', shapes })),
+    });
+  await card(p, 'order').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const stageWidth = (p) => card(p, 'stage').evaluate((el) => el.offsetWidth);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create frame expansion confirms one step, preserves the original and continues offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await openGrowth(p);
+      const before = sourcePayload(await save(p, 'before', 'Editable'));
+      await card(p, 'order').click();
+      await p.keyboard.press('Control+Shift+Enter');
+      await p.getByLabel('New connector label').fill('Yes');
+      await p.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+      const d = growthDialog(p);
+      await d.getByText('390 × 288 → 594 × 288').waitFor();
+      await d.getByRole('img').evaluate((img) => img.decode());
+      assert.equal(await stageWidth(p), 390);
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      await click(d, 'Place on page');
+      await d.getByRole('img', { name: 'New step on the page' }).waitFor();
+      await click(d, 'Expand frame');
+      await d.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true });
+      await d.waitFor();
+      await p.keyboard.press('Control+Enter');
+      await editContent(p).waitFor();
+      assert.ok(await editContent(p).evaluate((el) => el === document.activeElement));
+      assert.equal(await stageWidth(p), 594);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      await p.keyboard.press('Control+Shift+z');
+      assert.equal(await stageWidth(p), 594);
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const next = p.locator('[data-kind=rect]');
+      await next.dblclick();
+      await editContent(p).fill('Dispatch');
+      await editContent(p).press('Enter');
+      const file = await save(p, 'expanded', 'Editable'),
+        g = sourcePayload(file);
+      assert.equal(g.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length, 2);
+      assert.equal(g.entities.find((e) => e.type === 'wire').properties.text, 'Yes');
+      assert.deepEqual(localLayer(g, 'order'), localLayer(before, 'order'));
+      const q = await page(file);
+      await card(q, 'order').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await q.locator('[data-kind=rect]').dblclick();
+      await editContent(q).press('Control+Enter');
+      await growthDialog(q).waitFor();
+      await q.keyboard.press('Enter');
+      await editContent(q).fill('Received');
+      await editContent(q).press('Enter');
+      const copy = sourcePayload(await save(q, 'sixth', 'Editable'));
+      assert.equal(localLayer(copy, 'stage').width, 814);
+      assert.equal(copy.entities.filter((e) => e.type === 'wire').length, 2);
+      assert.equal(copy.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length, 3);
+      const player = await page(await save(q, 'playing', 'Presentation'));
+      for (const title of ['Ready?', 'Dispatch', 'Received'])
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+      assert.equal(await player.locator('.pr-stage,.pr-tools').count(), 0);
+    },
+  );
+test('quick create frame expansion on touch preserves page placement, cancellation and focus across rotation', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true),
+    d = growthDialog(p);
+  await openGrowth(p);
+  await card(p, 'order').tap();
+  await action(p, 'Quick create').tap();
+  await p.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  await d.waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button')].every((b) => {
+          const r = b.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      ),
+    );
+  }
+  await action(d, 'Cancel').tap();
+  assert.equal(await stageWidth(p), 390);
+  assert.ok(await p.locator('.pr-root').evaluate((el) => el === document.activeElement));
+  await action(p, 'Quick create').tap();
+  await p.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  await action(d, 'Place on page').tap();
+  await action(d, 'Add to page').tap();
+  await editContent(p).fill('Later');
+  await editContent(p).press('Enter');
+  const g = sourcePayload(await save(p, 'on-page', 'Editable')),
+    item = g.entities.find((e) => e.properties.text === 'Later');
+  assert.equal(localLayer(g, 'stage').width, 390);
+  assert.ok(!g.relations.some((r) => r.kind === 'parent' && r.from === item.id));
+  const player = await page(await save(p, 'page-play', 'Presentation'));
+  await player.locator('.pr-play').getByText('Ready?', { exact: true }).waitFor();
+  assert.equal(await player.getByText('Later', { exact: true }).count(), 0);
+});
+test('quick create frame expansion requires explicit approval for overlap and preserves adjacent artwork', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(),
+    d = growthDialog(p);
+  await openGrowth(p, [
+    growthStage,
+    growthStart(),
+    { ...growthStage, id: 'second', z: 3, x: 536, text: 'Delivery' },
+  ]);
+  const before = sourcePayload(await save(p, 'before', 'Editable'));
+  await card(p, 'order').click();
+  await p.keyboard.press('Control+Enter');
+  const consent = d.getByRole('checkbox', { name: 'Allow overlap with Delivery' });
+  await consent.waitFor();
+  assert.ok(await action(d, 'Expand and add').isDisabled());
+  await p.keyboard.press('Control+Enter');
+  await d.waitFor();
+  await consent.check();
+  await click(d, 'Place on page');
+  await click(d, 'Expand frame');
+  assert.ok(!(await consent.isChecked()));
+  await consent.check();
+  await click(d, 'Expand and add');
+  await editContent(p).press('Escape');
+  const after = sourcePayload(await save(p, 'approved', 'Editable'));
+  assert.deepEqual(localLayer(after, 'second'), localLayer(before, 'second'));
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
+});
+test(
+  'quick create frame expansion rejects stale approvals and keeps a peer edit after shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openGrowth(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue(),
+      a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'order').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await a.getByLabel('New connector label').fill('Yes');
+    await a.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+    const d = growthDialog(a);
+    await d.waitFor();
+    assert.equal(await stageWidth(b), 390);
+    assert.equal(await b.locator('[data-wire]').count(), 0);
+    await card(b, 'order').click();
+    await b.keyboard.press('Shift+ArrowRight');
+    await click(d, 'Review again');
+    assert.equal(await a.getByLabel('New connector label').inputValue(), 'Yes');
+    await a.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+    await d.getByText('390 × 288 → 604 × 288').waitFor();
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    await click(d, 'Expand and add');
+    await editContent(a).press('Escape');
+    await b.locator('[data-kind=rect]').waitFor();
+    assert.equal(await stageWidth(b), 604);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=rect]').waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'shared-undo', 'Editable')), before);
+  },
+);
