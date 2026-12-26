@@ -17348,6 +17348,11 @@ test(
     }
     const w = sizeField(a, 'Width'),
       h = sizeField(b, 'Height');
+    await click(a, 'Resize origin');
+    await a
+      .getByRole('group', { name: 'Fixed point' })
+      .getByRole('button', { name: 'Right', exact: true })
+      .click();
     await w.fill('420');
     await h.fill('180');
     await h.press('Enter');
@@ -17364,10 +17369,12 @@ test(
     await w.fill('420');
     await w.press('Enter');
     await reaches(b, 'width', 420);
+    assert.deepEqual((await sizeBoxes(b)).curve, [-70, 140, 420, 180]);
     const next = 'M 0 180 C 140 180 280 0 420 0';
     assert.deepEqual(await curvePaths(b), [next, next]);
     await a.keyboard.press('Control+z');
     await reaches(b, 'width', 240);
+    assert.deepEqual((await sizeBoxes(b)).curve, [110, 140, 240, 180]);
     assert.deepEqual(await curvePaths(b), [peer, peer]);
   },
 );
@@ -17412,4 +17419,159 @@ test('object dimensions lock a new image ratio by default and allow an independe
   assert.equal(await h.inputValue(), '160');
   await p.keyboard.press('Control+z');
   assert.deepEqual([Number(await w.inputValue()), Number(await h.inputValue())], before);
+});
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() + ' resize origin fixes a point, restores focus and resets on offline handoff',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openCurveStudy(p);
+      await p.keyboard.press('Alt+q');
+      const origin = action(p, 'Resize origin');
+      const selected = () => p.evaluate(() => document.activeElement.getAttribute('aria-label'));
+      await origin.press('Enter');
+      assert.equal(await selected(), 'Top left');
+      await p.keyboard.press('End');
+      assert.equal(await selected(), 'Bottom right');
+      await p.keyboard.press('Escape');
+      assert.equal(await selected(), 'Resize origin');
+      assert.equal(await origin.getAttribute('aria-expanded'), 'false');
+      await origin.press('Enter');
+      await p.keyboard.press('ArrowRight');
+      await p.keyboard.press('ArrowDown');
+      assert.equal(await selected(), 'Center');
+      await p.keyboard.press('Enter');
+      assert.equal(await selected(), 'Resize origin');
+      await dimensions(p).getByText('Fixed point · Center').waitFor();
+      assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 240, 120]);
+      await click(p, 'Keep proportions');
+      const w = sizeField(p, 'Width');
+      await w.fill('175%');
+      await w.press('Enter');
+      assert.deepEqual((await sizeBoxes(p)).curve, [20, 95, 420, 210]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual((await sizeBoxes(p)).curve, [110, 140, 240, 120]);
+      await p.keyboard.press('Control+Shift+z');
+      assert.deepEqual((await sizeBoxes(p)).curve, [20, 95, 420, 210]);
+      await click(p, 'Close properties');
+      const file = await save(p, 'anchored', 'Editable');
+      const expected = JSON.parse(readFileSync('examples/curve-study.foldot', 'utf8'));
+      Object.assign(expected.entities.find((e) => e.id === 'shape:curve').properties, {
+        x: 20,
+        y: 95,
+        width: 420,
+        height: 210,
+        points: [
+          [0, 210, 0, 0, 140, 0],
+          [420, 0, -140, 0, 0, 0],
+        ],
+      });
+      assert.deepEqual(sourcePayload(file), expected);
+      const q = await page(file);
+      await card(q, 'curve').waitFor();
+      await q.locator('.pr-root').focus();
+      for (const key of ['v', 'Shift+1', 'Control+a', 'Alt+q']) await q.keyboard.press(key);
+      await click(q, 'Resize origin');
+      assert.equal(await action(q, 'Keep X and Y').getAttribute('aria-pressed'), 'true');
+      const grid = q.getByRole('group', { name: 'Fixed point' });
+      await grid.getByRole('button', { name: 'Bottom right' }).click();
+      const h = sizeField(q, 'Height');
+      await h.fill('-60');
+      await h.press('Enter');
+      assert.deepEqual((await sizeBoxes(q)).curve, [20, 155, 420, 150]);
+      await click(q, 'Resize origin');
+      await click(q, 'Keep X and Y');
+      await h.fill('80');
+      await h.press('Enter');
+      assert.deepEqual((await sizeBoxes(q)).curve, [20, 155, 420, 80]);
+    },
+  );
+}
+
+test('resize origin clears narrow sheets and returns to visible touch inputs', async (t) => {
+  const { page } = await setup(t);
+  const p = await page(undefined, true);
+  await openCurveStudy(p);
+  await action(p, 'Properties').tap();
+  const check = async (root, count) => {
+    const controls = await root.locator('button, input').evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const r = el.getBoundingClientRect();
+        const panel = el.closest('.pr-inspector').getBoundingClientRect();
+        return (
+          r.width >= 44 &&
+          r.height >= 44 &&
+          r.y >= panel.y &&
+          r.bottom <= panel.bottom &&
+          el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+        );
+      }),
+    );
+    assert.deepEqual(controls, Array(count).fill(true));
+  };
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [844, 390],
+    [568, 320],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction((w) => document.querySelector('.pr-root').clientWidth === w, width);
+    await action(p, 'Resize origin').tap();
+    const grid = p.getByRole('group', { name: 'Fixed point' });
+    await grid.waitFor();
+    await check(grid, 9);
+    await grid.getByRole('button', { name: 'Top right' }).tap();
+    await check(dimensions(p), 4);
+    const turn = await card(p, 'curve').locator('[data-turn]').boundingBox();
+    assert.ok(turn.y >= 64, JSON.stringify(turn));
+  }
+  const w = sizeField(p, 'Width');
+  await w.fill('360');
+  await w.press('Enter');
+  assert.deepEqual((await sizeBoxes(p)).curve, [-10, 140, 360, 120]);
+});
+
+test('resize origin on a Quick create step preserves both Bézier routes and their offline relations', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/quick-chain.foldot');
+  await card(p, 'step').waitFor();
+  await p.locator('.pr-root').focus();
+  for (const key of ['v', 'Shift+1']) await p.keyboard.press(key);
+  const paths = () => p.locator('[data-wire]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d')));
+  const before = await paths();
+  assert.equal(before.length, 2);
+  assert.ok(before.every((path) => path.includes('C')));
+  await card(p, 'step').click();
+  await p.keyboard.press('Alt+q');
+  await click(p, 'Resize origin');
+  await p
+    .getByRole('group', { name: 'Fixed point' })
+    .getByRole('button', { name: 'Right', exact: true })
+    .click();
+  await click(p, 'Keep proportions');
+  const width = sizeField(p, 'Width');
+  await width.fill('+40');
+  await width.press('Enter');
+  assert.deepEqual((await sizeBoxes(p)).step, [0, 100, 196, 196]);
+  assert.deepEqual(await paths(), before);
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const graph = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  const file = await save(p, 'anchored-step', 'Editable');
+  const result = sourcePayload(file);
+  Object.assign(graph.entities.find((e) => e.id === 'shape:step').properties, {
+    width: 196,
+    height: 196,
+    x: 0,
+    y: 100,
+  });
+  assert.deepEqual(result, graph);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual((await sizeBoxes(p)).step, [40, 120, 156, 156]);
+  assert.deepEqual(await paths(), before);
 });

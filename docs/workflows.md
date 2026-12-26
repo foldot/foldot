@@ -4,6 +4,7 @@ Run the [local board](../README.md) with collaboration enabled. Use two separate
 
 | Workflow | Try it | Expected result | Remaining work |
 | --- | --- | --- | --- |
+| Keep a connector endpoint still | [Widen the first square](guide.md#keep-a-point-fixed) in Quick create with the right midpoint fixed. | Both paths stay unchanged. Reopen the editable file with the new width and the default position rule. | One freely positioned object at a time. Arbitrary custom points and multi-object origins remain open. |
 | Rejoin an existing step | On the development branch, [connect Review back to Brief](guide.md#connect-to-an-existing-step). | Three cards, three connectors. Revise returns to Brief in the offline prototype. One undo removes the wire before generating screens. | Destinations are on the same page. Cross-page navigation uses prototype links. |
 | Review individual words | On the development branch, [open Print desk](guide.md#replace-selected-matches). Check the second “proof” and a connector. | The italic word and caption change together. The bold word and locked archive stay intact. Undo restores both edits. | Whole-word matching uses character boundaries. Language-specific segmentation remains open. |
 | Reuse a screen design | [Open Ridge Club](guide.md#use-a-frame-design), choose Summit card, preview three screens and append the last note. | The original stays on Design. Play four screens on Workshop and undo the addition in one step. | Binding nested layers and updating wiring |

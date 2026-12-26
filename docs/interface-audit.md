@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Resize origin on the development branch
+
+- [Enlarge the first step](guide.md#keep-a-point-fixed) with its right midpoint fixed. Compare both connector paths, the saved graph and the restored size after undo. For a rotated object, check all nine points against an attached comment.
+- In both themes check keyboard focus, cancellation, reset, 44 px touch targets and the return to the width and height fields. Include 568 × 320 landscape, 320 × 568 portrait, 390, 640 at 200%, 844 and 1280 px. Compare light and dark PNG, SVG and editable data. Reopen offline and change the origin for the next edit.
+- Check wrapped frame height and constrained children, updates from a second editor and one undo. Verify in Chromium, WebKit and Firefox. Screen readers and hardware keyboards on physical phones remain open.
+
 ## Single-object dimensions on the development branch
 
 - Use [Curve study](guide.md#resize-one-object) in both themes at 320, 390, 640, 844 and 1280 px. Check the rotation handle, width and height fields, error feedback, focus, touch targets, ratio toggle and panel placement. Check the default image ratio separately.

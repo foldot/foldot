@@ -1073,6 +1073,20 @@ Open [Curve study](../examples/curve-study.foldot) on this development branch. S
 
 **Layout.** The fields show the dimensions displayed on the canvas before rotation. In auto layout a resized axis becomes fixed. The parent still controls placement and the other axis keeps its sizing rule unless the ratio is locked. A free frame continues to apply its child constraints. If a collaborator changes the board during entry, review the current size and enter the value again.
 
+### Keep a point fixed
+
+Open [Quick create](../examples/quick-chain.foldot) on the development branch. The first square connects to the second at the midpoint of its right edge. Give the first step more room without moving that endpoint.
+
+1. Select **Step** on the left and press **Alt/Option + Q**. On a phone, open **Properties**.
+2. Open **Resize origin** beside the chain. Pick **Right** in the middle row. With a keyboard, move with the arrow keys and confirm with Enter. Escape dismisses the picker.
+3. Turn on **Keep proportions**. Enter `+40` in **Width** and press Enter. The first square grows to 196 × 196. Its right midpoint stays at (196, 198) and both connector paths stay in place. Undo once to restore the original size.
+
+![The first blue step expands to the left while its outgoing connector stays in place](resize-origin.png)
+
+Choose **Center** to grow evenly around the center, or a corner to keep that corner fixed. Points rotate with the object. **Keep X and Y** restores the default position rule, which can differ from fixing the top left of a rotated shape.
+
+The choice applies to the current object while Properties stays open. The board and editable exports store the resulting geometry only. Auto layout controls the position of its children. For several objects use [Match size](#match-size).
+
 ### Edit selected dimensions
 
 On this development branch, open [Print run](../examples/match-size.foldot). Press **V**, then **Ctrl/⌘ + A** to select all three connected steps.
