@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@foldot/react": "https://codeload.github.com/foldot/foldot-sdk/tar.gz/27fd68d746e83a19597c1ddde0c5d3a875b68683",
+    "@foldot/react": "https://codeload.github.com/foldot/foldot-sdk/tar.gz/8987fab090c2cb6403522c0815a89e078ca372be",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -72,7 +72,7 @@ Open [Harbor signals](examples/harbor-signals.foldot) on this development branch
 
 ## Match size
 
-To set an exact width on this branch, select several objects and press **Alt/Option + Q**. Type `240` and press Enter. Turn on **Keep proportions** first to preserve each object’s own ratio. [Edit dimensions in Properties](docs/guide.md#edit-selected-dimensions).
+To set an exact width on this branch, select several objects and press **Alt/Option + Q**. Type `240` and press Enter. Turn on **Keep proportions** first to preserve each object’s own ratio. [Edit dimensions in Properties](docs/guide.md#edit-selected-dimensions). To preserve the differences between widths, [enter `+16` or preview a 125% resize](docs/guide.md#resize-by-an-amount-or-percentage).
 
 On this development branch, open [Print run](examples/match-size.foldot). Select all three steps, press **Alt/Option + Shift + Q** and choose **Proof** under **Match to**. Keep both gaps and compare the result before applying. [Try width, height and proportional resizing](docs/guide.md#match-size).
 

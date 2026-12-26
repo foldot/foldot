@@ -1070,11 +1070,31 @@ On this development branch, open [Print run](../examples/match-size.foldot). Pre
 
 ![Three connected cards set to the same width with individual proportions preserved](selected-dimensions.png)
 
-**Keyboard.** In a numeric value, Up and Down adjust by one unit. Hold Shift for ten. A mixed field needs a starting value. Esc cancels the current draft. If Tab skips buttons in Safari, use Option + Tab from Height to reach Keep proportions and press Space. You can also find **Edit selected dimensions** in Quick actions.
+**Keyboard.** In a numeric value, Up and Down adjust by one unit. Hold Shift for ten. In a mixed field the arrows start at zero and add or subtract from each object. A percentage changes by one or ten percentage points. Esc cancels the current draft. If Tab skips buttons in Safari, use Option + Tab from Height to reach Keep proportions and press Space. You can also find **Edit selected dimensions** in Quick actions.
 
 **Scope.** Use visible, unlocked siblings in a free layout. A complete group counts as one object. For groups containing rotated objects, turn on **Keep proportions**. Scattered items keep their centers. Rows, columns and regular grids keep their gaps. Use [Match size](#match-size) for a preview or to change both dimensions in one undo step.
 
 **Collaboration.** Typing stays local until Enter or leaving the field. If the board changes during input, review the latest sizes and enter the value again. The chain button applies to this selection in the open panel.
+
+### Resize by an amount or percentage
+
+In [Print run](../examples/match-size.foldot), select all three steps and press **Alt/Option + Q**. Enter `+16` for **Width** and press Enter. Draft, Proof and Print grow from 216, 296 and 196 to 232, 312 and 212. Their two 116-unit gaps stay intact. Undo once to restore all three.
+
+| Input in Width or Height | Effect on each selected object |
+| --- | --- |
+| `240` | Set that dimension to 240 |
+| `+16` or `-8` | Add 16 or subtract 8 |
+| `125%` or `+25%` | Multiply by 1.25 |
+| `-25%` | Keep three quarters |
+| `*1.5` or `/2` | Multiply by 1.5 or divide by two |
+
+Enter one operation per field. The other dimension stays unchanged unless **Keep proportions** is on. The sizes apply to object bounds. Font size and stroke weight stay unchanged.
+
+**Preview on desktop or touch.** Open **Match size** with the toolbar or **Alt/Option + Shift + Q**. Under **Match to**, choose **Add to each**, **Subtract from each** or **Scale each**. Use **Both** and enter `125` under **Scale percentage** to enlarge each original card by a quarter. Compare **Before** and **After**, then choose **Apply sizes**. To preserve centers instead of gaps, switch off **Keep gaps**.
+
+![Three different card sizes previewed at 125 percent with the original spacing](relative-sizing.png)
+
+A change that would leave any object without a positive width or height stops the entire edit. If a collaborator changes a size during preview, **Refresh preview** recalculates using the latest dimensions. Check the result again before applying.
 
 ### Match size
 

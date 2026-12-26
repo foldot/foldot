@@ -418,8 +418,18 @@ async function auditInterface(t, colorScheme) {
   await width.waitFor();
   await audit('Mixed dimensions');
   await click('Keep proportions');
-  await width.fill('-3');
+  await width.fill('-196');
   await width.press('Enter');
   await p.locator('.pr-selection-size [role=alert]').waitFor();
   await audit('Invalid width with proportions locked');
+  await click('Close properties');
+  await p.keyboard.press('Alt+Shift+q');
+  const resizePreview = p.getByRole('dialog', { name: 'Match size' });
+  await resizePreview.getByLabel('Match to').selectOption('scale');
+  await resizePreview.getByLabel('Scale percentage').fill('125');
+  await audit('Scale each object with a preview');
+  await resizePreview.getByLabel('Match to').selectOption('subtract');
+  await resizePreview.getByLabel('Amount per object').fill('124');
+  await resizePreview.getByRole('alert').waitFor();
+  await audit('Relative size too small');
 }

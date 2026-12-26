@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[按各自尺寸增减或缩放](guide.md#resize-by-an-amount-or-percentage)。在宽高不一致时也能按方向键微调，在 **Match size** 中可预览整批修改，确认后一次撤销。
+
 [多选后直接修改宽高](guide.md#edit-selected-dimensions)，可保留各自的比例、原间距和连线。React 宿主可用 `measureMatchSize` 读取每一轴是否等值。
 
 [筛选原型变化](guide.md#find-prototype-changes)。可按屏幕、属性和文字查找，只应用当前勾选的结果及列出的关联项。
