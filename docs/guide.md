@@ -693,7 +693,7 @@ Try a three-step flow on this development branch. Draw a rectangle and press Ent
 When the canvas is zoomed out and the label would be smaller than 12 px on screen, Foldot enlarges the active field. Press Enter to return to the original appearance. At very small scales the points disappear to avoid overlapping targets. Use **Ctrl/⌘ + Shift + Enter** for the next shape or **Ctrl/⌘ + Alt/Option + Enter** for a sibling branch.
 
 1. Select one unlocked rectangle, ellipse, built-in polygon or sticky note. Hover over a connection point on the top, right, bottom or left. The plus and translucent preview are private. Move away to dismiss them.
-2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and Bézier connector share an undo step.
+2. Click the plus. On a shape, choose the next shape and type. Hover over a tile or move through the choices with the arrow keys. Press Enter to insert the previewed shape. Shift + an arrow key changes direction and keeps that shape. Esc cancels the choice. The original size and appearance carry over. The new shape and its connector share an undo step. Bézier is the default.
 3. When space allows, click the small plus at the original end of the new line for another branch. You can also select the new step and choose **Add sibling branch**. Additional branches use the nearest open slots on that side. To continue in a row instead, press **Ctrl/⌘ Enter** while typing.
 4. Clicking the plus on a note creates another independent note immediately. For [a named link](#named-branches), open Quick create on the toolbar and enter a label. You can also drag a port to empty space and choose **Sticky note**. Drag onto an existing object to connect it directly. Shift-click a port to pick an existing destination with the next click.
 
@@ -704,6 +704,17 @@ Use **Alt/Option + Shift + an arrow key** to start from a particular side. On to
 When you click or drag a point while writing, the editor saves your label first. Canceling the shape picker keeps that label. If a collaborator has changed the same text, copy your draft from the recovery prompt before trying again. Finish composing a character before using a point.
 
 For repeated drawing, open **Shapes and lines → More shapes** or press **Alt/Option + B** to focus search. Try **circle**, **判断**, or **straight connector**. Use ↑ and ↓ to browse, then press Enter to activate a tool. Click or drag on the canvas to draw. Esc in search clears the query, then closes the library. Large canvases keep the library open while drawing. At widths up to 680 px or heights up to 480 px it closes after picking a tool. Recent shapes, search and hover previews stay out of saved and shared board data.
+
+### Choose a connector path in Quick create
+
+On this development branch, open [Print review](../examples/return-flow.foldot). Start a second branch beside the existing proof.
+
+1. Select **Brief**, press **Ctrl/⌘ + Shift + Enter** and type `Review` in **Connector label**. Press Enter to return to the shapes. On touch screens use **Quick create** on the selection toolbar.
+2. Choose **Elbow** beside the label and hover over **Diamond**. The first row is occupied, so the preview bends into the free space below it. Try **Alt/Option + 1** for straight, **2** for Bézier or **3** for elbow while holding the same modifier. You can also choose the path after dragging an edge point to empty space. Straight lines may cross other shapes.
+3. Choose **Diamond**, type `Inspect` and press **Ctrl/⌘ + Enter**. The next connector uses the same path. With **Ctrl/⌘ + Shift + Enter** you can change direction, shape or path. A sibling branch starts with the path of the incoming line. Selecting another object resets the default to Bézier.
+4. Press **Esc** to discard a preview. When you confirm a choice, the card and connector share an undo step. Two sticky notes stay independent if you leave the connector label empty in the directional picker.
+
+![A second branch from Brief previews an elbow connector and a diamond](quick-path.png)
 
 ### Connect to an existing step
 
@@ -781,7 +792,7 @@ Try this on a blank board built from main.
 
 1. Make a sticky note called **Find a studio**. Drag its right connection port to open space. On a phone, tap the dot and then an empty spot. The dashed line and menu stay private until you choose.
 2. Press **N** for a note, type **Choose a time**, then press Enter. For a flowchart, **R** inserts a rectangle, **O** an ellipse and **D** a diamond. Arrow keys move through the menu. Escape cancels the draft.
-3. With the new note selected, press **Alt / Option + Shift + N** or choose **Connect to new shape** from the context menu. This finds room on the right. Enter accepts the focused choice, which matches the source when available. Name the note **Confirm booking**.
+3. With the new note selected, press **Alt / Option + Shift + N** or choose **Connect to new shape** from the context menu. This finds room on the right. On the development branch the editor temporarily fits the source and proposed card in view. Esc restores your previous view. Enter accepts the focused choice, which matches the source when available. Name the note **Confirm booking**.
 4. Select the three notes. Choose **Properties → Create prototype**, then **Present**. Follow both actions and restart. Choose [an editable or playback handoff](#offline-handoff).
 
 ![The booking notes and the three linked screens they generate](connected-notes.png)

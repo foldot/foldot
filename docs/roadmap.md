@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Choose the connector path](guide.md#choose-a-connector-path-in-quick-create) before adding a step. Continue with the same path or start a sibling branch. React hosts can check the proposed path in `connectionRule`.
+
 [Connect to an existing step](guide.md#connect-to-an-existing-step) closes loops and rejoins branches from Quick create. Preview the two attachment sides and the route before connecting. A React host can list targets and validate a proposed connection with `reviewQuickLinks`.
 
 [Replace selected matches](guide.md#replace-selected-matches) covers individual occurrences in text, table cells and connector captions. Canvas and the React SDK use the same review and undo operation.

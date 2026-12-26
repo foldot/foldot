@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Choose the path as you draw
+
+On this development branch, select **Brief** in [Print review](examples/return-flow.foldot), press **Ctrl/⌘ + Shift + Enter** and choose **Elbow**, then **Diamond**. Type a label and press **Ctrl/⌘ + Enter** to [continue with the same path](docs/guide.md#choose-a-connector-path-in-quick-create).
+
 ## Rejoin a flow while typing
 
 On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief**, set both sides to **Bottom** and choose **Connect**. Preview the path before confirming. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).

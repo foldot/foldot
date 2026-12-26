@@ -10,6 +10,10 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 **[下载 Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**，打开 `foldot-alpha.80.html` 即可离线使用。画板和选区使用 **.foldot**，整机备份使用 **.foldot-backup**。旧文件请保留原始后缀导入。升级前请关闭旧标签页并阅读下方迁移说明。此前克隆的前端仓库可以运行 `git remote set-url origin https://github.com/foldot/foldot.git` 更新地址。
 
+## 连续创建时沿用连线路径
+
+在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Brief**，按 **Ctrl/⌘ + Shift + Enter**，选择 **Elbow** 和 **Diamond**。输入文字后按 **Ctrl/⌘ + Enter**，即可[继续用折线创建下一步](docs/guide.md#choose-a-connector-path-in-quick-create)。
+
 ## 边写边连回已有步骤
 
 在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Review**。按 **Ctrl/⌘ + Shift + Enter**，再按 **E**，搜索 **Brief**，将起点和终点都设为 **Bottom**，可预览曲线、直线和折线。点击 **Connect** 后，画板只增加一条返回线。[为返回线命名并离线演示整个流程](docs/guide.md#connect-to-an-existing-step)。

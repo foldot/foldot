@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[新建节点时选择路径](guide.md#choose-a-connector-path-in-quick-create)，可连续沿用或从同一来源再拉出分支。React 宿主通过 `connectionRule` 检查本次连线的路径。
+
 [连接已有步骤](guide.md#connect-to-an-existing-step)可以从快速创建面板搜索节点，让分支汇合或连回上一步。确认前可以预览两端连接位置和路径。React 宿主通过 `reviewQuickLinks` 获取目标并校验连接。
 
 [按出现位置替换文字](guide.md#replace-selected-matches)支持文本、表格单元格和连接线标签。画板和 React SDK 共用同一套匹配、替换与撤销逻辑。

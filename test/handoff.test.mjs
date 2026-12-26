@@ -15724,3 +15724,226 @@ test('quick link highlights a rotated destination over paper or photos at 200% w
   await p.getByText('200%', { exact: true }).waitFor();
   assert.equal(await p.locator('[data-wire]').count(), 0);
 });
+
+const quickPathField = (p) => p.locator('[data-next-shape]').getByLabel('Connector path', { exact: true });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' quick create previews the chosen path and continues it until selection changes',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 75000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page(),
+        press = (key) => p.keyboard.press(key);
+      await quickChain(p);
+      await card(p, 'step').click();
+      await press('Control+Shift+Enter');
+      const field = quickPathField(p),
+        label = quickLabel(p);
+      const preview = () => p.locator('[data-quick-path]').getAttribute('d');
+      assert.equal(await field.inputValue(), 'curve');
+      await press('l');
+      await label.fill('Review');
+      await label.dispatchEvent('keydown', {
+        code: 'Digit1',
+        altKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.equal(await field.inputValue(), 'curve');
+      await label.press('Alt+1');
+      assert.equal(await field.inputValue(), 'straight');
+      assert.equal(await label.inputValue(), 'Review');
+      const direct = await preview();
+      await label.press('Enter');
+      await press('Alt+3');
+      assert.equal(await field.inputValue(), 'elbow');
+      assert.notEqual(await preview(), direct);
+      await press('Shift+ArrowDown');
+      await press('Shift+ArrowRight');
+      assert.equal(await field.inputValue(), 'elbow');
+      await press('e');
+      await findStep(p).waitFor();
+      assert.equal(await field.inputValue(), 'elbow');
+      await findStep(p).press('Alt+2');
+      await findStep(p).press('Escape');
+      assert.equal(await field.inputValue(), 'curve');
+      await field.selectOption('elbow');
+      await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).focus();
+      const approved = await preview();
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      if (engine === chromium) await shot(p, 'quick-path');
+      await press('Enter');
+      const editor = editContent(p);
+      await editor.waitFor();
+      assert.equal(await p.locator('[data-wire]').last().getAttribute('d'), approved);
+      await editor.fill('Inspect');
+      await editor.press('Control+Enter');
+      await editor.fill('Keep');
+      await editor.press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'elbow');
+      await press('Alt+1');
+      await press('Escape');
+      await press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'elbow');
+      await press('Escape');
+      await press('Escape');
+      await press('Shift+1');
+      await card(p, 'step').click();
+      await press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'curve');
+      await field.press('Escape');
+      await stepMenu(p).waitFor({ state: 'hidden' });
+      await press('Escape');
+      const file = await save(p, 'quick-path', 'Editable');
+      const routes = (file) =>
+        sourcePayload(file)
+          .entities.filter((e) => e.type === 'wire')
+          .map((e) => e.properties.routing)
+          .sort();
+      assert.deepEqual(routes(file), ['curve', 'curve', 'elbow', 'elbow']);
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=diamond]').filter({ hasText: 'Inspect' }).click();
+      await copy.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickPathField(copy).inputValue(), 'elbow');
+      await quickLabel(copy).fill('Return');
+      await quickLabel(copy).press('Enter');
+      await copy.keyboard.press('Alt+1');
+      await copy.keyboard.press('o');
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Escape');
+      assert.equal(await copy.locator('[data-wire]').count(), 5);
+      await copy.keyboard.press('Control+z');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      await copy.keyboard.press('Control+Shift+z');
+      const again = await save(copy, 'repeat-branch');
+      assert.deepEqual(routes(again), ['curve', 'curve', 'elbow', 'elbow', 'straight']);
+    },
+  );
+
+test('quick create selects an elbow on a free drop and saves the approved route', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await oneStep(p);
+  await dragTo(p, startHandle(p, 'right'), [668, 548]);
+  await quickPathField(p).selectOption('elbow');
+  const choice = stepMenu(p).getByRole('menuitem', { name: 'Ellipse' });
+  await choice.focus();
+  const d = await p.locator('[data-quick-path]').getAttribute('d');
+  await choice.click();
+  assert.equal(await p.locator('[data-wire]').getAttribute('d'), d);
+  await editContent(p).press('Control+Shift+Enter');
+  assert.equal(await quickPathField(p).inputValue(), 'elbow');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  const file = await save(p, 'free-elbow', 'Editable');
+  assert.equal(sourcePayload(file).entities.find((e) => e.type === 'wire').properties.routing, 'elbow');
+});
+
+test(
+  'quick create shares only the confirmed elbow and undoes it with the card',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'step').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await quickLabel(a).fill('Review');
+    await quickLabel(a).press('Enter');
+    await a.keyboard.press('Alt+3');
+    const shape = stepMenu(a).getByRole('menuitem', { name: 'Diamond' });
+    await shape.focus();
+    const approved = await a.locator('[data-quick-path]').getAttribute('d');
+    assert.equal(await b.locator('[data-quick-path],.pr-quick-preview').count(), 0);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await shape.click();
+    await editContent(a).press('Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Review' }).waitFor();
+    assert.equal(await b.locator('[data-wire]').last().getAttribute('d'), approved);
+    await a.keyboard.press('Escape');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=diamond]').waitFor({ state: 'detached' });
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    assert.equal(await b.locator('[data-shape]').count(), 3);
+  },
+);
+
+test('quick create keeps path controls and caption readable on a small touch screen', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await quickChain(p);
+  await card(p, 'step').tap();
+  await action(p, 'Quick create').tap();
+  const field = quickPathField(p);
+  await field.selectOption('elbow');
+  await quickLabel(p).fill('Review');
+  const label = p.locator('[data-quick-label]');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => {
+      const el = document.querySelector('[data-quick-label]');
+      const r = document.querySelector('[data-next-shape]').getBoundingClientRect();
+      return (
+        el &&
+        parseFloat(getComputedStyle(el).fontSize) * el.getScreenCTM().a >= 11.99 &&
+        r.x >= 0 &&
+        r.y >= 0 &&
+        r.right <= innerWidth &&
+        r.bottom <= innerHeight
+      );
+    });
+    assert.equal(await label.textContent(), 'Review');
+    const box = await field.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44);
+    assert.equal(await field.inputValue(), 'elbow');
+  }
+  await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).tap();
+  await editContent(p).press('Enter');
+  assert.equal(await p.locator('[data-wire]').count(), 3);
+});
+
+test('quick create keeps an automatic destination visible and restores the view on cancel', async (t) => {
+  const { page } = await setup(t);
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [640, 406]]) {
+    const p = await page(undefined, true);
+    await p.setViewportSize({ width, height });
+    await quickChain(p);
+    const source = card(p, 'step');
+    await source.tap();
+    const original = await source.boundingBox();
+    await p.keyboard.press('Alt+Shift+n');
+    const route = quickPathField(p);
+    await route.selectOption('straight');
+    await p.waitForFunction(() => {
+      const draft = document.querySelector('.pr-quick-preview');
+      if (!draft) return false;
+      const picker = document.querySelector('[data-drop-picker]').getBoundingClientRect();
+      return [draft, document.querySelector('[data-shape=step]')].every((node) => {
+        const r = node.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight &&
+          (r.right <= picker.left || r.left >= picker.right || r.top >= picker.bottom || r.bottom <= picker.top);
+      });
+    });
+    assert.ok((await route.boundingBox()).width >= 88);
+    await route.press('Escape');
+    await stepMenu(p).waitFor({ state: 'hidden' });
+    assert.deepEqual(await source.boundingBox(), original);
+    assert.equal(await p.locator('[data-wire]').count(), 2);
+    await p.close();
+  }
+});
