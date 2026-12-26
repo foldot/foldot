@@ -40,6 +40,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 [选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。
 
+[跨画框统一位置](guide.md#match-positions-across-frames)。可以套用某个画框的坐标，或输入各画框内的统一目标位置。也可以按页面坐标整组平移。图层留在原画框中，一次撤销恢复原布局。
+
 [精确移动选区](guide.md#move-a-selection-precisely)。输入偏移量，或把选区的角、边中点或中心放到指定坐标。画板和 React 宿主使用同一套移动逻辑，两个坐标可一起撤销。
 
 [沿用连线样式](guide.md#continue-a-styled-connector)。快速创建时可以预览和沿用入线的路径、颜色、粗细、线型和两端标记，也可以互换标记。新增同级分支会在同一条边上寻找空位。离线可编辑文件也支持这些操作。

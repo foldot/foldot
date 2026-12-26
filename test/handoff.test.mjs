@@ -18862,3 +18862,180 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
   },
 );
+
+async function posterSelection(p) {
+  await card(p, 'day-title').click();
+  await card(p, 'night-title').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+x');
+  await movePanel(p).waitFor();
+  assert.equal(await p.locator('.pr-position').count(), 1);
+  assert.equal(await p.locator('.pr-selection-size').count(), 0);
+}
+const posterRow = (p, name) => movePanel(p).getByRole('button', { name: new RegExp(name) });
+const posterData = () => JSON.parse(readFileSync('examples/print-guides.foldot', 'utf8'));
+const localLayer = (data, id) => data.entities.find((e) => e.id === 'shape:' + id).properties;
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' frame position matches poster margins, keeps both interactions and moves the offline copy',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadPosters(p);
+      await posterSelection(p);
+      const panel = movePanel(p),
+        x = moveField(p, 'X'),
+        y = moveField(p, 'Y');
+      assert.equal(await x.inputValue(), '64');
+      await action(panel, 'Per frame').click();
+      assert.equal(await x.inputValue(), '');
+      assert.equal(await x.getAttribute('placeholder'), 'Mixed');
+      assert.equal(await y.inputValue(), '345');
+      await posterRow(p, 'Evening').focus();
+      await p.keyboard.press('Enter');
+      assert.equal(await x.inputValue(), '40');
+      await panel.getByText('1 layer will move').waitFor();
+      assert.equal(await card(p, 'day-title').evaluate((n) => n.offsetLeft), 64);
+      await x.press('Enter');
+      assert.equal(await card(p, 'day-title').evaluate((n) => n.offsetLeft), 40);
+      await p.keyboard.press('Control+z');
+      assert.equal(await card(p, 'day-title').evaluate((n) => n.offsetLeft), 64);
+      await p.keyboard.press('Control+Shift+z');
+      await click(p, 'Close properties');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'matched', 'Editable');
+      const expected = posterData();
+      localLayer(expected, 'day-title').x = 40;
+      assert.deepEqual(sourcePayload(file), expected);
+      const q = await page(file);
+      await card(q, 'night-title').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await posterSelection(q);
+      await action(movePanel(q), 'Move by').click();
+      await moveField(q, 'X').fill('8.25');
+      await moveField(q, 'Y').fill('-10');
+      await action(movePanel(q), 'Move').click();
+      await click(q, 'Close properties');
+      await q.keyboard.press('Escape');
+      for (const id of ['day-title', 'night-title'])
+        Object.assign(localLayer(expected, id), { x: 48.25, y: 335 });
+      assert.deepEqual(sourcePayload(await save(q, 'shifted', 'Editable')), expected);
+      const player = await page(await save(q, 'posters', 'Presentation'));
+      await link(player, /^Evening$/);
+      await player.locator('.pr-play').getByText('Nightfall', { exact: true }).waitFor();
+      await link(player, /^Matinee$/);
+      await player.locator('.pr-play').getByText('Daylight', { exact: true }).waitFor();
+    },
+  );
+test('frame position compares local coordinates on touch and warns before moving out of frames', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await loadPosters(p);
+  await posterSelection(p);
+  const g = movePanel(p);
+  await action(g, 'Per frame').tap();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await g.evaluate((g) =>
+        [...g.querySelectorAll('button,input')]
+          .filter((n) => n.offsetWidth)
+          .every((n) => n.offsetHeight >= 44 && n.offsetWidth >= 44),
+      ),
+    );
+    await posterRow(p, 'Evening').tap();
+    assert.equal(await moveField(p, 'X').inputValue(), '40');
+    await action(g, 'Cancel').tap();
+  }
+  await action(g, 'Position reference').tap();
+  await action(g.getByRole('group', { name: 'Reference point' }), 'Bottom right').tap();
+  await moveField(p, 'X').fill('460');
+  await g.getByText('Outside 2 frames').waitFor();
+  await moveField(p, 'X').press('Escape');
+  assert.equal(await moveField(p, 'X').inputValue(), '');
+  await moveField(p, 'Y').fill('410');
+  await action(g, 'Move').tap();
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const expected = posterData();
+  for (const id of ['day-title', 'night-title']) localLayer(expected, id).y = 338;
+  assert.deepEqual(sourcePayload(await save(p, 'matched-bottom', 'Editable')), expected);
+});
+test('frame position moves a mixed page selection as one block and resets the inspector when membership changes', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await loadPosters(p);
+  await posterSelection(p);
+  const g = movePanel(p);
+  await moveField(p, 'X').fill('54');
+  await moveField(p, 'Y').fill('330');
+  await action(g, 'Move').click();
+  await click(p, 'Close properties');
+  await p.keyboard.press('Escape');
+  const original = posterData();
+  localLayer(original, 'day-title').x = 54;
+  localLayer(original, 'night-title').x = 30;
+  for (const id of ['day-title', 'night-title']) localLayer(original, id).y = 330;
+  assert.deepEqual(sourcePayload(await save(p, 'page', 'Editable')), original);
+  await p.keyboard.press('Control+z');
+  await posterSelection(p);
+  await action(g, 'Per frame').click();
+  await moveField(p, 'X').fill('30');
+  await card(p, 'night-title').click({ modifiers: ['Shift'] });
+  await g.waitFor({ state: 'detached' });
+  await card(p, 'night-title').click({ modifiers: ['Shift'] });
+  await p.keyboard.press('Alt+x');
+  await g.waitFor();
+  assert.equal(await p.locator('.pr-position').count(), 1);
+  assert.equal(await moveField(p, 'X').inputValue(), '64');
+  assert.equal(await action(g, 'Move to').getAttribute('aria-pressed'), 'true');
+});
+test(
+  'frame position keeps a local draft private and preserves peer frame motion on shared undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await loadPosters(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await posterSelection(a);
+    const g = movePanel(a);
+    await action(g, 'Per frame').click();
+    await moveField(a, 'X').fill('48');
+    assert.equal(await card(b, 'day-title').evaluate((n) => n.offsetLeft), 64);
+    await card(b, 'night').click({ position: { x: 8, y: 80 } });
+    await b.keyboard.press('Shift+ArrowRight');
+    await action(g, 'Refresh').waitFor();
+    assert.ok(await posterRow(a, 'Evening').isDisabled());
+    await action(g, 'Refresh').click();
+    assert.equal(await moveField(a, 'X').inputValue(), '48');
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    assert.equal(localLayer(before, 'night').x, 526);
+    await action(g, 'Move').click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-title]').offsetLeft === 48);
+    const after = sourcePayload(await save(b, 'shared', 'Editable'));
+    for (const id of ['day-title', 'night-title']) assert.equal(localLayer(after, id).x, 48);
+    assert.deepEqual(after.relations, before.relations);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-title]').offsetLeft === 64);
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);

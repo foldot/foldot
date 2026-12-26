@@ -399,6 +399,12 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Inspect all nine touch targets and keyboard focus on light and dark backgrounds at 1360 × 840, 320 × 568, 390 × 844, 844 × 390 and 640 × 420. Rotate with a draft. Check that the panel keeps the inputs and the action row reachable. Verify SVG and PNG across themes. Physical keyboards, devices and screen readers still need separate checks.
 - In a room, move a selected object from a second client and confirm the draft requires refresh. Rename another selected step. Confirm the move on the first client and undo. Compare the complete graph on the second client with its version after the rename.
 
+## Cross-frame positioning on the development branch
+
+- Use [Carousel](guide.md#match-positions-across-frames) in both themes. Select both poster titles. Check one position panel, mixed X, common Y, long frame names, copying a local position, one-axis input, overflow warnings, cancellation and undo. Change the selection with the inspector open and check that the draft resets.
+- Check the [desktop preview](frame-position.png) and [phone controls](frame-position-phone.png) at 1360 × 840, 390 × 844, 320 × 568, 844 × 390 and 640 × 420. Check focus, rotation, 44 px touch targets, accessible names and exports. Physical touch devices and screen readers need separate checks.
+- Move a frame from a second client during input. Refresh, confirm, undo and compare the entire board with the version after the peer edit. Check that the editable file reopens offline and that the presentation can navigate both ways between Matinee and Evening.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

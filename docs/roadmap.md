@@ -40,6 +40,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 [Choose a starting step](guide.md#choose-a-starting-step) opens the prototype preview from a final label. Hosts can use `prototypeStarts` to find upstream entries, including independent routes that merge.
 
+[Match positions across frames](guide.md#match-positions-across-frames) by choosing one frame’s coordinates or entering a shared local target. A single undo restores the original layout. Move to and Move by keep the selection together across frames.
+
 [Move a selection precisely](guide.md#move-a-selection-precisely) by a signed offset or by placing a corner, side midpoint or center at exact coordinates. The editor and React hosts share the same move operation.
 
 [Continue a styled connector](guide.md#continue-a-styled-connector) in Quick create. Inspect the incoming style, swap tips and create siblings with separate markers where space permits, including in an editable offline file.

@@ -1174,7 +1174,24 @@ On the development branch you can place an entire selection using one pair of co
 
 ![The nine reference points in Properties](selection-reference.png)
 
-Coordinates are relative to the shared parent frame, or the page for top-level layers. Rotated layers contribute their visible rectangular bounds. A selected frame carries its children once. Select complete groups in the same free layout. Locked, hidden, linked or automatically positioned layers cannot be moved this way. If another editor changes the selection geometry, choose **Refresh** and review the new distance before moving. A rename that leaves the geometry unchanged can be kept without refreshing.
+Coordinates are relative to the shared parent frame, or to the page for top-level layers and selections across frames. Rotated layers contribute their visible rectangular bounds. A selected frame carries its children once. Select complete groups in free layouts on one page. Locked, hidden, linked or automatically positioned layers cannot be moved this way. If another editor changes the selection geometry, choose **Refresh** and review the new distance before moving. A rename that leaves the geometry unchanged can be kept without refreshing.
+
+### Match positions across frames
+
+On the development branch, place headings at the same inset on several screens in one edit.
+
+1. Open [Carousel](../examples/print-guides.foldot). Select **Daylight**, then Shift-click **Nightfall**. Press **Alt/Option + X** or choose **Move selection** in Quick actions.
+2. Choose **Per frame**. The two titles have different X coordinates and the same Y coordinate. Keep the top-left reference point. Under **Use a position from**, choose **02 · Evening** to copy its coordinates. The summary shows that only one layer will move.
+3. Press **Enter** or choose **Move**. Daylight moves from X 64 to X 40 in its frame. Nightfall stays in place. Undo once to restore the two original margins.
+4. To change only one axis, type into that field and leave the other untouched. With several layers in a frame, Foldot moves their combined bounds and preserves the distances between them. **Position reference** also supports side midpoints, corners and center.
+
+![Two poster headings with the left margin of the second poster ready to apply](frame-position.png)
+
+For a shared translation, use **Move by**. To place the whole selection at a page coordinate, use **Move to**. The local position list shows each parent’s current and proposed coordinates. Check the warning if any selection will extend outside its frame. Existing links and frame membership stay intact.
+
+![Local heading positions in the phone inspector](frame-position-phone.png)
+
+**Per frame** appears when the selected layers belong to two or more free-layout frames. A selection including top-level objects can still move as one block. Select complete groups on one page and exclude locked, hidden, linked or automatically positioned layers. If a peer moves a parent during a draft, refresh before confirming. In **Editable HTML** the recipient can move the layers again. **Presentation HTML** plays both poster links.
 
 ### Edit selected dimensions
 
