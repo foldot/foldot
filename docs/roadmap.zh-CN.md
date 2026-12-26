@@ -8,6 +8,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 ## 开发分支
 
+[筛选原型变化](guide.md#find-prototype-changes)。可按屏幕、属性和文字查找，只应用当前勾选的结果及列出的关联项。
+
 [分批应用原型更新](guide.md#apply-selected-prototype-changes)。新增屏幕及关联跳转一起生效，接手人可离线处理剩余变化。
 
 [核对按钮跳转的变化](guide.md#redirect-linked-choices)。调整分支目的地后，沿用与连线关联的按钮，保留手工配色和位置。没有对应屏幕的目标需要先纳入更新。

@@ -10,6 +10,10 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Find one change in a prototype
+
+On the development branch, open [Open house](examples/open-house.foldot), select **Welcome** and press **Shift + F**. [Search for East reception](docs/guide.md#find-prototype-changes) and update the title while leaving the other seven changes for your teammate.
+
 ## Hand off a partial update
 
 On the development branch, [apply one change now](docs/guide.md#apply-selected-prototype-changes) and leave another for the next editor. In **Editable HTML**, select the source and press **Shift + F** to review what remains offline.

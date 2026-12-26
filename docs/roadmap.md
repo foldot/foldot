@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Find prototype changes](guide.md#find-prototype-changes) by screen, field and text. Applying a filtered review includes checked matches and their displayed dependencies.
+
 [Apply selected changes](guide.md#apply-selected-prototype-changes) to linked screens. Dependent edits stay together. A second editor can finish the review offline.
 
 [Review changes of destination](guide.md#redirect-linked-choices) for generated buttons. A redirected connector keeps the same button through editing, undo and offline handoff. Include new destination screens explicitly.

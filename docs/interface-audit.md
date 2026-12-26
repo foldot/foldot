@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Find a change in a linked prototype
+
+- Use [Open house](../examples/open-house.foldot) in both themes on desktop and at 320, 390, 640 and 844 px. Search by old and new text, combine fields and screen filters, check no results, clear with Esc and verify keyboard focus. Test a partial selection with an input method active.
+- Apply one title, undo, redo and reopen offline. Check that seven other changes remain. Finish the review, then play both routes offline. Refresh while a peer edits another screen and confirm that undo keeps the peer's change.
+- On physical phones, check the software keyboard and screen reader. Long screen names may be shortened in closed selectors.
+
 ## Select prototype changes
 
 - Try [Visitor desks](../examples/visitor-desks.foldot). Clear all, use Space to select Guest and check the mixed state, Later badge, count and disabled action. Verify that Ctrl or Command with Enter applies only the checked route, leaving Member for another editor. Confirm undo, redo and offline review on the editable copy. Play both routes after the second edit.

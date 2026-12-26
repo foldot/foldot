@@ -16644,3 +16644,140 @@ test(
     assert.equal(await card(a, 'west').innerText(), 'West reception');
   },
 );
+
+async function openHouse(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/open-house.foldot');
+  await card(p, 'desk').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+
+async function reviewHouse(p) {
+  await card(p, 'desk').click();
+  await p.keyboard.press('Shift+f');
+  const d = flowReview(p);
+  await d.waitFor();
+  return d;
+}
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' filtered prototype review applies just one title, keeps hidden choices and hands off seven changes',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openHouse(p);
+      const original = sourcePayload(await save(p, 'open-house', 'Editable'));
+      const d = await reviewHouse(p);
+      await d.getByText('8 changes', { exact: true }).waitFor();
+      const press = (key) => p.keyboard.press(key);
+      const find = d.getByRole('searchbox', { name: 'Find prototype changes' });
+      await press('Control+f');
+      assert.ok(await find.evaluate((el) => document.activeElement === el));
+      await find.fill('missing');
+      await d.getByText('No matching changes', { exact: true }).waitFor();
+      const apply = previewAction(d, 'Apply shown');
+      assert.ok(await apply.isDisabled());
+      await press('Control+Enter');
+      assert.ok(await d.isVisible());
+      await press('Escape');
+      await d.getByText('8 changes', { exact: true }).waitFor();
+      const field = d.getByLabel('Filter by change type');
+      await field.selectOption('Title');
+      const all = d.getByLabel('Select matching changes');
+      await all.uncheck();
+      await d.getByText('0 of 3 selected', { exact: true }).waitFor();
+      await previewAction(d, 'Show all').click();
+      await d.getByText('5 of 8 selected', { exact: true }).waitFor();
+      await d.getByLabel('Filter by screen').selectOption('layer-2');
+      await field.selectOption('Title');
+      await find.fill('Ｅast desk reception');
+      assert.equal(await d.locator('li').count(), 1);
+      await d.getByRole('checkbox', { name: /Title.*East reception/ }).check();
+      await find.dispatchEvent('keydown', {
+        key: 'Enter',
+        code: 'Enter',
+        ctrlKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.ok(await d.isVisible());
+      await find.press('Control+Enter');
+      await d.waitFor({ state: 'detached' });
+      await press('Escape');
+      const file = await save(p, 'title-only', 'Editable'),
+        data = sourcePayload(file);
+      const changed = data.entities.filter(
+        (e, i) => JSON.stringify(e) !== JSON.stringify(original.entities[i]),
+      );
+      assert.deepEqual(
+        changed.map((e) => e.id),
+        ['shape:layer-11'],
+      );
+      assert.deepEqual(data.relations, original.relations);
+      await press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'before-title', 'Editable')), original);
+      await press('Control+Shift+z');
+      assert.deepEqual(sourcePayload(await save(p, 'after-title', 'Editable')), data);
+      const q = await page(file);
+      await card(q, 'desk').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      const next = await reviewHouse(q);
+      await next.getByText('7 changes', { exact: true }).waitFor();
+      assert.equal(await next.getByRole('searchbox').inputValue(), '');
+      await previewAction(next, 'Apply changes').click();
+      await next.waitFor({ state: 'detached' });
+      await q.keyboard.press('Escape');
+      const play = await page(await save(q, 'open-house-play', 'Presentation'));
+      for (const [name, screen] of [
+        ['Visitor pass', 'East reception'],
+        ['Member pass', 'West reception'],
+      ]) {
+        await link(play, name);
+        await slideText(play, screen).waitFor();
+        await link(play, /^Restart$/);
+      }
+    },
+  );
+
+test(
+  'filtered prototype review waits for the peer refresh and confines shared undo to one screen',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t),
+      owner = await page();
+    await openHouse(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const d = await reviewHouse(a);
+    await d.getByLabel('Filter by screen').selectOption('layer-2');
+    await d.getByLabel('Filter by change type').selectOption('Title');
+    await d.getByRole('searchbox').fill('East');
+    await card(b, 'west').dblclick();
+    await editContent(b).fill('New West');
+    await editContent(b).press('Enter');
+    await previewAction(d, 'Refresh preview').click();
+    assert.equal(await d.getByRole('searchbox').inputValue(), 'East');
+    assert.equal(await d.getByLabel('Filter by screen').inputValue(), 'layer-2');
+    await previewAction(d, 'Apply shown').click();
+    await d.waitFor({ state: 'detached' });
+    await card(b, 'layer-11').filter({ hasText: 'East reception' }).waitFor();
+    assert.equal(await card(b, 'layer-15').innerText(), 'West desk');
+    await a.keyboard.press('Control+z');
+    await card(b, 'layer-11').filter({ hasText: 'East desk' }).waitFor();
+    assert.equal(await card(b, 'west').innerText(), 'New West');
+  },
+);

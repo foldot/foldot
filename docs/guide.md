@@ -51,6 +51,18 @@ Open [the linked print review](../examples/choice-links.foldot) on this developm
 
 **Compatibility.** The optional `sourceWire` relation belongs to `foldot.board/1`. Deploy the matching SDK, Canvas and Server together. Older readers may reject this relation. Use **Export → Save without choice links** for a native copy that omits only these bindings. It retains the visible connectors, the buttons and the destinations. It cannot recover connector identity after a later ambiguous edit. Keep the full editable original.
 
+## Find prototype changes
+
+Open [Open house](../examples/open-house.foldot) on this development branch. The reception team has changed three titles, three colors and two button labels. Update one title today and let a teammate review the other seven changes.
+
+1. Select **Welcome**, then press **Shift + F**. In the review, press **Ctrl/⌘ + F**. Search for `East reception`. Words can appear in the screen title, field, previous value or proposed value.
+2. Choose **Screen 02 · East desk** and **Title**. The screen menu uses the current title. Choose **Apply shown** or press **Ctrl/⌘ + Enter**. Only the checked results and their displayed linked rows are applied.
+3. Export **Editable HTML**. Reopen it offline and select **Welcome**. Press **Shift + F** to see the seven remaining changes. Complete the review, save a copy and try **Visitor pass** and **Member pass** in **Presentation HTML**.
+
+![Only the East desk title matches the filters](find-prototype-changes.png)
+
+The top checkbox affects the current results. **Show all** or **Esc** clears the filters and restores the full list with its previous selections. A second **Esc** closes the review. A row marked **Linked** belongs to the same update as a match, even if it is on another screen. **Keep** rows stay protected. Linking legacy buttons is available in the unfiltered review.
+
 ## Apply selected prototype changes
 
 Try [Visitor desks](../examples/visitor-desks.foldot) on this development branch. The west desk can start accepting guests today. The east desk will start accepting members tomorrow.
