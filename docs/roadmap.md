@@ -40,6 +40,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 [Choose a starting step](guide.md#choose-a-starting-step) opens the prototype preview from a final label. Hosts can use `prototypeStarts` to find upstream entries, including independent routes that merge.
 
+[Move to frame](guide.md#move-to-frame) previews the same-page transfer of a selection. Search for a free-layout frame, find space or set coordinates. Move back to the page in one edit. React hosts can use `reviewFrameMove`.
+
 [Match positions across frames](guide.md#match-positions-across-frames) by choosing one frame’s coordinates or entering a shared local target. A single undo restores the original layout. Move to and Move by keep the selection together across frames.
 
 [Move a selection precisely](guide.md#move-a-selection-precisely) by a signed offset or by placing a corner, side midpoint or center at exact coordinates. The editor and React hosts share the same move operation.

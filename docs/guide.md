@@ -1193,6 +1193,31 @@ For a shared translation, use **Move by**. To place the whole selection at a pag
 
 **Per frame** appears when the selected layers belong to two or more free-layout frames. A selection including top-level objects can still move as one block. Select complete groups on one page and exclude locked, hidden, linked or automatically positioned layers. If a peer moves a parent during a draft, refresh before confirming. In **Editable HTML** the recipient can move the layers again. **Presentation HTML** plays both poster links.
 
+### Move to frame
+
+On the development branch, select a shape or a complete group, then press **Alt/Option + M**. You can also use **Properties → Move to frame**, Quick actions or the context menu. This changes which frame owns the selection. To align layers while keeping their current frames, use [Per frame](#match-positions-across-frames).
+
+1. Open [Carousel](../examples/print-guides.foldot). Select the blue circle in **01 · Matinee**. Open **Move to frame** and search for **Evening**. Up and Down cycle through the results. The outline in the preview shows where the selection will go.
+2. Choose **Find space**. The circle cannot fit between the existing layers. Foldot keeps the destination visible and disables **Move**. Choose **Keep frame coordinates** to reuse X 295 and Y 84, or **Set X and Y** to try X 285 and Y 72. The warning lets you decide whether the overlap is intentional.
+3. Press Enter in a field or choose **Move**. The circle now belongs to Evening. Undo once to restore its original frame and position. Escape cancels a draft. Try **Find space** with the Matinee program heading instead. A gap is available at X 40 and Y 313, but the heading and frame share the same color. Check the warning and adjust the text color yourself if you move it.
+4. Export **Editable HTML** and reopen offline. Select the moved layer, open **Move to frame**, choose **Page** and save a copy. The layer keeps its canvas position and leaves the frame. **Presentation HTML** only plays the slides. Unframed artwork stays out of playback.
+
+![The proposed position of the Matinee circle in Evening, with an overlap warning](move-to-frame.png)
+
+![The frame picker and position preview on a phone](move-to-frame-phone.png)
+
+**Center in frame** centers the combined visual bounds. **Keep canvas position** changes the parent while preserving the page coordinates, which can put artwork outside the destination. **Keep frame coordinates** needs a single source frame. **Find space** checks visible sibling bounds, excluding wires and comments. It tries up to 256 rows with an eight-unit gap and up to 256 with no gap. A crowded frame can require manual placement. Pages with over 1,000 objects omit the thumbnail.
+
+Use visible, unlocked layers and free layouts on one page. Generated screens, linked positions and prototype destinations have additional protections. When a peer changes the board, select **Refresh** and check the preview again. If the target disappears, choose another destination explicitly.
+
+### Continue a flow inside a frame
+
+On this development branch, draw the first step outside an empty frame. While typing the first label, choose **Add next connected shape**. Type the second label and choose **Choose next shape → Ellipse**. Enter the third label and press Enter. Shift-click to select the three steps together, then use **Alt/Option + M** and **Find space** to move them into the frame.
+
+Open an **Editable HTML** copy offline. Double-click the ellipse and choose **Choose next shape → Diamond**. The new step belongs to the same frame. The diamond stays visible while you type. Press Enter and save a copy. Existing connections keep their endpoints.
+
+![Three quick-created steps followed by a decision inside the same frame in an offline copy](frame-flow.png)
+
 ### Edit selected dimensions
 
 On this development branch, open [Print run](../examples/match-size.foldot). Press **V**, then **Ctrl/⌘ + A** to select all three connected steps.

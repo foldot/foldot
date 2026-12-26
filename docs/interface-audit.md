@@ -405,6 +405,14 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 - Check the [desktop preview](frame-position.png) and [phone controls](frame-position-phone.png) at 1360 × 840, 390 × 844, 320 × 568, 844 × 390 and 640 × 420. Check focus, rotation, 44 px touch targets, accessible names and exports. Physical touch devices and screen readers need separate checks.
 - Move a frame from a second client during input. Refresh, confirm, undo and compare the entire board with the version after the peer edit. Check that the editable file reopens offline and that the presentation can navigate both ways between Matinee and Evening.
 
+## Move to frame on the development branch
+
+- Open [Carousel](guide.md#move-to-frame) with Alt/Option + M, Properties, Quick actions and the context menu. Compare the [desktop](move-to-frame.png) and [phone](move-to-frame-phone.png) views in light and dark. Check a full frame, a clear slot with matching text and frame colors, invalid coordinates, overlap, overflow, filtering, arrow keys, IME Enter, cancellation and focus return.
+- Check 1360 × 840, 390 × 844, 320 × 568, 844 × 390 and 640 × 420. Check 44 px touch targets and rotate with a draft. Compare the saved graph, SVG and PNG across themes. Physical devices and screen readers need separate checks.
+- In a shared room, move the destination from a second client. Refresh the draft, apply and undo. Check the peer’s edit survives. Lock the target and confirm refresh requires an explicit new destination. In a disconnected editable file move the selection to Page and save again. Play both poster links in the presentation.
+
+- [Continue the flow](guide.md#continue-a-flow-inside-a-frame) in the offline editor. Check the new diamond during typing and the original connections after saving. Test triangle, polygon, star, chevron and callout labels in both themes. Keep the shape visible and restore the old label on Escape.
+
 ## Repeat the checks
 
 1. Build both repositories with Node 24 following their contributing guides. Use a fresh browser context with the running app and sync service. Run the SDK unit, host and workspace suites. Run the Canvas browser, collaboration and compatibility suites.

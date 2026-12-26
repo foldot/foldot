@@ -19039,3 +19039,331 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
   },
 );
+
+const framePicker = (p) => p.getByRole('dialog', { name: 'Move to frame', exact: true });
+const frameParent = (data, id) => data.relations.find((r) => r.kind === 'parent' && r.from === 'shape:' + id);
+const frameXY = (p, id) => card(p, id).evaluate((el) => [el.offsetLeft, el.offsetTop]);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' move to frame previews placement, undoes once, extracts offline and plays both links',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await loadPosters(p);
+      const orb = 'day-orb',
+        d = framePicker(p),
+        search = d.getByLabel('Find a frame'),
+        mode = d.getByLabel('Placement', { exact: true });
+      await card(p, orb).click();
+      await p.keyboard.press('Alt+m');
+      await search.waitFor();
+      assert.ok(await search.evaluate((el) => el === document.activeElement));
+      await d.getByText('X 169 · Y 227').waitFor();
+      await search.press('ArrowDown');
+      await d.getByText(/remove the frame assignment/).waitFor();
+      await search.press('ArrowUp');
+      await search.fill('missing');
+      await d.getByText('No matching frames.').waitFor();
+      assert.ok(await action(d, 'Move').isDisabled());
+      await search.fill('eve');
+      await mode.selectOption('space');
+      await d.getByRole('alert').filter({ hasText: 'No clear space found' }).waitFor();
+      await d.getByRole('img', { name: 'Current destination' }).evaluate((img) => img.decode());
+      assert.ok(await action(d, 'Move').isDisabled());
+      await mode.selectOption('canvas');
+      await d.getByText(/Extends outside/).waitFor();
+      await mode.selectOption('local');
+      await d.getByText('X 295 · Y 84').waitFor();
+      await mode.selectOption('custom');
+      const x = d.getByLabel('X', { exact: true }),
+        y = d.getByLabel('Y', { exact: true });
+      assert.equal(await x.inputValue(), '295');
+      await x.fill('1e-');
+      assert.equal(await x.getAttribute('aria-invalid'), 'true');
+      assert.ok(await action(d, 'Move').isDisabled());
+      await x.fill('285');
+      await y.fill('72');
+      await d.getByText(/Overlaps existing/).waitFor();
+      await y.evaluate((el) =>
+        el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter', isComposing: true })),
+      );
+      await d.getByRole('img', { name: 'Proposed placement' }).waitFor();
+      assert.deepEqual(await frameXY(p, orb), [295, 84]);
+      await y.press('Enter');
+      await d.waitFor({ state: 'hidden' });
+      assert.deepEqual(await frameXY(p, orb), [801, 72]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(await frameXY(p, orb), [295, 84]);
+      await p.keyboard.press('Control+Shift+z');
+      const file = await save(p, 'placed', 'Editable'),
+        expected = posterData();
+      frameParent(expected, orb).target = 'shape:night';
+      Object.assign(localLayer(expected, orb), { x: 285, y: 72 });
+      assert.deepEqual(sourcePayload(file), expected);
+      const q = await page(file);
+      await card(q, orb).waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, orb).click();
+      await q.keyboard.press('Alt+m');
+      const field = framePicker(q).getByLabel('Find a frame');
+      await field.fill('Page');
+      await field.press('Enter');
+      await framePicker(q).waitFor({ state: 'hidden' });
+      assert.deepEqual(await frameXY(q, orb), [801, 72]);
+      const rel = frameParent(expected, orb);
+      expected.relations = expected.relations.filter((r) => r !== rel);
+      localLayer(expected, orb).x = 801;
+      assert.deepEqual(sourcePayload(await save(q, 'extracted', 'Editable')), expected);
+      const player = await page(await save(q, 'playing', 'Presentation'));
+      await link(player, /^Evening$/);
+      await player.locator('.pr-play').getByText('Nightfall', { exact: true }).waitFor();
+      await link(player, /^Matinee$/);
+      await player.locator('.pr-play').getByText('Daylight', { exact: true }).waitFor();
+    },
+  );
+test('move to frame uses Quick actions and context menu, finds space and restores a cancelled draft', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(),
+    d = framePicker(p);
+  await loadPosters(p);
+  const id = 'day-program',
+    label = card(p, id);
+  await label.click({ button: 'right' });
+  await p.getByRole('menuitem', { name: 'Move to frame', exact: true }).click();
+  await d.waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(sourcePayload(await save(p, 'original', 'Editable')), posterData());
+  await label.click();
+  await p.keyboard.press('Control+k');
+  const search = p.getByLabel('Find tools and actions');
+  await search.fill('Move to frame');
+  await search.press('Enter');
+  await d.getByLabel('Placement', { exact: true }).selectOption('space');
+  await d.getByText('X 40 · Y 313').waitFor();
+  await d.getByText('Text color matches the frame fill.', { exact: true }).waitFor();
+  await click(d, 'Move');
+  assert.deepEqual(await frameXY(p, id), [556, 313]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), posterData());
+});
+test('move to frame restores Properties focus and keeps touch controls reachable after rotation', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await loadPosters(p);
+  await card(p, 'day-orb').tap();
+  await action(p, 'Properties').tap();
+  const open = action(p, 'Move to frame'),
+    d = framePicker(p);
+  await open.tap();
+  await action(d, 'Cancel').tap();
+  assert.ok(await open.evaluate((el) => el === document.activeElement));
+  await open.tap();
+  await d.getByLabel('Placement', { exact: true }).selectOption('custom');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await d.evaluate((el) => {
+        const body = el.querySelector('.pr-step-body');
+        return (
+          body.scrollWidth <= body.clientWidth &&
+          [...el.querySelectorAll('button,input,select')]
+            .filter((n) => n.offsetWidth)
+            .every((n) => n.offsetWidth >= 44 && n.offsetHeight >= 44)
+        );
+      }),
+    );
+    const x = d.getByLabel('X', { exact: true });
+    await x.tap();
+    await x.fill('85');
+  }
+  await action(d, 'Move').tap();
+  assert.deepEqual(await frameXY(p, 'day-orb'), [601, 227]);
+});
+test(
+  'move to frame pauses for a peer move and a lock without silently falling back to Page',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await loadPosters(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue(),
+      a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    const orb = 'day-orb',
+      d = framePicker(a);
+    await card(a, orb).click();
+    await a.keyboard.press('Alt+m');
+    await d.getByLabel('Placement', { exact: true }).selectOption('local');
+    assert.deepEqual(await frameXY(b, orb), [295, 84]);
+    await card(b, 'night').click({ position: { x: 8, y: 80 } });
+    await b.keyboard.press('Shift+ArrowRight');
+    await click(d, 'Refresh');
+    await d.getByText('X 295 · Y 84').waitFor();
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    await click(d, 'Move');
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-orb]').offsetLeft === 821);
+    const after = sourcePayload(await save(b, 'placed', 'Editable'));
+    assert.equal(frameParent(after, orb).target, 'shape:night');
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=day-orb]').offsetLeft === 295);
+    assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), before);
+    await a.keyboard.press('Escape');
+    await a.keyboard.press('Shift+1');
+    await card(a, orb).click();
+    await a.keyboard.press('Alt+m');
+    await d.getByRole('img', { name: 'Proposed placement' }).waitFor();
+    await card(b, 'night').click({ position: { x: 8, y: 80 } });
+    await click(b, 'Lock');
+    await click(d, 'Refresh');
+    await d.getByText('Choose another destination.').waitFor();
+    assert.ok(await action(d, 'Move').isDisabled());
+    await d.getByLabel('Find a frame').press('Enter');
+    await d.waitFor();
+    await click(d, 'Cancel');
+    assert.equal(
+      frameParent(sourcePayload(await save(a, 'still-here', 'Editable')), orb).target,
+      'shape:day',
+    );
+  },
+);
+
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create moves a connected row into a frame and keeps polygon shapes visible while typing offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 85000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const first = {
+        kind: 'rect',
+        id: 'step',
+        x: 40,
+        y: 100,
+        width: 156,
+        height: 156,
+        radius: 12,
+        text: 'Step',
+        z: 2,
+        angle: 0,
+        fill: '#176AC4',
+        ink: '#ffffff',
+        size: 22,
+      };
+      const stage = {
+        kind: 'frame',
+        id: 'stage',
+        x: 20,
+        y: 354,
+        width: 1180,
+        height: 420,
+        text: 'Storyboard · ' + '演示稿 '.repeat(12) + 'Release',
+        fill: '#ffffff',
+        ink: '#102339',
+        z: 1,
+        angle: 0,
+        size: 20,
+      };
+      await p
+        .locator('input[accept*=".foldot,"]')
+        .setInputFiles({
+          name: 'Flow.foldot',
+          mimeType: 'application/json',
+          buffer: Buffer.from(
+            JSON.stringify({ version: 1, title: 'Storyboard', grid: 'dots', shapes: [stage, first] }),
+          ),
+        });
+      async function fit(page) {
+        await card(page, 'step').waitFor();
+        await page.locator('.pr-root').focus();
+        await page.keyboard.press('v');
+        await page.keyboard.press('Shift+1');
+      }
+      async function choose(page, kind) {
+        await click(page, 'Choose next shape');
+        await page
+          .getByRole('menu', { name: 'Connect to new shape' })
+          .getByRole('menuitem', { name: kind, exact: true })
+          .click();
+      }
+      await fit(p);
+      await card(p, 'step').dblclick();
+      await click(p, 'Add next connected shape');
+      await editContent(p).fill('by');
+      await choose(p, 'Ellipse');
+      await editContent(p).fill('step');
+      await editContent(p).press('Enter');
+      await p.keyboard.press('Escape');
+      const before = sourcePayload(await save(p, 'chain', 'Editable'));
+      const ids = before.entities
+        .filter((e) => ['rect', 'ellipse'].includes(e.type))
+        .map((e) => e.id.slice(6));
+      assert.equal(ids.length, 3);
+      await fit(p);
+      for (const id of ids) await card(p, id).click({ modifiers: id === ids[0] ? [] : ['Shift'] });
+      await p.keyboard.press('Alt+m');
+      const d = framePicker(p);
+      await d.getByLabel('Find a frame').fill('演示稿');
+      await d.getByText('3 layers').waitFor();
+      await d.getByLabel('Placement', { exact: true }).selectOption('space');
+      await d.getByText('X 276 · Y 132').waitFor();
+      await click(d, 'Move');
+      await d.waitFor({ state: 'hidden' });
+      const file = await save(p, 'in-frame', 'Editable'),
+        moved = sourcePayload(file);
+      const wires = (g) => g.entities.filter((e) => e.type === 'wire');
+      for (const id of ids) assert.equal(frameParent(moved, id)?.target, 'shape:stage');
+      assert.deepEqual(
+        moved.relations.filter((r) => r.kind !== 'parent'),
+        before.relations,
+      );
+      assert.deepEqual(wires(moved), wires(before));
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      const q = await page(file);
+      await fit(q);
+      await card(q, ids.at(-1)).dblclick();
+      await choose(q, 'Diamond');
+      const input = editContent(q),
+        diamond = q.locator('[data-kind=diamond]');
+      await input.fill('Done?');
+      const body = diamond.locator('polygon');
+      assert.ok(await body.isVisible());
+      assert.equal((await body.getAttribute('fill')).toLowerCase(), first.fill.toLowerCase());
+      assert.ok(
+        await input.evaluate(
+          (el) =>
+            el === document.activeElement && getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)',
+        ),
+      );
+      assert.equal(await diamond.locator('span,.pr-fitted-text').count(), 0);
+      await input.press('Enter');
+      await q.keyboard.press('Escape');
+      const updated = sourcePayload(await save(q, 'continued', 'Editable'));
+      assert.equal(wires(updated).length, 3);
+      assert.equal(
+        updated.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length,
+        4,
+      );
+      assert.equal(updated.entities.find((e) => e.type === 'diamond').properties.text, 'Done?');
+      for (const r of moved.relations)
+        assert.ok(updated.relations.some((n) => JSON.stringify(n) === JSON.stringify(r)));
+    },
+  );
