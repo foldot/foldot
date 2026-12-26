@@ -9985,7 +9985,19 @@ for (const engine of [chromium, webkit, firefox])
       const ellipse = await path.getAttribute('d');
       assert.notEqual(ellipse, note);
       assert.ok(await path.getAttribute('marker-end'));
-      assert.ok(await path.getAttribute('stroke-dashoffset'));
+      // The line sample is now part of the picker. Preview the selected
+      // pattern on the actual path without moving the pending card.
+      assert.equal(await quickPattern(p).inputValue(), 'solid');
+      assert.equal(await path.getAttribute('stroke-dasharray'), null);
+      await p.keyboard.press('Alt+4');
+      await p.keyboard.press('Alt+4');
+      assert.equal(await quickPattern(p).inputValue(), 'short-dash');
+      const pattern = await patternPaint(path);
+      assert.equal(pattern.d, ellipse);
+      assert.ok(Number(pattern.offset) > 0);
+      assert.deepEqual(pattern.dash.split(' ').map((n) => n / pattern.width), [2, 2.5]);
+      assert.equal(Number(pattern.offset), Number(pattern.width));
+      assert.ok(await path.getAttribute('marker-end'));
       assert.equal(await p.locator('[data-wire]').count(), 0);
       assert.equal(await p.locator('[data-shape]').count(), 1);
       const draft = await ghost.boundingBox();
@@ -9999,12 +10011,15 @@ for (const engine of [chromium, webkit, firefox])
       nearEdge([committed.width, committed.height], [draft.width, draft.height]);
       nearEdge(await middleOf(added), point);
       assert.equal(await p.locator('[data-wire]').getAttribute('d'), ellipse);
+      assert.deepEqual(await patternPaint(p.locator('[data-wire]'), true), pattern);
       await editContent(p).fill('Release');
       await editContent(p).press('Enter');
       const copy = await page(await save(p, 'free-drop', 'Editable'));
       await text(copy, 'Release').waitFor();
       assert.equal(await copy.locator('[data-wire]').count(), 1);
       assert.equal(await copy.locator('.pr-quick-preview,[data-quick-path]').count(), 0);
+      const reopened = await patternPaint(copy.locator('[data-wire]'), true);
+      assert.deepEqual(reopened.dash.split(' ').map((n) => n / reopened.width), [2, 2.5]);
     },
   );
 
