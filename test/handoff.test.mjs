@@ -15947,3 +15947,229 @@ test('quick create keeps an automatic destination visible and restores the view 
     await p.close();
   }
 });
+
+const quickPattern = (p) => p.locator('[data-next-shape]').getByLabel('Line pattern', { exact: true });
+const patternPaint = (line, committed = false) =>
+  line.evaluate((node, saved) => {
+    const path = saved ? node.previousElementSibling : node;
+    const attr = (key) => path.getAttribute(key);
+    return {
+      d: attr('d'),
+      dash: attr('stroke-dasharray'),
+      offset: attr('stroke-dashoffset'),
+      length: attr('pathLength'),
+      width: attr('stroke-width'),
+    };
+  }, committed);
+
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' quick create combines six line patterns with paths and repeats only the committed choice',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 80000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      const press = (key) => p.keyboard.press(key);
+      await quickChain(p);
+      await card(p, 'step').click();
+      await press('Control+Shift+Enter');
+      const field = quickPattern(p),
+        line = p.locator('[data-quick-path]');
+      assert.equal(await field.inputValue(), 'solid');
+      await press('l');
+      await quickLabel(p).fill('Check');
+      await quickLabel(p).dispatchEvent('keydown', {
+        code: 'Digit4',
+        altKey: true,
+        isComposing: true,
+        bubbles: true,
+      });
+      assert.equal(await field.inputValue(), 'solid');
+      const patterns = new Set();
+      for (const style of ['dotted', 'short-dash', 'dashed', 'long-dash', 'dash-dot', 'solid']) {
+        await press('Alt+4');
+        assert.equal(await field.inputValue(), style);
+        const paint = await patternPaint(line);
+        patterns.add(paint.dash);
+        assert.equal(paint.dash === null, style === 'solid');
+        if (paint.dash) {
+          const period = paint.dash
+            .split(' ')
+            .map(Number)
+            .reduce((a, b) => a + b);
+          assert.ok(Math.abs(paint.length / period - Math.round(paint.length / period)) < 1e-6);
+          assert.ok(Number(paint.offset) > 0);
+        }
+      }
+      assert.equal(patterns.size, 6);
+      await quickLabel(p).press('Enter');
+      await field.selectOption('dash-dot');
+      await stepMenu(p).getByRole('menuitem', { name: 'Diamond' }).focus();
+      await press('Alt+3');
+      await press('Shift+ArrowDown');
+      await press('Shift+ArrowRight');
+      assert.equal(await field.inputValue(), 'dash-dot');
+      assert.equal(await quickPathField(p).inputValue(), 'elbow');
+      assert.equal(await quickLabel(p).inputValue(), 'Check');
+      await press('e');
+      await findStep(p).waitFor();
+      assert.equal(await field.inputValue(), 'dash-dot');
+      await findStep(p).press('Escape');
+      const approved = await patternPaint(line);
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await press('Enter');
+      const editor = editContent(p);
+      await editor.waitFor();
+      assert.deepEqual(await patternPaint(p.locator('[data-wire]').last(), true), approved);
+      await editor.fill('Inspect');
+      await editor.press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'dash-dot');
+      await field.selectOption('dotted');
+      await field.press('Escape');
+      await press('Control+Enter');
+      await editor.fill('Sign off');
+      await editor.press('Enter');
+      await press('Escape');
+      await press('Shift+1');
+      await card(p, 'last').click();
+      await press('Control+Shift+Enter');
+      assert.equal(await field.inputValue(), 'solid');
+      await press('Escape');
+      await press('Escape');
+      const file = await save(p, 'quick-pattern', 'Editable');
+      const styles = (file) =>
+        sourcePayload(file)
+          .entities.filter((e) => e.type === 'wire')
+          .map((e) => (e.properties.dash ?? 'solid') + '/' + e.properties.routing)
+          .sort();
+      assert.deepEqual(styles(file), ['dash-dot/elbow', 'dash-dot/elbow', 'solid/curve', 'solid/curve']);
+      const copy = await page(file);
+      await copy.keyboard.press('Shift+1');
+      await copy.locator('[data-kind=diamond]').filter({ hasText: 'Inspect' }).click();
+      await copy.keyboard.press('Control+Alt+Enter');
+      assert.equal(await quickPattern(copy).inputValue(), 'dash-dot');
+      await quickPattern(copy).selectOption('long-dash');
+      await stepMenu(copy).getByRole('menuitem', { name: 'Ellipse' }).click();
+      await editContent(copy).press('Enter');
+      await copy.keyboard.press('Escape');
+      await copy.keyboard.press('Control+z');
+      assert.equal(await copy.locator('[data-wire]').count(), 4);
+      await copy.keyboard.press('Control+Shift+z');
+      const second = await save(copy, 'new-pattern');
+      assert.deepEqual(styles(second), [
+        'dash-dot/elbow',
+        'dash-dot/elbow',
+        'long-dash/elbow',
+        'solid/curve',
+        'solid/curve',
+      ]);
+    },
+  );
+}
+
+test(
+  'quick link line pattern stays local until a peer sees the confirmed return and its undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await returnToStep(a);
+    await findStep(a).press('Alt+4');
+    const field = quickPattern(a);
+    assert.equal(await field.inputValue(), 'dotted');
+    await existingPanel(a).getByLabel('Start side').selectOption('bottom');
+    await existingPanel(a).getByLabel('End side').selectOption('bottom');
+    await quickPathField(a).selectOption('elbow');
+    await field.selectOption('long-dash');
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await card(b, 'step').dblclick();
+    await editContent(b).fill('Opening');
+    await editContent(b).press('Enter');
+    const panel = existingPanel(a);
+    await panel.getByRole('button', { name: 'Refresh' }).click();
+    await findStep(a).fill('Opening');
+    assert.equal(await field.inputValue(), 'long-dash');
+    const approved = await patternPaint(a.locator('[data-quick-path]'));
+    assert.ok(approved.dash);
+    await field.press('Control+Enter');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor();
+    const received = await patternPaint(b.locator('[data-wire]').last(), true);
+    assert.equal(received.d, approved.d);
+    const units = (p) => p.dash.split(' ').map((n) => Math.round(n / p.width));
+    assert.deepEqual(units(received), [8, 4]);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire-label]').filter({ hasText: 'Try again' }).waitFor({ state: 'hidden' });
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    assert.equal(await card(b, 'step').innerText(), 'Opening');
+  },
+);
+
+test('quick create line pattern on a free drop remains reachable on a touch screen', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openSignal(p);
+  await p.keyboard.press('l');
+  await p.touchscreen.tap(...(await edgeLocation(p, 'synth', 0.995, 0.22)));
+  await p.touchscreen.tap(302, 628);
+  const select = quickPattern(p);
+  const r = await select.boundingBox();
+  assert.ok(r.width >= 44 && r.height >= 44);
+  await select.selectOption('short-dash');
+  await quickPathField(p).selectOption('straight');
+  await stepMenu(p).getByRole('menuitem', { name: 'Sticky note' }).tap();
+  await editContent(p).press('Enter');
+  await p.keyboard.press('Escape');
+  const paint = await patternPaint(p.locator('[data-wire]').last(), true);
+  assert.deepEqual(
+    paint.dash.split(' ').map((n) => Number(n) / paint.width),
+    [2, 2.5],
+  );
+});
+
+test('quick create line pattern stays visible when a repeated port snaps to a destination', async (t) => {
+  const { page } = await setup(t);
+  const p = await page();
+  await quickChain(p);
+  await card(p, 'step').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await p.keyboard.press('Shift+ArrowDown');
+  await quickPattern(p).selectOption('dashed');
+  await stepMenu(p).getByRole('menuitem', { name: 'Rectangle' }).click();
+  await editContent(p).press('Enter');
+  const point = await edgeOf(p, 'by', 'bottom');
+  await dragTo(p, startHandle(p, 'right'), point, false);
+  const draft = p.locator('[data-connection-preview]');
+  await draft.waitFor();
+  await p.waitForFunction(([x, y]) => {
+    const line = document.querySelector('[data-connection-preview]');
+    if (!line) return false;
+    const end = line.getPointAtLength(line.getTotalLength()).matrixTransform(line.getScreenCTM());
+    return Math.hypot(end.x - x, end.y - y) < 1.5;
+  }, point);
+  const paint = await patternPaint(draft);
+  assert.deepEqual(
+    paint.dash.split(' ').map((n) => Math.round(n / paint.width)),
+    [4, 3],
+  );
+  await p.mouse.up();
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('[data-wire]').count(), 4);
+  const saved = await patternPaint(p.locator('[data-wire]').last(), true);
+  assert.equal(saved.d, paint.d);
+  assert.deepEqual(
+    saved.dash.split(' ').map((n) => Math.round(n / saved.width)),
+    [4, 3],
+  );
+});

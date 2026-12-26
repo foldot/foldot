@@ -12,7 +12,7 @@ Foldot 是一款开源、可扩展的画布，让每个人都能把想法变成�
 
 ## 连续创建时沿用连线路径
 
-在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Brief**，按 **Ctrl/⌘ + Shift + Enter**，选择 **Elbow** 和 **Diamond**。输入文字后按 **Ctrl/⌘ + Enter**，即可[继续用折线创建下一步](docs/guide.md#choose-a-connector-path-in-quick-create)。
+在本开发分支打开[印前评审](examples/return-flow.foldot)，选中 **Brief**，按 **Ctrl/⌘ + Shift + Enter**，选择 **Elbow**，从线型样例中选择 **Dashed**，再选择 **Diamond**。输入文字后按 **Ctrl/⌘ + Enter**，即可[沿用虚线折线创建下一步](docs/guide.md#choose-a-connector-path-in-quick-create)。
 
 ## 边写边连回已有步骤
 

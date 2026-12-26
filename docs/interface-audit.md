@@ -4,6 +4,8 @@ This checklist tracks the Canvas app and the React SDK on main. The interface fo
 
 ## Quick create path selector on the development branch
 
+- Cycle all six patterns with **Alt/Option + 4**. Compare the preview and final wire for the dash lengths, offset, path and fit at the arrow. Change the shape and direction, switch to an existing destination, refresh after a peer edit and cancel another draft. Check the saved pattern on a sibling after reopening offline, a free drop on touch and a dragged port snapping to an existing object.
+
 - In [Print review](../examples/return-flow.foldot), preview a second branch from Brief. Change path from the keyboard, switch to an existing destination and back, turn, cancel and reopen. Check the saved path after a repeat, free drop and sibling branch. Confirm a second editor sees the card and line together only after confirmation and loses both on undo.
 - In both themes check the connector label and path control at 320 × 568, 390 × 844, 640 × 406, 844 × 390 and desktop size. Check focus, invalid captions, a 44 px touch target and the 12 px minimum for a preview caption. The final connector keeps its authored appearance. Test editable HTML offline and play a return link in presentation HTML.
 - Physical touch devices, mobile keyboards, stylus and screen reader checks remain open. Very long captions can cover nearby content in an overview.

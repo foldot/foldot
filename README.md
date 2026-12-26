@@ -12,7 +12,7 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 ## Choose the path as you draw
 
-On this development branch, select **Brief** in [Print review](examples/return-flow.foldot), press **Ctrl/⌘ + Shift + Enter** and choose **Elbow**, then **Diamond**. Type a label and press **Ctrl/⌘ + Enter** to [continue with the same path](docs/guide.md#choose-a-connector-path-in-quick-create).
+On this development branch, select **Brief** in [Print review](examples/return-flow.foldot), press **Ctrl/⌘ + Shift + Enter** and choose **Elbow**. Pick **Dashed** from the line sample, then **Diamond**. Type a label and press **Ctrl/⌘ + Enter** to [continue with the same path and pattern](docs/guide.md#choose-a-connector-path-in-quick-create).
 
 ## Rejoin a flow while typing
 

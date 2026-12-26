@@ -709,12 +709,13 @@ For repeated drawing, open **Shapes and lines → More shapes** or press **Alt/O
 
 On this development branch, open [Print review](../examples/return-flow.foldot). Start a second branch beside the existing proof.
 
-1. Select **Brief**, press **Ctrl/⌘ + Shift + Enter** and type `Review` in **Connector label**. Press Enter to return to the shapes. On touch screens use **Quick create** on the selection toolbar.
+1. Select **Brief**, press **Ctrl/⌘ + Shift + Enter** and type `Review` in **Label**. Press Enter to return to the shapes. On touch screens use **Quick create** on the selection toolbar.
 2. Choose **Elbow** beside the label and hover over **Diamond**. The first row is occupied, so the preview bends into the free space below it. Try **Alt/Option + 1** for straight, **2** for Bézier or **3** for elbow while holding the same modifier. You can also choose the path after dragging an edge point to empty space. Straight lines may cross other shapes.
-3. Choose **Diamond**, type `Inspect` and press **Ctrl/⌘ + Enter**. The next connector uses the same path. With **Ctrl/⌘ + Shift + Enter** you can change direction, shape or path. A sibling branch starts with the path of the incoming line. Selecting another object resets the default to Bézier.
-4. Press **Esc** to discard a preview. When you confirm a choice, the card and connector share an undo step. Two sticky notes stay independent if you leave the connector label empty in the directional picker.
+3. Use the line sample beside the path to choose **Dashed**. **Alt/Option + 4** cycles through Solid, Dotted, Short dash, Dashed, Long dash and Dash dot. You can change the path without losing the pattern. The same control works in **Use existing**.
+4. Choose **Diamond**, type `Inspect` and press **Ctrl/⌘ + Enter**. The next connector uses the same path and pattern. With **Ctrl/⌘ + Shift + Enter** you can change direction, shape or path. A sibling branch starts with the path and pattern of the incoming line. Selecting another object resets the default to a solid Bézier curve.
+5. Press **Esc** to discard a preview. When you confirm a choice, the card and connector share an undo step. Two sticky notes stay independent if you leave the connector label empty in the directional picker.
 
-![A second branch from Brief previews an elbow connector and a diamond](quick-path.png)
+![A second branch from Brief previews a dashed elbow connector and a diamond](quick-path.png)
 
 ### Connect to an existing step
 
@@ -790,7 +791,7 @@ The editor starts on the right. On this development branch, an explicit [Quick c
 
 Try this on a blank board built from main.
 
-1. Make a sticky note called **Find a studio**. Drag its right connection port to open space. On a phone, tap the dot and then an empty spot. The dashed line and menu stay private until you choose.
+1. Make a sticky note called **Find a studio**. Drag its right connection port to open space. On a phone, tap the dot and then an empty spot. The line preview and menu stay private until you choose.
 2. Press **N** for a note, type **Choose a time**, then press Enter. For a flowchart, **R** inserts a rectangle, **O** an ellipse and **D** a diamond. Arrow keys move through the menu. Escape cancels the draft.
 3. With the new note selected, press **Alt / Option + Shift + N** or choose **Connect to new shape** from the context menu. This finds room on the right. On the development branch the editor temporarily fits the source and proposed card in view. Esc restores your previous view. Enter accepts the focused choice, which matches the source when available. Name the note **Confirm booking**.
 4. Select the three notes. Choose **Properties → Create prototype**, then **Present**. Follow both actions and restart. Choose [an editable or playback handoff](#offline-handoff).
