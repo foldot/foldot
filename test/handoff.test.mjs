@@ -164,6 +164,9 @@ test('presentation HTML includes visible frames and excludes other pages, hidden
   const show = await save(p, 'public', 'Presentation');
   const raw = readFileSync(show, 'utf8');
   assert.ok(Buffer.byteLength(raw) < 650000, 'The player should not include the collaboration engine');
+  const css = raw.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.match(css, /\.pr-screen-finder/);
+  assert.doesNotMatch(css, /\.pr-(frame-step|frame-move|quick-choices|inspector|bulk|layout-grids)\b/);
   const payload = JSON.parse(raw.match(/id="slides">([^<]+)<\/script>/)[1]);
   assert.doesNotMatch(JSON.stringify(payload), /private|comment|widget|draft|extra|hidden/);
   assert.equal(payload.graph.contract, 'foldot.board/1');
