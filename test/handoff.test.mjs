@@ -5133,8 +5133,13 @@ test(
     await inspectRidge(b, ridgeTitle(b, 'Reserve a spot'));
     await click(b, 'Go to design');
     await card(b, 'title').waitFor();
+    // Hold the width draft open while the other editor moves a linked
+    // title. A remote instance change must not discard the source edit.
+    const width = b.getByRole('spinbutton', { name: 'Width', exact: true });
+    await width.fill('284');
     await setRidgeNumber(a, 'Y', 315);
-    await setRidgeNumber(b, 'Width', 284);
+    await width.press('Enter');
+    assert.equal(await width.inputValue(), '284');
     const waitWidth = (p, n) =>
       p.waitForFunction(
         (n) =>
@@ -17376,6 +17381,46 @@ test(
     await reaches(b, 'width', 240);
     assert.deepEqual((await sizeBoxes(b)).curve, [110, 140, 240, 180]);
     assert.deepEqual(await curvePaths(b), [peer, peer]);
+  },
+);
+
+test(
+  'object dimensions keep an independent draft through a peer move and still undo only local changes',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page } = await setup(t);
+    const owner = await page();
+    await quickChain(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(), b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'step').click();
+    await a.keyboard.press('Alt+q');
+    const width = sizeField(a, 'Width');
+    await width.fill('+40');
+    await card(b, 'last').click();
+    await b.keyboard.press('Shift+ArrowDown');
+    const reaches = (p, id, field, value) =>
+      p.waitForFunction(
+        ([id, key, n]) => document.querySelector('[data-shape=' + id + ']').style[key] === n + 'px',
+        [id, field, value],
+      );
+    await reaches(a, 'last', 'top', 130);
+    assert.equal(await width.inputValue(), '+40');
+    assert.equal(await width.getAttribute('aria-valuenow'), '196');
+    await width.press('Enter');
+    await reaches(b, 'step', 'width', 196);
+    await a.keyboard.press('Control+z');
+    await reaches(b, 'step', 'width', 156);
+    assert.deepEqual((await sizeBoxes(b)).last, [512, 130, 156, 156]);
+    assert.equal(await b.locator('[data-wire]').count(), 2);
   },
 );
 

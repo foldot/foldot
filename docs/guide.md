@@ -756,8 +756,8 @@ On the development branch, open [Quick create](../examples/quick-chain.foldot) a
 
 ![Two rectangles and a circle with the three continuation controls at the start of the formatting bar](quick-turn.png)
 
-1. Type **Check** and choose **Choose next shape**. Point down and select **Diamond**. Type **Ready?**.
-2. Use the arrow to continue down. Type **Print**, then choose **Add sibling branch**. Enter **No** in the connector label and choose **Ellipse**. Type **Revise**. Both paths start at Ready?.
+1. Type **Check** and open **Choose next shape**. Point down and select **Diamond**. Type **Ready?**.
+2. Use the arrow to continue down. Type **Print**, then choose **Add sibling branch**. Enter **No** in the connector label and choose **Ellipse**. Type **Revise**. Both paths start at the diamond.
 3. Press Enter and export **Editable HTML**. Reopen the file offline, double-click Revise and continue the diagram. Save a copy to pass it on.
 
 On a short phone the formatting bar moves to the bottom during entry. Swipe across it for the other tools. When a connection point cannot fit, use **Choose next shape** to select its direction. Finish composing a character before continuing. If someone else changed the same words, recover your draft before adding a step.
@@ -1091,7 +1091,7 @@ Open [Curve study](../examples/curve-study.foldot) on this development branch. S
 
 **Images.** The chain starts on for a single image. Turn it off to change width and height independently. This choice only applies while editing the current selection.
 
-**Layout.** The fields show the dimensions displayed on the canvas before rotation. In auto layout a resized axis becomes fixed. The parent still controls placement and the other axis keeps its sizing rule unless the ratio is locked. A free frame continues to apply its child constraints. If a collaborator changes the board during entry, review the current size and enter the value again.
+**Layout.** The fields show the dimensions displayed on the canvas before rotation. In auto layout a resized axis becomes fixed. The parent still controls placement and the other axis keeps its sizing rule unless the ratio is locked. A free frame continues to apply its child constraints. For one ungrouped layer in a free layout, edits elsewhere can arrive while you type. If the layer or its parent changes, check the new size and enter the value again. Frame, group, auto-layout and multiple-selection drafts require an unchanged board.
 
 ### Keep a point fixed
 
