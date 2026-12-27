@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Continue in auto layout](guide.md#continue-in-auto-layout) with a preview of the position and frame size. A React host can use the same placement and undo behavior with `planFramedStep` and `order`.
+
 [Continue past a frame edge](guide.md#continue-past-a-frame-edge) in Quick create. Preview the new frame size or leave the next step on the page. React hosts can inspect the same placements with `planFramedStep`.
 
 [Continue from a label](guide.md#continue-from-a-label) with controls for the next shape, direction and sibling branches. The active label follows changes to the editor size without changing zoom.

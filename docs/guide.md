@@ -802,6 +802,25 @@ On a short phone the formatting bar moves to the bottom during entry. Swipe acro
 
 ![The label stays visible above the bottom toolbar while typing on a narrow phone](quick-turn-phone.png)
 
+### Continue in auto layout
+
+On the development branch, open [Order review](../examples/order-review.foldot). The frame holds three shapes with room for two gaps. Add an inspection between the decision and dispatch.
+
+1. Select **Ready?** and press **Ctrl/⌘ + Shift + Enter** or tap **Quick create** on the selection toolbar. Choose **Rectangle**.
+2. Under **Auto layout**, try **Before selected step** and **At end** in **Position**. Switch back to **After selected step**. The preview outlines step 3 of 4. Dispatch moves right and the frame grows from 672 × 168 to 896 × 168. Escape cancels the preview.
+3. Choose **Expand and add** or press **Ctrl/⌘ + Enter**. Type **Inspect** and press Enter. The new connector runs from Ready? to Inspect. Other shapes keep their connections. Undo once for the text and again for the insertion, wire and frame change.
+4. With Inspect in place, save **Editable HTML** and open it offline. Select Inspect, press **Ctrl/⌘ + Enter**, confirm and type **Pack**. Press Enter and save another editable copy. The frame now measures 1120 × 168. Export **Presentation HTML** to show all five shapes together.
+
+**Make the flow clickable.** [Open the finished example](../examples/order-prototype.foldot) or follow these steps in your editable copy. First, [connect to existing steps](#connect-to-an-existing-step) to finish the two remaining links. Connect Order to Ready?, then Pack to Dispatch. Select Order, press **Alt/Option + Shift + P** and choose **Create screens**. Export **Flow 1** as **Presentation HTML** and follow Ready? → Inspect → Pack → Dispatch → Restart. Save **Editable HTML** to hand over the diagram and the five screens together.
+
+![Preview the inspection between the decision and dispatch](auto-step.png)
+
+![Review the same position on a narrow touch screen](auto-step-phone.png)
+
+Rows, columns and wrapping grids follow the frame’s layout. Left and up start before the selection. Right and down start after it. If a locked layer would have to move, try **At end**. If a collaborator changes the board, choose **Review again** to start from the latest version. Review any new overlaps before confirming.
+
+**Place on page** adds an independent layer. It stays out of this frame’s presentation even if the shapes appear close together on the canvas. Dragging to a specific point still uses the drop location.
+
 ### Continue past a frame edge
 
 On the development branch, open [Checkout flow](../examples/checkout-flow.foldot). Select **Done?** and press **Ctrl/⌘ + Shift + Enter**. On touch screens, tap **Quick create** on the selection toolbar. Choose **Rectangle**.

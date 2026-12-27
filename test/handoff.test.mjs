@@ -19597,3 +19597,278 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'shared-undo', 'Editable')), before);
   },
 );
+
+const autoPosition = (p) => growthDialog(p).getByLabel('Position', { exact: true });
+async function openAutoRow(p, override) {
+  const example = JSON.parse(readFileSync('examples/order-review.foldot', 'utf8'));
+  if (override) override(example);
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Orders.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(example)),
+    });
+  await card(p, 'check').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const layoutXY = (p, id) => card(p, id).evaluate((e) => [e.offsetLeft, e.offsetTop]);
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create auto layout puts a step in the chosen slot and keeps the row editable and playable offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page(),
+        d = growthDialog(p);
+      await openAutoRow(p);
+      const before = sourcePayload(await save(p, 'initial', 'Editable'));
+      await card(p, 'check').click();
+      await p.keyboard.press('Control+Shift+Enter');
+      await p.getByLabel('New connector label').fill('Yes');
+      await p.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+      await d.getByRole('img', { name: 'Proposed auto layout' }).evaluate((img) => img.decode());
+      await d.getByText('Step 3 of 4').waitFor();
+      await d.getByText('672 × 168 → 896 × 168').waitFor();
+      assert.equal(await stageWidth(p), 672);
+      assert.deepEqual(await layoutXY(p, 'send'), [560, 172]);
+      await autoPosition(p).selectOption('before');
+      await d.getByText('Step 2 of 4').waitFor();
+      await autoPosition(p).selectOption('end');
+      await d.getByText('Step 4 of 4').waitFor();
+      await autoPosition(p).selectOption('after');
+      await d.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true });
+      assert.equal(await p.locator('[data-wire]').count(), 0);
+      await autoPosition(p).press('Control+Enter');
+      await editContent(p).waitFor();
+      assert.ok(await editContent(p).evaluate((el) => document.activeElement === el));
+      await editContent(p).press('Escape');
+      assert.equal(await stageWidth(p), 896);
+      assert.deepEqual(await layoutXY(p, 'send'), [784, 172]);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      await p.keyboard.press('Control+Shift+z');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const inserted = p.locator('[data-kind=rect]:not([data-shape=send],[data-shape=order])');
+      await inserted.dblclick();
+      await editContent(p).fill('Inspect');
+      await editContent(p).press('Enter');
+      const file = await save(p, 'row', 'Editable'),
+        g = sourcePayload(file);
+      const added = g.entities.find((e) => e.properties.text === 'Inspect');
+      assert.equal(frameParent(g, added.id.slice(6)).target, 'shape:stage');
+      assert.equal(g.entities.find((e) => e.type === 'wire').properties.text, 'Yes');
+      assert.deepEqual(localLayer(g, 'send'), localLayer(before, 'send'));
+      const q = await page(file);
+      await card(q, 'check').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      await card(q, added.id.slice(6)).click();
+      await q.keyboard.press('Control+Enter');
+      await growthDialog(q).getByText('Step 4 of 5').waitFor();
+      await q.keyboard.press('Enter');
+      await editContent(q).fill('Pack');
+      await editContent(q).press('Enter');
+      const copy = sourcePayload(await save(q, 'copy', 'Editable'));
+      assert.equal(localLayer(copy, 'stage').width, 1120);
+      assert.equal(copy.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length, 5);
+      const player = await page(await save(q, 'show', 'Presentation'));
+      for (const title of ['Order', 'Ready?', 'Inspect', 'Pack', 'Dispatch'])
+        await player.locator('.pr-play').getByText(title, { exact: true }).waitFor();
+      assert.equal(await player.locator('.pr-tools,.pr-stage').count(), 0);
+    },
+  );
+test('quick create auto layout preserves touch position through rotation and leaves a locked neighbor in place', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true),
+    d = growthDialog(p);
+  await openAutoRow(p, (g) => {
+    localLayer(g, 'send').locked = true;
+  });
+  await card(p, 'check').tap();
+  await action(p, 'Quick create').tap();
+  await p.getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  await d.getByRole('alert').filter({ hasText: 'Unlock' }).waitFor();
+  assert.ok(await d.locator('button[type=submit]').isDisabled());
+  await autoPosition(p).selectOption('end');
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.equal(await autoPosition(p).inputValue(), 'end');
+    assert.ok(
+      await d.evaluate((el) =>
+        [...el.querySelectorAll('button,select')].every((b) => {
+          const r = b.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      ),
+    );
+  }
+  await action(d, 'Expand and add').tap();
+  await editContent(p).fill('Receipt');
+  await editContent(p).press('Enter');
+  assert.deepEqual(await layoutXY(p, 'send'), [560, 172]);
+  const g = sourcePayload(await save(p, 'last', 'Editable'));
+  assert.ok(localLayer(g, 'send').locked);
+  assert.equal(g.entities.find((e) => e.properties.text === 'Receipt').properties.x, 704);
+});
+test('quick create auto layout wraps a grid, previews page placement and cancels a draft without edits', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(),
+    d = growthDialog(p);
+  await openAutoRow(p, (g) => Object.assign(localLayer(g, 'stage'), { layout: 'grid', rowGap: 24 }));
+  const before = sourcePayload(await save(p, 'original', 'Editable'));
+  await card(p, 'check').click();
+  await p.keyboard.press('Alt+Shift+ArrowLeft');
+  await p.getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+  await d.getByText('Step 2 of 4').waitFor();
+  await d.getByText('672 × 168 → 672 × 296').waitFor();
+  await click(d, 'Place on page');
+  await d.getByRole('img', { name: 'New step on the page' }).waitFor();
+  await d.getByRole('status').filter({ hasText: 'page layer' }).waitFor();
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  assert.deepEqual(sourcePayload(await save(p, 'cancelled', 'Editable')), before);
+  await card(p, 'check').click();
+  await p.keyboard.press('Control+Enter');
+  await autoPosition(p).selectOption('before');
+  await click(d, 'Expand and add');
+  await editContent(p).press('Escape');
+  assert.deepEqual(await layoutXY(p, 'check'), [560, 172]);
+  assert.deepEqual(await layoutXY(p, 'send'), [112, 300]);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
+});
+test(
+  'quick create auto layout pauses a stale preview and undoes the shared reflow without losing a peer label',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openAutoRow(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue(),
+      a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'check').click();
+    await a.keyboard.press('Control+Enter');
+    const d = growthDialog(a);
+    await d.getByText('Step 3 of 4').waitFor();
+    assert.equal(await stageWidth(b), 672);
+    await card(b, 'send').dblclick();
+    await editContent(b).fill('Ship');
+    await editContent(b).press('Enter');
+    await action(d, 'Review again').waitFor();
+    assert.ok(await autoPosition(a).isDisabled());
+    await click(d, 'Review again');
+    await a.getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+    const before = sourcePayload(await save(b, 'peer', 'Editable'));
+    await click(d, 'Expand and add');
+    await editContent(a).press('Escape');
+    await b.locator('[data-kind=ellipse]').waitFor();
+    assert.equal(await stageWidth(b), 896);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=ellipse]').waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'undone', 'Editable')), before);
+  },
+);
+test('quick create auto layout keeps long frame names inside the dialog and follows a Hug column with Fill children', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true),
+    d = growthDialog(p);
+  await openAutoRow(p, (g) => {
+    Object.assign(localLayer(g, 'stage'), {
+      layout: 'vertical',
+      sizingY: 'hug',
+      width: 260,
+      height: 504,
+      gap: 32,
+      text: 'Order review · ' + '新订单审核与交接 '.repeat(8),
+    });
+    for (const id of ['order', 'check', 'send']) localLayer(g, id).sizingX = 'fill';
+  });
+  const before = sourcePayload(await save(p, 'column', 'Editable'));
+  await card(p, 'check').tap();
+  await action(p, 'Quick create').tap();
+  await p.getByRole('menuitem', { name: 'Rectangle', exact: true }).tap();
+  await d.getByText('Step 3 of 4').waitFor();
+  await d.getByText('260 × 440 → 260 × 576').waitFor();
+  for (const [width, height] of [
+    [1360, 840],
+    [844, 390],
+    [320, 568],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.ok(
+      await d.evaluate((el) => {
+        const body = el.querySelector('.pr-step-body');
+        return (
+          body.scrollWidth <= body.clientWidth &&
+          [...el.querySelectorAll('button,select')].every((n) => {
+            const r = n.getBoundingClientRect();
+            return (
+              r.width >= 44 &&
+              r.height >= 44 &&
+              n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            );
+          })
+        );
+      }),
+    );
+  }
+  await action(d, 'Add step').tap();
+  await editContent(p).fill('质检');
+  await editContent(p).press('Enter');
+  const node = p.locator('[data-kind=rect]').filter({ hasText: '质检' });
+  assert.deepEqual(await node.evaluate((n) => [n.offsetWidth, n.offsetTop]), [196, 444]);
+  assert.equal(await card(p, 'stage').evaluate((n) => n.offsetHeight), 576);
+  const after = sourcePayload(await save(p, 'filled', 'Editable'));
+  assert.deepEqual(localLayer(after, 'stage'), localLayer(before, 'stage'));
+  assert.equal(after.entities.find((e) => e.properties.text === '质检').properties.sizingX, 'fill');
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored-column', 'Editable')), before);
+});
+
+test('stacked prototype return clears the source content in the editor, SVG and offline copy', async (t) => {
+  const { page, save, dir } = await setup(t);
+  const p = await page();
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/order-prototype.foldot');
+  const restart = (q) => q.locator('path[marker-end][d^="M 136 1323 "]');
+  await restart(p).waitFor({ state: 'attached' });
+  const d = await restart(p).getAttribute('d');
+  assert.match(d, / L 88 .* C .* 112 624$/);
+  await click(p, 'Export');
+  const [svg] = await Promise.all([p.waitForEvent('download'), click(p, 'Export SVG')]);
+  const path = join(dir, 'orders.svg');
+  await svg.saveAs(path);
+  assert.ok(readFileSync(path, 'utf8').includes('d="' + d + '"'));
+  await p.keyboard.press('Escape');
+  const copy = await page(await save(p, 'orders', 'Editable'));
+  assert.equal(await restart(copy).getAttribute('d'), d);
+  const phone = await page(await save(copy, 'flow', 'Presentation'), true);
+  for (const label of [/Ready/, /Inspect/, /Pack/, /Dispatch/, /Restart$/]) await link(phone, label);
+  await phone.locator('.pr-play').getByRole('button', { name: /Ready/ }).waitFor();
+  assert.equal(await phone.locator('.pr-stage,.pr-tools').count(), 0);
+});

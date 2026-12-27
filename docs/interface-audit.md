@@ -2,6 +2,13 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Quick create in auto layout on the development branch
+
+- Open [Order review](guide.md#continue-in-auto-layout) in Chromium, WebKit and Firefox. Check the position, keyboard confirmation, composition, focus in the new step, cancel, undo and redo. Inspect a wrapping grid, a locked neighbor, long Chinese frame names and a Hug column with Fill children.
+- Compare light and dark desktop and touch layouts at 320, 390, 640, 844 and 1360 px. Check the 44 px targets and rotate the viewport while preserving the chosen position. Compare SVG and PNG, then edit an offline copy and verify both presentations. See [desktop](auto-step.png) and [phone viewport](auto-step-phone.png).
+- Change a label in a second editor before confirming. Refresh the preview and undo the new step without losing the label. Physical phone keyboards and screen readers remain open.
+- Open [the finished prototype](../examples/order-prototype.foldot). Follow all five screens and restart on a phone viewport. Check the return from the bottom button to the screen above it. When there is space beside the column, the return runs along its edge. Check the editor path against SVG and an offline copy. A crowded column can still require moving a screen.
+
 ## Continue from a label on the development branch
 
 - Try [the three continuation controls](guide.md#continue-from-a-label) with touch and a pointer. Check an independent sticky note, a corner, a sibling, one incoming wire, a canceled click, composition events and a rejected connection in an independent SDK host.
