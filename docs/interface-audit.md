@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Repeating at the end of an automatic layout on the development branch
+
+- [Open Shipping](guide.md#keep-typing-at-the-end-of-a-layout) on desktop and a touch viewport. Repeat from the selection and while editing, check focus, 44 px touch targets, zoom, keyboard repeat, IME composition and independent sticky notes. Compare the [desktop](append.png) and [phone](append-phone.png) views.
+- Check fixed space, wrap, Hug, Fill, a vertical arrow and a manual order change. Require review for a fixed resize, movement of another layer or an occupied destination. Cancel the full picker, undo and redo, then verify shared undo leaves the other participant’s words intact.
+- Compare the drawing in both themes, SVG and PNG, edit the single-file download and play the next copy offline. Test Chromium, Firefox and WebKit. Physical phones with hardware keyboards and screen readers remain open.
+
 ## Quick create in auto layout on the development branch
 
 - Open [Order review](guide.md#continue-in-auto-layout) in Chromium, WebKit and Firefox. Check the position, keyboard confirmation, composition, focus in the new step, cancel, undo and redo. Inspect a wrapping grid, a locked neighbor, long Chinese frame names and a Hug column with Fill children.

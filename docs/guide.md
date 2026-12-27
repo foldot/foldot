@@ -802,6 +802,20 @@ On a short phone the formatting bar moves to the bottom during entry. Swipe acro
 
 ![The label stays visible above the bottom toolbar while typing on a narrow phone](quick-turn-phone.png)
 
+### Keep typing at the end of a layout
+
+On this development branch, open [Shipping](../examples/shipping.foldot). Select **Ship** and press **Ctrl/⌘ + Enter**. Type **Deliver**, press **Ctrl/⌘ + Enter** again and type **Sign**. On a touch screen, double-tap **Ship** and use the arrow on the formatting bar while typing. In a vertical layout the arrow points down.
+
+![The next label is ready for typing, with the new connector already attached](append.png)
+
+The new step keeps the shape and incoming line style. Repeating a sticky note creates a separate note. The row grows with its contents. A fixed frame with enough space works too. Undo the text and then the insertion to remove the new shape and its line together.
+
+![The same action at the bottom of a narrow screen](append-phone.png)
+
+For a different shape or placement, use **Ctrl/⌘ + Shift + Enter** to open the full picker. Repeating in the middle, moving other layers, changing a fixed size or covering visible artwork opens the placement preview. Check the proposed position before adding the step. A wrapping grid can continue on the next row.
+
+Save **Editable HTML** and reopen the file offline. Repeat from **Sign** and type **Archive**. Press Enter and save another copy. The six shapes stay in the same frame.
+
 ### Continue in auto layout
 
 On the development branch, open [Order review](../examples/order-review.foldot). The frame holds three shapes with room for two gaps. Add an inspection between the decision and dispatch.

@@ -19872,3 +19872,258 @@ test('stacked prototype return clears the source content in the editor, SVG and 
   await phone.locator('.pr-play').getByRole('button', { name: /Ready/ }).waitFor();
   assert.equal(await phone.locator('.pr-stage,.pr-tools').count(), 0);
 });
+
+async function shippingBoard(p, update) {
+  const data = JSON.parse(readFileSync('examples/shipping.foldot', 'utf8'));
+  if (update) update(data);
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'Shipping.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await card(p, 'ship').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const checkAppend = async (p, count) => {
+  const field = editContent(p);
+  await field.waitFor();
+  assert.equal(await growthDialog(p).count(), 0);
+  assert.equal(await field.inputValue(), '');
+  assert.ok(await field.evaluate((el) => el === document.activeElement));
+  assert.equal(await p.locator('[data-wire]').count(), count);
+};
+for (const engine of [chromium, webkit, firefox]) {
+  test(
+    engine.name() +
+      ' quick repeat appends while typing, keeps the route and goes straight into offline editing',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await shippingBoard(p);
+      const before = sourcePayload(await save(p, 'original', 'Editable'));
+      await card(p, 'ship').dblclick();
+      const field = editContent(p);
+      await field.dispatchEvent('compositionstart', { bubbles: true });
+      await field.press('Control+Enter');
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await field.dispatchEvent('compositionend', { bubbles: true });
+      await field.dispatchEvent('keydown', { key: 'Enter', code: 'Enter', ctrlKey: true, repeat: true });
+      assert.equal(await p.locator('[data-wire]').count(), 2);
+      await field.press('Control+Enter');
+      await checkAppend(p, 3);
+      assert.equal(await stageWidth(p), 896);
+      await field.press('Escape');
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      await p.keyboard.press('Control+Shift+z');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      const latest = p.locator('[data-kind=rect]').last();
+      await latest.dblclick();
+      await field.fill('Deliver');
+      await field.press('Control+Enter');
+      await checkAppend(p, 4);
+      await field.fill('签收');
+      await field.press('Enter');
+      const file = await save(p, 'row', 'Editable'),
+        graph = sourcePayload(file);
+      assert.deepEqual(localLayer(graph, 'stage'), localLayer(before, 'stage'));
+      assert.equal(
+        graph.relations.filter((r) => r.kind === 'parent' && r.target === 'shape:stage').length,
+        5,
+      );
+      for (const edge of graph.entities.filter((e) => e.type === 'wire')) {
+        assert.equal(edge.properties.stroke.toLowerCase(), '#45649a');
+        assert.equal(edge.properties.routing, 'curve');
+      }
+      const q = await page(file);
+      await card(q, 'stage').waitFor();
+      await q.locator('.pr-root').focus();
+      await q.keyboard.press('v');
+      await q.keyboard.press('Shift+1');
+      const last = q.locator('[data-kind=rect]').filter({ hasText: '签收' });
+      await last.click();
+      await q.keyboard.press('Control+Enter');
+      await checkAppend(q, 5);
+      await editContent(q).fill('Close');
+      await editContent(q).press('Enter');
+      assert.equal(await stageWidth(q), 1344);
+      const saved = await save(q, 'continued', 'Editable');
+      const copy = await page(saved);
+      await copy.locator('[data-kind=rect]').filter({ hasText: 'Close' }).waitFor();
+      assert.equal(await copy.locator('[data-wire]').count(), 5);
+      const play = await page(await save(copy, 'play', 'Presentation'));
+      await play.locator('.pr-play').getByText('Close', { exact: true }).waitFor();
+    },
+  );
+}
+test('quick repeat appends down a touch column, keeps Fill and follows explicit placement', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await shippingBoard(p, (g) => {
+    Object.assign(localLayer(g, 'stage'), {
+      layout: 'vertical',
+      width: 260,
+      height: 440,
+      gap: 32,
+      sizingX: 'fixed',
+    });
+    for (const id of ['inspect', 'pack', 'ship']) localLayer(g, id).sizingX = 'fill';
+  });
+  await card(p, 'ship').dblclick();
+  const angle = () =>
+    continueStep(p)
+      .locator('svg')
+      .evaluate((el) => el.style.transform);
+  assert.equal(await angle(), 'rotate(90deg)');
+  await continueStep(p).tap();
+  await checkAppend(p, 3);
+  await editContent(p).fill('交付');
+  await p.setViewportSize({ width: 320, height: 568 });
+  await continueStep(p).tap();
+  await checkAppend(p, 4);
+  await editContent(p).fill('签收');
+  const { active, visible, clear, usable } = await writingLayout(p);
+  assert.ok(active && visible && clear && usable);
+  await chooseStep(p).tap();
+  await stepMenu(p).getByRole('menuitemradio', { name: 'Create to top' }).tap();
+  await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).tap();
+  await growthDialog(p).getByText('Step 5 of 6').waitFor();
+  await autoPosition(p).selectOption('end');
+  await action(growthDialog(p), 'Add step').tap();
+  assert.equal(await angle(), 'rotate(90deg)');
+  await editContent(p).fill('Done');
+  await continueStep(p).tap();
+  await checkAppend(p, 6);
+  await editContent(p).fill('Archive');
+  await editContent(p).press('Enter');
+  const graph = sourcePayload(await save(p, 'filled', 'Editable'));
+  assert.equal(graph.entities.find((e) => e.properties.text === 'Archive').properties.sizingX, 'fill');
+  assert.equal(graph.entities.filter((e) => e.type === 'ellipse').length, 2);
+});
+test('quick repeat appends inside a wrapping grid and keeps explicit preview and cancel available', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await shippingBoard(p, (g) => {
+    Object.assign(localLayer(g, 'stage'), { layout: 'grid', rowGap: 32 });
+    delete localLayer(g, 'stage').sizingX;
+  });
+  const original = sourcePayload(await save(p, 'initial', 'Editable'));
+  await card(p, 'ship').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await stepMenu(p).getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+  await growthDialog(p).getByText('Step 4 of 4').waitFor();
+  await p.keyboard.press('Escape');
+  assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), original);
+  await card(p, 'ship').click();
+  await p.keyboard.press('Control+Enter');
+  await checkAppend(p, 3);
+  await editContent(p).fill('Receipt');
+  await editContent(p).press('Enter');
+  const box = await p
+    .locator('[data-kind=rect]')
+    .filter({ hasText: 'Receipt' })
+    .evaluate((n) => [n.offsetLeft, n.offsetTop]);
+  assert.deepEqual(box, [112, 308]);
+  await p.keyboard.press('Control+z');
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), original);
+});
+test('quick repeat appends within a fixed frame and asks before resizing or covering another layer', async (t) => {
+  const { page, save } = await setup(t);
+  for (const obstacle of [false, true]) {
+    const p = await page();
+    await shippingBoard(p, (g) => {
+      const f = localLayer(g, 'stage');
+      delete f.sizingX;
+      f.width = 896;
+      if (obstacle) {
+        const overlap = structuredClone(g.entities.find((e) => e.id === 'shape:inspect'));
+        overlap.id = 'shape:other';
+        Object.assign(overlap.properties, { x: 806, y: 180, width: 64, height: 64, text: 'Other', z: 15 });
+        g.entities.push(overlap);
+        g.relations.push({ from: overlap.id, kind: 'page', target: 'page:first' });
+      }
+    });
+    await card(p, 'ship').click();
+    await p.keyboard.press('Control+Enter');
+    if (!obstacle) {
+      await checkAppend(p, 3);
+      await editContent(p).fill('Sign');
+      await editContent(p).press('Control+Enter');
+      await growthDialog(p).getByText('896 × 168 → 1120 × 168').waitFor();
+    }
+    await growthDialog(p).waitFor();
+    assert.equal(await stageWidth(p), 896);
+    await p.keyboard.press('Escape');
+    const data = sourcePayload(await save(p, 'held-' + obstacle, 'Editable'));
+    assert.equal(data.entities.filter((e) => e.type === 'wire').length, obstacle ? 2 : 3);
+  }
+});
+test(
+  'quick repeat appends during collaboration and shared undo keeps the peer label',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await shippingBoard(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(b, 'inspect').dblclick();
+    await editContent(b).fill('Review');
+    await editContent(b).press('Enter');
+    await card(a, 'inspect').getByText('Review', { exact: true }).waitFor();
+    const before = sourcePayload(await save(b, 'prior', 'Editable'));
+    await card(a, 'ship').click();
+    await a.keyboard.press('Control+Enter');
+    await checkAppend(a, 3);
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'attached' });
+    assert.equal(await stageWidth(b), 896);
+    await editContent(a).press('Escape');
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').nth(2).waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'after', 'Editable')), before);
+  },
+);
+
+test('quick repeat appends independent sticky notes without adding a wire or changing the fixed frame', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page(undefined, true);
+  await openAutoRow(p, (g) => {
+    localLayer(g, 'stage').width = 1150;
+    const note = g.entities.find((e) => e.id === 'shape:send');
+    note.type = 'note';
+    note.properties.fill = '#FFEC94';
+    note.properties.ink = '#102339';
+  });
+  const before = sourcePayload(await save(p, 'original', 'Editable'));
+  await card(p, 'send').dblclick();
+  await action(p, 'Add next sticky note').tap();
+  await checkAppend(p, 0);
+  await editContent(p).fill('Status');
+  await action(p, 'Add next sticky note').tap();
+  await checkAppend(p, 0);
+  await editContent(p).fill('Received');
+  await editContent(p).press('Enter');
+  const after = sourcePayload(await save(p, 'notes', 'Editable'));
+  const notes = after.entities.filter((e) => e.type === 'note');
+  assert.deepEqual(
+    notes.map((n) => n.properties.text),
+    ['Dispatch', 'Status', 'Received'],
+  );
+  assert.deepEqual(localLayer(after, 'stage'), localLayer(before, 'stage'));
+  assert.ok(notes.every((n) => frameParent(after, n.id.slice(6)).target === 'shape:stage'));
+  assert.ok(!after.entities.some((e) => e.type === 'wire'));
+});
