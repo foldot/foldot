@@ -20373,3 +20373,209 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), locked);
   },
 );
+
+const betweenMenu = (p) => insertDialog(p).getByLabel('Connection', { exact: true });
+const betweenButton = (p) => action(p, 'Insert between steps');
+const betweenApply = (p) => previewAction(insertDialog(p), 'Insert step');
+const wireDestination = (graph, id) =>
+  graph.relations.find((r) => r.kind === 'to' && r.from === 'shape:' + id)?.target;
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' insert between steps keeps a parallel choice and reviews only its inserted screen offline',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      const before = await sourceExample(p);
+      const buttonId = await sourceButton(p, 'Rush print').getAttribute('data-shape');
+      await card(p, 'review').click();
+      await p.keyboard.press('Alt+Shift+Enter');
+      const d = insertDialog(p),
+        connection = betweenMenu(p),
+        name = d.getByLabel('Step name'),
+        review = d.getByLabel('Review screens next');
+      await d.waitFor();
+      assert.ok(await connection.evaluate((el) => document.activeElement === el));
+      assert.deepEqual(await connection.locator('option').evaluateAll((ns) => ns.map((n) => n.value)), [
+        'approve',
+        'rush',
+        'return',
+        'submit',
+      ]);
+      await connection.selectOption('rush');
+      await review.check();
+      assert.ok(await betweenApply(p).isDisabled());
+      await name.fill('Check stock');
+      await name.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true });
+      await name.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, repeat: true });
+      assert.ok(await d.isVisible());
+      await name.press('Control+Enter');
+      const update = flowReview(p);
+      await update.getByText('2 changes', { exact: true }).waitFor();
+      assert.equal(await sourceButton(p, 'Rush print').getAttribute('data-shape'), buttonId);
+      await previewAction(update, 'Cancel').click();
+      await p.keyboard.press('Escape');
+      const paused = sourcePayload(await save(p, 'pending', 'Editable'));
+      const stock = paused.entities.find((e) => e.properties.text === 'Check stock');
+      assert.ok(stock);
+      assert.equal(wireDestination(paused, 'rush'), stock.id);
+      assert.equal(wireDestination(paused, 'approve'), wireDestination(before, 'approve'));
+      assert.equal(wireDestination(paused, buttonId), wireDestination(before, buttonId));
+      assert.equal(localLayer(paused, 'rush').text, 'Rush print');
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      await p.keyboard.press('Shift+1');
+      await card(p, 'review').click();
+      await betweenButton(p).click();
+      await connection.selectOption('rush');
+      await name.fill('Check stock');
+      await review.check();
+      await betweenApply(p).click();
+      await previewAction(update, 'Apply changes').click();
+      await update.waitFor({ state: 'hidden' });
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('Shift+1');
+      assert.equal(await sourceButton(p, 'Rush print').getAttribute('data-shape'), buttonId);
+      const edited = await save(p, 'changes', 'Editable');
+      const graph = sourcePayload(edited);
+      assert.equal(graph.entities.filter((e) => e.type === 'frame').length, 5);
+      assert.equal(wireDestination(graph, 'approve'), wireDestination(before, 'approve'));
+      assert.notEqual(wireDestination(graph, buttonId), wireDestination(before, buttonId));
+      const copy = await page(edited);
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await sourceButton(copy, 'Rush print').click();
+      await click(copy, 'Go to source connector');
+      await copy.locator('[data-bend=rush]').waitFor({ state: 'attached' });
+      await copy.keyboard.press('Escape');
+      const player = await page(await save(copy, 'show', 'Presentation'), true);
+      await link(player, /^Review$/);
+      await link(player, /^Rush print$/);
+      await player.locator('.pr-play').getByText('Check stock', { exact: true }).waitFor();
+      await link(player, /^Send to print$/);
+      await link(player, /^Restart$/);
+      await link(player, /^Review$/);
+      await link(player, /^Standard print$/);
+      await link(player, /^Restart$/);
+    },
+  );
+test('insert between steps preserves incoming direction, auto layout, shortcut access and cancellation', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await shippingBoard(p);
+  const before = sourcePayload(await save(p, 'original', 'Editable'));
+  await card(p, 'pack').click();
+  await betweenButton(p).click();
+  const d = insertDialog(p),
+    conn = betweenMenu(p);
+  assert.equal(await conn.inputValue(), 'edge-1');
+  await conn.selectOption('edge-0');
+  assert.match(await conn.locator('option:checked').innerText(), /From Inspect/);
+  await d.getByLabel('Step name').fill('Check');
+  await p.keyboard.press('Escape');
+  await d.waitFor({ state: 'hidden' });
+  assert.ok(await betweenButton(p).evaluate((n) => document.activeElement === n));
+  assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), before);
+  await p.keyboard.press('Control+k');
+  const search = p.getByPlaceholder('Find tools and actions');
+  await search.fill('Insert between steps');
+  await search.press('Enter');
+  await conn.selectOption('edge-0');
+  await d.getByLabel('Step name').fill('Check');
+  await betweenApply(p).click();
+  await d.waitFor({ state: 'hidden' });
+  const data = sourcePayload(await save(p, 'added', 'Editable'));
+  const added = data.entities.find((e) => e.properties.text === 'Check');
+  assert.equal(wireDestination(data, 'edge-0'), added.id);
+  assert.equal(wireDestination(data, 'edge-1'), 'shape:ship');
+  assert.equal(frameParent(data, added.id.slice(6)).target, 'shape:stage');
+  assert.equal(await stageWidth(p), 896);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
+});
+test('insert between steps stays reachable on a short touch screen and respects a rotated viewport', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 568, height: 320 });
+  await sourceExample(p);
+  await card(p, 'review').tap();
+  await betweenButton(p).tap();
+  const d = insertDialog(p);
+  await betweenMenu(p).selectOption('rush');
+  await d.getByLabel('Step name').fill('Check');
+  for (const [width, height] of [
+    [568, 320],
+    [390, 844],
+    [844, 390],
+    [320, 568],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await d.evaluate((el) => {
+      const body = el.querySelector('.pr-step-body'),
+        main = el.getBoundingClientRect();
+      const targets = [...el.querySelectorAll('input:not([type=checkbox]),select,button,.pr-step-review')];
+      return {
+        overflow: body.scrollWidth - body.clientWidth,
+        controls: targets
+          .filter((n) => {
+            const r = n.getBoundingClientRect();
+            return (
+              r.height < 44 ||
+              r.width < 44 ||
+              r.top < main.top ||
+              r.bottom > main.bottom ||
+              !n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            );
+          })
+          .map((n) => n.ariaLabel || n.innerText || n.type),
+      };
+    });
+    assert.deepEqual(m, { overflow: 0, controls: [] }, width + ' ' + JSON.stringify(m));
+    assert.equal(await betweenMenu(p).inputValue(), 'rush');
+  }
+  await betweenApply(p).tap();
+  await d.waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('[data-wire]').count(), 6);
+});
+test(
+  'insert between steps rejects a stale branch, preserves the draft and does not substitute another connector',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await shippingBoard(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'pack').click();
+    await a.keyboard.press('Alt+Shift+Enter');
+    const d = insertDialog(a),
+      name = d.getByLabel('Step name');
+    await name.fill('Review');
+    assert.equal(await betweenMenu(a).inputValue(), 'edge-1');
+    await card(b, 'ship').click();
+    await b.keyboard.press('Delete');
+    await previewAction(d, 'Refresh preview').click();
+    assert.ok(await betweenApply(a).isDisabled());
+    assert.equal(await betweenMenu(a).inputValue(), '');
+    assert.equal(await name.inputValue(), 'Review');
+    const prior = sourcePayload(await save(b, 'locked', 'Editable'));
+    await betweenMenu(a).selectOption('edge-0');
+    await betweenApply(a).click();
+    await b.locator('[data-kind=rect]').filter({ hasText: 'Review' }).waitFor();
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-kind=rect]').filter({ hasText: 'Review' }).waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'after', 'Editable')), prior);
+  },
+);

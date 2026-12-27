@@ -570,6 +570,23 @@ Automatic layout or a nearby obstacle can require a placement review. Check refl
 
 The card must be a visible, unlocked, ungrouped note or diagram shape on the same page. Cards already used by another connector or direct link cannot join by dragging. Hidden wires also count. Linked instances, component sources and generated screen layers are excluded. Dragging inside auto layout keeps its reorder behavior. To reuse a sibling, select the connector and use the dialog. Cards in other auto-layout frames need to be moved out first.
 
+### Insert between steps
+
+On the development branch, open [Editorial flow](../examples/choice-links.foldot). Standard and rush orders go to the same print screen. Add a stock check for rush orders only.
+
+1. Select **Approved?** and press **Alt/Option + Shift + Enter**. On touch screens, tap **Insert between steps** in the selection toolbar. The command is also available from the context menu and Quick actions.
+2. Under **Connection**, choose **Rush print · To Send to print**. Outgoing links appear first, followed by incoming links. Each named route has its own entry, even when two routes share a destination. Select a shape and enter **Check stock**.
+3. Turn on **Review screens next** and choose **Insert step**. Compare the new screen and the change to the Rush print button. **Apply changes** updates the linked prototype. Cancel keeps the inserted step in the diagram for later review. Insertion and the screen update each take one undo.
+4. Save **Editable HTML** and open the file offline. Export **Presentation HTML**. Follow **Review → Rush print → Send to print → Restart**, then **Review → Standard print**. Only the rush route visits Check stock.
+
+![Selecting the rush connection while keeping the original label](insert-between.png)
+
+![The same connection and review option on a narrow touch screen](insert-between-phone.png)
+
+Leave the name blank to type on the new card after insertion. Reviewing screens immediately requires a name and a single editable prototype linked to the selected wire. The option is off by default. Existing steps and whole flows retain their separate placement controls. If another editor changes the board, refresh the preview. When the selected line disappears you must choose another connection before applying the draft.
+
+Use [Insert step here](#insert-a-step-on-a-connector) on the line itself to start from a particular point.
+
 ### Insert a step on a connector
 
 1. Open [Kiln notes](../examples/kiln-route.foldot). Click or tap the curve just to the right of the middle, away from the label. Choose the **+** next to the line or press **Alt/Option + Shift + Enter**. **Insert step here** is also available in Quick actions. The toolbar’s **Insert step** and **Alt/Option + Shift + N** start at 50%.

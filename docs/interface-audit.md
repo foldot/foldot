@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Inserting from a selected step on the development branch
+
+- [Choose a branch in Editorial flow](guide.md#insert-between-steps). Check keyboard, touch, Quick actions, cancellation, focus return and the two named links to the same screen. Verify that review can be declined and that the second route still skips the inserted screen.
+- Check desktop at 200% and touch viewports in both themes, including 320 × 568 and 568 × 320. Check the small diamond remains selectable at overview zoom, the label is visible before the endpoint, and the connection field and confirmation stay reachable. Compare [desktop](insert-between.png) and [phone](insert-between-phone.png).
+- Verify one undo per operation, a stale branch removed by a peer and an offline file reopened in Chromium, Firefox and WebKit. Compare light and dark PNG and SVG. Physical touch keyboards and screen reader announcements still need review.
+
 ## Layout preview on the development branch
 
 - [Open Order review](guide.md#preview-a-step-in-its-layout) and compare the preview and committed position of the new card, its neighbors and their links. Include horizontal and vertical layouts, wrapping, Fill, a locked neighbor, named and independent notes, switching to an existing destination, cancellation and shared undo.

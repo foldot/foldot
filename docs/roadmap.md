@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Insert between steps](guide.md#insert-between-steps) from a selected node. Pick an incoming or outgoing connection by label, then optionally review linked screens. React hosts can use `stepConnections` with `planConnectorStep`.
+
 [Preview a step in its layout](guide.md#preview-a-step-in-its-layout) before choosing a shape. Host applications can use `planFramedStep` and `previewScene()` for projected page coordinates.
 
 [Keep typing at the end of a layout](guide.md#keep-typing-at-the-end-of-a-layout) with one shortcut. React hosts can check `plan.canAppend` for the same placement decision.
