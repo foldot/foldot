@@ -21215,3 +21215,39 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), before);
   },
 );
+
+test('overlapping connectors open a chooser with labels and endpoints', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  const data = JSON.parse(readFileSync('examples/print-check.foldot', 'utf8'));
+  const wire = data.entities.find((e) => e.id === 'shape:publish');
+  assert.ok(wire);
+  data.entities.push({ ...structuredClone(wire), id: 'shape:publish-copy', properties: { ...wire.properties, z: 11, text: 'Alternative' } });
+  data.relations.push(
+    { from: 'shape:publish-copy', kind: 'page', target: 'page:first' },
+    { from: 'shape:publish-copy', kind: 'from', target: 'shape:layout' },
+    { from: 'shape:publish-copy', kind: 'to', target: 'shape:press' },
+  );
+  await p.locator('input[accept*=".foldot,"]').setInputFiles({
+    name: 'Overlapping.foldot',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)),
+  });
+  await card(p, 'layout').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  const point = await p.locator('[data-wire="publish"]').evaluate((path) => {
+    const p = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+    return [p.x, p.y];
+  });
+  await p.mouse.click(...point);
+  const menu = p.getByRole('menu', { name: 'Canvas actions' });
+  await menu.getByText('Choose a connector', { exact: true }).waitFor();
+  console.log('MENU', await menu.innerText());
+  await menu.getByRole('menuitem').first().waitFor();
+  await menu.getByRole('menuitem', { name: /Alternative.*Layout → Print/ }).waitFor();
+  await menu.getByRole('menuitem', { name: /Alternative.*Layout → Print/ }).click();
+  await menu.waitFor({ state: 'detached' });
+  await p.getByRole('toolbar', { name: 'Connector' }).waitFor();
+});

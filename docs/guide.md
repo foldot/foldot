@@ -570,6 +570,10 @@ Automatic layout or a nearby obstacle can require a placement review. Check refl
 
 The card must be a visible, unlocked, ungrouped note or diagram shape on the same page. Cards already used by another connector or direct link cannot join by dragging. Hidden wires also count. Linked instances, component sources and generated screen layers are excluded. Dragging inside auto layout keeps its reorder behavior. To reuse a sibling, select the connector and use the dialog. Cards in other auto-layout frames need to be moved out first.
 
+### Choose an overlapping connector
+
+When two connectors share a crossing or the same path, click the line. Foldot opens **Choose a connector** with each caption and its source and destination. Select the intended line before editing its label, route or inserting a step. A single visible line keeps the direct click behavior.
+
 ### Keep manual points
 
 On the development branch, open [Print routes](../examples/print-routes.foldot). The upper row uses a dragged bend and a waypoint. The lower line has two waypoints.
