@@ -570,6 +570,20 @@ Automatic layout or a nearby obstacle can require a placement review. Check refl
 
 The card must be a visible, unlocked, ungrouped note or diagram shape on the same page. Cards already used by another connector or direct link cannot join by dragging. Hidden wires also count. Linked instances, component sources and generated screen layers are excluded. Dragging inside auto layout keeps its reorder behavior. To reuse a sibling, select the connector and use the dialog. Cards in other auto-layout frames need to be moved out first.
 
+### Move a connected step
+
+On the development branch, [open Order review](../examples/order-prototype.foldot). To inspect a parcel after packing it, drag **Inspect** onto the arrow between **Pack** and **Dispatch**. Release when the line lights up. Hold **Shift** during the drag to change only the card position.
+
+1. On a phone, select **Inspect** and tap **Move step** in the selection toolbar. With the keyboard press **Alt/Option + Shift + E**. The context menu and Quick actions also offer **Move step**.
+2. Choose **Pack → Dispatch**. Check both the new order and the connection left behind. In free layouts adjust the position along the line. In automatic layouts with several gaps, select one from the start of the line.
+3. Press **Ctrl/⌘ + Enter** or choose **Move step**. **Esc** cancels. If a collaborator changes the board, refresh and review the route again. Undo once to restore the card, connectors and buttons.
+
+![Moving Inspect after Pack with three linked buttons](relocate-step.png)
+
+Export **Presentation HTML** and play **Ready? → Pack → Inspect → Dispatch → Restart**. The screen positions and numbers stay as designed. Open **Editable HTML** offline, select Inspect and move it back onto Ready? → Pack.
+
+Only one incoming and one outgoing line are supported. Each label stays with its source, and the end marker travels with its destination. Manual bends, hidden branches, duplicate routes, locked reflow and customized buttons can prevent a move. A child of an automatic layout stays in that frame.
+
 ### Remove and reconnect
 
 On the development branch, [open Shipping](../examples/shipping.foldot) and select **Pack**.

@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Moving a connected step on the development branch
+
+- [Move Inspect after Pack](guide.md#move-a-connected-step). Compare [desktop](relocate-step.png) at 200% and [phone](relocate-step-phone.png) in dark mode. Check both themes at 320, 390, 568, 640, 844 and 1360 px, keyboard focus, touch rotation, IME, repeated Enter and conflict feedback.
+- Check Shift movement, cancellation, parallel labels, the three button targets and a peer rename before confirmation. Compare SVG and PNG between themes. Play and edit the offline files in Chromium, WebKit and Firefox.
+- Check physical touch keyboards and screen readers separately. Custom actions and manual route controls require manual review.
+
 ## Removing a step on the development branch
 
 - [Select Pack in Shipping](guide.md#remove-and-reconnect). Check the [desktop preview](remove-step.png) at 200% and the [phone preview](remove-step-phone.png). Compare six viewport sizes in both themes, touch targets, focus return, IME, repeated keys, conflicting captions and unchanged PNG and SVG across themes.

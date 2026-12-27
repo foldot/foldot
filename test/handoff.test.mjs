@@ -20767,3 +20767,268 @@ test('remove and reconnect works from the context menu after quick creation whil
   await p.keyboard.press('Control+z');
   assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
 });
+
+async function openMoveOrder(p) {
+  await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/order-prototype.foldot');
+  await card(p, 'rect-5').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const routeDialog = (p) => p.getByRole('dialog', { name: 'Move step', exact: true });
+const routeChoice = (p) => routeDialog(p).getByLabel('Destination connection');
+const routeApply = (p) => action(routeDialog(p), 'Move step');
+async function dragInspect(p) {
+  const [from, a, c] = await Promise.all(['rect-5', 'rect-6', 'send'].map((id) => card(p, id).boundingBox()));
+  await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await p.mouse.down();
+  await p.mouse.move((a.x + a.width + c.x) / 2, a.y + a.height / 2, { steps: 12 });
+  await p.locator('[data-step-drop="wire-11"]').waitFor({ state: 'attached' });
+}
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() + ' move step rewires a drag, plays the new order and lets an offline editor move it back',
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openMoveOrder(p);
+      const before = sourcePayload(await save(p, 'original', 'Editable'));
+      await dragInspect(p);
+      await p.mouse.up();
+      assert.equal(await routeChoice(p).inputValue(), 'wire-11');
+      await routeDialog(p)
+        .getByText(/Three prototype buttons/)
+        .waitFor();
+      await routeApply(p).click();
+      await routeDialog(p).waitFor({ state: 'hidden' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'moved', 'Editable'),
+        graph = sourcePayload(file);
+      assert.deepEqual(graph.entities.map((e) => e.id).sort(), before.entities.map((e) => e.id).sort());
+      for (const [id, to] of [
+        ['wire-8', 'rect-6'],
+        ['wire-11', 'rect-5'],
+        ['wire-9', 'send'],
+        ['button-24', 'frame-15'],
+        ['button-32', 'frame-14'],
+        ['button-28', 'frame-16'],
+      ]) {
+        assert.equal(wireDestination(graph, id), 'shape:' + to);
+      }
+      for (const id of ['frame-12', 'frame-13', 'frame-14', 'frame-15', 'frame-16'])
+        assert.deepEqual(localLayer(graph, id), localLayer(before, id));
+      assert.ok((await card(p, 'rect-6').boundingBox()).x < (await card(p, 'rect-5').boundingBox()).x);
+      const player = await page(await save(p, 'show', 'Presentation'), true);
+      for (const label of [/Ready/, /^Pack$/, /^Inspect$/, /^Dispatch$/, /Restart$/])
+        await link(player, label);
+      await player.locator('.pr-play').getByRole('button', { name: /Ready/ }).waitFor();
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      const copy = await page(file);
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'rect-5').click();
+      await copy.keyboard.press('Alt+Shift+e');
+      await routeChoice(copy).selectOption('wire-8');
+      await copy.keyboard.press('Control+Enter');
+      await routeDialog(copy).waitFor({ state: 'hidden' });
+      const back = sourcePayload(await save(copy, 'back', 'Editable'));
+      for (const id of ['wire-8', 'wire-11', 'wire-9', 'button-24', 'button-32', 'button-28'])
+        assert.equal(wireDestination(back, id), wireDestination(before, id));
+    },
+  );
+test('move step keeps drag cancellation and Shift position-only reordering separate from routing', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await openMoveOrder(p);
+  const before = sourcePayload(await save(p, 'before', 'Editable'));
+  await dragInspect(p);
+  await p.mouse.up();
+  await routeDialog(p).waitFor();
+  await p.keyboard.press('Escape');
+  await routeDialog(p).waitFor({ state: 'hidden' });
+  assert.ok(await action(p, 'Move step').evaluate((el) => el === document.activeElement));
+  assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), before);
+  await dragInspect(p);
+  await p.keyboard.down('Shift');
+  await p.locator('[data-step-drop]').waitFor({ state: 'detached' });
+  await p.mouse.up();
+  await p.keyboard.up('Shift');
+  assert.equal(await routeDialog(p).count(), 0);
+  const shifted = sourcePayload(await save(p, 'shift', 'Editable'));
+  assert.equal(wireDestination(shifted, 'wire-8'), 'shape:rect-5');
+  assert.equal(wireDestination(shifted, 'button-24'), 'shape:frame-14');
+  assert.ok((await card(p, 'rect-6').boundingBox()).x < (await card(p, 'rect-5').boundingBox()).x);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+});
+test('move step on touch keeps its destination across rotation and leaves a customized button alone', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page(undefined, true);
+  await openMoveOrder(p);
+  await card(p, 'rect-5').tap();
+  await action(p, 'Move step').tap();
+  await routeChoice(p).selectOption('wire-11');
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    assert.equal(await routeChoice(p).inputValue(), 'wire-11');
+    assert.deepEqual(
+      await routeDialog(p).evaluate((el) =>
+        [...el.querySelectorAll('button,select')]
+          .filter((n) => {
+            const r = n.getBoundingClientRect();
+            return (
+              r.width < 44 ||
+              r.height < 44 ||
+              !n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            );
+          })
+          .map((n) => n.ariaLabel || n.innerText),
+      ),
+      [],
+    );
+  }
+  await routeApply(p).tap();
+  await routeDialog(p).waitFor({ state: 'hidden' });
+  const data = sourcePayload(await save(p, 'move', 'Editable'));
+  assert.equal(wireDestination(data, 'wire-11'), 'shape:rect-5');
+  const customized = JSON.parse(readFileSync('examples/order-prototype.foldot', 'utf8'));
+  localLayer(customized, 'button-32').text = 'My own link';
+  const q = await page();
+  await q
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Custom.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(customized)),
+    });
+  await card(q, 'rect-5').waitFor();
+  await q.locator('.pr-root').focus();
+  await q.keyboard.press('v');
+  await q.keyboard.press('Shift+1');
+  await card(q, 'rect-5').click();
+  await q.keyboard.press('Control+k');
+  const search = q.getByPlaceholder('Find tools and actions');
+  await search.fill('Move step');
+  await search.press('Enter');
+  await routeChoice(q).selectOption('wire-11');
+  await routeDialog(q)
+    .getByRole('alert')
+    .filter({ hasText: /customized/ })
+    .waitFor();
+  assert.ok(await routeApply(q).isDisabled());
+  await action(routeDialog(q), 'Cancel').click();
+  assert.deepEqual(sourcePayload(await save(q, 'custom', 'Editable')), customized);
+});
+test(
+  'move step refreshes a peer rename and undoes only the shared route change',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t);
+    const owner = await page();
+    await openMoveOrder(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'rect-5').click();
+    await a.keyboard.press('Alt+Shift+e');
+    await routeChoice(a).selectOption('wire-11');
+    await card(b, 'send').dblclick();
+    await editContent(b).fill('Deliver');
+    await editContent(b).press('Enter');
+    await action(routeDialog(a), 'Refresh preview').click();
+    assert.equal(await routeChoice(a).inputValue(), 'wire-11');
+    assert.match(await routeChoice(a).locator('option:checked').innerText(), /Deliver/);
+    const prior = sourcePayload(await save(b, 'prior', 'Editable'));
+    assert.equal(wireDestination(prior, 'wire-8'), 'shape:rect-5');
+    await routeApply(a).click();
+    await card(b, 'button-24').getByText('Pack', { exact: true }).waitFor();
+    const moved = sourcePayload(await save(b, 'moved', 'Editable'));
+    assert.equal(wireDestination(moved, 'wire-8'), 'shape:rect-6');
+    assert.equal(localLayer(moved, 'button-28').text, 'Deliver');
+    await a.keyboard.press('Control+z');
+    await card(b, 'button-24').getByText('Inspect', { exact: true }).waitFor();
+    assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), prior);
+  },
+);
+
+test('move step keeps parallel labels and supports free placement from a context menu', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  const data = JSON.parse(readFileSync('examples/quick-chain.foldot', 'utf8'));
+  function copy(id, source, properties) {
+    const e = structuredClone(data.entities.find((v) => v.id === 'shape:' + source));
+    e.id = 'shape:' + id;
+    Object.assign(e.properties, properties);
+    data.entities.push(e);
+    data.relations.push({ from: e.id, kind: 'page', target: 'page:first' });
+  }
+  copy('prepare', 'step', { x: 40, y: 500, text: 'Prepare', z: 6 });
+  copy('send', 'last', { x: 820, y: 500, text: 'Send', z: 7 });
+  for (const [id, text, z] of [
+    ['slow', 'Standard', 8],
+    ['fast', 'Priority', 9],
+  ]) {
+    copy(id, 'first-link', { text, z });
+    for (const [kind, target] of [
+      ['from', 'prepare'],
+      ['to', 'send'],
+    ])
+      data.relations.push({ from: 'shape:' + id, kind, target: 'shape:' + target });
+  }
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Routes.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await card(p, 'by').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+  const before = sourcePayload(await save(p, 'before', 'Editable'));
+  await card(p, 'by').click({ button: 'right' });
+  await p.locator('.pr-context button').filter({ hasText: 'Move step' }).click();
+  const choices = routeChoice(p);
+  await choices.selectOption('fast');
+  assert.match(await choices.locator('option:checked').innerText(), /Priority/);
+  const slider = routeDialog(p).getByRole('slider');
+  await slider.press('ArrowRight');
+  assert.equal(await slider.inputValue(), '51');
+  for (const flag of ['repeat', 'isComposing']) {
+    await slider.evaluate(
+      (el, flag) =>
+        el.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, [flag]: true, bubbles: true }),
+        ),
+      flag,
+    );
+    assert.equal(await routeDialog(p).count(), 1);
+  }
+  await p.keyboard.press('Control+Enter');
+  await routeDialog(p).waitFor({ state: 'hidden' });
+  const after = sourcePayload(await save(p, 'after', 'Editable'));
+  assert.equal(wireDestination(after, 'first-link'), 'shape:last');
+  assert.equal(wireDestination(after, 'fast'), 'shape:by');
+  assert.equal(wireDestination(after, 'slow'), 'shape:send');
+  assert.equal(wireDestination(after, 'second-link'), 'shape:send');
+  assert.equal(localLayer(after, 'fast').text, 'Priority');
+  assert.ok(localLayer(after, 'by').x > 430);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+});
