@@ -20127,3 +20127,249 @@ test('quick repeat appends independent sticky notes without adding a wire or cha
   assert.ok(notes.every((n) => frameParent(after, n.id.slice(6)).target === 'shape:stage'));
   assert.ok(!after.entities.some((e) => e.type === 'wire'));
 });
+
+const draftBox = (p) =>
+  p.locator('.pr-quick-preview').evaluate((n) => [n.offsetLeft, n.offsetTop, n.offsetWidth, n.offsetHeight]);
+const placementBoxes = (p) =>
+  p
+    .locator('[data-shape]')
+    .evaluateAll((nodes) =>
+      Object.fromEntries(
+        nodes.map((n) => [n.dataset.shape, [n.offsetLeft, n.offsetTop, n.offsetWidth, n.offsetHeight]]),
+      ),
+    );
+const placementLines = (p) =>
+  p
+    .locator('[data-wire]')
+    .evaluateAll((paths) => Object.fromEntries(paths.map((n) => [n.dataset.wire, n.getAttribute('d')])));
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' quick create layout preview moves the existing row and attached lines locally, then matches offline placement',
+    { skip: engine !== chromium && !process.env.COMPAT, timeout: 90000 },
+    async (t) => {
+      const { page, save } = await setup(t, engine),
+        p = await page();
+      await shippingBoard(p);
+      const before = sourcePayload(await save(p, 'start', 'Editable')),
+        original = await placementBoxes(p),
+        initialLines = await placementLines(p);
+      await card(p, 'pack').click();
+      await p.keyboard.press('Control+Shift+Enter');
+      const ghost = p.locator('.pr-quick-preview'),
+        slot = p.locator('.pr-layout-slot');
+      await slot.getByText('After · Step 3 of 4').waitFor();
+      assert.deepEqual(await draftBox(p), [560, 172, 160, 104]);
+      assert.deepEqual((await placementBoxes(p)).ship, [784, 172, 160, 104]);
+      assert.equal(await stageWidth(p), 896);
+      assert.notDeepEqual(await placementLines(p), initialLines);
+      await p.keyboard.press('Shift+ArrowLeft');
+      await slot.getByText('Before · Step 2 of 4').waitFor();
+      assert.deepEqual(await draftBox(p), [336, 172, 160, 104]);
+      assert.deepEqual((await placementBoxes(p)).pack, [560, 172, 160, 104]);
+      await p.keyboard.press('Escape');
+      await ghost.waitFor({ state: 'detached' });
+      assert.deepEqual(await placementBoxes(p), original);
+      assert.deepEqual(await placementLines(p), initialLines);
+      assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), before);
+      await card(p, 'pack').click();
+      await p.keyboard.press('Control+Shift+Enter');
+      await quickLabel(p).fill('OK');
+      await quickLabel(p).press('Enter');
+      await p.keyboard.press('Shift+ArrowLeft');
+      const pick = stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true });
+      await pick.focus();
+      await p.locator('.pr-quick-preview.pr-ellipse').waitFor();
+      const active = await draftBox(p),
+        placed = await placementBoxes(p),
+        routes = await placementLines(p);
+      const d = await p.locator('[data-quick-path]').getAttribute('d');
+      await pick.press('Enter');
+      await growthDialog(p).getByText('Step 2 of 4').waitFor();
+      assert.deepEqual(await placementBoxes(p), original);
+      await p.keyboard.press('Control+Enter');
+      await editContent(p).waitFor();
+      const boxes = await placementBoxes(p),
+        wires = await placementLines(p);
+      for (const [id, box] of Object.entries(placed)) assert.deepEqual(boxes[id], box);
+      for (const [id, path] of Object.entries(routes)) assert.equal(wires[id], path);
+      const added = Object.keys(boxes).find((id) => !original[id]);
+      assert.deepEqual(boxes[added], active);
+      assert.equal(Object.values(wires).filter((path) => path === d).length, 1);
+      await editContent(p).fill('Verify');
+      await editContent(p).press('Enter');
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'accepted', 'Editable'),
+        copy = await page(file);
+      await card(copy, added).waitFor();
+      assert.deepEqual(await placementBoxes(copy), boxes);
+      assert.deepEqual(await placementLines(copy), wires);
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, added).click();
+      await copy.keyboard.press('Control+Shift+Enter');
+      await copy.locator('.pr-layout-slot').getByText('After · Step 3 of 5').waitFor();
+      assert.equal(await stageWidth(copy), 1120);
+      await copy.keyboard.press('Escape');
+      assert.deepEqual(await placementBoxes(copy), boxes);
+      await p.keyboard.press('Control+z');
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+    },
+  );
+test('quick create layout preview wraps on touch and stays usable on a short phone', async (t) => {
+  const { page } = await setup(t),
+    p = await page(undefined, true);
+  await openAutoRow(p, (g) => Object.assign(localLayer(g, 'stage'), { layout: 'grid', rowGap: 24 }));
+  await card(p, 'check').tap();
+  await action(p, 'Quick create').tap();
+  await p.locator('.pr-layout-slot').getByText('After · Step 3 of 4').waitFor();
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+    [568, 320],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.evaluate(
+      () =>
+        new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))),
+        ),
+    );
+    const metrics = await p.locator('[data-next-shape]').evaluate((el) => {
+      const m = el.getBoundingClientRect();
+      const inputs = [...el.querySelectorAll('button,input,select')].filter((n) => n.offsetWidth);
+      const clear = [...document.querySelectorAll('.pr-quick-preview,.pr-picked')].every((n) => {
+        const r = n.getBoundingClientRect();
+        return (
+          r.x >= 0 &&
+          r.y >= 0 &&
+          r.right <= innerWidth &&
+          r.bottom <= innerHeight &&
+          (r.right <= m.left || r.left >= m.right || r.bottom <= m.top || r.top >= m.bottom)
+        );
+      });
+      return {
+        clear,
+        scroll: el.scrollHeight - el.clientHeight,
+        touch: inputs.every((n) => {
+          const r = n.getBoundingClientRect();
+          return (
+            r.width >= 44 &&
+            r.height >= 44 &&
+            n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        }),
+      };
+    });
+    assert.deepEqual(metrics, { clear: true, scroll: 0, touch: true });
+  }
+  assert.deepEqual(await draftBox(p), [560, 172, 160, 104]);
+  assert.deepEqual(await layoutXY(p, 'send'), [112, 300]);
+  await stepMenu(p).getByRole('menuitemradio', { name: 'Create to left' }).tap();
+  assert.deepEqual(await draftBox(p), [336, 172, 160, 104]);
+  await stepMenu(p).getByRole('menuitem', { name: 'Rectangle', exact: true }).tap();
+  await growthDialog(p).getByText('Step 2 of 4').waitFor();
+  await action(growthDialog(p), 'Expand and add').tap();
+  await editContent(p).fill('OK');
+  await editContent(p).press('Enter');
+  assert.deepEqual(await layoutXY(p, 'send'), [112, 300]);
+  assert.deepEqual(await layoutXY(p, 'check'), [560, 172]);
+});
+test('quick create layout preview keeps a vertical Fill slot and clears the scene for existing destinations', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await openAutoRow(p, (g) => {
+    Object.assign(localLayer(g, 'stage'), {
+      layout: 'vertical',
+      width: 260,
+      height: 440,
+      gap: 32,
+      sizingY: 'hug',
+    });
+    for (const id of ['order', 'check', 'send']) localLayer(g, id).sizingX = 'fill';
+  });
+  const original = await placementBoxes(p),
+    before = sourcePayload(await save(p, 'before', 'Editable'));
+  await card(p, 'check').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  assert.deepEqual(await draftBox(p), [112, 444, 196, 104]);
+  assert.deepEqual(await layoutXY(p, 'send'), [112, 580]);
+  await p.keyboard.press('e');
+  await existingPanel(p).waitFor();
+  assert.equal(await p.locator('.pr-layout-slot,.pr-quick-preview').count(), 0);
+  assert.deepEqual(await placementBoxes(p), original);
+  await findStep(p).press('Escape');
+  await p.locator('.pr-layout-slot').waitFor();
+  assert.deepEqual(await draftBox(p), [112, 444, 196, 104]);
+  await p.keyboard.press('Escape');
+  assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), before);
+});
+test('quick create layout preview leaves sticky notes separate until the line is named', async (t) => {
+  const { page } = await setup(t),
+    p = await page();
+  await openAutoRow(p, (g) => {
+    g.entities.find((e) => e.id === 'shape:check').type = 'note';
+  });
+  await card(p, 'check').click();
+  await p.keyboard.press('Control+Shift+Enter');
+  await p.locator('.pr-quick-preview.pr-note').waitFor();
+  assert.equal(await p.locator('[data-quick-path]').count(), 0);
+  await quickLabel(p).fill('Next');
+  await p.locator('[data-quick-path]').waitFor({ state: 'attached' });
+  await quickLabel(p).fill('');
+  assert.equal(await p.locator('[data-quick-path]').count(), 0);
+  await stepMenu(p).getByRole('menuitem', { name: 'Sticky note', exact: true }).click();
+  await click(growthDialog(p), 'Expand and add');
+  await editContent(p).waitFor();
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  assert.equal(await p.locator('[data-kind=note]').count(), 2);
+});
+test(
+  'quick create layout preview is private and switches to a blocked state on a peer lock',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await openAutoRow(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'check').click();
+    await a.keyboard.press('Control+Shift+Enter');
+    await a.locator('.pr-layout-slot').waitFor();
+    assert.equal(await stageWidth(a), 896);
+    assert.equal(await stageWidth(b), 672);
+    assert.deepEqual(await layoutXY(b, 'send'), [560, 172]);
+    assert.equal(await b.locator('.pr-quick-preview,[data-quick-path]').count(), 0);
+    await card(b, 'send').click();
+    await click(b, 'Lock');
+    await a
+      .locator('.pr-layout-slot')
+      .getByText(/Position unavailable/)
+      .waitFor();
+    assert.equal(await a.locator('.pr-quick-preview,[data-quick-path]').count(), 0);
+    assert.equal(await stageWidth(a), 672);
+    const locked = sourcePayload(await save(b, 'locked', 'Editable'));
+    await stepMenu(a).getByRole('menuitem', { name: 'Rectangle', exact: true }).click();
+    await growthDialog(a).getByRole('alert').filter({ hasText: 'Unlock' }).waitFor();
+    await autoPosition(a).selectOption('end');
+    await click(growthDialog(a), 'Expand and add');
+    await editContent(a).press('Escape');
+    await b.locator('[data-wire]').waitFor({ state: 'attached' });
+    assert.deepEqual(await layoutXY(b, 'send'), [560, 172]);
+    await a.keyboard.press('Control+z');
+    await b.locator('[data-wire]').waitFor({ state: 'detached' });
+    assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), locked);
+  },
+);

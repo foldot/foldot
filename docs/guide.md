@@ -816,6 +816,18 @@ For a different shape or placement, use **Ctrl/⌘ + Shift + Enter** to open the
 
 Save **Editable HTML** and reopen the file offline. Repeat from **Sign** and type **Archive**. Press Enter and save another copy. The six shapes stay in the same frame.
 
+### Preview a step in its layout
+
+Open [Order review](../examples/order-review.foldot) on the development branch. Select **Ready?** and press **Ctrl/⌘ + Shift + Enter** or tap **Quick create**. Hover over Rectangle, or use the arrow keys to focus it. The translucent step appears between Ready? and Dispatch. Dispatch moves to the right and the frame widens in your preview. **After · Step 3 of 4** describes the new position.
+
+![The picker previews a rectangle inside the row and makes room before Dispatch](layout-picker.png)
+
+Press **Shift + ←** to put the new step before Ready?, or choose the left arrow. Try a connector label or change the path. **Use existing** returns to the saved layout while you choose a destination. Escape returns to the shapes. Escape again cancels the draft and restores the original view.
+
+Select a shape to [review and confirm the placement](#continue-in-auto-layout). If an adjacent layer is locked, the picker hides the unavailable preview. Choose the shape, then try **At end** or **Place on page**. A collaborator sees the new layout only after you confirm.
+
+![All shape choices and directions remain available on a short touch screen](layout-picker-phone.png)
+
 ### Continue in auto layout
 
 On the development branch, open [Order review](../examples/order-review.foldot). The frame holds three shapes with room for two gaps. Add an inspection between the decision and dispatch.

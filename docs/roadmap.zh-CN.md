@@ -40,6 +40,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 [选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。
 
+[预览自动布局中的新步骤](guide.md#preview-a-step-in-its-layout)。在选择形状时就能看到相邻图形和连线的位置变化。宿主可用 `planFramedStep` 返回的 `previewScene()` 读取预览坐标。
+
 [在自动布局末尾连续输入](guide.md#keep-typing-at-the-end-of-a-layout)。在末尾按 **Ctrl/⌘ + Enter** 可创建同类图形并直接输入。移动其他图层、调整固定尺寸或遮挡已有内容时仍会显示预览。React 宿主可通过 `plan.canAppend` 复用这一判断。
 
 [在自动布局中继续画流程](guide.md#continue-in-auto-layout)。横排、竖排和自动换行网格中可预览新增步骤的位置与画框尺寸。React 宿主可给 `planFramedStep` 传入 `order`，复用相同的布局和撤销行为。

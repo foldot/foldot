@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Layout preview on the development branch
+
+- [Open Order review](guide.md#preview-a-step-in-its-layout) and compare the preview and committed position of the new card, its neighbors and their links. Include horizontal and vertical layouts, wrapping, Fill, a locked neighbor, named and independent notes, switching to an existing destination, cancellation and shared undo.
+- Check both themes at 320, 390, 568, 640, 844 and 1360 px. Inspect status text, keyboard focus, touch reach and clipping in [desktop](layout-picker.png) and [landscape](layout-picker-phone.png) views. Compare PNG and SVG across themes and reopen the offline download in Chromium, WebKit and Firefox.
+- The picker changes only the local drawing. A blocked placement offers review. Check physical mobile keyboards and screen reader announcements separately.
+
 ## Repeating at the end of an automatic layout on the development branch
 
 - [Open Shipping](guide.md#keep-typing-at-the-end-of-a-layout) on desktop and a touch viewport. Repeat from the selection and while editing, check focus, 44 px touch targets, zoom, keyboard repeat, IME composition and independent sticky notes. Compare the [desktop](append.png) and [phone](append-phone.png) views.
