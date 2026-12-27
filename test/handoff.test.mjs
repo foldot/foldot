@@ -21065,6 +21065,8 @@ for (const engine of [chromium, webkit, firefox])
         toggle = keepPoints(d);
       await d.getByText('4 manual points', { exact: true }).waitFor();
       assert.ok(await toggle.isChecked());
+      assert.equal(await toggle.getAttribute('aria-keyshortcuts'), 'Space');
+      assert.match(await toggle.getAttribute('title'), /Space/);
       const image = d.getByRole('img'),
         src = await image.getAttribute('src');
       await toggle.focus();
