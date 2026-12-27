@@ -21244,7 +21244,6 @@ test('overlapping connectors open a chooser with labels and endpoints', async (t
   await p.mouse.click(...point);
   const menu = p.getByRole('menu', { name: 'Canvas actions' });
   await menu.getByText('Choose a connector', { exact: true }).waitFor();
-  console.log('MENU', await menu.innerText());
   await menu.getByRole('menuitem').first().waitFor();
   await menu.getByRole('menuitem', { name: /Alternative.*Layout → Print/ }).waitFor();
   await menu.getByRole('menuitem', { name: /Alternative.*Layout → Print/ }).click();
