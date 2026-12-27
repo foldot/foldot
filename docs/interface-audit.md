@@ -2,6 +2,12 @@
 
 This checklist tracks the Canvas app and the React SDK on main. The interface follows the [design rules](../AGENTS.md). Use a synthetic board and keep room URLs, personal work and browser data out of screenshots. The [guide](guide.md#interface-themes) covers theme choice, keyboard access and small screens.
 
+## Removing a step on the development branch
+
+- [Select Pack in Shipping](guide.md#remove-and-reconnect). Check the [desktop preview](remove-step.png) at 200% and the [phone preview](remove-step-phone.png). Compare six viewport sizes in both themes, touch targets, focus return, IME, repeated keys, conflicting captions and unchanged PNG and SVG across themes.
+- Try the context menu while building a Quick create chain, the selection toolbar, Quick actions and both keyboard shortcuts. Cancel, check ordinary Delete, refresh after a peer changes Ship and undo without losing their edit.
+- In Chromium, WebKit and Firefox, remove Inspect in Order review, reopen editable HTML offline, remove Pack and play the shortened file. Confirm the original screen layers still exist. Physical mobile keyboards and screen reader announcements remain open.
+
 ## Inserting from a selected step on the development branch
 
 - [Choose a branch in Editorial flow](guide.md#insert-between-steps). Check keyboard, touch, Quick actions, cancellation, focus return and the two named links to the same screen. Verify that review can be declined and that the second route still skips the inserted screen.

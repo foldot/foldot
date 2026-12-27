@@ -20579,3 +20579,191 @@ test(
     assert.deepEqual(sourcePayload(await save(b, 'after', 'Editable')), prior);
   },
 );
+
+const removalDialog = (p) => p.getByRole('dialog', { name: 'Remove and reconnect' });
+const bypass = (p) => action(removalDialog(p), 'Remove step');
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' remove and reconnect keeps the detached design and hands off the shorter prototype offline',
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await p.locator('input[accept*=".foldot,"]').setInputFiles('examples/order-prototype.foldot');
+      await card(p, 'rect-5').waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+      const before = sourcePayload(await save(p, 'original', 'Editable'));
+      await card(p, 'rect-5').click();
+      await p.keyboard.press('Shift+Backspace');
+      const dialog = removalDialog(p);
+      await dialog.getByText(/artwork stays/).waitFor();
+      await bypass(p).click();
+      await dialog.waitFor({ state: 'hidden' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'short', 'Editable'),
+        graph = sourcePayload(file);
+      assert.equal(wireDestination(graph, 'wire-8'), 'shape:rect-6');
+      assert.equal(wireDestination(graph, 'button-24'), 'shape:frame-15');
+      assert.equal(localLayer(graph, 'button-24').text, 'Pack');
+      assert.ok(
+        graph.relations.some(
+          (r) => r.from === 'shape:button-24' && r.kind === 'sourceWire' && r.target === 'shape:wire-8',
+        ),
+      );
+      assert.ok(
+        !graph.relations.some(
+          (r) => r.from === 'shape:frame-14' && ['sourceNote', 'storyRoot'].includes(r.kind),
+        ),
+      );
+      assert.deepEqual(localLayer(graph, 'frame-14'), localLayer(before, 'frame-14'));
+      assert.ok(!graph.entities.some((e) => ['shape:rect-5', 'shape:wire-9'].includes(e.id)));
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
+      const copy = await page(file);
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'rect-6').click();
+      await copy.keyboard.press('Shift+Delete');
+      await bypass(copy).click();
+      await removalDialog(copy).waitFor({ state: 'hidden' });
+      await copy.keyboard.press('Escape');
+      const second = sourcePayload(await save(copy, 'again', 'Editable'));
+      assert.equal(wireDestination(second, 'wire-8'), 'shape:send');
+      assert.equal(wireDestination(second, 'button-24'), 'shape:frame-16');
+      const phone = await page(await save(copy, 'show', 'Presentation'), true);
+      for (const label of [/Ready/, /Dispatch/, /Restart$/]) await link(phone, label);
+      await phone.locator('.pr-play').getByRole('button', { name: /Ready/ }).waitFor();
+      assert.equal(await phone.locator('.pr-stage,.pr-tools').count(), 0);
+    },
+  );
+test('remove and reconnect preserves ordinary Delete and cancel, then reflows in one undo', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page();
+  await shippingBoard(p);
+  const before = sourcePayload(await save(p, 'original', 'Editable'));
+  const pack = card(p, 'pack'),
+    dialog = removalDialog(p);
+  await pack.click();
+  await p.keyboard.press('Delete');
+  assert.equal(await p.locator('[data-wire]').count(), 0);
+  await p.keyboard.press('Control+z');
+  await pack.waitFor();
+  await pack.click();
+  const trigger = action(p, 'Remove and reconnect');
+  await trigger.click();
+  await dialog.waitFor();
+  assert.ok(await action(dialog, 'Cancel').evaluate((n) => n === document.activeElement));
+  await p.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.ok(await trigger.evaluate((n) => n === document.activeElement));
+  assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), before);
+  await p.keyboard.press('Control+k');
+  const search = p.getByPlaceholder('Find tools and actions');
+  await search.fill('Remove and reconnect');
+  await search.press('Enter');
+  await bypass(p).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await stageWidth(p), 448);
+  const after = sourcePayload(await save(p, 'shorter', 'Editable'));
+  assert.equal(wireDestination(after, 'edge-0'), 'shape:ship');
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
+});
+test('remove and reconnect blocks conflicting labels, repeated keys and IME on a short touch screen', async (t) => {
+  const { page, save } = await setup(t),
+    p = await page(undefined, true);
+  await p.setViewportSize({ width: 568, height: 320 });
+  await shippingBoard(p, (g) => {
+    for (const e of g.entities.filter((e) => e.type === 'wire'))
+      e.properties.text = e.id.endsWith('0') ? 'Yes' : 'No';
+  });
+  const original = sourcePayload(await save(p, 'original', 'Editable'));
+  await card(p, 'pack').tap();
+  await p.locator('.pr-root').evaluate((el) => {
+    el.focus();
+    for (const flags of [{ isComposing: true }, { repeat: true }])
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, shiftKey: true, ...flags }),
+      );
+  });
+  const dialog = removalDialog(p);
+  assert.equal(await dialog.count(), 0);
+  await action(p, 'Remove and reconnect').tap();
+  await dialog
+    .getByRole('alert')
+    .filter({ hasText: /different labels/ })
+    .waitFor();
+  assert.ok(await bypass(p).isDisabled());
+  await action(dialog, 'Cancel').tap();
+  assert.deepEqual(sourcePayload(await save(p, 'same', 'Editable')), original);
+});
+test(
+  'remove and reconnect pauses for a peer change, shares only on confirmation and undoes both wires',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t),
+      owner = await page();
+    await shippingBoard(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'pack').click();
+    await a.keyboard.press('Shift+Delete');
+    await bypass(a).waitFor();
+    assert.equal(await b.locator('[data-wire]').count(), 2);
+    await card(b, 'ship').dblclick();
+    const field = editContent(b);
+    await field.fill('Dispatch');
+    await field.press('Enter');
+    const dialog = removalDialog(a);
+    await action(dialog, 'Refresh preview').click();
+    await dialog.getByText('Dispatch', { exact: true }).waitFor();
+    const prior = sourcePayload(await save(b, 'prior', 'Editable'));
+    await bypass(a).click();
+    await card(b, 'pack').waitFor({ state: 'detached' });
+    const result = sourcePayload(await save(b, 'short', 'Editable'));
+    assert.equal(wireDestination(result, 'edge-0'), 'shape:ship');
+    assert.equal(localLayer(result, 'ship').text, 'Dispatch');
+    await a.keyboard.press('Control+z');
+    await card(b, 'pack').waitFor();
+    assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), prior);
+  },
+);
+test('remove and reconnect works from the context menu after quick creation while typing', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await oneStep(p);
+  await p.keyboard.press('Control+Enter');
+  const field = editContent(p);
+  await field.fill('Review');
+  await p.locator('[data-port="right"]').click();
+  await stepMenu(p).getByRole('menuitem', { name: 'Ellipse', exact: true }).click();
+  assert.ok(await field.evaluate((n) => n === document.activeElement));
+  await field.fill('Send');
+  await field.press('Enter');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Shift+1');
+  const before = sourcePayload(await save(p, 'chain', 'Editable'));
+  const mid = p.locator('[data-kind=rect]').filter({ hasText: /^Review$/ });
+  await mid.click({ button: 'right' });
+  await p.locator('.pr-context button').filter({ hasText: 'Remove and reconnect' }).click();
+  await bypass(p).click();
+  await removalDialog(p).waitFor({ state: 'hidden' });
+  const after = sourcePayload(await save(p, 'short', 'Editable'));
+  const lines = after.entities.filter((e) => e.type === 'wire');
+  assert.equal(lines.length, 1);
+  assert.equal(wireDestination(after, lines[0].id.slice(6)), before.entities.find((e) => e.type === 'ellipse').id);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'restored', 'Editable')), before);
+});

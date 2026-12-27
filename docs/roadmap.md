@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Remove and reconnect](guide.md#remove-and-reconnect) previews a shortcut through one intermediate step. Generated buttons can follow the shorter route while the artwork stays editable. React hosts can use `planStepRemoval`.
+
 [Insert between steps](guide.md#insert-between-steps) from a selected node. Pick an incoming or outgoing connection by label, then optionally review linked screens. React hosts can use `stepConnections` with `planConnectorStep`.
 
 [Preview a step in its layout](guide.md#preview-a-step-in-its-layout) before choosing a shape. Host applications can use `planFramedStep` and `previewScene()` for projected page coordinates.

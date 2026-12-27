@@ -570,6 +570,20 @@ Automatic layout or a nearby obstacle can require a placement review. Check refl
 
 The card must be a visible, unlocked, ungrouped note or diagram shape on the same page. Cards already used by another connector or direct link cannot join by dragging. Hidden wires also count. Linked instances, component sources and generated screen layers are excluded. Dragging inside auto layout keeps its reorder behavior. To reuse a sibling, select the connector and use the dialog. Cards in other auto-layout frames need to be moved out first.
 
+### Remove and reconnect
+
+On the development branch, [open Shipping](../examples/shipping.foldot) and select **Pack**.
+
+1. Press **Shift + Delete** or **Shift + Backspace**. You can also choose **Remove and reconnect** in the selection toolbar, context menu or Quick actions.
+2. Check the preview of Inspect → Ship. **Esc** cancels. If someone edits the board, refresh the preview and check again.
+3. Choose **Remove step**. The frame shrinks to fit. Undo once to restore Pack and both connectors. **Delete** alone still removes both lines.
+
+![Preview of Inspect connecting directly to Ship](remove-step.png)
+
+Use a step with exactly one incoming and one outgoing line. The first line keeps its style and the last line supplies the destination port and arrowhead. A single label survives. Resolve different labels, duplicate routes and manual bends first. A hidden branch still counts. Comments on the removed step stay where they were on the page.
+
+For an offline handoff, [open Order review](../examples/order-prototype.foldot). Remove **Inspect** from the top row and export **Editable HTML**. Open that file offline and remove **Pack** the same way. Export **Presentation HTML** and follow **Ready? → Dispatch → Restart**. The skipped screens remain editable in the source copy with their artwork and numbering intact. A generated start screen, a step shared by several prototypes or customized button navigation can prevent automatic reconnection.
+
 ### Insert between steps
 
 On the development branch, open [Editorial flow](../examples/choice-links.foldot). Standard and rush orders go to the same print screen. Add a stock check for rush orders only.
