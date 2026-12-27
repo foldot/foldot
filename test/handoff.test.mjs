@@ -21032,3 +21032,184 @@ test('move step keeps parallel labels and supports free placement from a context
   await p.keyboard.press('Control+z');
   assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), before);
 });
+
+async function openPrintRoutes(p, update) {
+  const data = JSON.parse(readFileSync('examples/print-routes.foldot', 'utf8'));
+  update?.(data);
+  await p
+    .locator('input[accept*=".foldot,"]')
+    .setInputFiles({
+      name: 'Routes.foldot',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await card(p, 'by').waitFor();
+  await p.locator('.pr-root').focus();
+  await p.keyboard.press('v');
+  await p.keyboard.press('Shift+1');
+}
+const keepPoints = (d) => d.getByRole('checkbox', { name: 'Keep manual points' });
+for (const engine of [chromium, webkit, firefox])
+  test(
+    engine.name() +
+      ' route points move onto the drawn curve and rejoin in an offline file with a single undo',
+    async (t) => {
+      const { page, save } = await setup(t, engine);
+      const p = await page();
+      await openPrintRoutes(p);
+      const original = sourcePayload(await save(p, 'original', 'Editable'));
+      const mid = card(p, 'by');
+      await mid.click();
+      await p.keyboard.press('Alt+Shift+e');
+      const d = routeDialog(p),
+        toggle = keepPoints(d);
+      await d.getByText('4 manual points', { exact: true }).waitFor();
+      assert.ok(await toggle.isChecked());
+      const image = d.getByRole('img'),
+        src = await image.getAttribute('src');
+      await toggle.focus();
+      await toggle.press('Space');
+      assert.notEqual(await image.getAttribute('src'), src);
+      await toggle.press('Space');
+      assert.equal(await image.getAttribute('src'), src);
+      await p.keyboard.press('Escape');
+      await d.waitFor({ state: 'hidden' });
+      assert.deepEqual(sourcePayload(await save(p, 'cancel', 'Editable')), original);
+      const point = await p.locator('[data-wire="print-line"]').evaluate((el) => {
+        const pt = el.getPointAtLength(el.getTotalLength() / 2).matrixTransform(el.getScreenCTM());
+        return [pt.x, pt.y];
+      });
+      await p.mouse.move(...(await middleOf(mid)));
+      await p.mouse.down();
+      await p.mouse.move(...point, { steps: 10 });
+      await p.locator('[data-step-drop="print-line"]').waitFor({ state: 'attached' });
+      await p.mouse.up();
+      await d.waitFor();
+      assert.ok(await toggle.isChecked());
+      await routeApply(p).click();
+      await d.waitFor({ state: 'hidden' });
+      await p.keyboard.press('Escape');
+      const file = await save(p, 'moved', 'Editable'),
+        saved = sourcePayload(file);
+      assert.deepEqual(localLayer(saved, 'first-link').waypoints, [
+        [-218, -88],
+        [218, -88],
+      ]);
+      assert.equal(localLayer(saved, 'first-link').bend, undefined);
+      assert.equal(localLayer(saved, 'print-line').waypoints.length, 1);
+      assert.equal(localLayer(saved, 'second-link').waypoints.length, 1);
+      assert.equal(localLayer(saved, 'print-line').text, 'Priority');
+      assert.ok(localLayer(saved, 'by').y > 640);
+      const copy = await page(file);
+      for (const id of ['first-link', 'second-link', 'print-line'])
+        assert.equal(await wireD(copy, id), await wireD(p, id));
+      await copy.locator('.pr-root').focus();
+      await copy.keyboard.press('v');
+      await copy.keyboard.press('Shift+1');
+      await card(copy, 'by').click();
+      await copy.keyboard.press('Shift+Backspace');
+      assert.ok(await keepPoints(removalDialog(copy)).isChecked());
+      await bypass(copy).click();
+      await removalDialog(copy).waitFor({ state: 'hidden' });
+      const shorter = sourcePayload(await save(copy, 'removed', 'Editable'));
+      assert.deepEqual(localLayer(shorter, 'print-line').waypoints, [
+        [-210, 88],
+        [210, 88],
+      ]);
+      assert.equal(wireDestination(shorter, 'print-line'), 'shape:print');
+      await copy.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(copy, 'undo', 'Editable')), saved);
+      await p.keyboard.press('Control+z');
+      assert.deepEqual(sourcePayload(await save(p, 'orig', 'Editable')), original);
+    },
+  );
+test('route points warn about a covered stop and reset only the reviewed lines on touch', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page(undefined, true);
+  await openPrintRoutes(p, (g) => {
+    localLayer(g, 'print-line').waypoints = [
+      [-210, 0],
+      [0, 0],
+      [210, 0],
+    ];
+  });
+  const prior = sourcePayload(await save(p, 'before', 'Editable'));
+  await card(p, 'by').tap();
+  await action(p, 'Move step').tap();
+  const d = routeDialog(p);
+  await d.getByText(/1 of 5 covered/).waitFor();
+  await keepPoints(d).tap();
+  await d.getByText(/Reset 5 manual points/).waitFor();
+  await routeApply(p).tap();
+  await d.waitFor({ state: 'hidden' });
+  const reset = sourcePayload(await save(p, 'after', 'Editable'));
+  for (const id of ['first-link', 'second-link', 'print-line']) {
+    assert.equal(localLayer(reset, id).waypoints, undefined);
+    assert.equal(localLayer(reset, id).bend, undefined);
+  }
+  assert.equal(localLayer(reset, 'print-line').text, 'Priority');
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), prior);
+});
+test('route points reject overflow and permit explicit reset without dropping other paths', async (t) => {
+  const { page, save } = await setup(t);
+  const p = await page();
+  await openPrintRoutes(p, (g) => {
+    localLayer(g, 'second-link').waypoints = Array.from({ length: 32 }, (_, i) => [i - 16, -80 + i]);
+  });
+  const prior = sourcePayload(await save(p, 'before', 'Editable'));
+  await card(p, 'by').click();
+  await p.keyboard.press('Shift+Delete');
+  const d = removalDialog(p);
+  await d
+    .getByRole('alert')
+    .filter({ hasText: /32 points/ })
+    .waitFor();
+  assert.ok(await bypass(p).isDisabled());
+  await keepPoints(d).uncheck();
+  await bypass(p).click();
+  await d.waitFor({ state: 'hidden' });
+  const after = sourcePayload(await save(p, 'after', 'Editable'));
+  assert.deepEqual(localLayer(after, 'print-line'), localLayer(prior, 'print-line'));
+  assert.equal(localLayer(after, 'first-link').waypoints, undefined);
+  await p.keyboard.press('Control+z');
+  assert.deepEqual(sourcePayload(await save(p, 'undo', 'Editable')), prior);
+});
+test(
+  'route points refresh clears reset consent before a shared edit and keeps the peer label on undo',
+  { skip: !process.env.SYNC },
+  async (t) => {
+    const { page, save } = await setup(t);
+    const owner = await page();
+    await openPrintRoutes(owner);
+    await click(owner, 'Share');
+    const url = await owner.getByLabel('Edit link', { exact: true }).inputValue();
+    const a = await page(),
+      b = await page();
+    for (const p of [a, b]) {
+      await p.goto(url);
+      await p.getByText('Live', { exact: true }).waitFor();
+      await p.locator('.pr-root').focus();
+      await p.keyboard.press('v');
+      await p.keyboard.press('Shift+1');
+    }
+    await card(a, 'by').click();
+    await a.keyboard.press('Alt+Shift+e');
+    const d = routeDialog(a);
+    await keepPoints(d).uncheck();
+    await card(b, 'last').dblclick();
+    await editContent(b).fill('Publish');
+    await editContent(b).press('Enter');
+    await action(d, 'Refresh preview').click();
+    assert.ok(await keepPoints(d).isChecked());
+    const before = sourcePayload(await save(b, 'before', 'Editable'));
+    assert.equal(localLayer(before, 'first-link').bend, -88);
+    await routeApply(a).click();
+    await b.waitForFunction(() => document.querySelector('[data-shape=by]')?.offsetTop > 600);
+    const after = sourcePayload(await save(b, 'after', 'Editable'));
+    assert.equal(localLayer(after, 'first-link').waypoints.length, 2);
+    await a.keyboard.press('Control+z');
+    await b.waitForFunction(() => document.querySelector('[data-shape=by]')?.offsetTop === 204);
+    assert.deepEqual(sourcePayload(await save(b, 'undo', 'Editable')), before);
+  },
+);

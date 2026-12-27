@@ -570,6 +570,19 @@ Automatic layout or a nearby obstacle can require a placement review. Check refl
 
 The card must be a visible, unlocked, ungrouped note or diagram shape on the same page. Cards already used by another connector or direct link cannot join by dragging. Hidden wires also count. Linked instances, component sources and generated screen layers are excluded. Dragging inside auto layout keeps its reorder behavior. To reuse a sibling, select the connector and use the dialog. Cards in other auto-layout frames need to be moved out first.
 
+### Keep manual points
+
+On the development branch, open [Print routes](../examples/print-routes.foldot). The upper row uses a dragged bend and a waypoint. The lower line has two waypoints.
+
+1. Drag **Review** onto the middle of the blue **Priority** curve. Alternatively select Review, press **Alt/Option + Shift + E** and choose **Approve → Print**.
+2. Leave **Keep manual points** checked to preview all four points. Uncheck it to compare a fresh route. With keyboard focus on the checkbox, **Space** toggles the preview. **Esc** cancels.
+3. Keep the points and choose **Move step**. Draft connects directly to Send. The original Review card sits on the blue curve with one point on each side. Undo once to restore the original drawing.
+4. For a shorter flow, select Review in the original top row and press **Shift + Delete**. Review the joined curve and choose **Remove step**.
+
+![Preview of four manual points on the two print routes](route-points.png)
+
+A bend becomes an editable waypoint. The curve between points can change. Points covered by the moved card or a new endpoint are omitted and counted in the preview. Check the count before confirming. A line supports up to 32 points. If a route exceeds this limit or has hidden controls, simplify it, turn off automatic routing to inspect it, or explicitly reset the affected lines. A peer edit resets the choice to keep when you refresh.
+
 ### Move a connected step
 
 On the development branch, [open Order review](../examples/order-prototype.foldot). To inspect a parcel after packing it, drag **Inspect** onto the arrow between **Pack** and **Dispatch**. Release when the line lights up. Hold **Shift** during the drag to change only the card position.
@@ -582,7 +595,7 @@ On the development branch, [open Order review](../examples/order-prototype.foldo
 
 Export **Presentation HTML** and play **Ready? → Pack → Inspect → Dispatch → Restart**. The screen positions and numbers stay as designed. Open **Editable HTML** offline, select Inspect and move it back onto Ready? → Pack.
 
-Only one incoming and one outgoing line are supported. Each label stays with its source, and the end marker travels with its destination. Manual bends, hidden branches, duplicate routes, locked reflow and customized buttons can prevent a move. A child of an automatic layout stays in that frame.
+Only one incoming and one outgoing line are supported. Each label stays with its source, and the end marker travels with its destination. Hidden branches, duplicate routes, locked reflow and customized buttons can prevent a move. A child of an automatic layout stays in that frame.
 
 ### Remove and reconnect
 
@@ -594,7 +607,7 @@ On the development branch, [open Shipping](../examples/shipping.foldot) and sele
 
 ![Preview of Inspect connecting directly to Ship](remove-step.png)
 
-Use a step with exactly one incoming and one outgoing line. The first line keeps its style and the last line supplies the destination port and arrowhead. A single label survives. Resolve different labels, duplicate routes and manual bends first. A hidden branch still counts. Comments on the removed step stay where they were on the page.
+Use a step with exactly one incoming and one outgoing line. The first line keeps its style and the last line supplies the destination port and arrowhead. A single label survives. Resolve different labels and duplicate routes first. A hidden branch still counts. Comments on the removed step stay where they were on the page.
 
 For an offline handoff, [open Order review](../examples/order-prototype.foldot). Remove **Inspect** from the top row and export **Editable HTML**. Open that file offline and remove **Pack** the same way. Export **Presentation HTML** and follow **Ready? → Dispatch → Restart**. The skipped screens remain editable in the source copy with their artwork and numbering intact. A generated start screen, a step shared by several prototypes or customized button navigation can prevent automatic reconnection.
 

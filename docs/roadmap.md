@@ -8,6 +8,8 @@ Foldot (Fold + Dot) is an open-source canvas for turning ideas into interactive 
 
 ## Development branch
 
+[Keep manual points](guide.md#keep-manual-points) when moving or removing an intermediate step. Compare routes and inspect covered points before committing. The SDK offers the same choice with `routePoints`.
+
 [Move a connected step](guide.md#move-a-connected-step) onto another line. Preview the reconnected path and the new order together. Host apps can use `stepDestinations` and `planStepMove`.
 
 [Remove and reconnect](guide.md#remove-and-reconnect) previews a shortcut through one intermediate step. Generated buttons can follow the shorter route while the artwork stays editable. React hosts can use `planStepRemoval`.

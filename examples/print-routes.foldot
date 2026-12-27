@@ -1,0 +1,258 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Print routes",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:step",
+      "type": "rect",
+      "properties": {
+        "fill": "#2854a2",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Draft",
+        "z": 1,
+        "radius": 12,
+        "x": 80,
+        "y": 204,
+        "angle": 0,
+        "height": 96,
+        "width": 164
+      }
+    },
+    {
+      "id": "shape:by",
+      "type": "rect",
+      "properties": {
+        "fill": "#007668",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Review",
+        "z": 2,
+        "radius": 12,
+        "x": 516,
+        "y": 204,
+        "angle": 0,
+        "height": 96,
+        "width": 164
+      }
+    },
+    {
+      "id": "shape:first-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": false,
+        "routing": "curve",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1,
+        "bend": -88,
+        "stroke": "#006d63",
+        "weight": 3
+      }
+    },
+    {
+      "id": "shape:last",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#674d95",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Send",
+        "z": 4,
+        "x": 952,
+        "y": 204,
+        "angle": 0,
+        "height": 96,
+        "width": 164
+      }
+    },
+    {
+      "id": "shape:second-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": false,
+        "routing": "curve",
+        "fromPort": "right",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1,
+        "waypoints": [
+          [
+            0,
+            -88
+          ]
+        ],
+        "stroke": "#006d63",
+        "weight": 3,
+        "endTip": "arrow"
+      }
+    },
+    {
+      "id": "shape:approve",
+      "type": "rect",
+      "properties": {
+        "fill": "#2854a2",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Approve",
+        "z": 6,
+        "radius": 12,
+        "x": 80,
+        "y": 568,
+        "angle": 0,
+        "height": 96,
+        "width": 164
+      }
+    },
+    {
+      "id": "shape:print",
+      "type": "rect",
+      "properties": {
+        "fill": "#674d95",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Print",
+        "z": 7,
+        "radius": 12,
+        "x": 952,
+        "y": 568,
+        "angle": 0,
+        "height": 96,
+        "width": 164
+      }
+    },
+    {
+      "id": "shape:print-line",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": false,
+        "routing": "curve",
+        "size": 17,
+        "text": "Priority",
+        "z": 8,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1,
+        "waypoints": [
+          [
+            -210,
+            88
+          ],
+          [
+            210,
+            88
+          ]
+        ],
+        "stroke": "#2854a2",
+        "weight": 3,
+        "labelPercent": 20
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:step",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:by",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "from",
+      "target": "shape:step"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "to",
+      "target": "shape:by"
+    },
+    {
+      "from": "shape:last",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "from",
+      "target": "shape:by"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "to",
+      "target": "shape:last"
+    },
+    {
+      "from": "shape:approve",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:print",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:print-line",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:print-line",
+      "kind": "from",
+      "target": "shape:approve"
+    },
+    {
+      "from": "shape:print-line",
+      "kind": "to",
+      "target": "shape:print"
+    }
+  ]
+}

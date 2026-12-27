@@ -40,6 +40,8 @@ Foldot 的名字来自 Fold 和 Dot。Foldot 是一款开源、可扩展的画�
 
 [选择原型起点](guide.md#choose-a-starting-step)让你在输入最后一步文字时直接预览流程。多条路线汇合时可以自己选起点。宿主可通过 `prototypeStarts` 获取相同的候选项。
 
+[保留手调折点](guide.md#keep-manual-points)。移动或移除中间步骤时可比较保留与重置两种路线，确认前查看被图形覆盖的点数。SDK 通过 `routePoints` 提供相同能力。
+
 [移动已连接的步骤](guide.md#move-a-connected-step)。将中间步骤拖到另一条线上，预览原位置如何接回、新位置如何接入。React 宿主可使用 `stepDestinations` 和 `planStepMove`。
 
 [移除步骤并重新连接](guide.md#remove-and-reconnect)。先预览跳过中间步骤后的路线。关联原型按钮可以同步改向，原画面保留在画布上。React 宿主使用 `planStepRemoval`。
