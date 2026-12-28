@@ -1,3 +1,4 @@
+import { X } from 'kubai-icons-react/line';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BoardViewer, shape, wire, projectScene, vector, type Shape, type DocumentData } from '@foldot/react';
 import {
@@ -320,7 +321,7 @@ export function Templates({
           <header>
             <h2>Start with a template</h2>
             <button aria-label="Close templates" onClick={close}>
-              ×
+              <X trigger="auto" size={16} />
             </button>
           </header>
           <div className="template-tools">
