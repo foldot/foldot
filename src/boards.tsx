@@ -1,3 +1,4 @@
+import { Layers, X } from 'kubai-icons-react/line';
 import { useEffect, useRef, useState } from 'react';
 import { BoardViewer, type DocumentData, download, vector, projectScene, firstSheet } from '@foldot/react';
 import { backupDevice, restoreDevice, boardPreview, organize, recent, type Entry } from './storage';
@@ -35,10 +36,7 @@ function Thumbnail({ db, item }: { db: IDBDatabase; item: Entry }) {
       {url ? (
         <img src={url} alt="" />
       ) : (
-        <svg width="44" height="44" viewBox="0 0 44 44" fill="#b5d8d5">
-          <rect x="4" y="6" width="24" height="24" rx="4" />
-          <rect x="15" y="15" width="24" height="24" rx="4" stroke="#f1f4f8" strokeWidth="3" />
-        </svg>
+        <Layers size={38} strokeWidth={1.75} />
       )}
     </div>
   );
@@ -163,7 +161,7 @@ export function Boards({
             <h2>My boards</h2>
             <button onClick={create}>New board</button>
             <button aria-label="Close boards" onClick={close}>
-              ×
+              <X size={16} />
             </button>
           </header>
           <p>Stored in this browser. Export important boards before clearing site data.</p>
