@@ -321,7 +321,7 @@ export function Templates({
           <header>
             <h2>Start with a template</h2>
             <button aria-label="Close templates" onClick={close}>
-              <X size={16} />
+              <X trigger="auto" size={16} />
             </button>
           </header>
           <div className="template-tools">

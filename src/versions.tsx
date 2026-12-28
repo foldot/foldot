@@ -214,7 +214,7 @@ export function Versions({
           <header>
             <strong>Version history</strong>
             <button onClick={close} aria-label="Close history">
-              <X size={16} />
+              <X trigger="auto" size={16} />
             </button>
           </header>
           {room && (
