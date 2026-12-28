@@ -1,3 +1,4 @@
+import { Download, Share2, X } from 'kubai-icons-react/line';
 import { upgradeWorkspace } from './upgrade';
 import { importTable } from './spreadsheet';
 import { Boards } from './boards';
@@ -429,17 +430,13 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 title="Download an editable HTML copy (Ctrl/⌘ S)"
                 onClick={saveCopy}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-                </svg>
+                <Download size={18} strokeWidth={1.75} />
                 <b>Save a copy</b>
               </button>
             )}
             {!standalone && board.isReady() && (
               <button aria-label="Share" title="Share" className="share" onClick={shareCopy}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2" />
-                </svg>
+                <Share2 size={18} strokeWidth={1.75} />
                 <b>Share</b>
               </button>
             )}
@@ -715,7 +712,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               <p role="alert">{msg}</p>
             )}
             <button className="close" aria-label="Close" title="Close (Esc)" onClick={dismissMessage}>
-              ×
+              <X size={16} />
             </button>
           </div>
         </dialog>

@@ -12,10 +12,11 @@ const options = {
   define: { 'process.env.NODE_ENV': '"production"' },
 };
 const licenses =
-  ['react', 'react-dom', 'scheduler', '@foldot/react', 'loro-crdt', 'lucide-react']
+  ['react', 'react-dom', 'scheduler', '@foldot/react', 'loro-crdt', 'kubai-icons-react', 'kubai-icons']
     .map((p) => p + '\n' + readFileSync('node_modules/' + p + '/LICENSE', 'utf8'))
     .join('\n') +
   [
+    'kubai-icons-react/THIRD-PARTY-NOTICES.txt',
     'svgpath/LICENSE',
     'pdf-lib/LICENSE.md',
     '@pdf-lib/standard-fonts/LICENSE.md',
