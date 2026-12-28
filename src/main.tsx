@@ -430,13 +430,13 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 title="Download an editable HTML copy (Ctrl/⌘ S)"
                 onClick={saveCopy}
               >
-                <Download size={18} strokeWidth={1.75} />
+                <Download trigger="auto" size={18} strokeWidth={1.75} />
                 <b>Save a copy</b>
               </button>
             )}
             {!standalone && board.isReady() && (
               <button aria-label="Share" title="Share" className="share" onClick={shareCopy}>
-                <Share2 size={18} strokeWidth={1.75} />
+                <Share2 trigger="auto" size={18} strokeWidth={1.75} />
                 <b>Share</b>
               </button>
             )}
@@ -712,7 +712,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               <p role="alert">{msg}</p>
             )}
             <button className="close" aria-label="Close" title="Close (Esc)" onClick={dismissMessage}>
-              <X size={16} />
+              <X trigger="auto" size={16} />
             </button>
           </div>
         </dialog>
