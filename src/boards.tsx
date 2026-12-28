@@ -36,7 +36,7 @@ function Thumbnail({ db, item }: { db: IDBDatabase; item: Entry }) {
       {url ? (
         <img src={url} alt="" />
       ) : (
-        <Layers size={38} strokeWidth={1.75} />
+        <Layers trigger="auto" size={38} strokeWidth={1.75} />
       )}
     </div>
   );
@@ -161,7 +161,7 @@ export function Boards({
             <h2>My boards</h2>
             <button onClick={create}>New board</button>
             <button aria-label="Close boards" onClick={close}>
-              <X size={16} />
+              <X trigger="auto" size={16} />
             </button>
           </header>
           <p>Stored in this browser. Export important boards before clearing site data.</p>

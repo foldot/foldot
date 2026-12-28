@@ -2900,7 +2900,7 @@ test('Bézier auto route reports a blocked frame, honors manual edits and keeps 
   await open();
   assert.equal(await autoStatus(p), 'blocked');
   assert.equal(await automaticWire(p).getAttribute('aria-label'), 'Connector route blocked. Move a shape or add a waypoint.');
-  assert.equal(await automaticWire(p).locator('xpath=./title').textContent(), 'Connector route blocked. Move a shape or add a waypoint.');
+  assert.equal(await automaticWire(p).locator('..').locator(':scope > title').textContent(), 'Connector route blocked. Move a shape or add a waypoint.');
   await p.mouse.click(...(await middleOf(p.locator('[data-wire-label=express]'))));
   await p.getByText('No clear route.', { exact: false }).waitFor();
   await typeBend(p, -71);
