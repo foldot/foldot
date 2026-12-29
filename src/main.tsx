@@ -435,9 +435,14 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
               </button>
             )}
             {!standalone && board.isReady() && (
-              <button aria-label="Share" title="Share" className="share" onClick={shareCopy}>
+              <button
+                aria-label={room ? 'Share' : 'Share a copy'}
+                title={room ? 'Share this room' : 'Share a copy · Your local board stays separate'}
+                className="share"
+                onClick={shareCopy}
+              >
                 <Share2 trigger="auto" size={18} strokeWidth={1.75} />
-                <b>Share</b>
+                <b>{room ? 'Share' : 'Share a copy'}</b>
               </button>
             )}
           </>
@@ -678,8 +683,14 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             {link ? (
               <>
                 <p>
-                  Anyone with this link can edit {room ? 'this board' : 'the shared copy'}.{' '}
-                  {room ? '' : 'Your local board stays separate.'}
+                  {room
+                    ? 'Changes to this room sync live.'
+                    : 'A shared copy was created. Your local board stays separate.'}
+                </p>
+                <ReviewLinks key={link} link={link} board={board} />
+                <strong>Can edit</strong>
+                <p>
+                  Anyone with this link can edit {room ? 'this board' : 'the shared copy'}.
                   {link.includes('&object=')
                     ? ' This link opens at the selected object and grants editing access to the entire board.'
                     : ''}
@@ -702,11 +713,10 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                       }
                     }}
                   >
-                    Copy link
+                    Copy edit link
                   </button>
                   {!room && <a href={link}>Open shared copy</a>}
                 </div>
-                <ReviewLinks key={link} link={link} board={board} />
               </>
             ) : (
               <p role="alert">{msg}</p>

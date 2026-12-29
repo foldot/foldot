@@ -48,6 +48,55 @@ async function download(p, name, target) {
   await file.saveAs(target);
   await p.keyboard.press('Escape');
 }
+test('comments and layers share a full-height sidebar outside the canvas', async (t) => {
+  const page = await fixture(t);
+  const p = await page(app, { viewport: { width: 1053, height: 890 } });
+  const root = await p.locator('.pr-root').boundingBox();
+  const stage = p.locator('.pr-stage');
+  const panel = p.locator('.pr-sidebar');
+  await button(p, 'Comments').click();
+  await panel.locator('.pr-discussion').waitFor();
+  const comments = await panel.boundingBox();
+  const canvas = await stage.boundingBox();
+  assert.equal(comments.y, root.y);
+  assert.equal(comments.height, root.height);
+  assert.equal(comments.x + comments.width, root.x + root.width);
+  assert.equal(canvas.x + canvas.width, comments.x);
+  await button(p, 'Layers').click();
+  await panel.locator('.pr-layers').waitFor();
+  assert.deepEqual(await panel.boundingBox(), comments);
+  assert.deepEqual(await stage.boundingBox(), canvas);
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.locator('.pr-root[data-single-pane]').waitFor();
+  assert.deepEqual(await panel.boundingBox(), await p.locator('.pr-root').boundingBox());
+  assert.equal(await stage.isVisible(), false);
+  await p.keyboard.press('Escape');
+  await stage.waitFor();
+  assert.equal(await panel.isVisible(), false);
+  assert.deepEqual(await stage.boundingBox(), await p.locator('.pr-root').boundingBox());
+});
+test('icon controls expose their names on hover', async (t) => {
+  const page = await fixture(t);
+  const p = await page(app, { viewport: { width: 1360, height: 840 } });
+  const missing = await p.locator('.pr-root button[aria-label]').evaluateAll((buttons) =>
+    buttons
+      .filter((button) => !button.getAttribute('title')?.trim())
+      .map((button) => button.getAttribute('aria-label')),
+  );
+  assert.deepEqual(missing, []);
+  await button(p, 'Comments').click();
+  assert.equal(await button(p, 'Close comments').getAttribute('title'), 'Close comments');
+  await button(p, 'Layers').click();
+  assert.equal(await p.locator('.pr-layers header button').first().getAttribute('title'), 'Select layers');
+  await button(p, 'Layers').click();
+  await p.locator('.pr-stage .pr-item').first().click({ force: true });
+  assert.deepEqual(
+    await p.locator('.pr-root [data-resize], .pr-root [data-turn]').evaluateAll((handles) =>
+      handles.filter((handle) => !handle.getAttribute('title')).map((handle) => handle.outerHTML),
+    ),
+    [],
+  );
+});
 test('edit, replay, persist, export, re-open offline twice', async (t) => {
   const page = await fixture(t),
     p = await page();
@@ -111,8 +160,12 @@ test('new board, sticky note, drag, undo, redo, duplicate, delete', async (t) =>
   await button(p, 'Undo').click();
   assert.equal((await note.boundingBox()).x, box.x);
   await button(p, 'Redo').click();
+  const bar = p.getByRole('toolbar', { name: 'Selection' });
+  assert.ok((await bar.boundingBox()).width <= 260);
+  await button(p, 'More selection tools').click();
   await button(p, 'Duplicate').click();
   assert.equal(await note.count(), 2);
+  await button(p, 'More selection tools').click();
   await button(p, 'Delete').click();
   assert.equal(await note.count(), 1);
 });
@@ -1179,7 +1232,6 @@ test(
     await button(p, 'Lock Frame').click();
     await content(p, 'Lake Solana').locator('..').dblclick();
     assert.equal(await p.getByLabel('Edit content').count(), 0);
-    await button(p, 'Layers').click();
     await button(p, 'Unlock Frame').click();
     if (process.env.SHOTS) await p.screenshot({ path: join(process.env.SHOTS, 'nested.png') });
     await button(p, 'Hide Frame').click();
@@ -1634,7 +1686,9 @@ test('free-frame constraints preserve the bottom and right inset after resizing 
   const insets = async () => {
     const a = await frame.boundingBox(),
       b = await target.boundingBox();
-    return [a.x + a.width - b.x - b.width, a.y + a.height - b.y - b.height];
+    // The fit zoom changes with available canvas width. Compare in board units.
+    const zoom = await p.locator('.pr-world').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    return [(a.x + a.width - b.x - b.width) / zoom, (a.y + a.height - b.y - b.height) / zoom];
   };
   const before = await insets();
   await target.click();
@@ -2409,15 +2463,15 @@ test('drag comment pins between objects and paper without opening a thread or le
     await p.mouse.up();
     await p.locator('.pr-discussion').waitFor({ state: 'hidden' });
   };
-  const original = await pin.boundingBox();
+  const original = await pin.evaluate((el) => ({ left: el.style.left, top: el.style.top }));
   await move(110, 95, true);
-  assert.deepEqual(await pin.boundingBox(), original);
+  assert.deepEqual(await pin.evaluate((el) => ({ left: el.style.left, top: el.style.top })), original);
   const dest = await content(p, 'A day in the Alps').boundingBox();
   await move(dest.x + 12, dest.y + 10);
   await pin.click();
   await p.getByText('Pinned to A day in the Alps').waitFor();
   await button(p, 'Close comments').click();
-  await move(144, 92);
+  await move(60, 95);
   await pin.click();
   assert.equal(await p.locator('.pr-anchor').count(), 0);
   await button(p, 'Close comments').click();

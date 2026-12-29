@@ -1,5 +1,7 @@
 # Foldot Canvas
 
+For Foldot design, UI implementation or review, use `$foldot-design` when available. Read the relevant section of its design philosophy before editing and check the real route afterward. Keep the artwork and selection in view. Use one full-height column beside the canvas for sustained tasks such as Comments, Layers and Properties. Give icon actions accessible names and hover labels. Use the existing 4 px grid, concentric corners and Kubai Line icons. Keep sharing scope explicit. Preserve the website slogan and demonstrate one editable project across views.
+
 Apply these rules throughout this repository. For app controls start in `src/web.css`, `src/presentation.css` and the owning React component. The embedded editor comes from `@foldot/react`. Fix shared editor controls in the SDK, then verify the pinned integration here. Do not edit dependencies or duplicate SDK selectors in the host to simulate a fix.
 
 ## Foldot design language 1.1

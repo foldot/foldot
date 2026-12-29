@@ -1549,7 +1549,17 @@ test('selection colors include only the selected siblings even when their frame 
   assert.equal(await background(item('juice-24')), 'rgb(146, 36, 83)');
 });
 
-test('selection colors on a phone keep the artwork above the sheet and restore the viewport', async (t) => {
+async function checkPhoneInspector(p) {
+  const root = p.locator('.pr-root[data-single-pane]');
+  const panel = root.locator('.pr-sidebar .pr-inspector');
+  await panel.waitFor();
+  assert.equal(await root.locator('.pr-canvas-pane').evaluate((el) => el.inert), true);
+  assert.deepEqual(await root.locator('.pr-sidebar').boundingBox(), await root.boundingBox());
+  const box = await panel.boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 390 && box.height > 740);
+}
+
+test('selection colors use the full phone inspector and restore the viewport', async (t) => {
   const { page } = await setup(t);
   const p = await page(undefined, true);
   await openPulp(p);
@@ -1558,20 +1568,18 @@ test('selection colors on a phone keep the artwork above the sheet and restore t
   await menu.tap({ position: { x: 7, y: 10 } });
   await action(p, 'Properties').tap();
   await palette(p).locator('summary').tap();
-  await p.locator('[data-palette-dock]').waitFor();
+  await checkPhoneInspector(p);
   const input = paintInput(p, '#922453');
   await input.fill('452297');
   await action(p, 'Apply colors').scrollIntoViewIfNeeded();
-  const art = await menu.boundingBox(),
-    sheet = await p.locator('.pr-inspector').boundingBox();
-  assert.ok(art.y + art.height < sheet.y);
-  assert.ok(art.x >= 0 && art.x + art.width < 390);
+  assert.equal(await background(paintFrame(p, 'juice-24')), 'rgb(69, 34, 151)');
   await shot(p, 'color-dock');
   await action(p, 'Show original colors').tap();
   assert.equal(await background(paintFrame(p, 'juice-24')), 'rgb(146, 36, 83)');
   await action(p, 'Apply colors').tap();
   await action(p, 'Close properties').tap();
-  await p.locator('[data-palette-dock]').waitFor({ state: 'detached' });
+  await p.locator('[data-single-pane]').waitFor({ state: 'detached' });
+  assert.equal(await p.locator('.pr-canvas-pane').evaluate((el) => el.inert), false);
   assert.equal(await background(paintFrame(p, 'juice-24')), 'rgb(69, 34, 151)');
   assert.deepEqual(await menu.boundingBox(), before);
 });
@@ -4982,7 +4990,7 @@ test(
   },
 );
 
-test('linked appearance on a phone keeps the selected screen above the inspector through a page switch', async (t) => {
+test('linked appearance on a phone keeps the inspector full height through a page switch', async (t) => {
   const { page, save } = await setup(t);
   const a = await page();
   await openRidge(a);
@@ -4992,15 +5000,10 @@ test('linked appearance on a phone keeps the selected screen above the inspector
   const label = text(p, 'Screen 02');
   await label.tap();
   await action(p, 'Properties').tap();
-  const panel = p.locator('[data-design-dock] .pr-inspector');
+  const panel = p.locator('[data-single-pane] .pr-inspector');
   const check = async (frame) => {
-    await panel.waitFor();
-    await frame.waitFor();
-    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    const box = await frame.boundingBox(),
-      sheet = await panel.boundingBox();
-    assert.ok(box.y >= 55 && box.y + box.height < sheet.y && box.x >= 0 && box.x + box.width < 390);
-    assert.ok(box.width > 110 && sheet.x >= 0 && sheet.x + sheet.width <= 390);
+    await frame.waitFor({ state: 'attached' });
+    await checkPhoneInspector(p);
   };
   await check(label.locator('..'));
   await shot(p, 'linked-screen-touch');

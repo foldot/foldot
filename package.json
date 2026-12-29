@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@foldot/react": "https://codeload.github.com/foldot/foldot-sdk/tar.gz/a0bd03be9c66c7f28fb41b6b5cbd97d5b1b6e9df",
+    "@foldot/react": "https://codeload.github.com/foldot/foldot-sdk/tar.gz/7a4c93184236eea74266662eb3dd8fdc5743be19",
     "kubai-icons-react": "0.35.2",
     "pdf-lib": "1.17.1",
     "react": "19.3.1",

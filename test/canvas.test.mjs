@@ -98,6 +98,7 @@ test('stickies respect cursor center, palette, font and resize controls', async 
   await memo(p, 390, 350, 'Hello');
   const item = p.locator('.pr-note');
   assert.deepEqual(await geom(item), [294, 254, 192, 192]);
+  await btn(p, 'More selection tools').click();
   await btn(p, 'Increase font size').click();
   assert.equal(await item.evaluate((el) => el.style.fontSize), '26px');
   await p.getByLabel('Sticky size').selectOption('S');
@@ -252,6 +253,7 @@ test('batch notes, clipboard duplication and table paste', async (t) => {
     }, text);
   await paste('One\nTwo\nThree');
   assert.equal(await p.locator('.pr-note').count(), 3);
+  await btn(p, 'More selection tools').click();
   await btn(p, 'Duplicate').click();
   assert.equal(await p.locator('.pr-note').count(), 6);
   await p.keyboard.press('Control+z');
@@ -363,6 +365,7 @@ test(
     await btn(p, 'Pages').click();
     await btn(p, 'Add page').click();
     await memo(p, 570, 340, 'A shared note');
+    await btn(p, 'More selection tools').click();
     await btn(p, 'Lock').click();
     await btn(other, 'Pages').click();
     await btn(other, 'Page 2').waitFor();
@@ -819,7 +822,10 @@ test('align and distribute multiple notes from the inspector', async (t) => {
     [834, 204],
   ]);
   await btn(p, 'Undo').click();
-  assert.equal((await geom(p.locator('.pr-note').nth(1)))[0], 424);
+  // The sidebar changes screen coordinates. Undo restores the board coordinate.
+  assert.equal(await p.locator('.pr-note').nth(1).evaluate((el) => el.offsetLeft), 424);
+  await btn(p, 'Close properties').click();
+  await p.waitForFunction(() => document.querySelector('.pr-canvas-pane').clientWidth === innerWidth);
 });
 test('vector pen draws closed curves, adjusts a handle and retains shape on undo', async (t) => {
   const p = await fresh(t);
@@ -1311,15 +1317,19 @@ test('custom zoom validates bounds and preserves the viewport center', async (t)
   await input.press('Enter');
   await input.waitFor({ state: 'hidden' });
   assert.equal(await btn(p, 'Actual size').innerText(), '138%');
+  await p.waitForTimeout(220);
   const after = await center();
   assert.ok(before.every((v, i) => Math.abs(v - after[i]) < 0.01));
   await menu();
   assert.equal(await input.inputValue(), '137.5');
   await input.fill('100');
   await btn(p, 'Apply').click();
-  await p.mouse.click(340, 320);
+  await p.waitForFunction(() => document.querySelector('.pr-canvas-pane').clientWidth === innerWidth);
+  const anchor = await p.locator('.pr-note').boundingBox();
+  await p.mouse.click(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
   await menu();
   await btn(p, 'Zoom to selection').click();
+  await p.waitForTimeout(80);
   const b = await p.locator('.pr-note').boundingBox();
   assert.ok(Math.abs(b.x + b.width / 2 - 680) < 1);
 });
@@ -1400,25 +1410,30 @@ test('custom grid packs selected notes and keeps selection through undo', async 
 });
 test('swapping a library instance preserves local color without recoloring the source', async (t) => {
   const p = await fresh(t);
+  const properties = async () => {
+    const more = btn(p, 'More selection tools');
+    if (await more.isVisible()) await more.click();
+    await btn(p, 'Properties').click();
+  };
   await memo(p, 280, 330, 'Ocean');
-  await btn(p, 'Properties').click();
+  await properties();
   await p.getByLabel('Color style name').fill('Sunshine');
   await btn(p, 'Save color').click();
   await btn(p, 'Add to library').click();
   await btn(p, 'Close properties').click();
   await memo(p, 880, 330, 'Sky');
-  await btn(p, 'Properties').click();
+  await properties();
   await p.getByLabel('Fill', { exact: true }).fill('#774499');
   await btn(p, 'Add to library').click();
   await btn(p, 'Close properties').click();
   await p.keyboard.press('Escape');
   await p.keyboard.press('v');
-  await p.mouse.click(280, 330);
-  await btn(p, 'Properties').click();
+  await p.locator('.pr-note').filter({ hasText: 'Ocean' }).click();
+  await properties();
   await btn(p, 'Create instance').click();
   const card = p.locator('.pr-note.pr-picked');
   await card.waitFor();
-  if (!(await p.getByLabel('Swap component').isVisible())) await btn(p, 'Properties').click();
+  if (!(await p.getByLabel('Swap component').isVisible())) await properties();
   await p.getByLabel('Fill', { exact: true }).fill('#0088aa');
   assert.equal(
     await p
