@@ -2455,6 +2455,8 @@ test('drag comment pins between objects and paper without opening a thread or le
   await button(p, 'Close comments').click();
   const pin = button(p, 'Open comment 1');
   const move = async (x, y, cancel = false) => {
+    // The viewport recenters after the full-height discussion closes.
+    await p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const b = await pin.boundingBox();
     await p.mouse.move(b.x + 10, b.y + 10);
     await p.mouse.down();

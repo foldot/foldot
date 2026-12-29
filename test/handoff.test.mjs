@@ -9,6 +9,18 @@ import { action } from './actions.mjs';
 
 const app = process.env.APP || 'http://127.0.0.1:4100/';
 const click = (p, name) => action(p, name).click();
+async function selectTool(p, name, touch = false) {
+  // A note keeps secondary actions in the expandable selection toolbar.
+  const tool = action(p, name);
+  const more = action(p, 'More selection tools');
+  if (!(await tool.isVisible()) && (await more.isVisible())) {
+    if (touch) await more.tap();
+    else await more.click();
+  }
+  if (touch) await tool.tap();
+  else await tool.click();
+}
+
 const link = (p, name) => p.locator('.pr-play').getByRole('button', { name }).click();
 const text = (p, name) => p.locator('.pr-stage').getByText(name, { exact: true });
 const shot = async (p, name) => {
@@ -6626,7 +6638,7 @@ for (const engine of [chromium, webkit, firefox])
       await p.keyboard.press('Escape');
       assert.equal(await reviewKind(p), 'rect');
       assert.deepEqual(await reviewWires(p), original);
-      await click(p, 'Change shape');
+      await selectTool(p, 'Change shape');
       await menu.getByRole('menuitem', { name: 'Triangle' }).hover();
       const preview = await reviewWires(p);
       assert.notDeepEqual(preview, original);
@@ -6682,7 +6694,7 @@ test('change shape on touch keeps controls reachable at 320 px and after rotatin
     p = await page(undefined, true);
   await openReviewFlow(p);
   await card(p, 'review').tap();
-  await action(p, 'Change shape').tap();
+  await selectTool(p, 'Change shape', true);
   const menu = changePicker(p);
   for (const [width, height] of [
     [320, 568],
@@ -6723,7 +6735,7 @@ test(
       await p.keyboard.press('v');
     }
     await card(a, 'review').click();
-    await click(a, 'Change shape');
+    await selectTool(a, 'Change shape');
     const menu = changePicker(a);
     await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
     assert.equal(await reviewKind(a), 'diamond');
@@ -6734,7 +6746,7 @@ test(
     await menu.waitFor({ state: 'detached' });
     await text(a, 'Legal review').waitFor();
     assert.equal(await reviewKind(a), 'rect');
-    await click(a, 'Change shape');
+    await selectTool(a, 'Change shape');
     await a.keyboard.press('d');
     await b.locator('[data-shape=review][data-kind=diamond]').waitFor();
     assert.equal((await reviewWires(b)).length, 2);
@@ -7006,7 +7018,7 @@ for (const engine of [chromium, webkit, firefox])
       await p.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
       assert.equal(await editorialFrames(p).count(), 0);
-      await click(p, 'Prototype from flow');
+      await selectTool(p, 'Prototype from flow');
       const img = dialog.getByRole('img');
       await img.evaluate((i) => i.decode());
       const rect = await img.boundingBox();
@@ -7108,7 +7120,7 @@ test('prototype from flow keeps the full parallel choice group above the phone f
   await p.setViewportSize({ width: 320, height: 568 });
   await openEditorialFlow(p, 'press-options');
   await card(p, 'draft').tap();
-  await action(p, 'Prototype from flow').tap();
+  await selectTool(p, 'Prototype from flow', true);
   const dialog = flowPreview(p);
   for (const [width, height] of [
     [320, 568],
@@ -7152,7 +7164,7 @@ test(
       await p.keyboard.press('Shift+1');
     }
     await card(a, 'draft').click();
-    await click(a, 'Prototype from flow');
+    await selectTool(a, 'Prototype from flow');
     await previewAction(flowPreview(a), 'Create screens').click();
     const button = (p, name) => p.locator('.pr-stage [data-kind=button]').getByText(name, { exact: true });
     await button(b, 'Rush print').waitFor();
@@ -7185,7 +7197,7 @@ test('prototype from flow keeps mobile controls reachable and marks an unavailab
   await p.keyboard.press('Control+Shift+l');
   await p.keyboard.press('Escape');
   await card(p, 'draft').tap();
-  await action(p, 'Prototype from flow').tap();
+  await selectTool(p, 'Prototype from flow', true);
   const dialog = flowPreview(p);
   await dialog.getByText(/1 link skipped/).waitFor();
   await dialog.getByText('3 connected steps · 3 new screens').waitFor();
@@ -7246,7 +7258,7 @@ test(
       await p.keyboard.press('Shift+1');
     }
     await card(a, 'draft').click();
-    await click(a, 'Prototype from flow');
+    await selectTool(a, 'Prototype from flow');
     const dialog = flowPreview(a);
     await previewAction(dialog, 'Review').click();
     assert.equal(await editorialFrames(b).count(), 0);
@@ -7412,7 +7424,7 @@ test(
       await p.keyboard.press('Shift+1');
     }
     await card(a, 'draft').click();
-    await click(a, 'Prototype from flow');
+    await selectTool(a, 'Prototype from flow');
     const dialog = flowPreview(a);
     await dialog.getByText('4 connected steps · 4 new screens').waitFor();
     await card(b, 'press').click({ position: { x: 11, y: 11 } });
@@ -7616,7 +7628,7 @@ test('long prototype finder keeps touch controls visible and supports search and
     p = await page(undefined, true);
   await openBook(p);
   await card(p, 'step-1').tap();
-  await action(p, 'Prototype from flow').tap();
+  await selectTool(p, 'Prototype from flow', true);
   await previewAction(flowPreview(p), 'Create screens').tap();
   await editorialFrames(p).nth(15).waitFor();
   await action(p, 'Present').tap();
@@ -8382,7 +8394,7 @@ for (const engine of [chromium, webkit, firefox])
       const d = connectedDialog(p),
         option = (name) => d.getByRole('button', { name, exact: true });
       await card(p, 'order').click();
-      await click(p, 'Select connected');
+      await selectTool(p, 'Select connected');
       await d.getByText('7 steps · 7 connectors').waitFor();
       await option('Entire flow').press('ArrowDown');
       await d.getByText('No other steps in this direction.').waitFor();
@@ -8476,7 +8488,7 @@ test('select connected touch controls keep steps, connectors and zoom available 
   await p.setViewportSize({ width: 320, height: 568 });
   await openParcelPaths(p);
   await card(p, 'dispatch').tap();
-  await action(p, 'Select connected').tap();
+  await selectTool(p, 'Select connected', true);
   const d = connectedDialog(p),
     opt = (name) => d.getByRole('button', { name, exact: true });
   for (const [width, height] of [
@@ -8667,7 +8679,7 @@ test('arrange flow requires an overlap decision and keeps invalid gap edits loca
   const positions = await printPositions(p);
   await card(p, 'draft').click();
   await p.keyboard.press('Alt+Shift+c');
-  await click(p, 'Arrange flow');
+  await selectTool(p, 'Arrange flow');
   await option('Top to bottom').click();
   await option('Find space').waitFor();
   assert.ok(await option('Apply layout').isDisabled());
@@ -8708,9 +8720,9 @@ test('arrange flow keeps mobile controls above the footer and cancels without ch
   await openPrintLayout(p);
   const before = await printPositions(p);
   await card(p, 'draft').tap();
-  await action(p, 'Select connected').tap();
+  await selectTool(p, 'Select connected', true);
   await connectedDialog(p).getByRole('button', { name: 'Select steps' }).tap();
-  await action(p, 'Arrange flow').tap();
+  await selectTool(p, 'Arrange flow', true);
   const d = layoutDialog(p);
   for (const [width, height] of [
     [320, 568],
@@ -8906,6 +8918,9 @@ test('adjust spacing on a column keeps focus and connects keyboard, quick action
   await p.keyboard.press('Escape');
   await grip.waitFor();
   assert.equal(await grip.getAttribute('aria-valuenow'), '42.5');
+  // Closing the inspector restores the canvas width before the next drag.
+  await p.locator('.pr-sidebar .pr-inspector').waitFor({ state: 'detached' });
+  await p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await dragSpacing(p, grip, 0, -12);
   assert.ok(Number(await grip.getAttribute('aria-valuenow')) < 42.5);
   await p.mouse.up();
@@ -10214,6 +10229,7 @@ for (const engine of [chromium, webkit, firefox])
       const { page, save } = await setup(t, engine),
         p = await page();
       await sixNotes(p);
+      await click(p, 'More selection tools');
       const d = sequenceDialog(p),
         wires = p.locator('[data-wire]'),
         before = await printPositions(p);
@@ -10291,7 +10307,7 @@ test('connect in order customizes the route with name buttons, keyboard and reve
   await d.waitFor({ state: 'detached' });
   const links = p.locator('[data-wire]');
   assert.equal(await links.count(), 5);
-  await click(p, 'Connect in order');
+  await selectTool(p, 'Connect in order');
   await d.getByLabel('Step order').selectOption('selection');
   assert.deepEqual(await sequenceSteps(d), ['Print', 'Publish', 'Bind', 'Proof', 'Review', 'Draft']);
   await d.getByText('5 already linked').waitFor();
@@ -10310,7 +10326,7 @@ test('connect in order keeps all six notes available on narrow touch displays an
     await p.setViewportSize({ width, height });
     await sixNotes(p);
     const d = sequenceDialog(p);
-    await action(p, 'Connect in order').tap();
+    await selectTool(p, 'Connect in order', true);
     await d.getByLabel('Step order').selectOption('snake');
     await d.getByRole('button', { name: 'Move step 6 up' }).tap();
     assert.equal((await sequenceSteps(d))[4], 'Publish');
@@ -10350,7 +10366,7 @@ test(
       await p.keyboard.press('Shift+1');
     }
     await a.keyboard.press('Control+a');
-    await click(a, 'Connect in order');
+    await selectTool(a, 'Connect in order');
     const dialog = sequenceDialog(a);
     await dialog.getByLabel('Step order').selectOption('snake');
     assert.equal(await b.locator('[data-wire]').count(), 0);
@@ -10378,7 +10394,7 @@ async function openPrintBranches(p) {
   await p.keyboard.press('Control+a');
 }
 async function branchPlan(p, pattern = 'split-join') {
-  await click(p, 'Connect in order');
+  await selectTool(p, 'Connect in order');
   const d = sequenceDialog(p);
   await d.getByLabel('Step order').selectOption('columns');
   await d.getByLabel('Connection pattern').selectOption(pattern);
@@ -10500,7 +10516,7 @@ test('branch connections support touch, convergence and keyboard changes of star
     const p = await page(undefined, true);
     await p.setViewportSize({ width, height });
     await openPrintBranches(p);
-    await action(p, 'Connect in order').tap();
+    await selectTool(p, 'Connect in order', true);
     const d = sequenceDialog(p);
     await d.getByLabel('Step order').selectOption('columns');
     await d.getByLabel('Connection pattern').selectOption('merge');
@@ -12569,7 +12585,7 @@ for (const engine of [chromium, webkit, firefox])
       await p.keyboard.press('Escape');
       await galleryKind(p, 'note').waitFor();
       assert.deepEqual(await reviewWires(p), wires);
-      await click(p, 'Change shape');
+      await selectTool(p, 'Change shape');
       await p.keyboard.press('d');
       await galleryKind(p, 'diamond').waitFor();
       assert.deepEqual(await reviewWires(p), preview);
@@ -12636,7 +12652,7 @@ test('convert sticky notes on touch keeps a small selection and its links clear 
     menu = changePicker(p);
   const before = await check.boundingBox();
   await check.tap();
-  await action(p, 'Change shape').tap();
+  await selectTool(p, 'Change shape', true);
   await menu.waitFor();
   const clear = async () => {
     const panel = await menu.boundingBox();
@@ -12654,13 +12670,13 @@ test('convert sticky notes on touch keeps a small selection and its links clear 
   await clear();
   await p.keyboard.press('Escape');
   assert.deepEqual(await check.boundingBox(), before);
-  await action(p, 'Change shape').tap();
+  await selectTool(p, 'Change shape', true);
   await p.setViewportSize({ width: 844, height: 390 });
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await clear();
   await menu.getByRole('menuitem', { name: 'Diamond' }).tap();
   await galleryKind(p, 'diamond').waitFor();
-  await action(p, 'Change shape').tap();
+  await selectTool(p, 'Change shape', true);
   await menu.getByRole('menuitem', { name: 'Sticky note' }).tap();
   await galleryKind(p, 'note').waitFor();
   assert.equal((await reviewWires(p)).length, 3);
@@ -12750,7 +12766,7 @@ test(
       await p.keyboard.press('Shift+1');
     }
     await card(a, 'check').click();
-    await click(a, 'Change shape');
+    await selectTool(a, 'Change shape');
     const menu = changePicker(a);
     await menu.getByRole('menuitem', { name: 'Diamond' }).hover();
     await galleryKind(a, 'diamond').waitFor();
