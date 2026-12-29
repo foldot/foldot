@@ -427,6 +427,11 @@ dialog.veil::backdrop {
   width: 100%;
   box-sizing: border-box;
 }
+.dialog .review-options + strong {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fd-ui-divider);
+}
 .dialog .review-options button {
   background: var(--fd-ui-hover);
   color: var(--fd-ui-ink);
