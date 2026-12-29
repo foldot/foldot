@@ -1,4 +1,5 @@
 export function action(page, label) {
+  if (label === 'Share') return page.getByRole('button', { name: /^Share( a copy)?$/ });
   if (label === 'Board menu') return page.getByRole('button', { name: 'Foldot board menu', exact: true });
   if (
     [

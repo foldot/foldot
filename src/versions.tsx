@@ -1,3 +1,4 @@
+import { X } from 'kubai-icons-react/line';
 import { useMemo, useEffect, useRef, useState } from 'react';
 import {
   BoardViewer,
@@ -213,7 +214,7 @@ export function Versions({
           <header>
             <strong>Version history</strong>
             <button onClick={close} aria-label="Close history">
-              ×
+              <X trigger="auto" size={16} />
             </button>
           </header>
           {room && (

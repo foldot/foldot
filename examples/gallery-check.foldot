@@ -1,0 +1,254 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#F5F7F6",
+        "title": "Gallery check",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:hang",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#B9DDFE",
+        "ink": "#132C40",
+        "size": 23,
+        "text": "Hang work",
+        "z": 1,
+        "x": 0,
+        "y": 118,
+        "angle": 0,
+        "height": 176,
+        "width": 176
+      }
+    },
+    {
+      "id": "shape:check",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#FFE394",
+        "ink": "#132C40",
+        "size": 23,
+        "text": "Level?",
+        "z": 2,
+        "x": 308,
+        "y": 118,
+        "angle": 0,
+        "height": 176,
+        "width": 176
+      }
+    },
+    {
+      "id": "shape:open",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#92E5C7",
+        "ink": "#132C40",
+        "size": 23,
+        "text": "Open doors",
+        "z": 3,
+        "x": 674,
+        "y": 0,
+        "angle": 0,
+        "height": 176,
+        "width": 176
+      }
+    },
+    {
+      "id": "shape:adjust",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#FFBDB0",
+        "ink": "#132C40",
+        "size": 23,
+        "text": "Adjust",
+        "z": 4,
+        "x": 674,
+        "y": 236,
+        "angle": 0,
+        "height": 176,
+        "width": 176
+      }
+    },
+    {
+      "id": "shape:inspection",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#445970",
+        "fromPort": "right",
+        "z": 5,
+        "ink": "#252432",
+        "text": "Check",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:ready",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#445970",
+        "fromPort": "right",
+        "z": 6,
+        "ink": "#252432",
+        "text": "Yes",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:retry",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#445970",
+        "fromPort": "right",
+        "z": 7,
+        "ink": "#252432",
+        "text": "No",
+        "size": 17,
+        "autoRoute": true,
+        "toPort": "left",
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:reminder",
+      "type": "comment",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "pin": {
+          "u": 0.88,
+          "v": 0.11
+        },
+        "size": 17,
+        "text": "Check the center line with the artist.",
+        "z": 8,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 116,
+        "width": 188
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:hang",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:check",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:open",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:adjust",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:inspection",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:inspection",
+      "kind": "from",
+      "target": "shape:hang"
+    },
+    {
+      "from": "shape:inspection",
+      "kind": "to",
+      "target": "shape:check"
+    },
+    {
+      "from": "shape:ready",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ready",
+      "kind": "from",
+      "target": "shape:check"
+    },
+    {
+      "from": "shape:ready",
+      "kind": "to",
+      "target": "shape:open"
+    },
+    {
+      "from": "shape:retry",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:retry",
+      "kind": "from",
+      "target": "shape:check"
+    },
+    {
+      "from": "shape:retry",
+      "kind": "to",
+      "target": "shape:adjust"
+    },
+    {
+      "from": "shape:reminder",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:reminder",
+      "kind": "anchor",
+      "target": "shape:check"
+    }
+  ]
+}

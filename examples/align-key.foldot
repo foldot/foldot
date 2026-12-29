@@ -1,0 +1,165 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#FAFAF8",
+        "title": "Studio handoff",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:a",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#E7DEFF",
+        "ink": "#312761",
+        "size": 21,
+        "stroke": "#E7DEFF",
+        "text": "Design",
+        "z": 1,
+        "radius": 15,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 128,
+        "width": 174
+      }
+    },
+    {
+      "id": "shape:b",
+      "type": "diamond",
+      "properties": {
+        "bold": true,
+        "fill": "#FFDB94",
+        "ink": "#633609",
+        "size": 21,
+        "stroke": "#FFDB94",
+        "text": "Review",
+        "z": 2,
+        "radius": 15,
+        "x": 310,
+        "y": 87,
+        "angle": 0,
+        "height": 180,
+        "width": 218
+      }
+    },
+    {
+      "id": "shape:c",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#A6E8CA",
+        "ink": "#104435",
+        "size": 21,
+        "stroke": "#A6E8CA",
+        "text": "Deliver",
+        "z": 3,
+        "radius": 15,
+        "x": 665,
+        "y": 246,
+        "angle": 0,
+        "height": 116,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:ab",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#5753B5",
+        "text": "",
+        "z": 4,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:bc",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#5753B5",
+        "text": "",
+        "z": 5,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:a",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:b",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:c",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ab",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ab",
+      "kind": "from",
+      "target": "shape:a"
+    },
+    {
+      "from": "shape:ab",
+      "kind": "to",
+      "target": "shape:b"
+    },
+    {
+      "from": "shape:bc",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:bc",
+      "kind": "from",
+      "target": "shape:b"
+    },
+    {
+      "from": "shape:bc",
+      "kind": "to",
+      "target": "shape:c"
+    }
+  ]
+}

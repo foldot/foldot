@@ -1,0 +1,126 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Order review",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:stage",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "padding": 32,
+        "layout": "horizontal",
+        "size": 18,
+        "text": "01 · Orders",
+        "gap": 64,
+        "z": 1,
+        "x": 80,
+        "y": 140,
+        "angle": 0,
+        "height": 168,
+        "width": 672
+      }
+    },
+    {
+      "id": "shape:order",
+      "type": "rect",
+      "properties": {
+        "fill": "#2854A2",
+        "ink": "#ffffff",
+        "size": 20,
+        "text": "Order",
+        "z": 2,
+        "x": 32,
+        "y": 32,
+        "angle": 0,
+        "height": 104,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:check",
+      "type": "diamond",
+      "properties": {
+        "fill": "#006D63",
+        "ink": "#ffffff",
+        "size": 20,
+        "text": "Ready?",
+        "z": 3,
+        "x": 256,
+        "y": 32,
+        "angle": 0,
+        "height": 104,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:send",
+      "type": "rect",
+      "properties": {
+        "fill": "#664797",
+        "ink": "#ffffff",
+        "size": 20,
+        "text": "Dispatch",
+        "z": 4,
+        "x": 480,
+        "y": 32,
+        "angle": 0,
+        "height": 104,
+        "width": 160
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:stage",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:order",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:order",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:check",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:check",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:send",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:send",
+      "kind": "parent",
+      "target": "shape:stage"
+    }
+  ]
+}

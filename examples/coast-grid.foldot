@@ -1,0 +1,1017 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#E9EFEE",
+        "title": "Coast walks",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:cover",
+      "type": "frame",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#252432",
+        "size": 17,
+        "text": "01 · Cover",
+        "z": 1,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 448,
+        "width": 624
+      }
+    },
+    {
+      "id": "shape:cover-sky",
+      "type": "rect",
+      "properties": {
+        "fill": "#A9D2DB",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 2,
+        "radius": 0,
+        "x": 320,
+        "y": 24,
+        "angle": 0,
+        "height": 400,
+        "width": 280
+      }
+    },
+    {
+      "id": "shape:cover-sun",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#FF8952",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 3,
+        "x": 457.8,
+        "y": 89,
+        "angle": 0,
+        "height": 94,
+        "width": 94
+      }
+    },
+    {
+      "id": "shape:cover-sea",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#337DA1",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 4,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            200
+          ],
+          [
+            280,
+            200
+          ],
+          [
+            280,
+            400
+          ],
+          [
+            0,
+            400
+          ]
+        ],
+        "interior": "#337DA1",
+        "x": 320,
+        "y": 24,
+        "angle": 0,
+        "height": 400,
+        "width": 280
+      }
+    },
+    {
+      "id": "shape:cover-cove",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#FAD093",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 5,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            152
+          ],
+          [
+            61.6,
+            180
+          ],
+          [
+            128.8,
+            248
+          ],
+          [
+            72.8,
+            272
+          ],
+          [
+            176.4,
+            304
+          ],
+          [
+            229.6,
+            336
+          ],
+          [
+            280,
+            360
+          ],
+          [
+            280,
+            400
+          ],
+          [
+            0,
+            400
+          ]
+        ],
+        "interior": "#FAD093",
+        "x": 320,
+        "y": 24,
+        "angle": 0,
+        "height": 400,
+        "width": 280
+      }
+    },
+    {
+      "id": "shape:cover-cliff",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#174D53",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 6,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            148
+          ],
+          [
+            56,
+            172
+          ],
+          [
+            106.4,
+            227.99999999999997
+          ],
+          [
+            28,
+            252
+          ],
+          [
+            100.8,
+            316
+          ],
+          [
+            190.4,
+            400
+          ],
+          [
+            0,
+            400
+          ]
+        ],
+        "interior": "#174D53",
+        "x": 320,
+        "y": 24,
+        "angle": 0,
+        "height": 400,
+        "width": 280
+      }
+    },
+    {
+      "id": "shape:cover-grass",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#629989",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 7,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            132
+          ],
+          [
+            64.4,
+            160
+          ],
+          [
+            106.4,
+            227.99999999999997
+          ],
+          [
+            30.8,
+            204
+          ],
+          [
+            0,
+            208
+          ]
+        ],
+        "interior": "#629989",
+        "x": 320,
+        "y": 24,
+        "angle": 0,
+        "height": 400,
+        "width": 280
+      }
+    },
+    {
+      "id": "shape:cover-swell0",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 8,
+        "radius": 1,
+        "x": 479.6,
+        "y": 244.00000000000003,
+        "angle": 0,
+        "height": 2,
+        "width": 50.4
+      }
+    },
+    {
+      "id": "shape:cover-swell1",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 9,
+        "radius": 1,
+        "x": 499.19999999999993,
+        "y": 266.40000000000003,
+        "angle": 0,
+        "height": 2,
+        "width": 42
+      }
+    },
+    {
+      "id": "shape:cover-swell2",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#17324B",
+        "size": 17,
+        "text": "",
+        "z": 10,
+        "radius": 1,
+        "x": 518.8,
+        "y": 288.8,
+        "angle": 0,
+        "height": 2,
+        "width": 33.6
+      }
+    },
+    {
+      "id": "shape:cover-chapter",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#17324B",
+        "size": 16,
+        "text": "FIELD NOTES   /   07",
+        "z": 11,
+        "align": "left",
+        "x": 24,
+        "y": 28,
+        "angle": 0,
+        "height": 28,
+        "width": 275
+      }
+    },
+    {
+      "id": "shape:cover-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#17324B",
+        "size": 54,
+        "text": "Coast\nwalks",
+        "z": 12,
+        "align": "left",
+        "x": 48,
+        "y": 132,
+        "angle": 0,
+        "height": 124,
+        "width": 260
+      }
+    },
+    {
+      "id": "shape:cover-length",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#ffffff",
+        "ink": "#17324B",
+        "size": 21,
+        "text": "A pocket trail guide",
+        "z": 13,
+        "align": "left",
+        "x": 24,
+        "y": 272,
+        "angle": 0,
+        "height": 48,
+        "width": 278
+      }
+    },
+    {
+      "id": "shape:cover-open",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#17324B",
+        "ink": "#FFF9EC",
+        "size": 18,
+        "text": "Explore the trail",
+        "z": 14,
+        "radius": 8,
+        "x": 24,
+        "y": 368,
+        "angle": 0,
+        "height": 56,
+        "width": 280
+      }
+    },
+    {
+      "id": "shape:route",
+      "type": "frame",
+      "properties": {
+        "fill": "#17324B",
+        "ink": "#252432",
+        "size": 17,
+        "text": "02 · Trail",
+        "z": 15,
+        "x": 716,
+        "y": 0,
+        "angle": 0,
+        "height": 448,
+        "width": 336
+      }
+    },
+    {
+      "id": "shape:route-sky",
+      "type": "rect",
+      "properties": {
+        "fill": "#91C4C9",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 16,
+        "radius": 0,
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 180,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-sun",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#FF8952",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 17,
+        "x": 188.08,
+        "y": 48.400000000000006,
+        "angle": 0,
+        "height": 52,
+        "width": 52
+      }
+    },
+    {
+      "id": "shape:route-sea",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#337DA1",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 18,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            90
+          ],
+          [
+            288,
+            90
+          ],
+          [
+            288,
+            180
+          ],
+          [
+            0,
+            180
+          ]
+        ],
+        "interior": "#337DA1",
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 180,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-cove",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#FAD093",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 19,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            68.4
+          ],
+          [
+            63.36,
+            81
+          ],
+          [
+            132.48000000000002,
+            111.6
+          ],
+          [
+            74.88,
+            122.4
+          ],
+          [
+            181.44,
+            136.8
+          ],
+          [
+            236.16,
+            151.2
+          ],
+          [
+            288,
+            162
+          ],
+          [
+            288,
+            180
+          ],
+          [
+            0,
+            180
+          ]
+        ],
+        "interior": "#FAD093",
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 180,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-cliff",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#174D53",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 20,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            66.6
+          ],
+          [
+            57.6,
+            77.4
+          ],
+          [
+            109.44,
+            102.6
+          ],
+          [
+            28.8,
+            113.4
+          ],
+          [
+            103.67999999999999,
+            142.20000000000002
+          ],
+          [
+            195.84,
+            180
+          ],
+          [
+            0,
+            180
+          ]
+        ],
+        "interior": "#174D53",
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 180,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-grass",
+      "type": "path",
+      "properties": {
+        "closed": true,
+        "fill": "#629989",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 21,
+        "noStroke": true,
+        "points": [
+          [
+            0,
+            59.400000000000006
+          ],
+          [
+            66.24000000000001,
+            72
+          ],
+          [
+            109.44,
+            102.6
+          ],
+          [
+            31.68,
+            91.8
+          ],
+          [
+            0,
+            93.60000000000001
+          ]
+        ],
+        "interior": "#629989",
+        "x": 24,
+        "y": 24,
+        "angle": 0,
+        "height": 180,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-swell0",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 22,
+        "radius": 1,
+        "x": 188.16,
+        "y": 123.00000000000001,
+        "angle": 0,
+        "height": 2,
+        "width": 51.839999999999996
+      }
+    },
+    {
+      "id": "shape:route-swell1",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 23,
+        "radius": 1,
+        "x": 208.31999999999996,
+        "y": 133.08,
+        "angle": 0,
+        "height": 2,
+        "width": 43.199999999999996
+      }
+    },
+    {
+      "id": "shape:route-swell2",
+      "type": "rect",
+      "properties": {
+        "fill": "#FFF9EC",
+        "ink": "#FFF9EC",
+        "size": 17,
+        "text": "",
+        "z": 24,
+        "radius": 1,
+        "x": 228.48,
+        "y": 143.16000000000003,
+        "angle": 0,
+        "height": 2,
+        "width": 34.56
+      }
+    },
+    {
+      "id": "shape:route-chapter",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#FFF9EC",
+        "size": 14,
+        "text": "WALK  /  01",
+        "z": 25,
+        "align": "left",
+        "x": 24,
+        "y": 220,
+        "angle": 0,
+        "height": 26,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#ffffff",
+        "ink": "#FFF9EC",
+        "size": 33,
+        "text": "North point",
+        "z": 26,
+        "align": "left",
+        "x": 24,
+        "y": 255,
+        "angle": 0,
+        "height": 50,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-length",
+      "type": "text",
+      "properties": {
+        "bold": false,
+        "fill": "#ffffff",
+        "ink": "#FFF9EC",
+        "size": 18,
+        "text": "4.2 km    ·    75 min",
+        "z": 27,
+        "align": "left",
+        "x": 24,
+        "y": 309,
+        "angle": 0,
+        "height": 30,
+        "width": 288
+      }
+    },
+    {
+      "id": "shape:route-open",
+      "type": "button",
+      "properties": {
+        "bold": true,
+        "fill": "#FFF9EC",
+        "ink": "#17324B",
+        "size": 18,
+        "text": "Back to cover",
+        "z": 28,
+        "radius": 8,
+        "x": 24,
+        "y": 368,
+        "angle": 0,
+        "height": 56,
+        "width": 288
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:cover",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-sky",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-sky",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-sun",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-sun",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-sea",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-sea",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-cove",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-cove",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-cliff",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-cliff",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-grass",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-grass",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-swell0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-swell0",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-swell1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-swell1",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-swell2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-swell2",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-chapter",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-chapter",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-title",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-length",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-length",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-open",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:cover-open",
+      "kind": "parent",
+      "target": "shape:cover"
+    },
+    {
+      "from": "shape:cover-open",
+      "kind": "to",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-sky",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-sky",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-sun",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-sun",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-sea",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-sea",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-cove",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-cove",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-cliff",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-cliff",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-grass",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-grass",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-swell0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-swell0",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-swell1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-swell1",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-swell2",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-swell2",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-chapter",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-chapter",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-title",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-length",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-length",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-open",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:route-open",
+      "kind": "parent",
+      "target": "shape:route"
+    },
+    {
+      "from": "shape:route-open",
+      "kind": "to",
+      "target": "shape:cover"
+    }
+  ]
+}

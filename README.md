@@ -10,11 +10,149 @@ Start with sticky notes, connect a flow, then turn frames into a clickable proto
 
 **[Get Foldot alpha.80](https://github.com/foldot/foldot/releases/tag/v0.1.0-alpha.80)**. Open `foldot-alpha.80.html` offline. Boards and selections use **.foldot**. Backups use **.foldot-backup**. Keep the original extensions on older files when importing them. Close old tabs and [read the upgrade notes](#storage-and-limits) before switching. For earlier clones, update the remote with `git remote set-url origin https://github.com/foldot/foldot.git`.
 
+## Find one change in a prototype
+
+On the development branch, open [Open house](examples/open-house.foldot), select **Welcome** and press **Shift + F**. [Search for East reception](docs/guide.md#find-prototype-changes) and update the title while leaving the other seven changes for your teammate.
+
+## Hand off a partial update
+
+On the development branch, [apply one change now](docs/guide.md#apply-selected-prototype-changes) and leave another for the next editor. In **Editable HTML**, select the source and press **Shift + F** to review what remains offline.
+
+## Review a change of destination
+
+On this development branch, try [Visitor desks](examples/visitor-desks.foldot). [Switch the two routes](docs/guide.md#redirect-linked-choices) and check where each button will go before applying. The colors and positions stay with the buttons, even when a teammate finishes the review offline.
+
+## Choose the path as you draw
+
+On this development branch, select **Brief** in [Print review](examples/return-flow.foldot), press **Ctrl/⌘ + Shift + Enter** and choose **Elbow**. Pick **Dashed** from the line sample, then **Diamond**. Type a label and press **Ctrl/⌘ + Enter** to [continue with the same path and pattern](docs/guide.md#choose-a-connector-path-in-quick-create).
+
+## Rejoin a flow while typing
+
+On this development branch, open [Print review](examples/return-flow.foldot) and select **Review**. Press **Ctrl/⌘ + Shift + Enter**, then **E**. Find **Brief**, set both sides to **Bottom** and choose **Connect**. Drag either endpoint along the outline or [enter exact percentages](docs/guide.md#adjust-the-connection-points) before confirming. [Name the return line and play the loop offline](docs/guide.md#connect-to-an-existing-step).
+
+## Replace selected matches
+
+On this development branch, open [Print desk](examples/print-copy.foldot), press **Ctrl/⌘ + F** and search for `proof`. [Change the second occurrence and a connector label](docs/guide.md#replace-selected-matches) in one edit. The first word stays bold. Undo once to restore both changes.
+
+## Compare linked screens
+
+On this development branch, select a linked headline and press **Ctrl/⌘ + Alt/Option + L**. [Compare the same property across screens](docs/guide.md#compare-screen-styles), preview the result and reset just the checked fields in one undo step.
+
+## Restore one design property
+
+On this development branch, [reset just the headline size](docs/guide.md#reset-a-single-style) on a linked screen. Other edits stay local, including color, opacity and placement. Try it offline with [Ridge Club](examples/ridge-layout.foldot).
+
+## Select similar layers
+
+On this development branch, open [Weekend escapes](examples/weekend-escapes.foldot). Select **Reserve**, press **Ctrl/⌘ + Alt/Option + A**, then add **Fill** and **Size**. Uncheck **Add cruise** to edit just the two matching buttons across screens. [Try different scopes and restyle a flow](docs/guide.md#select-matching-objects).
+
+## Layout grids
+
+On this development branch, open [Coast walks](examples/coast-grid.foldot). Select both frames and press **Alt/Option + G**. Four columns with the same margins and gutters span 132 units each on the cover and 60 on the narrow route card. Preview both, then apply in one edit. [Try rows, squares and snapping](docs/guide.md#layout-grids).
+
+## Rulers and guides
+
+On this development branch, open [Carousel](examples/print-guides.foldot). Press **Shift + R** and drag from the left ruler to the left edge of the first dark bar. Drag **Daylight** to that guide. The title now shares the poster's 40-unit left margin. [Set exact margins, lock guides and hand off the file](docs/guide.md#rulers-and-guides).
+
+## Export PDF
+
+On the development branch, open [Coast walks](examples/coast-grid.foldot) and choose **Export → Export PDF**. Each top-level frame becomes one PDF page in reading order. Hidden layers, comments, guides and layout grid overlays stay out of the document. The PDF keeps the authored artwork and text and is ready to hand to a reviewer.
+
+## Bulk create
+
+On this development branch, press **Alt/Option + Shift + Z**, then choose **Try a decision**. Four lines become a pickup or delivery flow. Turn on **Preview prototype next** and press **Ctrl/⌘ + Enter**. Both routes lead to the same confirmation screen. [Try your own list or spreadsheet](docs/guide.md#bulk-create).
+
+## Turn a sticky note into a decision
+
+On this development branch, open [Gallery check](examples/gallery-check.foldot) and select the yellow **Level?** note. Press **Alt/Option + Shift + S**, then **D**. The note becomes a diamond. Both branches and the artist’s comment stay attached. Choose **N** in the same menu to switch back. [Try the four-screen handoff](docs/guide.md#turn-a-sticky-note-into-a-decision).
+
+## Rename layers
+
+Open [Harbor signals](examples/harbor-signals.foldot) on this development branch. Press **Alt/Option + O**, search for `ellipse` and choose **Rename matches (6)**. Enter `Signal {nn}` and turn on **Restart per frame**. Three pairs now match across the two screens. Apply the names and play the prototype. [Try the offline handoff](docs/guide.md#rename-layers).
+
+## Resize a curve
+
+Select the path in [Curve study](examples/curve-study.foldot) and press **Alt/Option + Q**. Turn on **Keep proportions** and enter `175%` to enlarge the curve and its control handles together. [Try an offline copy](docs/guide.md#resize-one-object).
+
+## Match size
+
+To set an exact width on this branch, select several objects and press **Alt/Option + Q**. Type `240` and press Enter. Turn on **Keep proportions** first to preserve each object’s own ratio. [Edit dimensions in Properties](docs/guide.md#edit-selected-dimensions). To preserve the differences between widths, [enter `+16` or preview a 125% resize](docs/guide.md#resize-by-an-amount-or-percentage).
+
+On this development branch, open [Print run](examples/match-size.foldot). Select all three steps, press **Alt/Option + Shift + Q** and choose **Proof** under **Match to**. Keep both gaps and compare the result before applying. [Try width, height and proportional resizing](docs/guide.md#match-size).
+
+## Align to a key object
+
+On this development branch, open [Studio handoff](examples/align-key.foldot). Select all three steps, press **Alt/Option + Shift + V**, then click **Review**. Press **Alt/Option + V**. Design and Deliver move onto the same horizontal line as Review. [Try the six alignment controls](docs/guide.md#align-to-a-key-object).
+
+## Separate overlapping labels
+
+Open [Museum arrivals](examples/museum-arrivals.foldot) on this development branch. Two route names cover each other. Press **Alt/Option + Shift + Y**, compare **Before** and **After**, then apply. [Arrange labels](docs/guide.md#arrange-labels) moves the text along its connector and keeps each curve and arrowhead in place.
+
+## Draw a decision with named branches
+
+On this development branch, open [Print review](examples/named-branches.foldot) and select **Ready?**. Press **Ctrl/⌘ + Shift + Enter** to open Quick create. Press **L**, type **Yes**, press **Enter**, then **R** and type **Print**. Press **Ctrl/⌘ + Alt/Option + Enter** to add the **No** branch from the same decision. [Turn both labels into clickable buttons](docs/guide.md#named-branches)
+
+![Preview of a No branch beside the existing Yes route in Print review](docs/named-branches.png)
+
+## Choose the next shape as you type
+
+On this development branch, type **Step** in a rectangle. Press **Ctrl/⌘ + Enter**, type **by**, then press **Ctrl/⌘ + Shift + Enter** and **O**. The new ellipse is connected and ready for text. [Turn a corner or keep going](docs/guide.md#choose-next-shape)
+
+![Two blue rectangles labeled Step and by connect to an ellipse ready for typing](docs/choose-next.png)
+
+## Repeat copies
+
+On this development branch, try [a sheet of Alpine labels](examples/label-sheet.foldot). Select the label and press **Alt/Option + Shift + M**. Choose **Grid**, enter **5** copies and **3** columns, then check the preview. Each label stays editable. For a quick row, Alt/Option-drag once and press **Ctrl/⌘ + D** to repeat that move. [See the controls](docs/guide.md#repeat-copies)
+
+## Trace a prototype button
+
+On this development branch, open [the linked print review](examples/choice-links.foldot). Select the **Rush print** button on screen 02. Press **Alt/Option + Shift + K** to jump to its connector and again to return. The link travels in editable HTML and native files. [Try a handoff with parallel choices](docs/guide.md#trace-a-prototype-button)
+
+## Edit choices
+
+Try [a linked print prototype](examples/edit-choices.foldot) on this development branch. Select **Print run?** and press **Alt/Option + Shift + T**. Rename, move, redirect, add or remove choices in one preview. Save the connectors and review the proposed screen changes separately. [Edit the flow](docs/guide.md#edit-choices)
+
+## Branch and rejoin
+
+Try [The print desk](examples/print-branches.foldot) on this development branch. Select all four shapes and press **Alt/Option + Shift + I**. Pick **Columns** and **Branch and rejoin**. Name the two choices and follow both to Delivery. [Try the prototype](docs/guide.md#branch-and-rejoin)
+
+## Connect in order
+
+Turn a pasted list into a clickable flow on this development branch. Select the notes, press **Alt/Option + Shift + I**, choose an order and check **Preview prototype next**. One undo removes the new connectors. [Open the six-note example](examples/sequence.foldot) · [Walk through the handoff](docs/guide.md#connect-in-order)
+
+## Workspace color
+
+On this development branch, keep the controls dark and the drawing surface light. Press **Alt/Option + Shift + W** or open **Zoom and navigation → Workspace color**. Auto considers text and strokes on the current page. Your choice stays on this device. A saved background always wins. [Try the three-step example](docs/guide.md#workspace-color)
+
+### View-only links
+
+A live review uses the board’s saved background or checks the visible text and outlines on each page. With no saved paper, adjust your own view using the contrast control. [Review a diagram](docs/guide.md#workspace-color-in-review)
+
 ## Interface themes on main
 
 Choose **Foldot → System, Light or Dark**. The browser remembers the choice for this site and updates other tabs. A downloaded HTML file starts with the recipient's system setting. Changing the interface leaves an explicit paper color, objects, undo history and exported artwork intact. [Keyboard access and touch controls](docs/guide.md#interface-themes) · [Coverage and open checks](docs/interface-audit.md)
 
 ![Foldot in dark mode with three light prototype frames](docs/interface-dark.png)
+
+## Prototype from flow
+
+On this development branch, open [Two ways to launch](examples/launch-routes.foldot). Select **Publish** and press **Alt/Option + Shift + P**. Pick **Draft** or **Press proof** under **Start at** to preview either route. You can also use the shortcut while typing the last label of a new flow. [Choose a starting step](docs/guide.md#choose-a-starting-step)
+
+Open the [editorial flow](examples/editorial-flow.foldot). Select the yellow sticky note and press **Alt/Option + Shift + P**. Follow **Review → Request changes → Resubmit** in the preview. Try **Review → Approve**. Choose **Create screens** to turn the four connected steps into editable screens. [Walkthrough](docs/guide.md#prototype-from-flow)
+
+![Test the editorial decision before creating screens](docs/flow-prototype.png)
+
+### Two choices, one destination
+
+Open [Print options](examples/press-options.foldot). Select **Submit the draft**, press **Alt/Option + Shift + P** and choose **Review**. Try **Standard print** and **Rush print**. Both lead to the same print screen. **Request changes** takes you back through the cover revision. [Try changing just one choice](docs/guide.md#parallel-choices)
+
+### Across frames
+
+In [Studio handoff](examples/studio-handoff.foldot), select **Submit proof** inside Editorial and press **Alt/Option + Shift + P**. The two outcomes are in Print room. Try each branch, create the screens and export **Flow 1**. Choosing **All visible frames** also includes the studio drawing and its working notes. [Check the export scope](docs/guide.md#prototype-across-frames)
+
+### Find a screen in a long prototype
+
+Try [A book from pitch to print](examples/press-run.foldot). Select **Pitch**, press **Alt/Option + Shift + P** and choose **Go to screen**. Type **13** or **Binding**, then press Enter. Create all sixteen screens in one edit. During playback press **G** to jump within the current flow. [Walkthrough](docs/guide.md#navigate-a-long-prototype)
 
 ## From notes to a prototype on main
 
@@ -78,6 +216,8 @@ Keep a custom headline where you put it. On main, open the [review example](exam
 
 ## Update from notes
 
+On the development branch, open [Island pass](examples/island-pass.foldot) and choose **Export → Review Island pass**. Compare the original three screens with the updated four-screen route before sharing. [Review before export](docs/guide.md#review-before-export)
+
 On main, keep the screens you designed when the workshop changes. Open **Templates → Prototype → [Island pass](examples/island-pass.foldot)**, select the yellow note and press **Shift F**. Review the new title, color and buttons. The manually edited boarding pass stays as it is. Expand **Include more notes**, choose **View tide times** and apply. Play the four screens or undo the update in one step.
 
 ![Island pass after the fourth note becomes a linked screen](docs/island-pass.png)
@@ -120,11 +260,49 @@ Mix seven choices at each end. Use **Shift I** and **Shift O** to cycle them. [C
 
 Use matching main builds of the app, SDK and server when collaborating with these markers. Alpha.80 predates them. Editable HTML includes a matching editor.
 
+### Adjust grid gaps
+
+On this development branch, select the six cards in [Open studio](examples/grid-order.foldot). Drag the horizontal or vertical number to change one axis at a time. For decimals and mixed gaps, use **Properties → Grid gaps**. [Try the keyboard controls](docs/guide.md#adjust-grid-gaps)
+
+### Swap cards in a grid
+
+On this development branch, open [Open studio](examples/grid-order.foldot). Select **Sketch** and press **Alt/Option + Shift + C**. Drag **Bind** onto **Ink** to untangle the five links. The comment stays with Bind. [Try the keyboard and touch controls](docs/guide.md#swap-cards-in-a-grid)
+
+### Reorder a selection
+
+Open [Small edition](examples/reorder.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the grip on **Print** past **Review**. The different gaps stay in place. The comment follows Print, and the same three connectors now read left to right. [Try touch or keyboard controls](docs/guide.md#reorder-a-selection)
+
+### Adjust spacing on the canvas
+
+Open [Three steps](examples/spacing.foldot) on this development branch. Select **Draft**, press **Alt/Option + Shift + C**, then drag the **72** beneath the first gap. The other gap follows. To adjust it with the keyboard, press **Alt/Option + Shift + G** and use the arrow keys. [Try a column or set a precise value](docs/guide.md#adjust-spacing-on-the-canvas)
+
+### Arrange a flow
+
+On this development branch, open [Print room](examples/press-layout.foldot) and select **Draft**. Press **Alt/Option + Shift + A** to preview four directions, set the gaps and check for overlaps. Apply once to move all six steps together. [Walk through the two branches](docs/guide.md#arrange-a-flow)
+
+### Select connected steps
+
+Open [Wayfinding](examples/parcel-paths.foldot), select **Dispatch** and press **Alt/Option + Shift + R**. Compare upstream, downstream and immediate neighbors. Choose steps to move the group or connectors to restyle lines. [Follow both shortest paths](docs/guide.md#select-connected-steps)
+
+![Preview both equally short paths from Order to Reader](docs/connected-selection.png)
+
+### Join a delivery flow
+
+Open [Folio dispatch](examples/dispatch-review.foldot), select the green connector and press **Alt/Option + Shift + J**. Check the preview and send both delivery options to **Track order**. Or select the three connected steps and drag them onto the line. One undo restores the original diagram. [Try one return or keep the layout](docs/guide.md#insert-a-connected-flow)
+
+![Both delivery branches join the order route in an editable preview](docs/insert-flow.png)
+
+### Drag a note into a flow
+
+Open [Folio proofs](examples/print-check.foldot). Press **V**, then drag the yellow **Proofread** note onto the connector. Release when the two new links appear. Open its comment, undo once, then try **Alt/Option + Shift + E** with the connector selected. [Reuse an existing step](docs/guide.md#drag-a-note-into-a-flow)
+
+![A note with a pinned comment joins the route from Layout to Print](docs/move-step.png)
+
 ### Insert a step on a connector
 
-On main, select a single connector and press **Alt/Option + Shift + N** or choose **Insert step**. Preview the new shape and slide it along the route. Name the step, then press Enter. One undo restores the original connection. Use a sticky note to keep building a [clickable prototype](docs/guide.md#insert-a-step-on-a-connector).
+Open [Kiln notes](examples/kiln-route.foldot). Click or tap the line a little past the middle. Use the **+** beside the line to add a chevron named **First firing**. The two new legs keep the original style. Undo once to restore the old route. [Try the keyboard and offline handoff](docs/guide.md#insert-a-step-on-a-connector)
 
-![Adding a review decision between Draft and Publish](docs/insert-step.png)
+![Insert a firing step along the curve from clay to glaze](docs/insert-step.png)
 
 ### Insert into auto layout
 
@@ -148,9 +326,17 @@ Open [Review desk](examples/shape-labels.foldot), select the diamond and press *
 
 Open the [review flow](examples/review.foldot). Select **Review** and press **Alt/Option + Shift + S**. Hover over **Diamond** to see how the connections move. Press Enter to apply or Esc to cancel. You can also change several shapes at once. [See the steps](docs/guide.md#change-a-shape-in-place)
 
+### Preview a connected shape
+
+On this development branch, open [From draft to release](examples/quick-drop.foldot). Drag the right connection point on Draft to empty space. Preview a shape with the arrow keys and press Enter to start typing. On a phone, tap the point and then the destination. [Try the handoff](docs/guide.md#preview-a-connected-shape)
+
 ### Quick create on four sides
 
+On this development branch, [Continue a three-step flow](examples/quick-chain.foldot). Double-click the circle and press **Ctrl/⌘ + Shift + Enter**, then **Shift + Down** and **D** to turn the corner with a diamond.
+
 On main, hover over a selected shape's edge point, click the plus and choose the next shape. Type immediately. Use the plus on the original shape again to add a parallel branch. Click a sticky note's plus for another independent note. **Alt/Option + Shift + an arrow key** chooses a side. Hover over a shape, use **Shift + an arrow key** to change direction and press **Enter** to insert the preview. [Try quick create](docs/guide.md#quick-create-on-four-sides)
+
+On this development branch, click an edge point while typing to save the label and continue the flow. Press **Alt/Option + B** to search the shape library. Try **circle**, **decision** or **elbow**. Use ↑ and ↓ to browse, then press Enter to choose a tool.
 
 ![A new branch preview beside its source, with the shape picker open](docs/quick-create.png)
 
@@ -331,9 +517,16 @@ This version uses the SDK's foldot.board/1 contract in editable JSON, offline HT
 
 ## Develop
 
-The editor is provided by [@foldot/react](https://github.com/foldot/foldot-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set SYNC=1 to include the two-browser reconnect test against the Compose stack.
+The editor is provided by [@foldot/react](https://github.com/foldot/foldot-sdk). This repository owns the sample board, local persistence, share flow, single-file bundling and same-origin proxy. To run browser tests, start the app, run `npx playwright install chromium` and `npm test`. Set `SYNC=1` to include room and reconnection tests against the Compose stack.
 
-For browser compatibility checks, install Playwright's Firefox and WebKit builds and run `COMPAT=1 node --test test/compat.test.mjs` against the running app. This covers editing, local persistence, playback and opening an exported file without HTTP requests. Chromium runs the full suite.
+To reproduce CI with the matching Compose stack running, install all three engines with `npx playwright install --with-deps chromium firefox webkit` and run `SYNC=1 COMPAT=1 npm test`. This includes the Chromium suite, collaboration and the Firefox and WebKit cases for import, persistence, prototypes, spreadsheets and offline handoffs. To check the short compatibility suite alone, run `COMPAT=1 node --test test/compat.test.mjs`.
+
+CI uses two independent Compose stacks. One runs tests whose names start with `webkit `, and the other runs the rest. The required `test` check passes only when both jobs succeed. To reproduce a single job, keep the trailing space in the filter.
+
+```sh
+SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-name-pattern='^webkit ' test/*.test.mjs
+SYNC=1 COMPAT=1 node --test --test-concurrency=1 --test-skip-pattern='^webkit ' test/*.test.mjs
+```
 
 For expanded canvas coverage, use `ENGINE=firefox SYNC=1 node --test test/canvas.test.mjs` or replace firefox with webkit. The CDP pinch gesture fixture only runs on Chromium.
 

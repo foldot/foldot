@@ -1,0 +1,201 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Shipping",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:stage",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "padding": 32,
+        "layout": "horizontal",
+        "size": 17,
+        "sizingY": "hug",
+        "gap": 64,
+        "sizingX": "hug",
+        "text": "01 · Shipping",
+        "z": 1,
+        "x": 80,
+        "y": 140,
+        "angle": 0,
+        "height": 168,
+        "width": 672
+      }
+    },
+    {
+      "id": "shape:inspect",
+      "type": "rect",
+      "properties": {
+        "fill": "#2E559D",
+        "ink": "#ffffff",
+        "size": 20,
+        "text": "Inspect",
+        "z": 2,
+        "radius": 12,
+        "x": 32,
+        "y": 32,
+        "angle": 0,
+        "height": 104,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:pack",
+      "type": "rect",
+      "properties": {
+        "fill": "#006D63",
+        "ink": "#ffffff",
+        "size": 20,
+        "text": "Pack",
+        "z": 3,
+        "radius": 12,
+        "x": 256,
+        "y": 32,
+        "angle": 0,
+        "height": 104,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:ship",
+      "type": "rect",
+      "properties": {
+        "fill": "#674D95",
+        "ink": "#ffffff",
+        "size": 20,
+        "text": "Ship",
+        "z": 4,
+        "radius": 12,
+        "x": 480,
+        "y": 32,
+        "angle": 0,
+        "height": 104,
+        "width": 160
+      }
+    },
+    {
+      "id": "shape:edge-0",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#45649A",
+        "text": "",
+        "z": 5,
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:edge-1",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#45649A",
+        "text": "",
+        "z": 6,
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:stage",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:inspect",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:inspect",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:pack",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:pack",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:edge-0",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:edge-0",
+      "kind": "from",
+      "target": "shape:inspect"
+    },
+    {
+      "from": "shape:edge-0",
+      "kind": "to",
+      "target": "shape:pack"
+    },
+    {
+      "from": "shape:edge-1",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:edge-1",
+      "kind": "from",
+      "target": "shape:pack"
+    },
+    {
+      "from": "shape:edge-1",
+      "kind": "to",
+      "target": "shape:ship"
+    }
+  ]
+}

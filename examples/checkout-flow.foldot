@@ -1,0 +1,260 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Storyboard",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:stage",
+      "type": "frame",
+      "properties": {
+        "fill": "#ffffff",
+        "ink": "#102339",
+        "size": 20,
+        "text": "01 · Checkout flow",
+        "z": 1,
+        "x": 20,
+        "y": 354,
+        "angle": 0,
+        "height": 420,
+        "width": 1180
+      }
+    },
+    {
+      "id": "shape:step",
+      "type": "rect",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Step",
+        "z": 2,
+        "radius": 12,
+        "x": 276,
+        "y": 132,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:by",
+      "type": "rect",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "by",
+        "z": 3,
+        "radius": 12,
+        "x": 512,
+        "y": 132,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:first-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "text": "",
+        "z": 4,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:circle",
+      "type": "ellipse",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "step",
+        "z": 5,
+        "x": 748,
+        "y": 132,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:second-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#6358db",
+        "fromPort": "right",
+        "z": 6,
+        "startTip": "none",
+        "ink": "#252432",
+        "text": "",
+        "endTip": "open",
+        "size": 17,
+        "autoRoute": true,
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:decision",
+      "type": "diamond",
+      "properties": {
+        "fill": "#176AC4",
+        "ink": "#ffffff",
+        "size": 22,
+        "text": "Done?",
+        "z": 7,
+        "x": 984,
+        "y": 132,
+        "angle": 0,
+        "height": 156,
+        "width": 156
+      }
+    },
+    {
+      "id": "shape:third-link",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#6358db",
+        "fromPort": "right",
+        "z": 8,
+        "startTip": "none",
+        "ink": "#252432",
+        "text": "",
+        "endTip": "open",
+        "size": 17,
+        "autoRoute": true,
+        "weight": 2,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:stage",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:step",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:step",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:by",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:by",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "from",
+      "target": "shape:step"
+    },
+    {
+      "from": "shape:first-link",
+      "kind": "to",
+      "target": "shape:by"
+    },
+    {
+      "from": "shape:circle",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:circle",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "from",
+      "target": "shape:by"
+    },
+    {
+      "from": "shape:second-link",
+      "kind": "to",
+      "target": "shape:circle"
+    },
+    {
+      "from": "shape:decision",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:decision",
+      "kind": "parent",
+      "target": "shape:stage"
+    },
+    {
+      "from": "shape:third-link",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:third-link",
+      "kind": "from",
+      "target": "shape:circle"
+    },
+    {
+      "from": "shape:third-link",
+      "kind": "to",
+      "target": "shape:decision"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { Download, Share2, X } from 'kubai-icons-react/line';
 import { upgradeWorkspace } from './upgrade';
 import { importTable } from './spreadsheet';
 import { Boards } from './boards';
@@ -12,6 +13,7 @@ import {
   FoldotTheme,
   useInterfaceTheme,
   type InterfaceTheme,
+  type WorkspaceColor,
   type EditorContext,
   Presence,
   WorkshopTimer,
@@ -39,6 +41,16 @@ function readTheme(): InterfaceTheme {
     /* The system setting works without storage. */
   }
   return 'system';
+}
+const workspaceKey = 'foldot:workspace-color';
+function readWorkspace(): WorkspaceColor {
+  try {
+    const value = location.protocol !== 'file:' && localStorage.getItem(workspaceKey);
+    if (value === 'theme' || value === 'light' || value === 'dark') return value;
+  } catch {
+    // Offline files and storage-restricted hosts start with Auto.
+  }
+  return 'auto';
 }
 const densityKey = 'foldot:toolbar-density';
 function readCompact() {
@@ -97,6 +109,15 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
       /* Retain this tab's preference. */
     }
   }
+  const [workspaceColor, setWorkspaceColor] = useState(readWorkspace);
+  function changeWorkspace(value: WorkspaceColor) {
+    setWorkspaceColor(value);
+    try {
+      if (location.protocol !== 'file:') localStorage.setItem(workspaceKey, value);
+    } catch {
+      // Keep the choice in this tab.
+    }
+  }
   const [compact, setCompact] = useState(readCompact);
   function changeDensity() {
     setCompact(!compact);
@@ -110,6 +131,7 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
   useEffect(() => {
     function read(event: StorageEvent) {
       if (event.key === themeKey || event.key === null) setPreference(readTheme());
+      if (event.key === workspaceKey || event.key === null) setWorkspaceColor(readWorkspace());
       if (event.key === densityKey || event.key === null) setCompact(readCompact());
     }
     window.addEventListener('storage', read);
@@ -289,6 +311,8 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
     <FoldotTheme.Provider value={theme}>
       <Foldot
         density={compact ? 'compact' : 'standard'}
+        workspaceColor={workspaceColor}
+        onWorkspaceColorChange={changeWorkspace}
         key={id + generation}
         board={board}
         editorRef={editor}
@@ -406,18 +430,19 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                 title="Download an editable HTML copy (Ctrl/⌘ S)"
                 onClick={saveCopy}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
-                </svg>
+                <Download trigger="auto" size={18} strokeWidth={1.75} />
                 <b>Save a copy</b>
               </button>
             )}
             {!standalone && board.isReady() && (
-              <button aria-label="Share" title="Share" className="share" onClick={shareCopy}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2" />
-                </svg>
-                <b>Share</b>
+              <button
+                aria-label={room ? 'Share' : 'Share a copy'}
+                title={room ? 'Share this room' : 'Share a copy · Your local board stays separate'}
+                className="share"
+                onClick={shareCopy}
+              >
+                <Share2 trigger="auto" size={18} strokeWidth={1.75} />
+                <b>{room ? 'Share' : 'Share a copy'}</b>
               </button>
             )}
           </>
@@ -658,8 +683,14 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
             {link ? (
               <>
                 <p>
-                  Anyone with this link can edit {room ? 'this board' : 'the shared copy'}.{' '}
-                  {room ? '' : 'Your local board stays separate.'}
+                  {room
+                    ? 'Changes to this room sync live.'
+                    : 'A shared copy was created. Your local board stays separate.'}
+                </p>
+                <ReviewLinks key={link} link={link} board={board} />
+                <strong>Can edit</strong>
+                <p>
+                  Anyone with this link can edit {room ? 'this board' : 'the shared copy'}.
                   {link.includes('&object=')
                     ? ' This link opens at the selected object and grants editing access to the entire board.'
                     : ''}
@@ -682,17 +713,16 @@ function App({ original, db, revision }: { original: Board; db?: IDBDatabase; re
                       }
                     }}
                   >
-                    Copy link
+                    Copy edit link
                   </button>
                   {!room && <a href={link}>Open shared copy</a>}
                 </div>
-                <ReviewLinks key={link} link={link} board={board} />
               </>
             ) : (
               <p role="alert">{msg}</p>
             )}
             <button className="close" aria-label="Close" title="Close (Esc)" onClick={dismissMessage}>
-              ×
+              <X trigger="auto" size={16} />
             </button>
           </div>
         </dialog>

@@ -1,0 +1,48 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#F8FAFC",
+        "title": "Print review",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "diamond",
+      "properties": {
+        "bold": true,
+        "fill": "#245FC6",
+        "ink": "#FFFFFF",
+        "size": 19,
+        "stroke": "#245FC6",
+        "text": "Ready?",
+        "z": 1,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 140,
+        "width": 194
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}

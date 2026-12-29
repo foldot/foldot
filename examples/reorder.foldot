@@ -1,0 +1,362 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "plain",
+        "paper": "#FAF9F4",
+        "title": "Make a small edition",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:mark",
+      "type": "rect",
+      "properties": {
+        "locked": true,
+        "fill": "#115346",
+        "ink": "#152C39",
+        "size": 17,
+        "text": "",
+        "z": 1,
+        "x": 64,
+        "y": 46,
+        "angle": 0,
+        "height": 24,
+        "width": 16
+      }
+    },
+    {
+      "id": "shape:spine",
+      "type": "rect",
+      "properties": {
+        "locked": true,
+        "fill": "#B3401F",
+        "ink": "#152C39",
+        "size": 17,
+        "text": "",
+        "z": 2,
+        "x": 84,
+        "y": 46,
+        "angle": 0,
+        "height": 24,
+        "width": 8
+      }
+    },
+    {
+      "id": "shape:edition",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FAF9F4",
+        "ink": "#152C39",
+        "size": 18,
+        "text": "FOLIO   /   THE PRINT ROOM     06",
+        "z": 3,
+        "align": "left",
+        "x": 105,
+        "y": 36,
+        "angle": 0,
+        "height": 44,
+        "width": 1070
+      }
+    },
+    {
+      "id": "shape:title",
+      "type": "text",
+      "properties": {
+        "bold": true,
+        "fill": "#FAF9F4",
+        "ink": "#152C39",
+        "size": 43,
+        "text": "Make a small edition",
+        "z": 4,
+        "align": "left",
+        "x": 62,
+        "y": 103,
+        "angle": 0,
+        "height": 67,
+        "width": 1120
+      }
+    },
+    {
+      "id": "shape:hint",
+      "type": "text",
+      "properties": {
+        "fill": "#FAF9F4",
+        "ink": "#115346",
+        "size": 22,
+        "text": "Select Draft. Press Alt / Option + Shift + C, then move Print after Review.",
+        "z": 5,
+        "align": "left",
+        "x": 64,
+        "y": 185,
+        "angle": 0,
+        "height": 60,
+        "width": 1120
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "note",
+      "properties": {
+        "bold": true,
+        "fill": "#FFDB84",
+        "ink": "#152C39",
+        "size": 25,
+        "text": "Draft",
+        "z": 6,
+        "x": 64,
+        "y": 342,
+        "angle": 0,
+        "height": 138,
+        "width": 168
+      }
+    },
+    {
+      "id": "shape:print",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#FFD4BC",
+        "ink": "#152C39",
+        "size": 25,
+        "text": "Print",
+        "z": 7,
+        "radius": 14,
+        "x": 308,
+        "y": 342,
+        "angle": 0,
+        "height": 138,
+        "width": 207
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#CFDCF8",
+        "ink": "#152C39",
+        "size": 25,
+        "text": "Review",
+        "z": 8,
+        "radius": 14,
+        "x": 607,
+        "y": 342,
+        "angle": 0,
+        "height": 138,
+        "width": 211
+      }
+    },
+    {
+      "id": "shape:send",
+      "type": "ellipse",
+      "properties": {
+        "bold": true,
+        "fill": "#115346",
+        "ink": "#FFFFFF",
+        "size": 25,
+        "text": "Send",
+        "z": 9,
+        "x": 932,
+        "y": 342,
+        "angle": 0,
+        "height": 138,
+        "width": 182
+      }
+    },
+    {
+      "id": "shape:submit",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 10,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:check",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 11,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:ship",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "autoRoute": true,
+        "routing": "curve",
+        "size": 17,
+        "stroke": "#115346",
+        "text": "",
+        "z": 12,
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:pin",
+      "type": "comment",
+      "properties": {
+        "fill": "#dcd9ff",
+        "ink": "#252432",
+        "pin": {
+          "u": 0.932367149758454,
+          "v": 0.10144927536231885
+        },
+        "size": 17,
+        "text": "Check the ink before printing.",
+        "z": 13,
+        "x": 501,
+        "y": 356,
+        "angle": 0,
+        "height": 28,
+        "width": 28
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:mark",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:spine",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:edition",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:title",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:hint",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:print",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:send",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:submit",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:submit",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:submit",
+      "kind": "to",
+      "target": "shape:review"
+    },
+    {
+      "from": "shape:check",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:check",
+      "kind": "from",
+      "target": "shape:review"
+    },
+    {
+      "from": "shape:check",
+      "kind": "to",
+      "target": "shape:print"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "from",
+      "target": "shape:print"
+    },
+    {
+      "from": "shape:ship",
+      "kind": "to",
+      "target": "shape:send"
+    },
+    {
+      "from": "shape:pin",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:pin",
+      "kind": "anchor",
+      "target": "shape:print"
+    }
+  ]
+}

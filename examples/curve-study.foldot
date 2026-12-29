@@ -1,0 +1,64 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "title": "Curve study",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:curve",
+      "type": "path",
+      "properties": {
+        "fill": "#2563aa",
+        "ink": "#252432",
+        "size": 17,
+        "text": "",
+        "z": 1,
+        "points": [
+          [
+            0,
+            120,
+            0,
+            0,
+            80,
+            0
+          ],
+          [
+            240,
+            0,
+            -80,
+            0,
+            0,
+            0
+          ]
+        ],
+        "weight": 5,
+        "x": 110,
+        "y": 140,
+        "angle": 0,
+        "height": 120,
+        "width": 240
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:curve",
+      "kind": "page",
+      "target": "page:first"
+    }
+  ]
+}

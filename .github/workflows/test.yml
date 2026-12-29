@@ -3,9 +3,12 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  test:
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [webkit, other]
     runs-on: ubuntu-latest
-    # Leave the browser suite its full budget when Ubuntu mirrors are slow.
     timeout-minutes: 64
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -19,11 +22,28 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         timeout-minutes: 23
       - name: Run collaboration and browser tests
-        timeout-minutes: 38
+        # Each job has its own server. Keep the filters complementary so
+        # every test, including new files, runs once per workflow.
+        env:
+          SYNC: '1'
+          COMPAT: '1'
+          SUITE: ${{ matrix.suite }}
+        timeout-minutes: 50
         run: |
           docker compose up -d --build --wait
-          SYNC=1 npm test
-          COMPAT=1 node --test test/compat.test.mjs test/spreadsheet.test.mjs
-          COMPAT=1 node --test --test-name-pattern="hands off a prototype|exports an isolated flow|transitions animate only|smart layers|plays prototype variables|selection colors|ordered actions|design layer placement|design layer review|linked layout|linked appearance|Help Center|insert step |quick create|frame design|update from notes|Bézier" test/handoff.test.mjs
+          filter=--test-name-pattern
+          if [[ "$SUITE" == other ]]; then
+            filter=--test-skip-pattern
+          fi
+          node --test --test-concurrency=1 "$filter=^webkit " test/*.test.mjs
       - if: always()
         run: docker compose down
+
+  # Keep the existing required check and fail it if either suite fails or is cancelled.
+  test:
+    needs: browsers
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both browser suites
+        run: test "${{ needs.browsers.result }}" = success

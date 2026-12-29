@@ -1,0 +1,193 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#FFFFFF",
+        "title": "Museum arrivals",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:school",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#DCE5FC",
+        "ink": "#102339",
+        "size": 21,
+        "stroke": "#DCE5FC",
+        "text": "School groups",
+        "z": 1,
+        "radius": 14,
+        "x": 60,
+        "y": 50,
+        "angle": 0,
+        "height": 108,
+        "width": 214
+      }
+    },
+    {
+      "id": "shape:adults",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#FFE5BC",
+        "ink": "#102339",
+        "size": 21,
+        "stroke": "#FFE5BC",
+        "text": "General entry",
+        "z": 2,
+        "radius": 14,
+        "x": 60,
+        "y": 322,
+        "angle": 0,
+        "height": 108,
+        "width": 214
+      }
+    },
+    {
+      "id": "shape:west",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#FFE5BC",
+        "ink": "#102339",
+        "size": 21,
+        "stroke": "#FFE5BC",
+        "text": "West hall",
+        "z": 3,
+        "radius": 14,
+        "x": 788,
+        "y": 50,
+        "angle": 0,
+        "height": 108,
+        "width": 214
+      }
+    },
+    {
+      "id": "shape:east",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#DCE5FC",
+        "ink": "#102339",
+        "size": 21,
+        "stroke": "#DCE5FC",
+        "text": "East hall",
+        "z": 4,
+        "radius": 14,
+        "x": 788,
+        "y": 322,
+        "angle": 0,
+        "height": 108,
+        "width": 214
+      }
+    },
+    {
+      "id": "shape:blue",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#2358C6",
+        "fromPort": "right",
+        "z": 5,
+        "ink": "#252432",
+        "text": "Guided visit",
+        "size": 17,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:orange",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#A55015",
+        "fromPort": "right",
+        "z": 6,
+        "ink": "#252432",
+        "text": "Self guided",
+        "size": 17,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:school",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:adults",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:west",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:east",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:blue",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:blue",
+      "kind": "from",
+      "target": "shape:school"
+    },
+    {
+      "from": "shape:blue",
+      "kind": "to",
+      "target": "shape:east"
+    },
+    {
+      "from": "shape:orange",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:orange",
+      "kind": "from",
+      "target": "shape:adults"
+    },
+    {
+      "from": "shape:orange",
+      "kind": "to",
+      "target": "shape:west"
+    }
+  ]
+}

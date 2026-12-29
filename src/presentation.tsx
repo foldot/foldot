@@ -1,7 +1,7 @@
 import { useState, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useInterfaceTheme, Player, fromGraph, projectScene } from '@foldot/react';
-import '@foldot/react/styles.css';
+import '@foldot/react/player.css';
 import './presentation.css';
 
 const { graph, initial, flowOnly, layerKeys } = JSON.parse(document.getElementById('slides')!.textContent!);

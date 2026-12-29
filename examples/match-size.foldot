@@ -1,0 +1,169 @@
+{
+  "contract": "foldot.board/1",
+  "entities": [
+    {
+      "id": "board",
+      "type": "board",
+      "properties": {
+        "grid": "dots",
+        "paper": "#F9FAF8",
+        "title": "Print run",
+        "version": 1
+      }
+    },
+    {
+      "id": "page:first",
+      "type": "page",
+      "properties": {
+        "name": "Page 1",
+        "position": 0
+      }
+    },
+    {
+      "id": "shape:draft",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#DFE8FE",
+        "ink": "#193664",
+        "size": 24,
+        "stroke": "#DFE8FE",
+        "text": "Draft",
+        "z": 1,
+        "radius": 16,
+        "x": 60,
+        "y": 186,
+        "angle": 0,
+        "height": 124,
+        "width": 216
+      }
+    },
+    {
+      "id": "shape:proof",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#FFDE97",
+        "ink": "#623B0D",
+        "size": 24,
+        "stroke": "#FFDE97",
+        "text": "Proof",
+        "z": 2,
+        "radius": 16,
+        "x": 392,
+        "y": 157,
+        "angle": 0,
+        "height": 182,
+        "width": 296
+      }
+    },
+    {
+      "id": "shape:press",
+      "type": "rect",
+      "properties": {
+        "bold": true,
+        "fill": "#A8E6D2",
+        "ink": "#16433A",
+        "size": 24,
+        "stroke": "#A8E6D2",
+        "text": "Print",
+        "z": 3,
+        "radius": 16,
+        "x": 804,
+        "y": 176,
+        "angle": 0,
+        "height": 144,
+        "width": 196
+      }
+    },
+    {
+      "id": "shape:review",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#436487",
+        "fromPort": "right",
+        "z": 4,
+        "ink": "#252432",
+        "text": "Check",
+        "size": 17,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    },
+    {
+      "id": "shape:accept",
+      "type": "wire",
+      "properties": {
+        "fill": "#dcd9ff",
+        "routing": "curve",
+        "stroke": "#436487",
+        "fromPort": "right",
+        "z": 5,
+        "ink": "#252432",
+        "text": "Approve",
+        "size": 17,
+        "toPort": "left",
+        "weight": 3,
+        "x": 0,
+        "y": 0,
+        "angle": 0,
+        "height": 1,
+        "width": 1
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "shape:draft",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:proof",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:press",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:review",
+      "kind": "from",
+      "target": "shape:draft"
+    },
+    {
+      "from": "shape:review",
+      "kind": "to",
+      "target": "shape:proof"
+    },
+    {
+      "from": "shape:accept",
+      "kind": "page",
+      "target": "page:first"
+    },
+    {
+      "from": "shape:accept",
+      "kind": "from",
+      "target": "shape:proof"
+    },
+    {
+      "from": "shape:accept",
+      "kind": "to",
+      "target": "shape:press"
+    }
+  ]
+}
